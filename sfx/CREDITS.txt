@@ -1,0 +1,15 @@
+Pedal Pull sound credits
+
+All recorded sounds in this folder come from "Casino Audio" by Kenney (www.kenney.nl),
+released under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+Trimmed and converted to MP3 for Pedal Pull.
+
+shake.mp3    from dice-shake-1.ogg (first 0.6 s, faded)  - box shake
+lid.mp3      from cards-pack-open-1.ogg                  - box lid opening
+takeout.mp3  from cards-pack-take-out-1.ogg              - cards rising out of the box
+deal.mp3     from card-slide-1.ogg                       - cards dealt into the stack
+flip.mp3     from card-place-1.ogg                       - card flip (swipe or tap)
+next.mp3     from card-shove-1.ogg                       - card moves to the tray
+fan.mp3      from card-fan-1.ogg                         - summary of all five cards
+
+The rarity chimes are still synthesized in the browser.

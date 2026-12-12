@@ -1,0 +1,790 @@
+/* Pedal Pull, season 1 app. Data lives in data.js (window.PP). */
+{
+const P = window.PP;
+const TIERS = P.tiers;
+const byId = Object.fromEntries(P.pedals.map(p => [p.id, p]));
+const famById = Object.fromEntries(P.families.map(f => [f.id, f]));
+const kids = {};
+for (const p of P.pedals) if (p.p) (kids[p.p] = kids[p.p] || []).push(p.id);
+
+/* Odds, fixed for the season */
+const ODDS = [60, 25, 10, 4, 1];      // slots 1 to 4
+const GUARANTEE = [0, 0, 75, 20, 5];  // slot 5: rare or better
+const DUP_PARTS = [5, 10, 25, 60, 150];
+const CRAFT_COST = [40, 80, 200, 500, 1200];
+const FOIL_CHANCE = 1 / 12;
+const FAMILY_BONUS = 3;
+const KEY = "pedalpull.v1";
+const SALES_KEY = "pedalpull.sales.v1";
+const CURRENCIES = ["USD", "SGD", "GBP", "EUR", "JPY", "AUD"];
+const CONDITIONS = ["Mint", "Excellent", "Good", "Fair", "Needs work"];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => ymd(new Date());
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
+const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+
+/* ---------- state ---------- */
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, savedAt: 0 });
+let S = fresh();
+try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
+
+let DB = null, USER = null, saveDoc = null, CAN_WRITE = null, salesOnline = false;
+let SALES = [];
+try { const j = JSON.parse(localStorage.getItem(SALES_KEY) || "[]"); if (Array.isArray(j)) SALES = j; } catch (e) {}
+
+let writing = false, pendingWrite = false, writeTimer = 0;
+function save() {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (saveDoc) { clearTimeout(writeTimer); writeTimer = setTimeout(flush, 700); }
+  stats();
+}
+async function flush() {
+  if (!saveDoc) return;
+  if (writing) { pendingWrite = true; return; }
+  writing = true;
+  try { await saveDoc.set(JSON.parse(JSON.stringify(S))); }
+  catch (e) { note("Saving to your account failed just now, so progress is kept in this browser."); }
+  writing = false;
+  if (pendingWrite) { pendingWrite = false; flush(); }
+}
+const note = t => { $("#saveNote").textContent = t; };
+
+/* ---------- sound: recorded card and box sounds (Kenney, Casino Audio, CC0, see sfx/CREDITS.txt), small synthesized chimes for rarity ---------- */
+const SFX = {
+  ctx: null, out: null, verb: null,
+  rec: {}, raw: {},
+  // fetch the recordings early; they are decoded once the audio context exists
+  load() {
+    ["shake", "lid", "takeout", "deal", "flip", "fan", "next"].forEach(n =>
+      fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { this.raw[n] = b; if (this.ctx) this.decode(n); } }).catch(() => {}));
+  },
+  decode(n) {
+    const b = this.raw[n]; if (!b || !this.ctx) return; delete this.raw[n];
+    try { const pr = this.ctx.decodeAudioData(b, d => { this.rec[n] = d; }, () => {}); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+  },
+  // play a recording; returns false if it isn't ready, so the caller can fall back to the synth
+  play(n, { gain = 0.8, delay = 0, vary = 0 } = {}) {
+    const c = this.a(); if (!c) return true;
+    const b = this.rec[n]; if (!b) return false;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
+    g.gain.value = gain; s.connect(g).connect(this.out);
+    s.start(c.currentTime + 0.005 + delay);
+    return true;
+  },
+  a() {
+    if (S.mute) return null;
+    if (!this.ctx) {
+      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      const c = this.ctx, comp = c.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
+      this.out = c.createGain(); this.out.gain.value = 0.85; this.out.connect(comp).connect(c.destination);
+      const len = Math.floor(c.sampleRate * 0.9), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
+      const cv = c.createConvolver(); cv.buffer = ir;
+      this.verb = c.createGain(); this.verb.gain.value = 0.18; this.verb.connect(cv).connect(this.out);
+      Object.keys(this.raw).forEach(n => this.decode(n));
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    return this.ctx;
+  },
+  // a short buffer filled by fill(i, n), sent through a filter with an envelope
+  buf(dur, fill) {
+    const c = this.ctx, n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = fill(i, n);
+    return b;
+  },
+  send(src, { type = "bandpass", f0 = 1000, f1 = f0, q = 0.8, gain = 0.3, dur = 0.2, delay = 0, wet = 0.5, attack = 0.005 } = {}) {
+    const c = this.ctx, t = c.currentTime + 0.01 + delay, f = c.createBiquadFilter(), g = c.createGain();
+    f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g); g.connect(this.out);
+    if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.verb); }
+    src.start(t); src.stop(t + dur + 0.05);
+  },
+  noise(dur, opts) {
+    const c = this.a(); if (!c) return;
+    const s = c.createBufferSource(); s.buffer = this.buf(dur, () => Math.random() * 2 - 1);
+    this.send(s, { dur, ...opts });
+  },
+  // tape coming off cardboard: a crackle that gets denser as it peels
+  peel(delay = 0, dur = 0.5) {
+    const c = this.a(); if (!c) return;
+    let env = 0;
+    const s = c.createBufferSource();
+    s.buffer = this.buf(dur, (i, n) => {
+      const x = i / n, dens = 0.004 + 0.03 * x * (1 - x) * 4;
+      if (Math.random() < dens) env = 0.6 + Math.random() * 0.4;
+      env *= 0.93;
+      return (Math.random() * 2 - 1) * (env + 0.05 * Math.sin(Math.PI * x));
+    });
+    this.send(s, { type: "bandpass", f0: 1800, f1: 4200, q: 0.7, gain: 0.5, dur, delay, wet: 0.3, attack: 0.03 });
+  },
+  // a soft glass-like chime: a sine with a few bell partials and a gentle attack
+  bell(freq, { gain = 0.12, dur = 1.6, delay = 0, wet = 0.9 } = {}) {
+    const c = this.a(); if (!c) return;
+    const t = c.currentTime + 0.01 + delay, g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(this.out); const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.verb);
+    [[1, 1], [2.76, 0.28], [5.4, 0.09]].forEach(([m, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = freq * m;
+      og.gain.setValueAtTime(a, t); og.gain.exponentialRampToValueAtTime(0.0001, t + dur / m);
+      o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.05);
+    });
+  },
+  // a soft low knock, like a finger on a cardboard box
+  knock(delay = 0, gain = 0.35) {
+    const c = this.a(); if (!c) return;
+    const t = c.currentTime + 0.01 + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(this.out); o.start(t); o.stop(t + 0.2);
+    this.noise(0.05, { type: "lowpass", f0: 900, gain: gain * 0.5, delay, wet: 0.2 });
+  },
+  click() { this.noise(0.025, { type: "bandpass", f0: 3400, q: 1.2, gain: 0.16, wet: 0.1, attack: 0.002 }); },
+  thud() { if (this.play("shake", { gain: 0.75 })) return; this.knock(0); this.knock(0.13, 0.22); },
+  lid() {
+    if (this.play("lid", { gain: 0.85 })) return;
+    this.peel(0, 0.42);
+    this.noise(0.38, { type: "bandpass", f0: 420, f1: 900, q: 0.6, gain: 0.22, delay: 0.32, wet: 0.4, attack: 0.08 }); // the flaps folding back
+    this.knock(0.62, 0.16);
+  },
+  shimmer() {
+    if (this.play("takeout", { gain: 0.5 })) return;
+    this.noise(0.6, { type: "highpass", f0: 2500, f1: 6000, q: 0.5, gain: 0.07, wet: 0.6, attack: 0.25 });
+    [1046.5, 1318.5, 1568].forEach((f, i) => this.bell(f, { gain: 0.05, dur: 1.4, delay: 0.15 + i * 0.07 }));
+  },
+  // a crisp card sliding out of its sleeve, with a small snap
+  flip() {
+    if (this.play("flip", { gain: 0.85, vary: 0.04 })) return;
+    this.noise(0.14, { type: "highpass", f0: 3000, f1: 7000, q: 0.6, gain: 0.14, wet: 0.2, attack: 0.03 });
+    this.noise(0.012, { type: "bandpass", f0: 4500, q: 1.5, gain: 0.2, delay: 0.12, wet: 0.1, attack: 0.001 });
+  },
+  deal() { this.play("deal", { gain: 0.75 }); },
+  fan() { this.play("fan", { gain: 0.55 }); },
+  next() { if (!this.play("next", { gain: 0.5, vary: 0.05 })) this.click(); },
+  fuzz() { this.tier(4); },
+  // the rarer the pedal, the brighter the chime
+  tier(t) {
+    if (t <= 0) return;
+    if (t === 1) this.bell(1318.5, { gain: 0.06, dur: 0.9 });
+    else if (t === 2) { this.bell(1046.5, { gain: 0.09 }); this.bell(1568, { gain: 0.07, delay: 0.09 }); }
+    else if (t === 3) [880, 1108.7, 1318.5, 1760].forEach((f, i) => this.bell(f, { gain: 0.09, delay: i * 0.08, dur: 2 }));
+    else {
+      [659.3, 880, 1108.7, 1318.5, 1760, 2217.5].forEach((f, i) => this.bell(f, { gain: 0.1, delay: i * 0.07, dur: 2.6 }));
+      this.noise(1.6, { type: "highpass", f0: 4000, f1: 9000, q: 0.4, gain: 0.05, wet: 1, attack: 0.5 });
+    }
+  }
+};
+SFX.load();
+// wake the audio context on the first touch anywhere, so the recordings are decoded before the first box opens
+addEventListener("pointerdown", () => SFX.a(), { once: true, passive: true });
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
+let uid = 0;
+function art(p, dim) {
+  const a = p.a, id = "g" + (++uid);
+  const c = dim ? "rgba(128,128,140,.22)" : a.c, kc = dim ? "rgba(128,128,140,.32)" : (a.kc || "#161616"), metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
+  const knob = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#fff" opacity=".18"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .75}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`);
+  const sw = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${metal}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>`;
+  const led = (x, y) => dim ? "" : `<circle cx="${x}" cy="${y}" r="3.5" fill="#ff3b3b"/><circle cx="${x}" cy="${y}" r="7" fill="#ff3b3b" opacity=".25"/>`;
+  let body = "", parts = "";
+  const row = (n, y, x0, x1, r) => { let s = ""; for (let i = 0; i < n; i++) s += knob(n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y, r); return s; };
+  switch (a.s) {
+    case "ts":
+      body = `<rect x="55" y="22" width="90" height="150" rx="10"/>`;
+      parts = `<rect x="63" y="96" width="74" height="68" rx="6" fill="#000" opacity=".22"/>` +
+        (a.k === 3 ? knob(76, 48, 11) + knob(124, 48, 11) + knob(100, 66, 7) : row(a.k, 52, 72, 128, a.k > 4 ? 6 : 8)) + led(100, 86);
+      break;
+    case "boss":
+      body = `<path d="M55 24 H145 V172 H55 Z"/>`;
+      parts = `<path d="M58 98 H142 V168 H58 Z" fill="#111" opacity=".55"/>` + row(a.k, 50, 72, 128, 9) + led(100, 80);
+      break;
+    case "mini":
+      body = `<rect x="68" y="40" width="64" height="122" rx="8"/>`;
+      parts = (a.k === 3 ? knob(85, 62, 8) + knob(115, 62, 8) + knob(100, 84, 6) : row(a.k, 66, 85, 115, 8)) + led(100, 104) + sw(100, 136, 10);
+      break;
+    case "muff": {
+      const sm = a.small, x = sm ? 45 : 25, w = sm ? 110 : 150;
+      body = `<rect x="${x}" y="50" width="${w}" height="110" rx="8"/>`;
+      parts = (a.lay === "tri" ? knob(sm ? 75 : 68, 78, 11) + knob(sm ? 125 : 132, 78, 11) + knob(100, 106, 11) : row(a.k, 80, x + 28, x + w - 28, a.k > 3 ? 8 : 11)) +
+        sw(a.lay === "tri" ? 100 : 100, a.lay === "tri" ? 140 : 130, 10) + led(x + w - 18, 140);
+      break;
+    }
+    case "round": {
+      const r = a.small ? 56 : 72, s = r / 72;
+      body = `<circle cx="100" cy="102" r="${r}"/>`;
+      parts = knob(100 - 22 * s, 78, 10 * s + 2) + knob(100 + 22 * s, 78, 10 * s + 2) + sw(100, 102 + 26 * s, 9 * s + 3);
+      break;
+    }
+    case "klon":
+      body = `<rect x="55" y="30" width="90" height="140" rx="8"/>`;
+      parts = `<rect x="64" y="40" width="72" height="34" rx="17" fill="#000" opacity=".12"/>` + row(3, 57, 76, 124, 9) + led(100, 108) + sw(100, 140, 11);
+      break;
+    case "wedge":
+      body = `<path d="M38 72 L162 48 L166 162 L34 162 Z"/>`;
+      parts = row(a.k, 82, 68, 132, 10) + sw(100, 132, 11);
+      break;
+    default:
+      body = `<rect x="58" y="30" width="84" height="140" rx="8"/>`;
+      parts = (a.k === 2 ? knob(80, 58, 10) + knob(120, 58, 10) : a.k === 3 ? knob(78, 56, 10) + knob(122, 56, 10) + knob(100, 82, 8) : knob(80, 52, 9) + knob(120, 52, 9) + knob(80, 82, 9) + knob(120, 82, 9)) + led(100, 112) + sw(100, 140, 11);
+  }
+  const shade = body.replace(/\/>$/, ` fill="url(#${id})"/>`);
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>` +
+    `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
+    `<g fill="${c}">${body}</g>${shade}${parts}` +
+    (dim ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>` : "") + `</svg>`;
+}
+
+function card(p, o = {}) {
+  const own = !!S.owned[p.id] || o.force;
+  const foil = own && (o.foil ?? S.owned[p.id]?.foil);
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}">${o.badge || ""}<div class="nm">${esc(p.n)}</div><div class="art">${art(p, !own)}</div>` +
+    `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
+}
+
+/* ---------- prices ---------- */
+const money = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v); } catch (e) { return cur + " " + Math.round(v); } };
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const salesFor = id => SALES.filter(s => s.pid === id && typeof s.amt === "number");
+function mainCur(list) { const n = {}; list.forEach(s => n[s.cur] = (n[s.cur] || 0) + 1); return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; }
+function priceLine(id) {
+  const all = salesFor(id); if (!all.length) return "No sales logged yet";
+  const cur = mainCur(all), l = all.filter(s => s.cur === cur);
+  return `${money(median(l.map(s => s.amt)), cur)} median of ${l.length} sale${l.length > 1 ? "s" : ""}`;
+}
+
+/* ---------- packs ---------- */
+function pickTier(w) { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
+function pickPedal(t) { const pool = P.pedals.filter(p => p.t === t); return pool[Math.floor(Math.random() * pool.length)]; }
+let testEveryTier = false; // TESTER ONLY
+function rollPack() {
+  const tiers = testEveryTier ? [0, 1, 2, 3, 4] : [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
+  testEveryTier = false;
+  return tiers.map(t => ({ id: pickPedal(t).id, foil: Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
+}
+let current = [];
+function openPack() {
+  if (S.packs < 1) return false;
+  const pulls = rollPack();
+  S.packs--; S.opened++;
+  current = pulls.map(x => {
+    const p = byId[x.id], had = S.owned[x.id];
+    if (had) { had.n++; if (x.foil) had.foil = true; S.parts += DUP_PARTS[p.t]; return { ...x, dup: true, parts: DUP_PARTS[p.t] }; }
+    S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now() };
+    return { ...x, dup: false };
+  });
+  checkFamilies(); save();
+  return true;
+}
+function checkFamilies() {
+  for (const f of P.families) {
+    if (S.famDone[f.id]) continue;
+    if (P.pedals.filter(p => p.f === f.id).every(p => S.owned[p.id])) {
+      S.famDone[f.id] = 1; S.packs += FAMILY_BONUS;
+      setTimeout(() => toast(`You completed the ${f.n} family. Its story is unlocked, and ${FAMILY_BONUS} boxes are yours.`), 1200);
+    }
+  }
+}
+
+const boxbtn = $("#boxbtn");
+let tearing = false;
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+function tear() {
+  if (tearing) return;
+  if (S.packs < 1) { toast("No boxes left. Claim your daily box or finish a challenge."); return; }
+  tearing = true; boxbtn.disabled = true; $("#openBtn").disabled = true;
+  const steps = RM.matches ? [0, 0, 0, 250] : [0, 420, 1050, 1900];
+  const at = (ms, fn) => setTimeout(fn, ms);
+  at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
+  at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); SFX.lid(); buzz(25); });
+  at(steps[2], () => { boxbtn.classList.add("rise"); SFX.shimmer(); });
+  at(steps[3] - 300, () => { if (!RM.matches) boxbtn.classList.add("fade"); });
+  at(steps[3], () => {
+    tearing = false; boxbtn.className = "boxbtn";
+    try { openPack(); showReveal(); }
+    finally { boxbtn.disabled = S.packs < 1; $("#openBtn").disabled = S.packs < 1; }
+  });
+}
+boxbtn.addEventListener("click", tear);
+$("#openBtn").addEventListener("click", tear);
+
+const RW = $("#revealWrap");
+let rIdx = 0, rBusy = false;
+function showStage() {
+  RW.hidden = true; RW.classList.remove("summary"); document.documentElement.classList.remove("locked");
+  $("#stage").hidden = false; renderPacks();
+  try { boxbtn.focus({ preventScroll: true }); } catch (e) {}
+}
+function showReveal() {
+  rIdx = 0; rBusy = false; SFX.deal();
+  RW.classList.remove("summary"); RW.hidden = false; document.documentElement.classList.add("locked");
+  $("#revealAll").hidden = S.opened <= 1;
+  $("#nextPack").hidden = true; $("#doneBtn").hidden = true;
+  $("#revealTitle").textContent = "Your pulls";
+  $("#rTray").innerHTML = "";
+  $("#reveal").innerHTML = current.map((x, i) => {
+    const p = byId[x.id];
+    const badge = x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
+    const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
+    return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
+      `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">${card(p, { force: true, foil: x.foil, badge })}</div></div></div></div>`;
+  }).join("");
+  setStack(); stats();
+}
+function slots() { return [...$("#reveal").querySelectorAll(".slot")]; }
+function setStack() {
+  slots().forEach((s, i) => {
+    const k = i - rIdx;
+    s.classList.toggle("gone", k < 0); s.classList.toggle("cur", k === 0); s.classList.toggle("under", k > 0);
+    s.style.setProperty("--k", Math.max(0, Math.min(k, 4)));
+    const f = s.querySelector(".flip"); f.tabIndex = k === 0 ? 0 : -1; s.setAttribute("aria-hidden", String(k !== 0));
+  });
+  const n = current.length, top = slots()[rIdx];
+  $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
+  $("#rHint").textContent = rIdx === n - 1 ? "Swipe the card to flip it. The best pull is always last." : "Swipe the card sideways to flip it";
+  $("#rLore").classList.remove("on"); $("#rRead").hidden = true;
+  if (top) try { top.querySelector(".flip").focus({ preventScroll: true }); } catch (e) {}
+}
+function flipTop(dir = 0) {
+  const slot = slots()[rIdx]; if (!slot || rBusy) return;
+  if (slot.dataset.state === "done") { advance(); return; }
+  if (slot.dataset.state) return;
+  rBusy = true; slot.dataset.state = "going"; slot.classList.remove("dragging");
+  const x = current[rIdx], p = byId[x.id], f = slot.querySelector(".flip");
+  const wait = dir ? 0 : 120; // nothing hints at the rarity until the card is face up
+  setTimeout(() => {
+    if (dir) f.style.setProperty("--a", dir * 180); else f.style.removeProperty("--a");
+    f.classList.add("flipped"); SFX.flip();
+    setTimeout(() => {
+      f.classList.add("glow"); SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); if (p.t >= 2) buzz([20, 40, 20]);
+      slot.classList.add("done"); slot.dataset.state = "done"; rBusy = false;
+      f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Tap for the next card.`);
+      $("#rLore").textContent = p.lore; $("#rLore").classList.add("on");
+      $("#rRead").hidden = false; $("#rRead").dataset.read = p.id;
+      $("#rHint").textContent = rIdx === current.length - 1 ? "Tap the card to see all five" : "Tap the card for the next one";
+    }, 480);
+  }, wait);
+}
+function thumb(i) {
+  const x = current[i], p = byId[x.id];
+  $("#rTray").insertAdjacentHTML("beforeend",
+    `<button class="thumb" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
+}
+function advance() {
+  thumb(rIdx); SFX.next(); rIdx++; setStack();
+  if (rIdx >= current.length) setTimeout(finished, 280);
+}
+function finished() {
+  const best = byId[current[current.length - 1].id];
+  RW.classList.add("summary"); SFX.fan();
+  $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
+  $("#rCount").textContent = "Tap a pedal to read its story";
+  $("#revealAll").hidden = true;
+  $("#nextPack").hidden = S.packs < 1; $("#doneBtn").hidden = false;
+  try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {}
+}
+/* swipe to flip: the card turns with your thumb and only flips once it passes the halfway point */
+const drag = { on: false };
+$("#reveal").addEventListener("pointerdown", e => {
+  const slot = e.target.closest(".slot.cur"); if (!slot || slot.dataset.state || rBusy || e.button > 0) return;
+  const f = slot.querySelector(".flip"), w = f.getBoundingClientRect().width;
+  Object.assign(drag, { on: true, slot, f, w, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, id: e.pointerId });
+  try { f.setPointerCapture(e.pointerId); } catch (err) {}
+});
+$("#reveal").addEventListener("pointermove", e => {
+  if (!drag.on || e.pointerId !== drag.id) return;
+  const now = performance.now(), dx = e.clientX - drag.x0;
+  drag.v = (e.clientX - drag.x) / Math.max(1, now - drag.t); drag.x = e.clientX; drag.t = now;
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved) { drag.moved = true; drag.slot.classList.add("dragging"); }
+  const ang = Math.max(-180, Math.min(180, dx / (drag.w * 0.9) * 180));
+  drag.ang = ang;
+  drag.f.style.setProperty("--a", ang.toFixed(1));
+  const past = Math.abs(ang) > 90;
+  if (past !== drag.past) { drag.past = past; drag.f.classList.toggle("past", past); if (past) { SFX.click(); buzz(8); } }
+});
+function endDrag(e) {
+  if (!drag.on || (e && e.pointerId !== drag.id)) return;
+  drag.on = false;
+  const { f, slot } = drag;
+  if (!drag.moved) { nudge(slot); drag.tapped = performance.now(); return; }
+  drag.tapped = performance.now();
+  const ang = drag.ang || 0, fling = Math.abs(drag.v) > 0.7 && Math.sign(drag.v) === Math.sign(ang) && Math.abs(ang) > 30;
+  if (Math.abs(ang) > 90 || fling) { flipTop(Math.sign(ang) || 1); return; }
+  slot.classList.remove("dragging"); f.classList.remove("past");
+  f.style.setProperty("--a", 0);
+}
+$("#reveal").addEventListener("pointerup", endDrag);
+$("#reveal").addEventListener("pointercancel", endDrag);
+function nudge(slot) {
+  const f = slot.querySelector(".flip"); if (slot.dataset.state) return;
+  f.style.setProperty("--a", -32);
+  setTimeout(() => { if (!slot.dataset.state) f.style.setProperty("--a", 0); }, 260);
+  $("#rHint").textContent = "Swipe the card sideways to flip it";
+}
+$("#reveal").addEventListener("click", e => {
+  const slot = e.target.closest(".slot.cur"); if (!slot) return;
+  if (e.detail === 0) { flipTop(); return; }            // Enter or Space from the keyboard
+  if (slot.dataset.state === "done") flipTop();               // a tap on a turned card brings up the next one
+});
+$("#reveal").addEventListener("keydown", e => {   // the card is a div acting as a button, so Enter and Space flip it here
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) { e.preventDefault(); flipTop(); }
+});
+$("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
+$("#rTray").addEventListener("click", e => { const r = e.target.closest("[data-read]"); if (r && RW.classList.contains("summary")) openEntry(r.dataset.read); });
+$("#revealAll").addEventListener("click", () => {
+  if (rBusy) return;
+  $("#revealAll").hidden = true;
+  const left = current.length - rIdx;
+  for (let k = 0; k < left; k++) setTimeout(() => { const s = slots()[rIdx]; if (s) { s.querySelector(".flip").classList.add("flipped"); } thumb(rIdx); SFX.flip(); rIdx++; setStack(); }, k * 160);
+  setTimeout(() => { const p = byId[current[current.length - 1].id]; SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); finished(); }, left * 160 + 200);
+});
+document.addEventListener("keydown", e => {
+  if (RW.hidden || $("#entry").open) return;
+  if ((e.key === "ArrowRight" || e.key === " ") && !RW.classList.contains("summary") && document.activeElement?.closest?.(".slot.cur") == null) { e.preventDefault(); flipTop(); }
+  if (e.key === "Escape" && RW.classList.contains("summary")) showStage();
+});
+$("#nextPack").addEventListener("click", () => { showStage(); setTimeout(tear, 60); });
+$("#doneBtn").addEventListener("click", showStage);
+
+function burst(color) {
+  const b = document.createElement("div"); b.className = "burst"; b.style.setProperty("--g", color);
+  b.innerHTML = Array.from({ length: 32 }, () => `<i style="--dx:${Math.round((Math.random() - .5) * 700)}px;--dy:${Math.round((Math.random() - .7) * 600)}px"></i>`).join("");
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1300);
+}
+
+function renderPacks() {
+  $("#packCount").textContent = S.packs;
+  $("#openBtn").disabled = S.packs < 1; boxbtn.disabled = S.packs < 1 || tearing;
+  $("#packHint").textContent = S.packs ? "Tap the box to open it" : "No boxes left for now";
+  $("#packTitle").textContent = S.opened ? "Open a box" : "Your first box is waiting";
+  const t = today(), ready = S.lastDaily !== t;
+  $("#daily").innerHTML = ready
+    ? `<b>Your daily box is ready.</b><p class="small muted" style="margin:4px 0 10px">Come back on consecutive days: every third day in a row adds a bonus box.</p><button class="btn" id="claimDaily">Claim daily box</button>`
+    : `<b>Daily box claimed.</b><p class="small muted" style="margin:4px 0 0">The next one is ready tomorrow. Current streak: ${S.streak} day${S.streak === 1 ? "" : "s"}.</p>`;
+}
+$("#daily").addEventListener("click", e => {
+  if (!e.target.closest("#claimDaily")) return;
+  const t = today(); if (S.lastDaily === t) return;
+  S.streak = S.lastDaily === yesterday() ? S.streak + 1 : 1;
+  S.lastDaily = t; S.packs++;
+  let msg = "Daily box added.";
+  if (S.streak % 3 === 0) { S.packs++; msg = `Day ${S.streak} in a row, so you get a bonus box too.`; }
+  save(); SFX.click(); toast(msg); renderPacks();
+});
+
+/* ---------- collection ---------- */
+$("#ff").innerHTML = `<option value="">All families</option>` + P.families.map(f => `<option value="${f.id}">${esc(f.n)}</option>`).join("");
+$("#ft").innerHTML = `<option value="">All tiers</option>` + TIERS.map((t, i) => `<option value="${i}">${t}</option>`).join("");
+const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
+function renderCollection() {
+  const q = $("#fq").value.trim().toLowerCase(), f = $("#ff").value, t = $("#ft").value, o = $("#fo").value, s = $("#fs").value;
+  let list = P.pedals.filter(p => (!f || p.f === f) && (t === "" || p.t === +t) && (o === "all" || (o === "own") === !!S.owned[p.id]) && (!q || (p.n + " " + p.m).toLowerCase().includes(q)));
+  const yr = p => p.y || 9999;
+  const sorters = { fam: (a, b) => famOrder[a.f] - famOrder[b.f] || yr(a) - yr(b), year: (a, b) => yr(a) - yr(b), tier: (a, b) => b.t - a.t || yr(a) - yr(b), name: (a, b) => a.n.localeCompare(b.n) };
+  list.sort(sorters[s]);
+  const own = Object.keys(S.owned).length;
+  $("#colSum").textContent = `${own} of ${P.pedals.length} pedals collected`;
+  $("#colBar").style.width = (own / P.pedals.length * 100) + "%";
+  $("#grid").innerHTML = list.length ? list.map(p => `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0" aria-label="${esc(p.n)}">${card(p, { count: true })}</button>`).join("")
+    : `<p class="muted">No pedals match these filters.</p>`;
+}
+for (const id of ["#fq", "#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", renderCollection);
+$("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id); });
+
+/* ---------- family trees ---------- */
+let curFam = P.families[0].id;
+function renderFamilies() {
+  $("#fams").innerHTML = P.families.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === curFam}" style="--fc:${f.c}">${esc(f.n)}</button>`).join("");
+  const f = famById[curFam], all = P.pedals.filter(p => p.f === f.id), have = all.filter(p => S.owned[p.id]).length, done = have === all.length;
+  $("#famHead").innerHTML = `<div class="sechead" style="margin-top:8px"><div><h2><span aria-hidden="true" style="display:inline-block;width:.4em;height:.4em;border-radius:50%;background:${f.c};vertical-align:.14em;margin-right:.28em;box-shadow:0 0 18px ${f.c}"></span>${esc(f.n)}</h2><p class="muted" style="margin:6px 0 0">${esc(f.place)}. ${esc(f.blurb)}</p></div><p><b>${have}</b> of ${all.length} found</p></div>` +
+    `<div class="progress" style="margin-top:10px"><i style="width:${have / all.length * 100}%;background:${f.c}"></i></div>` +
+    (done ? `<div class="story"><h3 style="margin-bottom:8px">The full story</h3><p style="margin:0">${esc(f.story)}</p></div>`
+          : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${FAMILY_BONUS} boxes.</span></div>`);
+  const node = id => {
+    const p = byId[id], own = !!S.owned[id], ch = (kids[id] || []).slice().sort((a, b) => (byId[a].y || 9999) - (byId[b].y || 9999));
+    return `<li><button class="node t${p.t}${own ? "" : " miss"}" data-id="${id}">${art(p, !own)}<span><b>${esc(p.n)}</b><br><span class="rel">${esc(p.yr)}${p.r ? " · " + esc(p.r) : ""} · ${TIERS[p.t]}</span></span></button>` +
+      (ch.length ? `<ul>${ch.map(node).join("")}</ul>` : "") + `</li>`;
+  };
+  $("#tree").innerHTML = node(f.root);
+}
+$("#fams").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { curFam = b.dataset.f; renderFamilies(); } });
+$("#tree").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id); });
+
+/* ---------- challenges ---------- */
+const ownedList = () => P.pedals.filter(p => S.owned[p.id]);
+const CHALLENGES = [
+  { id: "open3", n: "First stomps", d: "Open 3 boxes.", goal: 3, cur: () => S.opened, r: 1 },
+  { id: "fam4", n: "Four families", d: "Own a pedal from each of the four families.", goal: 4, cur: () => P.families.filter(f => P.pedals.some(p => p.f === f.id && S.owned[p.id])).length, r: 1 },
+  { id: "vint", n: "Vintage hunter", d: "Own 3 pedals first made before 1980.", goal: 3, cur: () => ownedList().filter(p => p.y && p.y < 1980).length, r: 2 },
+  { id: "read5", n: "Reader", d: "Read 5 pedal entries.", goal: 5, cur: () => Object.keys(S.read).length, r: 1 },
+  { id: "quiz3", n: "Know your roots", d: "Answer 3 lineage questions correctly below.", goal: 3, cur: () => S.quiz, r: 2 }
+];
+function renderChallenges() {
+  $("#chals").innerHTML = CHALLENGES.map(c => {
+    const v = Math.min(c.cur(), c.goal), got = S.claimed[c.id], ready = v >= c.goal && !got;
+    return `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p><div class="progress"><i style="width:${v / c.goal * 100}%"></i></div>` +
+      `<div class="row" style="justify-content:space-between"><span class="small muted">${v} of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
+      (got ? `<span class="tag dup">Claimed</span>` : `<button class="btn" data-claim="${c.id}" ${ready ? "" : "disabled"}>Claim</button>`) + `</div></div>`;
+  }).join("");
+  renderQuiz();
+}
+$("#chals").addEventListener("click", e => {
+  const b = e.target.closest("[data-claim]"); if (!b) return;
+  const c = CHALLENGES.find(x => x.id === b.dataset.claim);
+  if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
+  S.claimed[c.id] = 1; S.packs += c.r; save(); SFX.tier(2); toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`); renderChallenges();
+});
+let Q = null;
+function newQuestion() {
+  const pool = ownedList().filter(p => p.p);
+  if (!pool.length) { Q = null; return; }
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  const others = P.pedals.filter(x => x.id !== p.id && x.id !== p.p && x.f === p.f).sort(() => Math.random() - .5).slice(0, 2);
+  Q = { id: p.id, ans: p.p, opts: [p.p, ...others.map(x => x.id)].sort(() => Math.random() - .5), picked: null };
+}
+function renderQuiz() {
+  if (!Q) newQuestion();
+  if (!Q) { $("#quiz").innerHTML = `<h3>Lineage quiz</h3><p class="muted" style="margin:6px 0 0">Pull a pedal that sits below another in its family tree, and questions about it will appear here.</p>`; return; }
+  const p = byId[Q.id];
+  $("#quiz").innerHTML = `<h3>Lineage quiz</h3><p style="margin:6px 0 0">Which pedal sits directly above the <b>${esc(p.n)}</b> in its family tree?</p><div class="opts">` +
+    Q.opts.map(o => `<button data-o="${o}" class="${Q.picked ? (o === Q.ans ? "ok" : o === Q.picked ? "no" : "") : ""}" ${Q.picked ? "disabled" : ""}>${esc(byId[o].n)}</button>`).join("") + `</div>` +
+    (Q.picked ? `<p style="margin:10px 0">${Q.picked === Q.ans ? "Right." : "Not quite."} The ${esc(p.n)} is listed as a ${esc(p.r)} of the ${esc(byId[Q.ans].n)}.</p><button class="btn" id="nextQ">Next question</button>` : "");
+}
+$("#quiz").addEventListener("click", e => {
+  if (e.target.closest("#nextQ")) { Q = null; renderQuiz(); return; }
+  const b = e.target.closest("[data-o]"); if (!b || !Q || Q.picked) return;
+  Q.picked = b.dataset.o;
+  if (Q.picked === Q.ans) { S.quiz++; save(); SFX.tier(2); } else SFX.click();
+  renderChallenges();
+});
+
+/* ---------- pedal entry ---------- */
+const dlg = $("#entry");
+let entryId = null, sampleOn = false, chartObs = null;
+function openEntry(id) {
+  const p = byId[id]; if (!p) return;
+  entryId = id; sampleOn = false;
+  const own = !!S.owned[id], f = famById[p.f];
+  if (own && !S.read[id]) { S.read[id] = 1; save(); }
+  const parent = p.p ? byId[p.p] : null, ch = (kids[id] || []).map(k => byId[k]);
+  const lin = `<div><h3>Lineage</h3>${parent ? `<p style="margin:0 0 8px">A ${esc(p.r)} of:</p><div class="lineage"><button data-go="${parent.id}">${esc(parent.n)}</button></div>` : `<p style="margin:0 0 8px">The root of the ${esc(f.n)} tree.</p>`}` +
+    (ch.length ? `<p style="margin:12px 0 8px">Leads to:</p><div class="lineage">${ch.map(c => `<button data-go="${c.id}">${esc(c.n)}</button>`).join("")}</div>` : "") + `</div>`;
+  const src = p.s.length ? `<div><h3>Sources</h3><ul>${p.s.map(s => `<li><a href="${P.sources[s][1]}" target="_blank" rel="noopener">${esc(P.sources[s][0])}</a></li>`).join("")}</ul></div>` : `<div><h3>Sources</h3><p style="margin:0" class="muted">Not yet checked against a source.</p></div>`;
+  const fl = p.fl.length ? `<div class="flag"><b>Not confirmed yet:</b><ul style="margin:6px 0 0">${p.fl.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+  const head = `<div class="ehead"><div>${card(p, { foil: S.owned[id]?.foil })}</div><div><span class="muted">${esc(f.n)} family</span><h2>${esc(p.n)}</h2>` +
+    `<p style="margin:0">${own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story."}</p>` +
+    `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
+    `<div><small>Tier, ${esc(P.season)}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div><div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` +
+    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div></div></div>`;
+  let body;
+  if (own) {
+    body = `<div><h3>History</h3><p style="margin:0">${esc(p.h)}</p></div>` +
+      (p.v ? `<div><h3>Versions</h3><ul>${p.v.map(v => `<li>${esc(v)}</li>`).join("")}</ul></div>` : "") +
+      (p.u ? `<div><h3>Who made it famous</h3><p style="margin:0">${esc(p.u)}</p></div>` : "") +
+      (p.tip ? `<div><h3>When buying</h3><p style="margin:0">${esc(p.tip)}</p><p class="small muted" style="margin:4px 0 0">General collector advice, not checked against a source.</p></div>` : "") +
+      lin + fl + priceSection() + src;
+  } else {
+    const cost = CRAFT_COST[p.t];
+    body = `<div class="locked"><h3>Locked</h3><p style="margin:0 0 12px">You have ${S.parts} parts. Making this ${TIERS[p.t].toLowerCase()} card costs ${cost}.</p>` +
+      `<button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button></div>` + lin + priceSection();
+  }
+  dlg.innerHTML = `<div class="entry"><button class="btn ghost close" id="closeEntry">Close</button>${head}<div class="ebody">${body}</div></div>`;
+  if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
+  dlg.scrollTop = 0;
+  refreshPrices();
+}
+function priceSection() {
+  const form = CAN_WRITE === false
+    ? `<p class="small muted" style="margin:10px 0 0">Only the page's owner and editors can log sales.</p>`
+    : `<form class="saleform" id="saleForm">
+        <label>Sale date<input type="date" id="sDate" required value="${today()}"></label>
+        <label>Price<input type="number" id="sAmt" min="0" step="any" inputmode="decimal" required></label>
+        <label>Currency<select id="sCur">${CURRENCIES.map(c => `<option${c === (S.lastCur || "USD") ? " selected" : ""}>${c}</option>`).join("")}</select></label>
+        <label>Condition<select id="sCond">${CONDITIONS.map(c => `<option>${c}</option>`).join("")}</select></label>
+        <label style="grid-column:1/-1">Note, such as where it sold<input type="text" id="sNote" maxlength="120"></label>
+        <div><button class="btn" type="submit">Log this sale</button></div>
+      </form><p class="small muted" id="saleMsg" style="margin:6px 0 0">${DB && salesOnline ? "Sales you log are shared with everyone who opens this page." : "Sales are kept in this browser."}</p>`;
+  return `<div class="price"><h3>Price history</h3><p class="small muted" style="margin:0 0 8px">Built only from sales logged by hand. Values are estimates, not advice.</p>` +
+    `<div id="pStats"></div><svg class="chart" id="pChart" role="img" aria-label="Price history chart"></svg><div id="pTable"></div>${form}</div>`;
+}
+function refreshPrices() {
+  if (!dlg.open || !entryId) return;
+  const id = entryId, real = salesFor(id), head = $("#pHead");
+  if (head) head.textContent = priceLine(id);
+  const stats = $("#pStats"); if (!stats) return;
+  let list = real, cur = mainCur(real);
+  if (!real.length && sampleOn) { list = sampleSales(id); cur = "USD"; }
+  const curs = [...new Set(list.map(s => s.cur))];
+  const pick = stats.dataset.cur && curs.includes(stats.dataset.cur) ? stats.dataset.cur : cur;
+  const l = list.filter(s => s.cur === pick).sort((a, b) => a.d < b.d ? -1 : 1);
+  if (!list.length) {
+    stats.innerHTML = `<p style="margin:0">No sales logged for this pedal yet. Log one below and the chart starts here.</p><button class="btn ghost small" id="sampleBtn" style="margin-top:8px">Preview the chart with sample sales</button>`;
+    $("#pChart").style.display = "none"; $("#pTable").innerHTML = ""; return;
+  }
+  const amts = l.map(s => s.amt);
+  stats.innerHTML = (sampleOn && !real.length ? `<p class="sample" style="margin:0 0 6px">Sample data, not real sales. <button class="btn ghost small" id="sampleBtn">Hide sample</button></p>` : "") +
+    `<div class="facts" style="margin:0"><div><small>Median</small><b>${money(median(amts), pick)}</b></div><div><small>Range</small>${money(Math.min(...amts), pick)} to ${money(Math.max(...amts), pick)}</div><div><small>Sales</small>${l.length}</div>` +
+    (curs.length > 1 ? `<div><small>Currency</small><select id="pCur" style="min-height:44px;border-radius:8px;background:var(--panel);border:1px solid var(--line)">${curs.map(c => `<option${c === pick ? " selected" : ""}>${c}</option>`).join("")}</select></div>` : "") + `</div>`;
+  stats.dataset.cur = pick;
+  const svg = $("#pChart"); svg.style.display = "block";
+  const draw = () => drawChart(svg, l, pick);
+  if (chartObs) chartObs.disconnect();
+  chartObs = new ResizeObserver(draw); chartObs.observe(svg);
+  const canDel = !(sampleOn && !real.length) && CAN_WRITE !== false;
+  $("#pTable").innerHTML = `<div class="scroll"><table class="sales stack"><thead><tr><th>Date</th><th>Price</th><th>Condition</th><th>Note</th>${canDel ? "<th></th>" : ""}</tr></thead><tbody>` +
+    l.slice().reverse().map(s => `<tr><td>${esc(s.d)}</td><td>${esc(money(s.amt, s.cur))}</td><td>${esc(s.cond)}</td><td>${esc(s.note)}</td>${canDel ? `<td><button class="btn ghost small" data-del="${esc(s.id)}">Delete</button></td>` : ""}</tr>`).join("") + `</tbody></table></div>`;
+}
+function sampleSales(id) {
+  let seed = [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const base = [40, 80, 250, 700, 2500][byId[id].t];
+  return Array.from({ length: 9 }, (_, i) => { const d = new Date(); d.setMonth(d.getMonth() - (16 - i * 2)); return { id: "sample" + i, pid: id, d: ymd(d), amt: Math.round(base * (0.8 + i * 0.05 + rnd() * 0.3)), cur: "USD", cond: CONDITIONS[Math.floor(rnd() * 4)], note: "Sample" }; });
+}
+function drawChart(svg, l, cur) {
+  const w = svg.clientWidth || 600, h = 190, L = 70, R = 14, T = 14, B = 28;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  const ts = l.map(s => parseYmd(s.d).getTime()), a = l.map(s => s.amt);
+  let t0 = Math.min(...ts), t1 = Math.max(...ts); if (t0 === t1) { t0 -= 864e5 * 15; t1 += 864e5 * 15; }
+  let lo = Math.min(...a), hi = Math.max(...a); if (lo === hi) { lo *= 0.9; hi *= 1.1; if (!hi) hi = 1; }
+  const X = t => L + (t - t0) / (t1 - t0) * (w - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
+  const med = median(a), pts = l.map((s, i) => [X(ts[i]), Y(s.amt)]);
+  svg.innerHTML = `<line x1="${L}" x2="${w - R}" y1="${Y(med)}" y2="${Y(med)}" stroke="var(--acc)" stroke-dasharray="5 5" opacity=".7"/>` +
+    `<text x="${L - 8}" y="${Y(hi) + 4}" text-anchor="end">${esc(money(hi, cur))}</text><text x="${L - 8}" y="${Y(lo) + 4}" text-anchor="end">${esc(money(lo, cur))}</text>` +
+    `<text x="${L}" y="${h - 8}">${esc(l[0].d)}</text><text x="${w - R}" y="${h - 8}" text-anchor="end">${esc(l[l.length - 1].d)}</text>` +
+    (pts.length > 1 ? `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}"/>` : "") +
+    pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--acc)"/>`).join("");
+}
+dlg.addEventListener("click", async e => {
+  if (e.target === dlg || e.target.closest("#closeEntry")) { dlg.close(); return; }
+  const go = e.target.closest("[data-go]"); if (go) { openEntry(go.dataset.go); return; }
+  if (e.target.closest("#sampleBtn")) { sampleOn = !sampleOn; refreshPrices(); return; }
+  if (e.target.closest("#craft")) {
+    const p = byId[entryId], cost = CRAFT_COST[p.t];
+    if (S.owned[p.id] || S.parts < cost) return;
+    S.parts -= cost; S.owned[p.id] = { n: 1, foil: false, at: Date.now() }; checkFamilies(); save();
+    SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); openEntry(p.id); return;
+  }
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Tap again to delete"; return; }
+    const sid = del.dataset.del;
+    if (DB && salesOnline) { try { await DB.doc("sales/" + sid).delete(); } catch (err) { toast("That sale couldn't be deleted."); } }
+    else { SALES = SALES.filter(s => s.id !== sid); saveLocalSales(); refreshPrices(); }
+  }
+});
+dlg.addEventListener("change", e => { if (e.target.id === "pCur") { $("#pStats").dataset.cur = e.target.value; refreshPrices(); } });
+dlg.addEventListener("submit", async e => {
+  if (e.target.id !== "saleForm") return;
+  e.preventDefault();
+  const amt = parseFloat($("#sAmt").value), d = $("#sDate").value;
+  if (!(amt > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(d)) { $("#saleMsg").textContent = "Add a date and a price above zero."; return; }
+  const sale = { pid: entryId, d, amt, cur: $("#sCur").value, cond: $("#sCond").value, note: $("#sNote").value.trim().slice(0, 120), at: Date.now() };
+  S.lastCur = sale.cur; save();
+  const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  if (DB && salesOnline) {
+    try { await DB.doc("sales/" + sid).set(sale); $("#saleMsg").textContent = "Sale logged."; }
+    catch (err) { $("#saleMsg").textContent = "That sale wasn't saved. Only the page's owner and editors can log sales."; return; }
+  } else { SALES.push({ id: sid, ...sale }); saveLocalSales(); $("#saleMsg").textContent = "Sale logged in this browser."; refreshPrices(); }
+  $("#sAmt").value = ""; $("#sNote").value = "";
+});
+dlg.addEventListener("close", () => { entryId = null; if (chartObs) { chartObs.disconnect(); chartObs = null; } renderView(); });
+function saveLocalSales() { try { localStorage.setItem(SALES_KEY, JSON.stringify(SALES)); } catch (e) {} }
+
+/* ---------- shell ---------- */
+document.addEventListener("pointermove", e => {
+  const f = e.target.closest && e.target.closest(".foil"); if (!f) return;
+  const r = f.getBoundingClientRect();
+  f.style.setProperty("--fx", ((e.clientX - r.left) / r.width * 100) + "%");
+  f.style.setProperty("--fy", ((e.clientY - r.top) / r.height * 100) + "%");
+});
+let toastT = 0;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3200); }
+function setStat(sel, v) {
+  const el = $(sel), s = String(v); if (el.textContent === s) return;
+  const first = el.textContent === "0" && !el.dataset.seen; el.dataset.seen = 1; el.textContent = s;
+  if (first) return; el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 260);
+}
+function stats() {
+  setStat("#sPacks", S.packs); setStat("#sParts", S.parts); setStat("#sOwned", `${Object.keys(S.owned).length}/${P.pedals.length}`);
+  const m = $("#mute"); m.textContent = S.mute ? "Sound off" : "Sound on"; m.setAttribute("aria-pressed", String(S.mute));
+}
+$("#mute").addEventListener("click", () => { S.mute = !S.mute; save(); if (!S.mute) SFX.click(); });
+const VIEWS = ["packs", "collection", "families", "challenges"];
+const seg = $(".seg"), lens = $(".lens");
+function moveLens() {
+  const a = seg.querySelector("[aria-current=page]"); if (!a) return;
+  const moved = lens.style.width && lens.dataset.at !== a.getAttribute("href");
+  lens.dataset.at = a.getAttribute("href");
+  if (moved) { lens.classList.add("moving"); clearTimeout(moveLens.t); moveLens.t = setTimeout(() => lens.classList.remove("moving"), 360); }
+  lens.style.width = a.offsetWidth + "px"; lens.style.transform = `translateX(${a.offsetLeft}px)`;
+  if (lens.classList.contains("instant")) requestAnimationFrame(() => requestAnimationFrame(() => lens.classList.remove("instant")));
+  const nav = seg.parentElement; if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
+}
+addEventListener("resize", () => { lens.classList.add("instant"); moveLens(); });
+document.fonts && document.fonts.ready.then(() => { lens.classList.add("instant"); moveLens(); });
+function renderView() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "packs";
+  for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
+  document.querySelectorAll("nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  moveLens();
+  if (v === "packs" && $("#revealWrap").hidden) renderPacks();
+  if (v === "collection") renderCollection();
+  if (v === "families") renderFamilies();
+  if (v === "challenges") renderChallenges();
+  stats();
+}
+window.addEventListener("hashchange", renderView);
+
+async function connect() {
+  const C = window.claude;
+  if (!C || !C.use) { note("Progress is saved in this browser."); return; }
+  const timer = setTimeout(() => note("Your account's save isn't reachable right now, so progress is kept in this browser."), 10000);
+  try {
+    const [db, user] = await Promise.all([C.use("db"), C.use("user")]);
+    clearTimeout(timer);
+    if (!db) { note("Progress is saved in this browser."); return; }
+    DB = db; USER = user;
+    db.collection("sales").onSnapshot(qs => {
+      salesOnline = true;
+      SALES = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+      refreshPrices();
+    }, () => { salesOnline = false; });
+    try { const c = await user?.can?.("data.write"); if (c === true || c === false) CAN_WRITE = c; } catch (e) {}
+    const id = await user?.id?.();
+    if (!id) { note("Progress is saved in this browser."); return; }
+    saveDoc = db.doc(`data/users/${id}/save`);
+    const snap = await saveDoc.get();
+    if (snap.exists) {
+      const r = snap.data();
+      if (r && r.v === 1 && (r.savedAt || 0) > (S.savedAt || 0)) { S = Object.assign(fresh(), JSON.parse(JSON.stringify(r))); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} renderView(); }
+      else if ((S.savedAt || 0) > ((r && r.savedAt) || 0)) flush();
+    } else if (!(snap.metadata && snap.metadata.fromCache)) flush();
+    note("Progress is saved to your account, so it is here on your next visit.");
+  } catch (e) { clearTimeout(timer); note("Your account's save didn't load, so progress is kept in this browser."); }
+}
+
+function start(data) {
+  if (data && data.v === 1) S = Object.assign(fresh(), data);
+  try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
+  renderView();
+  connect();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+
+/* ---------- TESTER ONLY: remove this block and the #tester panel in index.html before launch ---------- */
+$("#testBoxes").addEventListener("click", () => { S.packs += 5; save(); SFX.click(); toast("5 test boxes added."); renderPacks(); });
+$("#testRarity").addEventListener("click", () => {
+  if (S.packs < 1) { S.packs += 1; }
+  testEveryTier = true; save(); SFX.click(); renderPacks();
+  toast("Your next box holds one pedal of every rarity.");
+});
+}
