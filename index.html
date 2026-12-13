@@ -614,6 +614,53 @@ position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items
 #inspect .iname{margin:0;font:500 12px var(--mono);color:var(--mute);text-align:center}
 #inspect .iactions{justify-content:center}
 @media(prefers-reduced-motion:reduce){#inspect .ibg{animation:none}}
+/* set numbers, like 012/068, in the art's top-right corner; hidden while a reveal badge sits there */
+.card .art > .setno{position:absolute;top:6px;right:9px;z-index:2;font:600 8.5px/1 var(--mono);letter-spacing:.04em;color:var(--mute);opacity:.75;pointer-events:none}
+.card.miss .art > .setno{opacity:.55}
+.card:has(.new) .art > .setno{display:none}
+.card.full .art > .setno{top:auto;bottom:44px;right:12px;color:rgba(255,255,255,.78);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#inspect .icard .card .art > .setno{font-size:10px}
+#inspect .icard .card.full .art > .setno{bottom:52px;right:16px}
+/* a dot on pedals you haven't looked at yet */
+.card > .ndot{position:absolute;top:11px;right:10px;z-index:3;width:9px;height:9px;border-radius:50%;background:#e2483d;box-shadow:0 0 0 2px var(--card),0 0 10px rgba(226,72,61,.7);transition:transform .3s var(--ease),opacity .3s}
+.card > .ndot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(226,72,61,.55);animation:ndot 2.2s ease-out infinite}
+@keyframes ndot{0%{transform:scale(.6);opacity:1}70%,100%{transform:scale(1.6);opacity:0}}
+.card > .ndot.out{transform:scale(0);opacity:0}
+.card.hasdot .nm{padding-right:26px}
+.card.full > .ndot{box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 10px rgba(226,72,61,.8)}
+.seg a.dotted::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:#e2483d;box-shadow:0 0 0 2px var(--navglass)}
+@media(max-width:600px){.seg a.dotted::after{top:6px;right:2px}}
+/* filtering deals the grid again: each card turns in, one after another; the rarity glow comes in once a card is facing you */
+.grid.cascade .cardbtn{animation:ppdeal .5s cubic-bezier(.2,.9,.25,1) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes ppdeal{from{opacity:0;transform:perspective(800px) translateY(16px) rotateY(-95deg)}}
+.grid.cascade .cardbtn > .card{animation:ppglow .35s ease backwards;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
+@keyframes ppglow{from{box-shadow:inset 0 1px 0 var(--rim),var(--shadow)}}
+/* hold a legendary to switch it on */
+#inspect .icard .card.t4 .led,#inspect .icard .card.t4 .ledg{transition:fill .25s,opacity .25s}
+#inspect .icard:not(.on) .card.t4 .led{fill:#4a1c1a}
+#inspect .icard:not(.on) .card.t4 .ledg{opacity:0}
+#inspect .icard.on .card.t4 .led{fill:#ff6b57}
+#inspect .icard.on .card.t4 .ledg{opacity:.75;transform-box:fill-box;transform-origin:center;animation:ledpulse 1.4s ease-in-out infinite}
+@keyframes ledpulse{0%,100%{transform:scale(1.5);opacity:.55}50%{transform:scale(2.4);opacity:.9}}
+#inspect .icard.on .srays{transform-origin:100px 130px;animation:spin 26s linear infinite}
+#inspect .icard.on .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 1.9s ease-in-out infinite}
+#inspect .icard.on .spk:nth-of-type(3n){animation-delay:-.6s}
+#inspect .icard.on .spk:nth-of-type(3n+1){animation-delay:-1.2s}
+@keyframes twinkle{0%,100%{transform:scale(.5);opacity:.3}50%{transform:scale(1.35);opacity:1}}
+#inspect .iring{position:absolute;inset:-6px;border-radius:calc(var(--r) + 6px);pointer-events:none;z-index:0;opacity:0;
+box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px color-mix(in srgb,var(--gold) 55%,transparent);transition:opacity .25s}
+#inspect .istage{-webkit-touch-callout:none}
+#inspect .icard > .card{transition:scale .6s cubic-bezier(.3,0,.2,1),filter .6s}
+#inspect .icard.charging > .card{scale:.965;filter:brightness(1.08)}
+#inspect .icard.charging .iring{opacity:.5;transition:opacity .6s linear}
+#inspect .icard.on .iring{opacity:1;animation:ringbreathe 2.4s ease-in-out infinite}
+@keyframes ringbreathe{50%{box-shadow:0 0 0 2px var(--gold),0 0 56px 14px color-mix(in srgb,var(--gold) 65%,transparent)}}
+#inspect .icard.on > .card{filter:brightness(1.06) saturate(1.1)}
+#inspect .ibg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 50% 42%,rgba(240,180,60,.3),transparent 70%);opacity:0;transition:opacity .7s var(--ease)}
+#inspect.lit .ibg::after{opacity:1}
+@media(prefers-reduced-motion:reduce){.grid.cascade .cardbtn,.grid.cascade .cardbtn > .card,.card > .ndot::after,#inspect .icard.on *{animation:none!important}}
+/* the foil shine never tiles, so no seam shows at the edges */
+.foil::after{background-repeat:no-repeat}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -734,7 +781,7 @@ position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items
   <div class="ibg"></div>
   <div class="istage"><div class="icard"></div></div>
   <p class="iname" id="iName"></p>
-  <p class="iname">Drag the card to turn it in the light</p>
+  <p class="iname" id="iHint">Drag the card to turn it in the light</p>
   <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iClose">Close</button></div>
 </div>
 <dialog id="entry" aria-label="Pedal entry"></dialog>

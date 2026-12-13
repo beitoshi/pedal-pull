@@ -41,7 +41,20 @@ function save() {
   S.savedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   if (saveDoc) { clearTimeout(writeTimer); writeTimer = setTimeout(flush, 700); }
-  stats();
+  stats(); navDot();
+}
+// a dot on the Collection tab while any new pull hasn't been looked at
+function navDot() {
+  const a = document.querySelector('.seg a[href="#collection"]'); if (!a) return;
+  const n = Object.values(S.owned).filter(o => o && o.nw).length;
+  a.classList.toggle("dotted", n > 0);
+  a.setAttribute("aria-label", n ? `Collection, ${n} new` : "Collection");
+}
+function markSeen(id) {
+  const o = S.owned[id]; if (!o || !o.nw) return;
+  delete o.nw; save();
+  document.querySelectorAll(`#grid [data-id="${id}"] .ndot`).forEach(d => { d.classList.add("out"); setTimeout(() => { const c = d.parentNode; d.remove(); if (c) c.classList.remove("hasdot"); }, 320); });
+  document.querySelectorAll(`#grid [data-id="${id}"]`).forEach(b => b.setAttribute("aria-label", byId[id].n));
 }
 async function flush() {
   if (!saveDoc) return;
@@ -119,7 +132,7 @@ function art(p, dim) {
   const c = dim ? "rgba(128,128,140,.22)" : a.c, kc = dim ? "rgba(128,128,140,.32)" : (a.kc || "#161616"), metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
   const knob = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#fff" opacity=".18"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .75}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`);
   const sw = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${metal}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>`;
-  const led = (x, y) => dim ? "" : `<circle cx="${x}" cy="${y}" r="3.5" fill="#ff3b3b"/><circle cx="${x}" cy="${y}" r="7" fill="#ff3b3b" opacity=".25"/>`;
+  const led = (x, y) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="7" fill="#ff3b3b" opacity=".25"/><circle class="led" cx="${x}" cy="${y}" r="3.5" fill="#ff3b3b"/>`;
   let body = "", parts = "";
   const row = (n, y, x0, x1, r) => { let s = ""; for (let i = 0; i < n; i++) s += knob(n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y, r); return s; };
   switch (a.s) {
@@ -175,13 +188,13 @@ function scene(p) {
   const id = "s" + (++uid), r = rng(seedOf(p.id)), c = p.a.c, W = 200, H = 280;
   const kind = p.t >= 4 ? "burst" : ["stage", "amp", "board"][seedOf(p.id) % 3];
   let g = "", defs = "";
-  const spark = (x, y, s, o) => `<path d="M${x} ${y - s}L${x + s * .28} ${y - s * .28}L${x + s} ${y}L${x + s * .28} ${y + s * .28}L${x} ${y + s}L${x - s * .28} ${y + s * .28}L${x - s} ${y}L${x - s * .28} ${y - s * .28}Z" fill="#fff" opacity="${o}"/>`;
+  const spark = (x, y, s, o) => `<path d="M${x} ${y - s}L${x + s * .28} ${y - s * .28}L${x + s} ${y}L${x + s * .28} ${y + s * .28}L${x} ${y + s}L${x - s * .28} ${y + s * .28}L${x - s} ${y}L${x - s * .28} ${y - s * .28}Z" fill="#fff" opacity="${o}" class="spk"/>`;
   if (kind === "burst") {
     defs = `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#f0b43a"/><stop offset="1" stop-color="#5a2e08"/></radialGradient>`;
     g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
     let rays = ""; const n = 28;
     for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = a0 + Math.PI / n, R = 260; rays += `M100 130L${(100 + Math.cos(a0) * R).toFixed(1)} ${(130 + Math.sin(a0) * R).toFixed(1)}L${(100 + Math.cos(a1) * R).toFixed(1)} ${(130 + Math.sin(a1) * R).toFixed(1)}Z`; }
-    g += `<path d="${rays}" fill="#fff6d6" opacity=".22"/>`;
+    g += `<path class="srays" d="${rays}" fill="#fff6d6" opacity=".22"/>`;
     g += `<circle cx="100" cy="130" r="78" fill="none" stroke="#fff3c4" stroke-opacity=".45" stroke-width="1.5"/><circle cx="100" cy="130" r="92" fill="none" stroke="#fff3c4" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 5"/>`;
     for (let i = 0; i < 14; i++) g += spark((r() * W).toFixed(1), (r() * H * .9).toFixed(1), (2 + r() * 5).toFixed(1), (.35 + r() * .55).toFixed(2));
   } else if (kind === "stage") {
@@ -220,11 +233,22 @@ function scene(p) {
   return `<svg class="scene-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`;
 }
 
+// each pedal's number in the set: families in order, oldest first, like 012/068
+let SETNO = null;
+function setNo(p) {
+  if (!SETNO) {
+    const fo = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
+    const l = P.pedals.slice().sort((a, b) => fo[a.f] - fo[b.f] || (a.y || 9999) - (b.y || 9999) || a.n.localeCompare(b.n));
+    SETNO = Object.fromEntries(l.map((x, i) => [x.id, i + 1]));
+  }
+  const w = String(P.pedals.length).length < 3 ? 3 : String(P.pedals.length).length, pad = n => String(n).padStart(w, "0");
+  return pad(SETNO[p.id]) + "/" + pad(P.pedals.length);
+}
 function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
   const full = own && p.t >= 3;
-  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}${o.dot ? " hasdot" : ""}">${o.dot ? `<i class="ndot" aria-hidden="true"></i>` : ""}<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}<span class="setno">${setNo(p)}</span>${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
@@ -258,7 +282,7 @@ function openPack() {
   current = pulls.map(x => {
     const p = byId[x.id], had = S.owned[x.id];
     if (had) { had.n++; if (x.foil) had.foil = true; S.parts += DUP_PARTS[p.t]; return { ...x, dup: true, parts: DUP_PARTS[p.t] }; }
-    S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now() };
+    S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now(), nw: 1 };
     return { ...x, dup: false };
   });
   checkFamilies(); save();
@@ -580,7 +604,7 @@ $("#daily").addEventListener("click", e => {
 $("#ff").innerHTML = `<option value="">All families</option>` + P.families.map(f => `<option value="${f.id}">${esc(f.n)}</option>`).join("");
 $("#ft").innerHTML = `<option value="">All tiers</option>` + TIERS.map((t, i) => `<option value="${i}">${t}</option>`).join("");
 const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
-function renderCollection() {
+function renderCollection(cascade) {
   const q = $("#fq").value.trim().toLowerCase(), f = $("#ff").value, t = $("#ft").value, o = $("#fo").value, s = $("#fs").value;
   let list = P.pedals.filter(p => (!f || p.f === f) && (t === "" || p.t === +t) && (o === "all" || (o === "own") === !!S.owned[p.id]) && (!q || (p.n + " " + p.m).toLowerCase().includes(q)));
   const yr = p => p.y || 9999;
@@ -590,10 +614,17 @@ function renderCollection() {
   $("#colSum").textContent = `${own} of ${P.pedals.length} pedals collected`;
   $("#colBar").style.width = (own / P.pedals.length * 100) + "%";
   renderShelf();
-  $("#grid").innerHTML = list.length ? list.map(p => `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0" aria-label="${esc(p.n)}">${card(p, { count: true })}</button>`).join("")
+  const G = $("#grid"), casc = cascade === true && !RM.matches;
+  G.classList.remove("cascade"); if (casc) void G.offsetWidth;
+  G.innerHTML = list.length ? list.map((p, i) => { const nw = !!S.owned[p.id]?.nw;
+    return `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0;--i:${Math.min(i, 24)}" aria-label="${esc(p.n)}${nw ? ", new" : ""}">${card(p, { count: true, dot: nw })}</button>`; }).join("")
     : `<p class="muted">No pedals match these filters.</p>`;
+  if (casc && list.length) { G.classList.add("cascade"); SFX.fan(); clearTimeout(G._ct); G._ct = setTimeout(() => G.classList.remove("cascade"), 24 * 30 + 900); }
+  navDot();
 }
-for (const id of ["#fq", "#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", renderCollection);
+// filters re-deal the grid with a quick cascade of flips; typing in the search box stays still
+for (const id of ["#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", () => renderCollection(true));
+$("#fq").addEventListener("input", () => renderCollection());
 /* showcase shelf (up to three favourite pulls) and a checklist of each family's set */
 const SHOW_MAX = 3;
 const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
@@ -618,7 +649,7 @@ $("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const on = $("#ff").value === b.dataset.set;
   $("#ff").value = on ? "" : b.dataset.set; $("#fo").value = on ? "all" : "miss";
-  SFX.click(); renderCollection();
+  SFX.click(); renderCollection(true);
 });
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) inspect(b.dataset.id, b.querySelector(".card")); });
 const IN = $("#inspect"), ISTAGE = $("#inspect .istage"), ICARD = $("#inspect .icard");
@@ -626,9 +657,11 @@ const insp = { id: null, from: null, raf: 0, rx: 0, ry: 0, vx: 0, vy: 0, tx: 0, 
 function inspect(id, fromEl) {
   const p = byId[id]; if (!p) return;
   if (!S.owned[id]) { openEntry(id); return; }
+  markSeen(id); setOn(false);
   insp.id = id; insp.from = fromEl || null; insp.rx = insp.ry = insp.vx = insp.vy = insp.tx = insp.ty = 0; insp.t0 = performance.now();
-  ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i>`;
+  ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
   $("#iName").textContent = `${p.n} · ${TIERS[p.t]}`;
+  $("#iHint").textContent = p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
   IN.hidden = false; document.documentElement.classList.add("locked");
   SFX.play("takeout", { gain: 0.4 }); buzz(5);
   const r0 = fromEl && fromEl.getBoundingClientRect(), r1 = ISTAGE.getBoundingClientRect();
@@ -654,33 +687,55 @@ function inspStep(now) {
   ICARD.style.setProperty("--rx", insp.rx.toFixed(2) + "deg"); ICARD.style.setProperty("--ry", insp.ry.toFixed(2) + "deg");
   const gx = 50 + insp.ry * 2.2, gy = 50 - insp.rx * 2.4;
   ICARD.style.setProperty("--gx", gx.toFixed(1) + "%"); ICARD.style.setProperty("--gy", gy.toFixed(1) + "%");
-  const f = ICARD.querySelector(".foil"); if (f) { f.style.setProperty("--fx", (50 + insp.ry * 2.6).toFixed(1) + "%"); f.style.setProperty("--fy", (50 - insp.rx * 2.6).toFixed(1) + "%"); }
+  // the shine stays inside its band, so its edges never show however far the card turns
+  const f = ICARD.querySelector(".foil"), c01 = v => Math.max(0, Math.min(100, v));
+  if (f) { f.style.setProperty("--fx", c01(50 + insp.ry * 1.55).toFixed(1) + "%"); f.style.setProperty("--fy", c01(50 - insp.rx * 1.9).toFixed(1) + "%"); }
   insp.raf = requestAnimationFrame(inspStep);
 }
+/* a legendary can be switched on like a stompbox: hold still on it and the footswitch clicks, the LED lights and the art comes alive */
+const HOLD_MS = 600;
+function setOn(on) {
+  insp.on = on; ICARD.classList.toggle("on", on); IN.classList.toggle("lit", on);
+  const p = byId[insp.id];
+  if (p && p.t >= 4) $("#iHint").textContent = on ? "It's on. Hold again to switch it off" : "Drag to turn it. Press and hold to switch it on";
+}
+function holdCancel() { clearTimeout(insp.hold); insp.hold = 0; ICARD.classList.remove("charging"); }
 ISTAGE.addEventListener("pointerdown", e => {
   if (e.button > 0) return;
   const r = ISTAGE.getBoundingClientRect();
   insp.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, rx0: insp.rx, ry0: insp.ry, w: r.width, h: r.height, moved: false };
   try { ISTAGE.setPointerCapture(e.pointerId); } catch (err) {}
   ICARD.classList.add("held");
+  holdCancel();
+  const p = byId[insp.id];
+  if (p && p.t >= 4) {
+    ICARD.classList.add("charging"); if (RM.matches) ICARD.classList.remove("charging");
+    insp.hold = setTimeout(() => {
+      insp.hold = 0; ICARD.classList.remove("charging");
+      const on = !insp.on; setOn(on);
+      SFX.play("shake", { gain: on ? 0.45 : 0.3 }); SFX.click();
+      if (on) { SFX.play("legendary", { gain: 0.55, delay: 0.1 }); buzz([18, 40, 60]); if (!RM.matches) burst("var(--gold)"); } else buzz(12);
+    }, HOLD_MS);
+  }
 });
 ISTAGE.addEventListener("pointermove", e => {
   const d = insp.drag; if (!d || e.pointerId !== d.id) return;
   const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
-  if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+  if (Math.abs(dx) + Math.abs(dy) > 6) { d.moved = true; if (insp.hold) holdCancel(); }
   const cl = (v, m) => Math.max(-m, Math.min(m, v));
   insp.ty = cl(d.ry0 + dx / d.w * 70, 32); insp.tx = cl(d.rx0 - dy / d.h * 60, 26);
 });
 function inspRelease(e) {
   const d = insp.drag; if (!d || (e && e.pointerId !== d.id)) return;
-  insp.drag = null; insp.tx = 0; insp.ty = 0; insp.t0 = performance.now() - 300; ICARD.classList.remove("held");
+  insp.drag = null; insp.tx = 0; insp.ty = 0; insp.t0 = performance.now() - 300; ICARD.classList.remove("held"); holdCancel();
 }
+ISTAGE.addEventListener("contextmenu", e => e.preventDefault());
 ISTAGE.addEventListener("pointerup", inspRelease);
 ISTAGE.addEventListener("pointercancel", inspRelease);
 function closeInspect(toEntry) {
   if (IN.hidden) return;
   const from = insp.from, done = () => {
-    IN.hidden = true; IN.classList.remove("leaving"); if (from) from.style.visibility = "";
+    IN.hidden = true; IN.classList.remove("leaving"); holdCancel(); setOn(false); if (from) from.style.visibility = "";
     if (RW.hidden) document.documentElement.classList.remove("locked");
     if (toEntry) openEntry(insp.id);
   };
@@ -768,6 +823,7 @@ const dlg = $("#entry");
 let entryId = null, sampleOn = false, chartObs = null;
 function openEntry(id) {
   const p = byId[id]; if (!p) return;
+  markSeen(id);
   entryId = id; sampleOn = false;
   const own = !!S.owned[id], f = famById[p.f];
   if (own && !S.read[id]) { S.read[id] = 1; save(); }
@@ -908,7 +964,7 @@ document.addEventListener("pointermove", e => {
   if (e.pointerType === "touch") return; // fingers use the gentler drag below
   const f = e.target.closest && e.target.closest(".foil"); if (!f) return;
   const r = f.getBoundingClientRect();
-  f.style.setProperty("--fx", ((e.clientX - r.left) / r.width * 100) + "%");
+  f.style.setProperty("--fx", Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)) + "%");
   f.style.setProperty("--fy", ((e.clientY - r.top) / r.height * 100) + "%");
 });
 /* on a phone, holding a finger on a foil card and sliding it moves the shine; letting go glides the shine back
