@@ -16,4 +16,13 @@ then visit http://localhost:8000. Serving the folder is the better choice, becau
 
 ## Credits
 
-Card and box sounds are from Kenney's Casino Audio, released under CC0 (https://kenney.nl). See `sfx/CREDITS.txt` for which file each sound came from.
+Box and card sounds are from Kenney's Casino Audio, released under CC0 (https://kenney.nl).
+
+The rarity reveal sounds are from Mixkit (https://mixkit.co), used under the Mixkit Sound Effects Free License. That licence doesn't allow sharing the files on their own or with source code, so they aren't in this repo. To hear them locally, download these four from Mixkit and save them in `sfx/` under these names:
+
+- `uncommon.mp3`: "Unlock game notification"
+- `rare.mp3`: "Video game treasure"
+- `epic.mp3`: "Magic sweep game trophy"
+- `legendary.mp3`: "Choir magic shine"
+
+The game plays fine without them; the reveals are just silent. See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.

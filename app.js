@@ -54,28 +54,19 @@ async function flush() {
 }
 const note = t => { $("#saveNote").textContent = t; };
 
-/* ---------- sound: recorded card and box sounds (Kenney, Casino Audio, CC0, see sfx/CREDITS.txt), small synthesized chimes for rarity ---------- */
+/* ---------- sound: every sound is a recording from Kenney's Casino Audio (CC0), see sfx/CREDITS.txt ---------- */
 const SFX = {
-  ctx: null, out: null, verb: null,
+  ctx: null, out: null,
   rec: {}, raw: {},
+  names: ["shake", "lid", "takeout", "deal", "flip", "fan", "next", "tick", "uncommon", "rare", "epic", "legendary"],
   // fetch the recordings early; they are decoded once the audio context exists
   load() {
-    ["shake", "lid", "takeout", "deal", "flip", "fan", "next"].forEach(n =>
+    this.names.forEach(n =>
       fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { this.raw[n] = b; if (this.ctx) this.decode(n); } }).catch(() => {}));
   },
   decode(n) {
     const b = this.raw[n]; if (!b || !this.ctx) return; delete this.raw[n];
     try { const pr = this.ctx.decodeAudioData(b, d => { this.rec[n] = d; }, () => {}); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
-  },
-  // play a recording; returns false if it isn't ready, so the caller can fall back to the synth
-  play(n, { gain = 0.8, delay = 0, vary = 0 } = {}) {
-    const c = this.a(); if (!c) return true;
-    const b = this.rec[n]; if (!b) return false;
-    const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = b; if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
-    g.gain.value = gain; s.connect(g).connect(this.out);
-    s.start(c.currentTime + 0.005 + delay);
-    return true;
   },
   a() {
     if (S.mute) return null;
@@ -84,101 +75,36 @@ const SFX = {
       const c = this.ctx, comp = c.createDynamicsCompressor();
       comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.2;
       this.out = c.createGain(); this.out.gain.value = 0.85; this.out.connect(comp).connect(c.destination);
-      const len = Math.floor(c.sampleRate * 0.9), ir = c.createBuffer(2, len, c.sampleRate);
-      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
-      const cv = c.createConvolver(); cv.buffer = ir;
-      this.verb = c.createGain(); this.verb.gain.value = 0.18; this.verb.connect(cv).connect(this.out);
       Object.keys(this.raw).forEach(n => this.decode(n));
     }
     if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
     return this.ctx;
   },
-  // a short buffer filled by fill(i, n), sent through a filter with an envelope
-  buf(dur, fill) {
-    const c = this.ctx, n = Math.max(1, Math.floor(c.sampleRate * dur)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = fill(i, n);
-    return b;
-  },
-  send(src, { type = "bandpass", f0 = 1000, f1 = f0, q = 0.8, gain = 0.3, dur = 0.2, delay = 0, wet = 0.5, attack = 0.005 } = {}) {
-    const c = this.ctx, t = c.currentTime + 0.01 + delay, f = c.createBiquadFilter(), g = c.createGain();
-    f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(f).connect(g); g.connect(this.out);
-    if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.verb); }
-    src.start(t); src.stop(t + dur + 0.05);
-  },
-  noise(dur, opts) {
+  // play a recording; stays silent if it hasn't loaded yet
+  play(n, { gain = 0.8, delay = 0, vary = 0 } = {}) {
     const c = this.a(); if (!c) return;
-    const s = c.createBufferSource(); s.buffer = this.buf(dur, () => Math.random() * 2 - 1);
-    this.send(s, { dur, ...opts });
+    const b = this.rec[n]; if (!b) return;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
+    g.gain.value = gain; s.connect(g).connect(this.out);
+    s.start(c.currentTime + 0.005 + delay);
   },
-  // tape coming off cardboard: a crackle that gets denser as it peels
-  peel(delay = 0, dur = 0.5) {
-    const c = this.a(); if (!c) return;
-    let env = 0;
-    const s = c.createBufferSource();
-    s.buffer = this.buf(dur, (i, n) => {
-      const x = i / n, dens = 0.004 + 0.03 * x * (1 - x) * 4;
-      if (Math.random() < dens) env = 0.6 + Math.random() * 0.4;
-      env *= 0.93;
-      return (Math.random() * 2 - 1) * (env + 0.05 * Math.sin(Math.PI * x));
-    });
-    this.send(s, { type: "bandpass", f0: 1800, f1: 4200, q: 0.7, gain: 0.5, dur, delay, wet: 0.3, attack: 0.03 });
-  },
-  // a soft glass-like chime: a sine with a few bell partials and a gentle attack
-  bell(freq, { gain = 0.12, dur = 1.6, delay = 0, wet = 0.9 } = {}) {
-    const c = this.a(); if (!c) return;
-    const t = c.currentTime + 0.01 + delay, g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    g.connect(this.out); const w = c.createGain(); w.gain.value = wet; g.connect(w).connect(this.verb);
-    [[1, 1], [2.76, 0.28], [5.4, 0.09]].forEach(([m, a]) => {
-      const o = c.createOscillator(), og = c.createGain(); o.type = "sine"; o.frequency.value = freq * m;
-      og.gain.setValueAtTime(a, t); og.gain.exponentialRampToValueAtTime(0.0001, t + dur / m);
-      o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.05);
-    });
-  },
-  // a soft low knock, like a finger on a cardboard box
-  knock(delay = 0, gain = 0.35) {
-    const c = this.a(); if (!c) return;
-    const t = c.currentTime + 0.01 + delay, o = c.createOscillator(), g = c.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.12);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(g).connect(this.out); o.start(t); o.stop(t + 0.2);
-    this.noise(0.05, { type: "lowpass", f0: 900, gain: gain * 0.5, delay, wet: 0.2 });
-  },
-  click() { this.noise(0.025, { type: "bandpass", f0: 3400, q: 1.2, gain: 0.16, wet: 0.1, attack: 0.002 }); },
-  thud() { if (this.play("shake", { gain: 0.75 })) return; this.knock(0); this.knock(0.13, 0.22); },
-  lid() {
-    if (this.play("lid", { gain: 0.85 })) return;
-    this.peel(0, 0.42);
-    this.noise(0.38, { type: "bandpass", f0: 420, f1: 900, q: 0.6, gain: 0.22, delay: 0.32, wet: 0.4, attack: 0.08 }); // the flaps folding back
-    this.knock(0.62, 0.16);
-  },
-  shimmer() {
-    if (this.play("takeout", { gain: 0.5 })) return;
-    this.noise(0.6, { type: "highpass", f0: 2500, f1: 6000, q: 0.5, gain: 0.07, wet: 0.6, attack: 0.25 });
-    [1046.5, 1318.5, 1568].forEach((f, i) => this.bell(f, { gain: 0.05, dur: 1.4, delay: 0.15 + i * 0.07 }));
-  },
-  // a crisp card sliding out of its sleeve, with a small snap
-  flip() {
-    if (this.play("flip", { gain: 0.85, vary: 0.04 })) return;
-    this.noise(0.14, { type: "highpass", f0: 3000, f1: 7000, q: 0.6, gain: 0.14, wet: 0.2, attack: 0.03 });
-    this.noise(0.012, { type: "bandpass", f0: 4500, q: 1.5, gain: 0.2, delay: 0.12, wet: 0.1, attack: 0.001 });
-  },
+  click() { this.play("tick", { gain: 0.35, vary: 0.04 }); },
+  thud() { this.play("shake", { gain: 0.75 }); },
+  lid() { this.play("lid", { gain: 0.85 }); },
+  shimmer() { this.play("takeout", { gain: 0.5 }); },
+  flip() { this.play("flip", { gain: 0.85, vary: 0.04 }); },
   deal() { this.play("deal", { gain: 0.75 }); },
   fan() { this.play("fan", { gain: 0.55 }); },
-  next() { if (!this.play("next", { gain: 0.5, vary: 0.05 })) this.click(); },
+  next() { this.play("next", { gain: 0.5, vary: 0.05 }); },
   fuzz() { this.tier(4); },
-  // the rarer the pedal, the brighter the chime
+  // the rarer the pedal, the bigger the reveal (Mixkit recordings, levelled to match)
   tier(t) {
     if (t <= 0) return;
-    if (t === 1) this.bell(1318.5, { gain: 0.06, dur: 0.9 });
-    else if (t === 2) { this.bell(1046.5, { gain: 0.09 }); this.bell(1568, { gain: 0.07, delay: 0.09 }); }
-    else if (t === 3) [880, 1108.7, 1318.5, 1760].forEach((f, i) => this.bell(f, { gain: 0.09, delay: i * 0.08, dur: 2 }));
-    else {
-      [659.3, 880, 1108.7, 1318.5, 1760, 2217.5].forEach((f, i) => this.bell(f, { gain: 0.1, delay: i * 0.07, dur: 2.6 }));
-      this.noise(1.6, { type: "highpass", f0: 4000, f1: 9000, q: 0.4, gain: 0.05, wet: 1, attack: 0.5 });
-    }
+    if (t === 1) this.play("uncommon", { gain: 0.5 });
+    else if (t === 2) this.play("rare", { gain: 0.62 });
+    else if (t === 3) this.play("epic", { gain: 0.75 });
+    else this.play("legendary", { gain: 0.9 });
   }
 };
 SFX.load();

@@ -12,4 +12,16 @@ flip.mp3     from card-place-1.ogg                       - card flip (swipe or t
 next.mp3     from card-shove-1.ogg                       - card moves to the tray
 fan.mp3      from card-fan-1.ogg                         - summary of all five cards
 
-The rarity chimes are still synthesized in the browser.
+tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small taps: swipe past the flip point, buttons
+
+Rarity reveal sounds come from Mixkit (https://mixkit.co), used under the
+Mixkit Sound Effects Free License (https://mixkit.co/license/#sfxFree), which allows
+use in video games. They may not be redistributed on their own.
+Trimmed, faded and levelled to -14 LUFS for Pedal Pull.
+
+uncommon.mp3   "Unlock game notification" (Mixkit sfx 253)  - uncommon reveal
+rare.mp3       "Video game treasure" (Mixkit sfx 2066)      - rare reveal, challenge claim, right quiz answer
+epic.mp3       "Magic sweep game trophy" (Mixkit sfx 257)   - epic reveal
+legendary.mp3  "Choir magic shine" (Mixkit sfx 658)         - legendary reveal
+
+No sound in Pedal Pull is synthesized: every sound is one of these recordings.
