@@ -462,6 +462,34 @@ transition:transform .55s cubic-bezier(.45,0,.6,1),opacity .2s linear .38s}
 @media(prefers-color-scheme:dark){.tape{background:linear-gradient(180deg,#ff8a3d,#d9480f)}}
 /* the New / parts badge sits in the top corner of the picture, so the pedal's name always has the full width */
 .card .art > .new,.stack .face.front .card .art > .new{position:absolute;top:8px;right:8px;z-index:2}
+/* commons turn faster with less bounce; rarer cards keep the slow turn */
+.stack .slot.quick .spin{transition:transform .5s cubic-bezier(.3,1.15,.5,1)}
+.stack .slot.quick .flip .face.front{transition-duration:.35s}
+/* showcase shelf and set checklist on the Collection page */
+.shelf{margin-top:18px;padding:16px;border-radius:18px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip)}
+.shelfhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.shelfhead h3{margin:0;font-size:18px}
+.shelfrow{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:12px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:14px}
+.set{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px 16px;border-radius:14px;border:1px solid var(--edge);
+background:var(--sheen),var(--surf);box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip);color:var(--ink);text-align:left;overflow:hidden;cursor:pointer;transition:transform .2s}
+.set:active{transform:translateY(2px)}
+.set[aria-pressed="true"]{outline:2px solid var(--fc,var(--acc));outline-offset:-2px}
+.setnm{font-weight:700}
+.setn{font:500 12px var(--mono);color:var(--mute);white-space:nowrap}
+.set i{position:absolute;left:0;bottom:0;height:4px;background:var(--fc,var(--acc));border-radius:0 4px 4px 0}
+.set.done .setn{color:var(--gold);font-weight:700}
+@keyframes foilsweep{from{background-position:0% 30%}to{background-position:100% 70%}}
+@media(hover:none) and (prefers-reduced-motion:no-preference){html:not(.tilt) .foil::after{animation:foilsweep 4.5s ease-in-out infinite alternate}}
+.foil.touched::after{animation:none!important;transition:none}
+.cardbtn:has(.foil.touched){transform:none!important}
+.tiltask{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--hair)}
+/* foil: a clear tag, and a shine strong enough to see on the solid cards */
+.foil::after{mix-blend-mode:normal;z-index:3;
+background:linear-gradient(115deg,transparent 28%,rgba(255,110,200,.30) 38%,rgba(255,255,255,.55) 46%,rgba(110,215,255,.34) 52%,rgba(255,235,120,.30) 60%,transparent 70%);
+background-size:260% 260%;background-position:var(--fx,50%) var(--fy,50%)}
+.card .art > .foiltag{position:absolute;left:8px;bottom:8px;z-index:2;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#17181a;
+padding:3px 7px;border-radius:999px;background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)}
 /* card back: dark enamel with pinstripes and a knob-like seal */
 .flip .back{background:repeating-linear-gradient(135deg,#221f1b 0 7px,#2b2723 7px 14px)!important;border:1px solid rgba(0,0,0,.4);box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(232,184,74,.75)}
 .flip .back::before{background:radial-gradient(circle at 50% 46%,#3a3631 0 23%,#1a1815 23.5% 25.5%,transparent 26%),radial-gradient(circle at 50% 46%,rgba(232,184,74,.22),transparent 48%)}
@@ -548,7 +576,7 @@ color:var(--ink);background:radial-gradient(ellipse 70% 55% at 50% 42%,#3a342c,#
         <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button></div>
+          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button></div>
         </div>
       </div>
     </div>
@@ -572,6 +600,8 @@ color:var(--ink);background:radial-gradient(ellipse 70% 55% at 50% 42%,#3a342c,#
   <section id="v-collection" hidden>
     <p class="eyebrow">Your shelf</p><div class="sechead"><h2>Collection</h2><p class="muted" id="colSum"></p></div>
     <div class="progress" aria-hidden="true"><i id="colBar"></i></div>
+    <div class="shelf" id="shelf"></div>
+    <div class="sets" id="sets" aria-label="Sets"></div>
     <div class="filters">
       <input id="fq" type="search" placeholder="Search pedals or makers" aria-label="Search">
       <select id="ff" aria-label="Family"></select>

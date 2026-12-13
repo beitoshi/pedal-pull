@@ -28,7 +28,7 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 /* ---------- state ---------- */
-const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, savedAt: 0 });
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], savedAt: 0 });
 let S = fresh();
 try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
 
@@ -171,7 +171,7 @@ function art(p, dim) {
 function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
-  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${o.badge || ""}${art(p, !own)}</div>` +
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
@@ -189,11 +189,12 @@ function priceLine(id) {
 /* ---------- packs ---------- */
 function pickTier(w) { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
 function pickPedal(t) { const pool = P.pedals.filter(p => p.t === t); return pool[Math.floor(Math.random() * pool.length)]; }
-let testEveryTier = false; // TESTER ONLY
+let testEveryTier = false, testAllFoil = false; // TESTER ONLY
 function rollPack() {
   const tiers = testEveryTier ? [0, 1, 2, 3, 4] : [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
   testEveryTier = false;
-  return tiers.map(t => ({ id: pickPedal(t).id, foil: Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
+  const allFoil = testAllFoil; testAllFoil = false;
+  return tiers.map(t => ({ id: pickPedal(t).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
 let current = [];
 function openPack() {
@@ -285,6 +286,8 @@ function flipTop(dir = 0) {
   rBusy = true; slot.dataset.state = "going"; slot.classList.remove("dragging");
   const x = current[rIdx], p = byId[x.id], f = slot.querySelector(".flip");
   const wait = dir ? 0 : 120; // nothing hints at the rarity until the card is face up
+  const quick = p.t === 0; // commons turn and settle faster, so the slow build is kept for the rarer pulls
+  slot.classList.toggle("quick", quick);
   setTimeout(() => {
     if (dir) f.style.setProperty("--a", dir * 180); else f.style.removeProperty("--a");
     f.classList.add("flipped"); SFX.flip();
@@ -295,7 +298,7 @@ function flipTop(dir = 0) {
       $("#rLore").textContent = p.lore; $("#rLore").classList.add("on");
       $("#rRead").hidden = false; $("#rRead").dataset.read = p.id;
       $("#rHint").textContent = rIdx === current.length - 1 ? "Tap the card to see all five" : "Tap the card for the next one";
-    }, 480);
+    }, quick ? 300 : 480);
   }, wait);
 }
 function thumb(i) {
@@ -419,10 +422,37 @@ function renderCollection() {
   const own = Object.keys(S.owned).length;
   $("#colSum").textContent = `${own} of ${P.pedals.length} pedals collected`;
   $("#colBar").style.width = (own / P.pedals.length * 100) + "%";
+  renderShelf();
   $("#grid").innerHTML = list.length ? list.map(p => `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0" aria-label="${esc(p.n)}">${card(p, { count: true })}</button>`).join("")
     : `<p class="muted">No pedals match these filters.</p>`;
 }
 for (const id of ["#fq", "#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", renderCollection);
+/* showcase shelf (up to three favourite pulls) and a checklist of each family's set */
+const SHOW_MAX = 3;
+const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
+function renderShelf() {
+  const list = shown();
+  const askTilt = needsTiltAsk() ? `<button class="btn ghost small" id="tiltBtn">Turn on tilt shine</button>` : "";
+  $("#shelf").innerHTML = `<div class="shelfhead"><h3>Showcase</h3><span class="muted small">${list.length} of ${SHOW_MAX}</span></div>` +
+    (list.length ? `<div class="shelfrow">${list.map(id => `<button class="cardbtn" data-id="${id}" style="border:0;background:none;padding:0" aria-label="${esc(byId[id].n)}">${card(byId[id])}</button>`).join("")}</div>`
+      : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`) +
+    (askTilt ? `<div class="tiltask"><p class="muted small" style="margin:0">On iPhone, foil cards can catch the light as you tilt your phone.</p>${askTilt}</div>` : "");
+  $("#sets").innerHTML = P.families.map(f => {
+    const all = P.pedals.filter(p => p.f === f.id), got = all.filter(p => S.owned[p.id]).length, done = got === all.length;
+    return `<button class="set${done ? " done" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}" style="--fc:${f.c}">` +
+      `<span class="setnm">${esc(f.n)}</span><span class="setn">${got} of ${all.length}</span><i style="width:${got / all.length * 100}%"></i></button>`;
+  }).join("");
+}
+$("#shelf").addEventListener("click", e => {
+  if (e.target.closest("#tiltBtn")) { askTiltPermission(); return; }
+  const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id);
+});
+$("#sets").addEventListener("click", e => {
+  const b = e.target.closest("[data-set]"); if (!b) return;
+  const on = $("#ff").value === b.dataset.set;
+  $("#ff").value = on ? "" : b.dataset.set; $("#fo").value = on ? "all" : "miss";
+  SFX.click(); renderCollection();
+});
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id); });
 
 /* ---------- family trees ---------- */
@@ -509,7 +539,8 @@ function openEntry(id) {
     `<p style="margin:0">${own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story."}</p>` +
     `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
     `<div><small>Tier, ${esc(P.season)}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div><div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` +
-    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div></div></div>`;
+    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div>` +
+    (own ? `<button class="btn ghost small" id="showBtn" style="margin-top:14px">${shown().includes(id) ? "Remove from showcase" : "Add to showcase"}</button>` : "") + `</div></div>`;
   let body;
   if (own) {
     body = `<div><h3>History</h3><p style="margin:0">${esc(p.h)}</p></div>` +
@@ -592,6 +623,13 @@ dlg.addEventListener("click", async e => {
   if (e.target === dlg || e.target.closest("#closeEntry")) { dlg.close(); return; }
   const go = e.target.closest("[data-go]"); if (go) { openEntry(go.dataset.go); return; }
   if (e.target.closest("#sampleBtn")) { sampleOn = !sampleOn; refreshPrices(); return; }
+  if (e.target.closest("#showBtn")) {
+    const list = shown(), id = entryId, on = list.includes(id);
+    if (!on && list.length >= SHOW_MAX) { toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`); return; }
+    S.show = on ? list.filter(x => x !== id) : [...list, id]; save(); SFX.click();
+    e.target.closest("#showBtn").textContent = on ? "Add to showcase" : "Remove from showcase";
+    toast(on ? "Taken off your showcase." : "Added to your showcase."); return;
+  }
   if (e.target.closest("#craft")) {
     const p = byId[entryId], cost = CRAFT_COST[p.t];
     if (S.owned[p.id] || S.parts < cost) return;
@@ -626,11 +664,102 @@ function saveLocalSales() { try { localStorage.setItem(SALES_KEY, JSON.stringify
 
 /* ---------- shell ---------- */
 document.addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return; // fingers use the gentler drag below
   const f = e.target.closest && e.target.closest(".foil"); if (!f) return;
   const r = f.getBoundingClientRect();
   f.style.setProperty("--fx", ((e.clientX - r.left) / r.width * 100) + "%");
   f.style.setProperty("--fy", ((e.clientY - r.top) / r.height * 100) + "%");
 });
+/* on a phone, holding a finger on a foil card and sliding it moves the shine; letting go glides the shine back
+   and the slow sweep starts again. The shine moves a little less than the finger (FOIL_GAIN) and glides after it (FOIL_EASE). */
+const FOIL_GAIN = 0.6, FOIL_EASE = 0.2;
+let foilDrag = null, foilRaf = 0, foilNoClick = 0;
+const foilNow = f => {
+  const bp = getComputedStyle(f, "::after").backgroundPosition.split(" ").map(parseFloat);
+  return { x: isNaN(bp[0]) ? 50 : bp[0], y: isNaN(bp[1]) ? 50 : bp[1] };
+};
+const foilDone = d => {
+  d.f.classList.remove("touched"); d.f.style.removeProperty("--fx"); d.f.style.removeProperty("--fy");
+  if (foilDrag === d) foilDrag = null;
+};
+const foilStep = () => {
+  foilRaf = 0; const d = foilDrag; if (!d) return;
+  const dx = d.tx - d.x, dy = d.ty - d.y;
+  d.x += dx * FOIL_EASE; d.y += dy * FOIL_EASE;
+  d.f.style.setProperty("--fx", d.x.toFixed(2) + "%"); d.f.style.setProperty("--fy", d.y.toFixed(2) + "%");
+  if (!d.down && Math.abs(dx) + Math.abs(dy) < 0.6) { foilDone(d); return; } // back home: the sweep picks up from its start
+  foilRaf = requestAnimationFrame(foilStep);
+};
+document.addEventListener("touchstart", e => {
+  const f = e.target.closest && e.target.closest(".foil"), t = e.touches[0]; if (!f || !t) return;
+  const r = f.getBoundingClientRect(); if (!r.width) return;
+  if (foilDrag && foilDrag.f !== f) foilDone(foilDrag);
+  const sweeping = getComputedStyle(f, "::after").animationName !== "none" && !f.classList.contains("touched");
+  const at = foilDrag && foilDrag.f === f ? { x: foilDrag.x, y: foilDrag.y } : foilNow(f);
+  f.classList.add("touched");
+  // where the shine rests when nobody touches it: the sweep's first frame, or the middle when there is no sweep
+  const home = foilDrag && foilDrag.f === f ? foilDrag.home : (sweeping ? { x: 0, y: 30 } : { x: 50, y: 50 });
+  // a press brings the shine to the middle of the card, so a slide either way has room to move it
+  const mid = { x: 44, y: 50 };
+  foilDrag = { f, home, w: r.width, h: r.height, sx: t.clientX - r.left, sy: t.clientY - r.top, moved: false,
+    ox: mid.x, oy: mid.y, x: at.x, y: at.y, tx: mid.x, ty: mid.y, down: true };
+  if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  const d = foilDrag, t = e.touches[0]; if (!d || !d.down || !t) return;
+  const clamp = v => Math.max(-30, Math.min(130, v)); // past either end the shine slides off the card
+  // measure the finger against the card as it is now, so a scroll that carries the card along doesn't count as a slide
+  const r = d.f.getBoundingClientRect(), mx = t.clientX - r.left - d.sx, my = t.clientY - r.top - d.sy;
+  if (Math.abs(mx) + Math.abs(my) > 10) d.moved = true;
+  d.tx = clamp(d.ox + mx / d.w * 100 * FOIL_GAIN);
+  d.ty = clamp(d.oy + my / d.h * 100 * FOIL_GAIN);
+  if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);
+}, { passive: true });
+// a slide over a foil card is for the shine, so it doesn't also open the card
+document.addEventListener("click", e => {
+  if (Date.now() < foilNoClick && e.target.closest && e.target.closest(".foil")) { e.stopPropagation(); e.preventDefault(); }
+  foilNoClick = 0;
+}, true);
+const foilLeave = () => {
+  const d = foilDrag; if (!d || !d.down) return;
+  d.down = false; if (d.moved) foilNoClick = Date.now() + 600;
+  d.tx = d.home.x; d.ty = d.home.y;
+  if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);
+};
+document.addEventListener("touchend", foilLeave, { passive: true });
+document.addEventListener("touchcancel", foilLeave, { passive: true });
+/* foil follows the phone's tilt where the browser shares it (not inside the artifact viewer, which holds it back); elsewhere it sweeps slowly by itself */
+let tiltRaf = 0, tilt = null;
+addEventListener("deviceorientation", e => {
+  if (e.gamma == null || e.beta == null) return;
+  if (!document.documentElement.classList.contains("tilt")) { document.documentElement.classList.add("tilt"); const b = $("#tiltBtn"); if (b) b.closest(".tiltask").remove(); }
+  tilt = { x: Math.max(0, Math.min(100, 50 + e.gamma * 1.6)), y: Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.6)) };
+  if (tiltRaf) return;
+  tiltRaf = requestAnimationFrame(() => {
+    tiltRaf = 0;
+    for (const f of document.querySelectorAll(".foil")) { f.style.setProperty("--fx", tilt.x + "%"); f.style.setProperty("--fy", tilt.y + "%"); }
+  });
+});
+/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap */
+const tiltAskable = () => typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
+const TILT_BUTTON = false; // the artifact viewer holds tilt back; turn on once Pedal Pull has its own web address
+const needsTiltAsk = () => TILT_BUTTON && tiltAskable() && !document.documentElement.classList.contains("tilt") && S.tiltOk !== "denied" && S.tiltOk !== "unsupported";
+const foilCount = () => Object.values(S.owned).filter(o => o.foil).length;
+async function askTiltPermission() {
+  let r = "denied";
+  try { r = await DeviceOrientationEvent.requestPermission(); } catch (e) { r = "blocked"; }
+  const none = foilCount() ? "" : " You don't have a foil card yet: about 1 pull in 12 is foil.";
+  if (r === "granted") {
+    S.tiltOk = "granted"; save();
+    // the phone can say yes while the page's viewer still holds the motion data back, so wait for real data before saying it works
+    await new Promise(res => setTimeout(res, 1500));
+    if (document.documentElement.classList.contains("tilt")) toast("Tilt shine is on. Tilt your phone over a foil card." + none);
+    else { S.tiltOk = "unsupported"; save(); toast("Your iPhone said yes, but this viewer doesn't pass tilt to the page, so foil cards keep their slow shimmer." + none); }
+  }
+  else if (r === "denied") { S.tiltOk = "denied"; save(); toast("Motion access was turned down, so foil cards keep their slow shimmer." + none); }
+  else { S.tiltOk = "unsupported"; save(); toast("This viewer doesn't let the page ask for motion access, so foil cards keep their slow shimmer." + none); }
+  if (!$("#v-collection").hidden) renderShelf();
+}
 let toastT = 0;
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3200); }
 function setStat(sel, v) {
@@ -712,5 +841,10 @@ $("#testRarity").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
   testEveryTier = true; save(); SFX.click(); renderPacks();
   toast("Your next box holds one pedal of every rarity.");
+});
+$("#testFoil").addEventListener("click", () => {
+  if (S.packs < 1) { S.packs += 1; }
+  testAllFoil = true; save(); SFX.click(); renderPacks();
+  toast("Every card in your next box is foil.");
 });
 }
