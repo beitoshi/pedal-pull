@@ -168,10 +168,63 @@ function art(p, dim) {
     (dim ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>` : "") + `</svg>`;
 }
 
+/* full art: epic and legendary cards owned by the player get a whole-card scene behind the pedal */
+const seedOf = id => { let h = 2166136261; for (const ch of String(id)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function scene(p) {
+  const id = "s" + (++uid), r = rng(seedOf(p.id)), c = p.a.c, W = 200, H = 280;
+  const kind = p.t >= 4 ? "burst" : ["stage", "amp", "board"][seedOf(p.id) % 3];
+  let g = "", defs = "";
+  const spark = (x, y, s, o) => `<path d="M${x} ${y - s}L${x + s * .28} ${y - s * .28}L${x + s} ${y}L${x + s * .28} ${y + s * .28}L${x} ${y + s}L${x - s * .28} ${y + s * .28}L${x - s} ${y}L${x - s * .28} ${y - s * .28}Z" fill="#fff" opacity="${o}"/>`;
+  if (kind === "burst") {
+    defs = `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#f0b43a"/><stop offset="1" stop-color="#5a2e08"/></radialGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
+    let rays = ""; const n = 28;
+    for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = a0 + Math.PI / n, R = 260; rays += `M100 130L${(100 + Math.cos(a0) * R).toFixed(1)} ${(130 + Math.sin(a0) * R).toFixed(1)}L${(100 + Math.cos(a1) * R).toFixed(1)} ${(130 + Math.sin(a1) * R).toFixed(1)}Z`; }
+    g += `<path d="${rays}" fill="#fff6d6" opacity=".22"/>`;
+    g += `<circle cx="100" cy="130" r="78" fill="none" stroke="#fff3c4" stroke-opacity=".45" stroke-width="1.5"/><circle cx="100" cy="130" r="92" fill="none" stroke="#fff3c4" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 5"/>`;
+    for (let i = 0; i < 14; i++) g += spark((r() * W).toFixed(1), (r() * H * .9).toFixed(1), (2 + r() * 5).toFixed(1), (.35 + r() * .55).toFixed(2));
+  } else if (kind === "stage") {
+    defs = `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1030"/><stop offset=".7" stop-color="#2a1747"/><stop offset="1" stop-color="#0c0814"/></linearGradient>` +
+      `<linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
+    const xs = [30 + r() * 30, 100, 140 + r() * 30];
+    xs.forEach((x, i) => { const sp = 34 + r() * 24, tx = 70 + i * 30 + (r() - .5) * 30; g += `<path d="M${x - 5} 0L${x + 5} 0L${tx + sp} 230L${tx - sp} 230Z" fill="url(#${id}l)" opacity="${i === 1 ? .55 : .32}"/>`; });
+    g += `<rect x="18" y="120" width="44" height="96" rx="4" fill="#0d0b10" opacity=".85"/><rect x="22" y="126" width="36" height="40" rx="2" fill="#1e1a24"/><rect x="22" y="170" width="36" height="40" rx="2" fill="#1e1a24"/>` +
+      `<rect x="138" y="132" width="46" height="84" rx="4" fill="#0d0b10" opacity=".85"/><rect x="142" y="138" width="38" height="72" rx="2" fill="#1e1a24"/>`;
+    g += `<ellipse cx="100" cy="226" rx="120" ry="26" fill="${c}" opacity=".28"/><rect y="226" width="${W}" height="54" fill="#08060b" opacity=".75"/>`;
+    for (let i = 0; i < 18; i++) g += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * 200).toFixed(1)}" r="${(.6 + r() * 1.6).toFixed(1)}" fill="#fff" opacity="${(.12 + r() * .3).toFixed(2)}"/>`;
+  } else if (kind === "amp") {
+    defs = `<pattern id="${id}w" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#3b3226"/><path d="M0 3H6M3 0V6" stroke="#58493a" stroke-width="1.3"/></pattern>` +
+      `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#191614"/><path d="M0 4L4 0" stroke="#262220" stroke-width="1"/></pattern>` +
+      `<radialGradient id="${id}g" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${c}" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="url(#${id}t)"/>` +
+      `<rect x="14" y="40" width="172" height="196" rx="10" fill="url(#${id}w)" stroke="#c9a45c" stroke-width="2.5"/>` +
+      `<rect x="14" y="40" width="172" height="196" rx="10" fill="url(#${id}g)"/>` +
+      `<rect x="78" y="14" width="44" height="14" rx="3" fill="#c9a45c"/><text x="100" y="24.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="9" fill="#2a2016">PP</text>` +
+      `<rect x="0" y="246" width="${W}" height="34" fill="#0f0d0c"/>` + [30, 56, 82, 118, 144, 170].map(x => `<circle cx="${x}" cy="262" r="5" fill="#d8d3c8"/><circle cx="${x}" cy="262" r="2.2" fill="#1a1714"/>`).join("");
+  } else {
+    defs = `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26292e"/><stop offset="1" stop-color="#121418"/></linearGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
+    for (let y = 18; y < H; y += 34) g += `<rect x="0" y="${y}" width="${W}" height="24" fill="#3a3e45"/><rect x="0" y="${y}" width="${W}" height="2" fill="#4c5159"/>`;
+    const cols = ["#e8622a", "#6aa0ff", "#f0c14b", "#57c26e", "#e0e0e0", "#c08cff"];
+    for (let i = 0; i < 4; i++) {
+      const y0 = 30 + r() * 220, y1 = 30 + r() * 220, col = cols[Math.floor(r() * cols.length)];
+      g += `<path d="M-10 ${y0.toFixed(0)}C${(40 + r() * 40).toFixed(0)} ${(y0 + 60).toFixed(0)},${(120 + r() * 40).toFixed(0)} ${(y1 - 60).toFixed(0)},210 ${y1.toFixed(0)}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
+    }
+    g += `<rect x="10" y="40" width="42" height="64" rx="5" fill="#5b5f66" opacity=".7"/><rect x="150" y="190" width="40" height="60" rx="5" fill="#5b5f66" opacity=".7"/>` +
+      `<circle cx="31" cy="58" r="5" fill="#222"/><circle cx="170" cy="206" r="5" fill="#222"/>`;
+  }
+  g += `<rect width="${W}" height="${H}" fill="url(#${id}v)"/>`;
+  defs += `<radialGradient id="${id}v" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>`;
+  return `<svg class="scene-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`;
+}
+
 function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
-  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
+  const full = own && p.t >= 3;
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
@@ -224,14 +277,16 @@ function checkFamilies() {
 const boxbtn = $("#boxbtn");
 let tearing = false;
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
-function tear() {
+function tear(peeled) {
   if (tearing) return;
   if (S.packs < 1) { toast("No boxes left. Claim your daily box or finish a challenge."); return; }
   tearing = true; boxbtn.disabled = true; $("#openBtn").disabled = true;
-  const steps = RM.matches ? [0, 0, 0, 250] : [0, 420, 1050, 1900];
+  peeled = peeled === true;
+  // a broken seal skips the shake: the lid opens straight away
+  const steps = RM.matches ? [0, 0, 0, 250] : peeled ? [0, 0, 620, 1480] : [0, 420, 1050, 1900];
   const at = (ms, fn) => setTimeout(fn, ms);
-  at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
-  at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); SFX.lid(); buzz(25); });
+  if (!peeled) at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
+  at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); if (!peeled) { SFX.lid(); buzz(25); } });
   at(steps[2], () => { boxbtn.classList.add("rise"); SFX.shimmer(); });
   at(steps[3] - 300, () => { if (!RM.matches) boxbtn.classList.add("fade"); });
   at(steps[3], () => {
@@ -240,8 +295,42 @@ function tear() {
     finally { boxbtn.disabled = S.packs < 1; $("#openBtn").disabled = S.packs < 1; }
   });
 }
-boxbtn.addEventListener("click", tear);
-$("#openBtn").addEventListener("click", tear);
+let sealNoClick = 0;
+boxbtn.addEventListener("click", () => { if (Date.now() < sealNoClick) return; tear(); });
+$("#openBtn").addEventListener("click", () => tear());
+/* a sideways swipe across the box peels the seal; past the line it breaks and the box opens. A tap still opens it. */
+const seal = { on: false };
+boxbtn.addEventListener("pointerdown", e => {
+  if (tearing || S.packs < 1 || e.button > 0) return;
+  Object.assign(seal, { on: true, x0: e.clientX, y0: e.clientY, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, id: e.pointerId });
+});
+boxbtn.addEventListener("pointermove", e => {
+  if (!seal.on || e.pointerId !== seal.id) return;
+  const dx = e.clientX - seal.x0, dy = e.clientY - seal.y0, now = performance.now();
+  seal.v = (e.clientX - seal.x) / Math.max(1, now - seal.t); seal.x = e.clientX; seal.t = now;
+  if (!seal.moved) {
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { seal.on = false; return; } // a scroll, not a peel
+    if (Math.abs(dx) < 8) return;
+    seal.moved = true; boxbtn.classList.add("peeling");
+    try { boxbtn.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  const pl = Math.max(0, Math.min(1, Math.abs(dx) / 150));
+  boxbtn.style.setProperty("--pl", pl.toFixed(3));
+  boxbtn.style.setProperty("--ry", (-32 + Math.sign(dx) * pl * 12).toFixed(1) + "deg");
+  const past = pl > 0.6;
+  if (past !== seal.past) { seal.past = past; if (past) { SFX.click(); buzz(8); } }
+});
+function sealEnd(e) {
+  if (!seal.on || (e && e.pointerId !== seal.id)) return;
+  seal.on = false; if (!seal.moved) return;
+  sealNoClick = Date.now() + 500;
+  const go = seal.past || (Math.abs(seal.v) > 0.8 && (+boxbtn.style.getPropertyValue("--pl") || 0) > 0.25);
+  boxbtn.classList.remove("peeling"); boxbtn.style.removeProperty("--ry");
+  if (go) { SFX.lid(); buzz(20); tear(true); }
+  boxbtn.style.removeProperty("--pl");
+}
+boxbtn.addEventListener("pointerup", sealEnd);
+boxbtn.addEventListener("pointercancel", e => { if (seal.on && e.pointerId === seal.id) { seal.on = false; boxbtn.classList.remove("peeling"); boxbtn.style.removeProperty("--pl"); boxbtn.style.removeProperty("--ry"); } });
 
 const RW = $("#revealWrap");
 let rIdx = 0, rBusy = false;
@@ -470,7 +559,7 @@ function burst(color) {
 function renderPacks() {
   $("#packCount").textContent = S.packs;
   $("#openBtn").disabled = S.packs < 1; boxbtn.disabled = S.packs < 1 || tearing;
-  $("#packHint").textContent = S.packs ? "Tap the box to open it" : "No boxes left for now";
+  $("#packHint").textContent = S.packs ? "Swipe across the seal, or tap the box" : "No boxes left for now";
   $("#packTitle").textContent = S.opened ? "Open a box" : "Your first box is waiting";
   const t = today(), ready = S.lastDaily !== t;
   $("#daily").innerHTML = ready
@@ -523,7 +612,7 @@ function renderShelf() {
 }
 $("#shelf").addEventListener("click", e => {
   if (e.target.closest("#tiltBtn")) { askTiltPermission(); return; }
-  const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id);
+  const b = e.target.closest("[data-id]"); if (b) inspect(b.dataset.id, b.querySelector(".card"));
 });
 $("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
@@ -531,7 +620,81 @@ $("#sets").addEventListener("click", e => {
   $("#ff").value = on ? "" : b.dataset.set; $("#fo").value = on ? "all" : "miss";
   SFX.click(); renderCollection();
 });
-$("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) openEntry(b.dataset.id); });
+$("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) inspect(b.dataset.id, b.querySelector(".card")); });
+const IN = $("#inspect"), ISTAGE = $("#inspect .istage"), ICARD = $("#inspect .icard");
+const insp = { id: null, from: null, raf: 0, rx: 0, ry: 0, vx: 0, vy: 0, tx: 0, ty: 0, drag: null, t0: 0 };
+function inspect(id, fromEl) {
+  const p = byId[id]; if (!p) return;
+  if (!S.owned[id]) { openEntry(id); return; }
+  insp.id = id; insp.from = fromEl || null; insp.rx = insp.ry = insp.vx = insp.vy = insp.tx = insp.ty = 0; insp.t0 = performance.now();
+  ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i>`;
+  $("#iName").textContent = `${p.n} · ${TIERS[p.t]}`;
+  IN.hidden = false; document.documentElement.classList.add("locked");
+  SFX.play("takeout", { gain: 0.4 }); buzz(5);
+  const r0 = fromEl && fromEl.getBoundingClientRect(), r1 = ISTAGE.getBoundingClientRect();
+  if (r0 && r0.width && r1.width && !RM.matches && ISTAGE.animate) {
+    const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
+    fromEl.style.visibility = "hidden";
+    ISTAGE.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sc})` }, { transform: "translate(0,-6px) scale(1.03)", offset: .7 }, { transform: "none" }],
+      { duration: 560, easing: "cubic-bezier(.2,.9,.25,1)" });
+  }
+  if (!insp.raf) insp.raf = requestAnimationFrame(inspStep);
+  try { $("#iClose").focus({ preventScroll: true }); } catch (e) {}
+}
+function inspStep(now) {
+  insp.raf = 0; if (IN.hidden) return;
+  if (!insp.drag) {
+    // a slow sway when nobody touches it, so the light keeps moving over the card
+    const t = now - insp.t0, k = Math.min(1, Math.max(0, (t - 700) / 900));
+    insp.tx = RM.matches ? 0 : Math.sin(t / 1500) * 4 * k; insp.ty = RM.matches ? 0 : Math.sin(t / 1100) * 8 * k;
+  }
+  // a light spring: quick to follow, a small overshoot when let go
+  insp.vx = (insp.vx + (insp.tx - insp.rx) * 0.14) * 0.74; insp.vy = (insp.vy + (insp.ty - insp.ry) * 0.14) * 0.74;
+  insp.rx += insp.vx; insp.ry += insp.vy;
+  ICARD.style.setProperty("--rx", insp.rx.toFixed(2) + "deg"); ICARD.style.setProperty("--ry", insp.ry.toFixed(2) + "deg");
+  const gx = 50 + insp.ry * 2.2, gy = 50 - insp.rx * 2.4;
+  ICARD.style.setProperty("--gx", gx.toFixed(1) + "%"); ICARD.style.setProperty("--gy", gy.toFixed(1) + "%");
+  const f = ICARD.querySelector(".foil"); if (f) { f.style.setProperty("--fx", (50 + insp.ry * 2.6).toFixed(1) + "%"); f.style.setProperty("--fy", (50 - insp.rx * 2.6).toFixed(1) + "%"); }
+  insp.raf = requestAnimationFrame(inspStep);
+}
+ISTAGE.addEventListener("pointerdown", e => {
+  if (e.button > 0) return;
+  const r = ISTAGE.getBoundingClientRect();
+  insp.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, rx0: insp.rx, ry0: insp.ry, w: r.width, h: r.height, moved: false };
+  try { ISTAGE.setPointerCapture(e.pointerId); } catch (err) {}
+  ICARD.classList.add("held");
+});
+ISTAGE.addEventListener("pointermove", e => {
+  const d = insp.drag; if (!d || e.pointerId !== d.id) return;
+  const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
+  if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+  const cl = (v, m) => Math.max(-m, Math.min(m, v));
+  insp.ty = cl(d.ry0 + dx / d.w * 70, 32); insp.tx = cl(d.rx0 - dy / d.h * 60, 26);
+});
+function inspRelease(e) {
+  const d = insp.drag; if (!d || (e && e.pointerId !== d.id)) return;
+  insp.drag = null; insp.tx = 0; insp.ty = 0; insp.t0 = performance.now() - 300; ICARD.classList.remove("held");
+}
+ISTAGE.addEventListener("pointerup", inspRelease);
+ISTAGE.addEventListener("pointercancel", inspRelease);
+function closeInspect(toEntry) {
+  if (IN.hidden) return;
+  const from = insp.from, done = () => {
+    IN.hidden = true; IN.classList.remove("leaving"); if (from) from.style.visibility = "";
+    if (RW.hidden) document.documentElement.classList.remove("locked");
+    if (toEntry) openEntry(insp.id);
+  };
+  if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) { done(); return; }
+  const r0 = from.getBoundingClientRect(), r1 = ISTAGE.getBoundingClientRect();
+  const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
+  IN.classList.add("leaving"); SFX.next();
+  ISTAGE.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], { duration: 380, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
+    .onfinish = e => { done(); try { e.target.cancel(); } catch (err) {} };
+}
+$("#iClose").addEventListener("click", () => closeInspect(false));
+$("#iRead").addEventListener("click", () => closeInspect(true));
+IN.querySelector(".ibg").addEventListener("click", () => closeInspect(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !IN.hidden) closeInspect(false); });
 
 /* ---------- family trees ---------- */
 let curFam = P.families[0].id;
@@ -769,7 +932,7 @@ const foilStep = () => {
   foilRaf = requestAnimationFrame(foilStep);
 };
 document.addEventListener("touchstart", e => {
-  const f = e.target.closest && e.target.closest(".foil"), t = e.touches[0]; if (!f || !t) return;
+  const f = e.target.closest && e.target.closest(".foil"), t = e.target.closest && e.target.closest("#inspect") ? null : e.touches[0]; if (!f || !t) return;
   const r = f.getBoundingClientRect(); if (!r.width) return;
   if (foilDrag && foilDrag.f !== f) foilDone(foilDrag);
   const sweeping = getComputedStyle(f, "::after").animationName !== "none" && !f.classList.contains("touched");

@@ -571,6 +571,49 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
 .jfam b{font-weight:700}
 .jparts{margin:8px 0 0;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){#revealWrap.finale .stack .slot.cur .flip,.stack.payoff .slot.cur .flip{animation:none}.stack.payoff .rays{animation:none}#revealWrap > .flash{display:none}.join{animation:none}}
+/* ---------- polish batch 2, 2026-12-13: full-art cards, big card view, seal to open ---------- */
+/* full art: epic and legendary cards carry a whole-card scene */
+.card.full .art{position:absolute;inset:0;margin:0;padding:0;border-radius:inherit;background:none!important;display:grid;place-items:center;overflow:hidden}
+.card.full .art > svg.scene-art{position:absolute;inset:0;width:100%!important;height:100%!important;max-height:none!important;filter:none!important}
+.card.full .art > svg:not(.scene-art){position:relative;width:84%;max-height:none;margin-top:6%;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55))}
+.card.full .art::before{content:none!important}
+.card.full .nm,.stack .face.front .card.full .nm{position:relative;z-index:2;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65);background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));padding-bottom:20px;min-height:0}
+.card.full .meta,.stack .face.front .card.full .meta{position:relative;z-index:2;margin-top:auto;color:rgba(255,255,255,.86);background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0));padding-top:22px}
+.card.full .cnt{color:#fff}
+.card.full .tier{background:rgba(0,0,0,.45);color:color-mix(in srgb,var(--tc) 80%,#fff)}
+.card.full.t4 .tier{background:var(--gold);color:#1c1916}
+.card.full::before{inset:0;border:0;border-radius:inherit;z-index:3;box-shadow:inset 0 0 0 2px var(--tc),inset 0 0 0 5px color-mix(in srgb,var(--tc) 28%,transparent)}
+.card.full.t4::before{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px rgba(255,236,170,.55),inset 0 0 0 6px color-mix(in srgb,var(--gold) 40%,transparent)}
+.card.full .art > .new,.stack .face.front .card.full .art > .new{top:auto;bottom:50px;right:10px}
+.card.full .art > .foiltag{bottom:50px}
+/* the box: a sideways swipe peels the seal */
+.boxbtn{touch-action:pan-y}
+.boxbtn.peeling .scene{transition:transform .25s var(--ease)}
+.boxbtn.peeling .tape{transition:none;opacity:1;transform:translate(calc(var(--pl,0) * 18px),calc(var(--pl,0) * -46px)) rotate(calc(var(--pl,0) * -38deg))}
+/* big card view */
+#inspect{--ink:#f2ede4;--mute:#b1a99c;--surf:#24211d;--surf2:#2d2a25;--glass2:#2d2a25;--hi:rgba(255,255,255,.07);--lip:rgba(0,0,0,.6);--edge:rgba(255,255,255,.1);
+--pri:#f2ede4;--priInk:#141312;--priLip:#8c857a;color:var(--ink);
+position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:none}
+#inspect[hidden]{display:none}
+#inspect .ibg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(58,52,44,.94),rgba(13,12,11,.97));animation:rfade .35s var(--ease)}
+#inspect > :not(.ibg){position:relative}
+#inspect .iname,#inspect .iactions,#inspect .ibg{transition:opacity .3s var(--ease)}
+#inspect.leaving .iname,#inspect.leaving .iactions,#inspect.leaving .ibg{opacity:0}
+#inspect .istage{width:min(76vw,330px,calc((100vh - 230px) * .714));perspective:1000px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+@supports (height:100dvh){#inspect .istage{width:min(76vw,330px,calc((100dvh - 230px) * .714))}}
+#inspect .icard{position:relative;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));border-radius:var(--r);will-change:transform;box-shadow:0 34px 60px -22px rgba(0,0,0,.8);transition:box-shadow .3s}
+#inspect .icard.held{box-shadow:0 44px 70px -24px rgba(0,0,0,.85)}
+#inspect .icard .card{width:100%;--ink:var(--pageInk);--mute:var(--pageMute);--card:var(--pageCard);--rim:var(--pageRim);--sheen:var(--pageSheen);--hi:var(--pageHi);color:var(--ink)}
+#inspect .icard .card .nm{font-size:clamp(16px,5vw,21px);padding:16px 16px 0}
+#inspect .icard .card.full .nm{padding-bottom:22px}
+#inspect .icard .card .meta{font-size:14px;padding:12px 16px 16px}
+#inspect .icard .card.full .meta{padding-top:24px}
+#inspect .icard .card .tier{font-size:12px}
+#inspect .iglare{position:absolute;inset:0;border-radius:var(--r);pointer-events:none;z-index:6;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.42),rgba(255,255,255,.1) 28%,rgba(255,255,255,0) 58%);mix-blend-mode:overlay}
+#inspect .foil::after{animation:none!important;transition:none}
+#inspect .iname{margin:0;font:500 12px var(--mono);color:var(--mute);text-align:center}
+#inspect .iactions{justify-content:center}
+@media(prefers-reduced-motion:reduce){#inspect .ibg{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -687,6 +730,13 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
   </div>
 </footer>
 
+<div id="inspect" role="dialog" aria-modal="true" aria-label="Card" hidden>
+  <div class="ibg"></div>
+  <div class="istage"><div class="icard"></div></div>
+  <p class="iname" id="iName"></p>
+  <p class="iname">Drag the card to turn it in the light</p>
+  <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iClose">Close</button></div>
+</div>
 <dialog id="entry" aria-label="Pedal entry"></dialog>
 <div class="toast" id="toast" role="status"></div>
 
