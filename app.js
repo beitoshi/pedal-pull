@@ -367,7 +367,7 @@ function showReveal() {
   rIdx = 0; rBusy = false; SFX.deal();
   RW.classList.remove("summary"); RW.hidden = false; document.documentElement.classList.add("locked");
   $("#revealAll").hidden = S.opened <= 1;
-  $("#nextPack").hidden = true; $("#doneBtn").hidden = true;
+  $("#nextPack").hidden = true; $("#doneBtn").hidden = true; $("#shareBest").hidden = true;
   $("#revealTitle").textContent = "Your pulls";
   $("#rTray").innerHTML = ""; $("#rJoin").hidden = true; $("#rJoin").innerHTML = "";
   RW.classList.remove("finale"); $("#reveal").className = "stack"; $(".rhead").classList.remove("banner"); $(".rhead").style.removeProperty("--g");
@@ -412,10 +412,10 @@ function flipTop(dir = 0) {
       f.classList.add("glow"); SFX.tier(p.t);
       if (last) payoff(p); else { if (p.t >= 3) burst(`var(--t${p.t})`); if (p.t >= 2) buzz([20, 40, 20]); }
       slot.classList.add("done"); slot.dataset.state = "done"; rBusy = false;
-      f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Tap for the next card.`);
+      f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Swipe it away for the next card.`);
       $("#rLore").textContent = p.lore; $("#rLore").classList.add("on");
       $("#rRead").hidden = false; $("#rRead").dataset.read = p.id;
-      $("#rHint").textContent = rIdx === current.length - 1 ? "Swipe or tap to see all five" : "Swipe the card away for the next one";
+      $("#rHint").textContent = rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
     }, quick ? 300 : last ? 760 : 480);
   }, wait);
 }
@@ -432,10 +432,38 @@ function advance() {
     setTimeout(() => SFX.shimmer(), 180);
   }
 }
-/* a swipe on a face-up card throws it off the side of the stack */
-function fling(dir) {
-  const s = slots()[rIdx]; if (!s) return;
-  s.style.setProperty("--fd", dir); s.classList.remove("dragging"); s.classList.add("flung"); buzz(6);
+/* a face-up card follows your thumb and is thrown off the way you swipe it */
+const TOSS = { dist: 0.3, speed: 0.55 };
+function tossMove(dx, dy) {
+  const s = drag.slot, rot = Math.max(-28, Math.min(28, dx / drag.w * 22 * drag.grip));
+  drag.rot = rot;
+  s.style.transform = `translate(${dx.toFixed(1)}px,${(dy * 0.55).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+  // the card underneath comes forward as the top one leaves
+  // only its position moves; it stays behind the top card the whole time
+  const next = slots()[rIdx + 1], pr = Math.min(1, Math.hypot(dx, dy) / (drag.w * 1.1)), e = 1 - (1 - pr) * (1 - pr);
+  if (next) { next.style.transition = "none"; next.classList.add("lifting"); next.style.setProperty("--lift", e.toFixed(3)); }
+}
+function tossEnd(dx, dy) {
+  const s = drag.slot, next = slots()[rIdx + 1], d = Math.hypot(dx, dy);
+  const vx = drag.v, vy = drag.vy, sp = Math.hypot(vx, vy);
+  const far = d > drag.w * TOSS.dist, flick = sp > TOSS.speed && (vx * dx + vy * dy) > 0 && d > 16;
+  if (next) { next.style.transition = ""; next.classList.remove("lifting"); next.style.removeProperty("--lift"); }
+  if (!far && !flick) {
+    // not far enough: the card springs back onto the stack
+    s.style.transition = "transform .5s var(--spring)"; s.style.transform = "";
+    setTimeout(() => { s.style.transition = ""; }, 520);
+    return;
+  }
+  // thrown: it keeps going the way you swiped, faster if you flicked it
+  let ux = dx, uy = dy * 0.55;
+  if (flick && sp > 0) { ux = vx * 0.7 + dx / Math.max(d, 1) * 0.3; uy = (vy * 0.7 + dy / Math.max(d, 1) * 0.3) * 0.55; }
+  const n = Math.hypot(ux, uy) || 1, reach = Math.max(innerWidth, innerHeight) * 1.25;
+  const tx = dx + ux / n * reach, ty = dy * 0.55 + uy / n * reach, spin = drag.rot + Math.sign(ux || 1) * (18 + Math.min(30, sp * 20));
+  const dur = Math.round(Math.max(260, Math.min(520, 520 - sp * 160)));
+  s.classList.add("thrown");
+  s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`;
+  s.style.transform = `translate(${tx.toFixed(0)}px,${ty.toFixed(0)}px) rotate(${spin.toFixed(1)}deg)`;
+  SFX.play("deal", { gain: 0.45, vary: 0.06 }); buzz(6);
   advance();
 }
 /* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
@@ -456,7 +484,7 @@ function finished() {
   $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
   $("#rCount").textContent = "Tap a pedal to read its story";
   $("#revealAll").hidden = true;
-  $("#nextPack").hidden = S.packs < 1; $("#doneBtn").hidden = false;
+  $("#nextPack").hidden = S.packs < 1; $("#doneBtn").hidden = false; $("#shareBest").hidden = false;
   RW.classList.remove("finale");
   try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {}
   joinCollection();
@@ -504,25 +532,23 @@ $("#reveal").addEventListener("pointerdown", e => {
   const slot = e.target.closest(".slot.cur"); if (!slot || rBusy || e.button > 0) return;
   const st = slot.dataset.state; if (st && st !== "done") return;
   const f = slot.querySelector(".flip"), w = f.getBoundingClientRect().width;
-  Object.assign(drag, { on: true, slot, f, w, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, ang: 0, id: e.pointerId, toss: st === "done" });
+  const r = slot.getBoundingClientRect();
+  Object.assign(drag, { on: true, slot, f, w, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), v: 0, vy: 0, moved: false, past: false, ang: 0, rot: 0,
+    id: e.pointerId, toss: st === "done", grip: e.clientY > r.top + r.height / 2 ? -1 : 1 });
   try { f.setPointerCapture(e.pointerId); } catch (err) {}
 });
 $("#reveal").addEventListener("pointermove", e => {
   if (!drag.on || e.pointerId !== drag.id) return;
-  const now = performance.now(), dx = e.clientX - drag.x0;
-  drag.v = (e.clientX - drag.x) / Math.max(1, now - drag.t); drag.x = e.clientX; drag.t = now;
-  if (!drag.moved && Math.abs(dx) < (drag.toss ? 10 : 6)) return;
+  const now = performance.now(), dt = Math.max(1, now - drag.t), dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+  // smoothed speed, so a flick at the end of the swipe counts
+  drag.v = drag.v * 0.4 + (e.clientX - drag.x) / dt * 0.6; drag.vy = drag.vy * 0.4 + (e.clientY - drag.y) / dt * 0.6;
+  drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
   if (drag.toss) {
-    // the face-up card flies off the way the thumb moves; the card under it keeps following the same thumb,
-    // except the last card, which waits for its own swipe
-    drag.toss = false; drag.moved = true; fling(Math.sign(dx) || 1);
-    const next = slots()[rIdx];
-    if (!next || rIdx === current.length - 1 || next.dataset.state || rBusy) { drag.on = false; drag.tapped = performance.now(); return; }
-    const nf = next.querySelector(".flip");
-    Object.assign(drag, { slot: next, f: nf, w: nf.getBoundingClientRect().width, x0: e.clientX, ang: 0, past: false });
-    next.classList.add("dragging");
-    return;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; drag.slot.classList.add("dragging"); drag.slot.style.transition = "none"; }
+    tossMove(dx, dy); return;
   }
+  if (!drag.moved && Math.abs(dx) < 6) return;
   if (!drag.moved) { drag.moved = true; drag.slot.classList.add("dragging"); }
   const ang = Math.max(-180, Math.min(180, dx / (drag.w * 0.9) * 180));
   drag.ang = ang;
@@ -534,6 +560,13 @@ function endDrag(e) {
   if (!drag.on || (e && e.pointerId !== drag.id)) return;
   drag.on = false;
   const { f, slot } = drag;
+  if (drag.toss) {
+    drag.tapped = performance.now(); slot.classList.remove("dragging");
+    if (!drag.moved) { wiggle(slot); return; }
+    // a pause before letting go means no flick
+    if (performance.now() - drag.t > 90) { drag.v = 0; drag.vy = 0; }
+    tossEnd(drag.x - drag.x0, drag.y - drag.y0); return;
+  }
   if (!drag.moved) { nudge(slot); drag.tapped = performance.now(); return; }
   drag.tapped = performance.now();
   const ang = drag.ang || 0, fling = Math.abs(drag.v) > 0.7 && Math.sign(drag.v) === Math.sign(ang) && Math.abs(ang) > 30;
@@ -543,6 +576,12 @@ function endDrag(e) {
 }
 $("#reveal").addEventListener("pointerup", endDrag);
 $("#reveal").addEventListener("pointercancel", endDrag);
+// a tap on a face-up card only shows that it wants a swipe
+function wiggle(slot) {
+  $("#rHint").textContent = rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
+  if (RM.matches || !slot.animate) return;
+  slot.animate([{ transform: "none" }, { transform: "translateX(14px) rotate(2deg)" }, { transform: "translateX(-8px) rotate(-1deg)" }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+}
 function nudge(slot) {
   const f = slot.querySelector(".flip"); if (slot.dataset.state) return;
   f.style.setProperty("--a", -32);
@@ -552,7 +591,6 @@ function nudge(slot) {
 $("#reveal").addEventListener("click", e => {
   const slot = e.target.closest(".slot.cur"); if (!slot) return;
   if (e.detail === 0) { flipTop(); return; }            // Enter or Space from the keyboard
-  if (slot.dataset.state === "done") flipTop();               // a tap on a turned card brings up the next one
 });
 $("#reveal").addEventListener("keydown", e => {   // the card is a div acting as a button, so Enter and Space flip it here
   if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) { e.preventDefault(); flipTop(); }
@@ -749,7 +787,134 @@ function closeInspect(toEntry) {
 $("#iClose").addEventListener("click", () => closeInspect(false));
 $("#iRead").addEventListener("click", () => closeInspect(true));
 IN.querySelector(".ibg").addEventListener("click", () => closeInspect(false));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !IN.hidden) closeInspect(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !IN.hidden && SH.hidden) closeInspect(false); });
+
+/* ---------- share a pull: the card drawn as a picture you can send or save ---------- */
+const SH = $("#share"), SHARE_TC = ["#a7abb1", "#57c26e", "#6aa0ff", "#c08cff", "#f0c14b"];
+const sh = { file: null, text: "", url: "", canFiles: false };
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; };
+function svgImage(str, w, h) {
+  const s = str.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); });
+}
+function rrect(x, X, Y, w, h, r) {
+  x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath();
+}
+function wrapText(x, text, maxW, maxLines) {
+  const words = String(text).split(/\s+/), lines = []; let cur = "";
+  for (const w of words) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); let l = keep[maxLines - 1] + " " + lines.slice(maxLines).join(" ");
+    while (x.measureText(l + "…").width > maxW && l.length > 1) l = l.slice(0, -1); keep[maxLines - 1] = l.trimEnd() + "…"; return keep; }
+  return lines;
+}
+async function drawShare(p, best) {
+  try { await document.fonts.ready; } catch (e) {}
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), tc = SHARE_TC[p.t], gold = "#f0c14b", foil = !!S.owned[p.id]?.foil, full = p.t >= 3;
+  const disp = `"Archivo","Plus Jakarta Sans",system-ui,sans-serif`, mono = `"JetBrains Mono",ui-monospace,monospace`, sans = `"Plus Jakarta Sans",system-ui,sans-serif`;
+  const spacing = v => { if ("letterSpacing" in x) x.letterSpacing = v; };
+  x.fillStyle = "#141210"; x.fillRect(0, 0, W, H);
+  let g = x.createRadialGradient(W / 2, H * .45, 40, W / 2, H * .45, W * .85); g.addColorStop(0, hexA(tc, .42)); g.addColorStop(1, hexA(tc, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (p.t >= 3) {
+    x.save(); x.translate(W / 2, H * .47); x.fillStyle = "rgba(255,240,200,.05)";
+    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * 1400, Math.sin(a) * 1400); x.lineTo(Math.cos(a + .045) * 1400, Math.sin(a + .045) * 1400); x.closePath(); x.fill(); }
+    x.restore();
+  }
+  x.textAlign = "center"; x.fillStyle = tc; x.font = `700 30px ${mono}`; spacing("6px");
+  x.fillText(best ? "MY BEST PULL" : "FROM MY COLLECTION", W / 2, 108); spacing("0px");
+  const cw = 720, ch = 1008, cx = (W - cw) / 2, cy = 146, R = 44;
+  x.save(); x.shadowColor = hexA(tc, .7); x.shadowBlur = 90; rrect(x, cx, cy, cw, ch, R); x.fillStyle = "#24211d"; x.fill(); x.restore();
+  x.save(); rrect(x, cx, cy, cw, ch, R); x.clip();
+  if (full) x.drawImage(await svgImage(scene(p), cw, ch), cx, cy, cw, ch);
+  else {
+    g = x.createLinearGradient(cx, cy, cx + cw, cy + ch); g.addColorStop(0, "#2c2924"); g.addColorStop(1, "#1f1c18"); x.fillStyle = g; x.fillRect(cx, cy, cw, ch);
+    const ax = cx + 30, ay = cy + 150, aw = cw - 60, ah = ch - 150 - 116;
+    rrect(x, ax, ay, aw, ah, 30); g = x.createRadialGradient(W / 2, ay + ah * .45, 10, W / 2, ay + ah * .45, aw * .7);
+    g.addColorStop(0, hexA(tc, .3)); g.addColorStop(1, "rgba(255,255,255,.035)"); x.fillStyle = g; x.fill();
+  }
+  const ps = full ? cw * .84 : cw * .74, py = full ? cy + ch * .53 - ps / 2 + 20 : cy + 150 + (ch - 266) / 2 - ps / 2;
+  x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 40; x.shadowOffsetY = 24;
+  x.drawImage(await svgImage(art(p, false), 600, 600), W / 2 - ps / 2, py, ps, ps); x.restore();
+  if (full) {
+    g = x.createLinearGradient(0, cy, 0, cy + 240); g.addColorStop(0, "rgba(0,0,0,.6)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(cx, cy, cw, 240);
+    g = x.createLinearGradient(0, cy + ch - 200, 0, cy + ch); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.66)"); x.fillStyle = g; x.fillRect(cx, cy + ch - 200, cw, 200);
+  }
+  if (foil) {
+    x.save(); x.globalCompositeOperation = "screen";
+    g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    [[0, "rgba(255,110,200,0)"], [.34, "rgba(255,110,200,.22)"], [.46, "rgba(255,255,255,.34)"], [.54, "rgba(110,215,255,.24)"], [.64, "rgba(255,235,120,.2)"], [.8, "rgba(255,235,120,0)"]].forEach(([o, c]) => g.addColorStop(o, c));
+    x.fillStyle = g; x.fillRect(cx, cy, cw, ch); x.restore();
+  }
+  x.textAlign = "left"; x.textBaseline = "alphabetic"; x.fillStyle = full ? "#fff" : "#f2ede4"; x.font = `700 54px ${disp}`;
+  if (full) { x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 8; }
+  wrapText(x, p.n, cw - 90, 2).forEach((l, i) => x.fillText(l, cx + 44, cy + 84 + i * 60));
+  x.shadowBlur = 0;
+  x.textAlign = "right"; x.font = `600 24px ${mono}`; x.fillStyle = full ? "rgba(255,255,255,.8)" : "#b1a99c";
+  x.fillText(setNo(p), cx + cw - 44, full ? cy + ch - 122 : cy + 188);
+  const tier = TIERS[p.t].toUpperCase(); x.font = `700 24px ${mono}`; spacing("2px");
+  const tw = x.measureText(tier).width + 36, ty = cy + ch - 92;
+  rrect(x, cx + 40, ty, tw, 46, 23); x.fillStyle = p.t >= 4 ? gold : hexA(tc, .2); x.fill();
+  x.fillStyle = p.t >= 4 ? "#1c1916" : tc; x.textAlign = "left"; x.fillText(tier, cx + 58, ty + 32); spacing("0px");
+  x.textAlign = "right"; x.font = `600 28px ${sans}`; x.fillStyle = full ? "rgba(255,255,255,.88)" : "#b1a99c";
+  x.fillText([p.c, p.yr].filter(Boolean).join(" · "), cx + cw - 44, ty + 33);
+  if (foil) { x.font = `700 22px ${mono}`; spacing("3px"); const fw = x.measureText("FOIL").width + 30;
+    const fx = cx + 40 + tw + 14; rrect(x, fx, ty + 4, fw, 38, 19);
+    g = x.createLinearGradient(fx, 0, fx + fw, 0); g.addColorStop(0, "#ffb3e6"); g.addColorStop(.5, "#b3ecff"); g.addColorStop(1, "#fff2a8"); x.fillStyle = g; x.fill();
+    x.fillStyle = "#17181a"; x.textAlign = "left"; x.fillText("FOIL", fx + 15, ty + 31); spacing("0px"); }
+  x.restore();
+  rrect(x, cx, cy, cw, ch, R); x.lineWidth = p.t >= 4 ? 6 : 4; x.strokeStyle = p.t >= 4 ? gold : hexA(tc, .75); x.stroke();
+  if (p.t >= 4) { rrect(x, cx + 10, cy + 10, cw - 20, ch - 20, R - 10); x.lineWidth = 2; x.strokeStyle = hexA(gold, .4); x.stroke(); }
+  x.textAlign = "center"; x.fillStyle = "#f2ede4"; x.font = `800 48px ${disp}`; x.fillText("Pedal Pull", W / 2, 1238);
+  x.fillStyle = "#b1a99c"; x.font = `500 28px ${sans}`;
+  x.fillText(`${P.season} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1284);
+  return cv;
+}
+async function openShare(id, best) {
+  const p = byId[id]; if (!p || !S.owned[id]) return;
+  const img = $("#shImg"); img.removeAttribute("src"); img.alt = `${p.n}, ${TIERS[p.t]}`;
+  SH.hidden = false; SH.classList.add("making"); document.documentElement.classList.add("locked");
+  $("#shHint").textContent = "Making your picture";
+  try {
+    const cv = await drawShare(p, best);
+    const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("no image")), "image/png"));
+    if (SH.hidden) return;
+    sh.url = cv.toDataURL("image/png"); img.src = sh.url;
+    sh.file = new File([blob], `pedal-pull-${p.id}.png`, { type: "image/png" });
+    sh.text = `I pulled the ${p.n} (${TIERS[p.t]}${S.owned[id].foil ? ", foil" : ""}, ${setNo(p)}) in Pedal Pull ${P.season}.`;
+    try { sh.canFiles = !!(navigator.canShare && navigator.canShare({ files: [sh.file] })); } catch (e) { sh.canFiles = false; }
+    $("#shGo").hidden = !navigator.share;
+    $("#shSave").hidden = TOUCH;
+    $("#shHint").textContent = TOUCH ? "Press and hold the picture to save it" : "You can also right-click the picture to copy it";
+    SH.classList.remove("making"); SFX.shimmer(); buzz(8);
+  } catch (e) {
+    closeShare(); toast("The picture couldn't be made just now.");
+  }
+}
+const TOUCH = matchMedia("(hover:none)").matches;
+function closeShare() {
+  if (SH.hidden) return;
+  SH.hidden = true; sh.file = null; sh.url = "";
+  if (RW.hidden && IN.hidden) document.documentElement.classList.remove("locked");
+}
+$("#shGo").addEventListener("click", async () => {
+  try { await navigator.share(sh.canFiles ? { files: [sh.file], text: sh.text } : { text: sh.text }); }
+  catch (e) { if (e && e.name !== "AbortError") toast(TOUCH ? "Sharing isn't allowed in this view. Press and hold the picture to save it." : "Sharing isn't allowed in this view. Save the picture instead."); }
+});
+$("#shSave").addEventListener("click", () => {
+  if (!sh.url) return;
+  const a = document.createElement("a"); a.href = sh.url; a.download = sh.file ? sh.file.name : "pedal-pull.png";
+  document.body.appendChild(a); a.click(); a.remove(); SFX.click();
+});
+$("#shCopy").addEventListener("click", () => {
+  const ok = () => toast("Copied the text"), no = () => toast("Copying isn't allowed in this view.");
+  try { navigator.clipboard.writeText(sh.text).then(ok, no); } catch (e) { no(); }
+});
+$("#shClose").addEventListener("click", closeShare);
+SH.querySelector(".sbg").addEventListener("click", closeShare);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !SH.hidden) { e.stopImmediatePropagation(); closeShare(); } }, true);
+$("#shareBest").addEventListener("click", () => { const last = current[current.length - 1]; if (last) openShare(last.id, true); });
+$("#iShare").addEventListener("click", () => { if (insp.id) openShare(insp.id, false); });
 
 /* ---------- family trees ---------- */
 let curFam = P.families[0].id;

@@ -661,6 +661,29 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px
 @media(prefers-reduced-motion:reduce){.grid.cascade .cardbtn,.grid.cascade .cardbtn > .card,.card > .ndot::after,#inspect .icard.on *{animation:none!important}}
 /* the foil shine never tiles, so no seam shows at the edges */
 .foil::after{background-repeat:no-repeat}
+/* share sheet: the picture of your pull, with ways to send or save it */
+#share{--ink:#f2ede4;--mute:#b1a99c;--surf:#24211d;--surf2:#2d2a25;--glass2:#2d2a25;--hi:rgba(255,255,255,.07);--lip:rgba(0,0,0,.6);--edge:rgba(255,255,255,.1);
+--pri:#f2ede4;--priInk:#141312;--priLip:#8c857a;color:var(--ink);
+position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:none}
+#share[hidden]{display:none}
+#share .sbg{position:absolute;inset:0;background:rgba(10,9,8,.9);animation:rfade .3s var(--ease)}
+#share > :not(.sbg){position:relative}
+#share .sframe{width:min(84vw,400px,calc((100vh - 220px) * .8));aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#141210;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+@supports (height:100dvh){#share .sframe{width:min(84vw,400px,calc((100dvh - 220px) * .8))}}
+#share img{display:block;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;animation:shin .5s cubic-bezier(.2,.9,.25,1)}
+#share img:not([src]){visibility:hidden}
+#share.making .sframe{background:linear-gradient(110deg,#141210 30%,#24211d 50%,#141210 70%) 0 0/250% 100%;animation:shload 1.2s linear infinite}
+@keyframes shload{to{background-position:-250% 0}}
+@keyframes shin{from{opacity:0;transform:scale(.94)}}
+#share .shint{margin:0;font-size:13px;color:var(--mute);text-align:center}
+#share .sactions{justify-content:center;flex-wrap:wrap;gap:10px}
+#share.making .sactions{visibility:hidden}
+@media(prefers-reduced-motion:reduce){#share img,#share.making .sframe{animation:none}}
+/* a thrown card stays visible as it flies off; the card under it steps forward with your thumb */
+.stack .slot.gone.thrown{opacity:1;pointer-events:none;z-index:20}
+.stack .slot.under.lifting{transform:translateY(calc((1 - var(--lift,0)) * 9px)) scale(calc(1 - (1 - var(--lift,0)) * .045)) rotate(calc((1 - var(--lift,0)) * var(--tilt,1deg)))}
+.stack .slot.cur[data-state=done] .flip{cursor:grab}
+.stack .slot.cur.dragging[data-state=done] .flip{cursor:grabbing}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -735,7 +758,7 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
       <div class="join" id="rJoin" aria-live="polite" hidden></div>
-      <div class="row ractions"><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
+      <div class="row ractions"><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>
 
@@ -782,7 +805,13 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px
   <div class="istage"><div class="icard"></div></div>
   <p class="iname" id="iName"></p>
   <p class="iname" id="iHint">Drag the card to turn it in the light</p>
-  <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iClose">Close</button></div>
+  <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iShare">Share</button><button class="btn ghost" id="iClose">Close</button></div>
+</div>
+<div id="share" role="dialog" aria-modal="true" aria-label="Share your pull" hidden>
+  <div class="sbg"></div>
+  <div class="sframe"><img id="shImg" alt=""></div>
+  <p class="shint" id="shHint"></p>
+  <div class="row sactions"><button class="btn" id="shGo">Share</button><button class="btn ghost" id="shSave">Save picture</button><button class="btn ghost" id="shCopy">Copy text</button><button class="btn ghost" id="shClose">Close</button></div>
 </div>
 <dialog id="entry" aria-label="Pedal entry"></dialog>
 <div class="toast" id="toast" role="status"></div>
