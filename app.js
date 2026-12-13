@@ -314,18 +314,29 @@ function checkFamilies() {
 const boxbtn = $("#boxbtn");
 let tearing = false;
 const RM = matchMedia("(prefers-reduced-motion: reduce)");
+/* every wait in the box and the reveal, in milliseconds, in one place.
+   The turns and glows themselves are drawn by the stylesheet (--turn, --glow-in and the rest in :root),
+   so a change to a beat here usually wants its partner there. */
+const TIMING = {
+  box: { tap: [0, 420, 1050, 1900], peeled: [0, 0, 620, 1480], reduced: [0, 0, 0, 250], fadeBefore: 300 }, // shake, lid, rise, reveal
+  swipeWait: 0, tapWait: 120,                      // a tap waits a moment so nothing hints at the rarity early
+  faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
+  springBack: 520, toSummary: 280,
+  best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
+  revealAll: { step: 160, end: 200 }
+};
 function tear(peeled) {
   if (tearing) return;
   if (S.packs < 1) { toast("No boxes left. Claim your daily box or finish a challenge."); return; }
   tearing = true; boxbtn.disabled = true; $("#openBtn").disabled = true;
   peeled = peeled === true;
   // a broken seal skips the shake: the lid opens straight away
-  const steps = RM.matches ? [0, 0, 0, 250] : peeled ? [0, 0, 620, 1480] : [0, 420, 1050, 1900];
+  const steps = RM.matches ? TIMING.box.reduced : peeled ? TIMING.box.peeled : TIMING.box.tap;
   const at = (ms, fn) => setTimeout(fn, ms);
   if (!peeled) at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
   at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); if (!peeled) { SFX.lid(); buzz(25); } });
   at(steps[2], () => { boxbtn.classList.add("rise"); SFX.shimmer(); });
-  at(steps[3] - 300, () => { if (!RM.matches) boxbtn.classList.add("fade"); });
+  at(steps[3] - TIMING.box.fadeBefore, () => { if (!RM.matches) boxbtn.classList.add("fade"); });
   at(steps[3], () => {
     tearing = false; boxbtn.className = "boxbtn";
     try { openPack(); showReveal(); }
@@ -414,7 +425,7 @@ function flipTop(dir = 0) {
   if (slot.dataset.state) return;
   rBusy = true; slot.dataset.state = "going"; slot.classList.remove("dragging");
   const x = current[rIdx], p = byId[x.id], f = slot.querySelector(".flip");
-  const wait = dir ? 0 : 120; // nothing hints at the rarity until the card is face up
+  const wait = dir ? TIMING.swipeWait : TIMING.tapWait; // nothing hints at the rarity until the card is face up
   const last = rIdx === current.length - 1 && current.length > 1;
   const quick = p.t === 0 && !last; // commons turn and settle faster, so the slow build is kept for the rarer pulls
   slot.classList.toggle("quick", quick); slot.classList.toggle("slow", last);
@@ -429,7 +440,7 @@ function flipTop(dir = 0) {
       $("#rLore").textContent = p.lore; $("#rLore").classList.add("on");
       $("#rRead").hidden = false; $("#rRead").dataset.read = p.id;
       $("#rHint").textContent = rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
-    }, quick ? 300 : last ? 760 : 480);
+    }, quick ? TIMING.faceUp.common : last ? TIMING.faceUp.best : TIMING.faceUp.normal);
   }, wait);
 }
 function thumb(i) {
@@ -439,10 +450,10 @@ function thumb(i) {
 }
 function advance() {
   thumb(rIdx); SFX.next(); rIdx++; setStack();
-  if (rIdx >= current.length) { setTimeout(finished, 280); return; }
+  if (rIdx >= current.length) { setTimeout(finished, TIMING.toSummary); return; }
   if (rIdx === current.length - 1 && current.length > 1) {
-    rBusy = true; setTimeout(() => { rBusy = false; }, RM.matches ? 0 : 650);
-    setTimeout(() => SFX.shimmer(), 180);
+    rBusy = true; setTimeout(() => { rBusy = false; }, RM.matches ? 0 : TIMING.best.lock);
+    setTimeout(() => SFX.shimmer(), TIMING.best.shimmer);
   }
 }
 /* a face-up card follows your thumb and is thrown off the way you swipe it */
@@ -464,7 +475,7 @@ function tossEnd(dx, dy) {
   if (!far && !flick) {
     // not far enough: the card springs back onto the stack
     s.style.transition = "transform .5s var(--spring)"; s.style.transform = "";
-    setTimeout(() => { s.style.transition = ""; }, 520);
+    setTimeout(() => { s.style.transition = ""; }, TIMING.springBack);
     return;
   }
   // thrown: it keeps going the way you swiped, faster if you flicked it
@@ -487,9 +498,9 @@ function payoff(p) {
   if (p.t < 3) { buzz([20, 40, 20]); return; }
   st.style.setProperty("--g", `var(--t${p.t})`); st.classList.add("payoff", "t" + p.t);
   const fl = document.createElement("div"); fl.className = "flash"; fl.style.setProperty("--g", `var(--t${p.t})`);
-  RW.appendChild(fl); setTimeout(() => fl.remove(), 900);
+  RW.appendChild(fl); setTimeout(() => fl.remove(), TIMING.best.flash);
   burst(`var(--t${p.t})`);
-  if (p.t >= 4) { setTimeout(() => burst("var(--gold)"), 260); buzz([30, 60, 30, 60, 90]); } else buzz([25, 50, 40]);
+  if (p.t >= 4) { setTimeout(() => burst("var(--gold)"), TIMING.best.goldBurst); buzz([30, 60, 30, 60, 90]); } else buzz([25, 50, 40]);
 }
 function finished() {
   const best = byId[current[current.length - 1].id];
@@ -512,7 +523,7 @@ function joinCollection() {
   box.innerHTML = `<div class="jtop"><b>${fresh.length ? `${fresh.length} new pedal${fresh.length === 1 ? "" : "s"} for your collection` : "Nothing new this time"}</b><span class="jn"><span id="jNum">${n}</span> of ${tot}</span></div>` +
     `<div class="progress jbar"><i id="jFill" style="width:${n / tot * 100}%"></i></div>` +
     (famIds.length ? `<div class="jfams">${famIds.map(id => { const f = famById[id], all = P.pedals.filter(p => p.f === id).length;
-      return `<span class="jfam" data-f="${id}" style="--fc:${f.c}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}</span> of ${all}</span>`; }).join("")}</div>` : "") +
+      return `<span class="jfam" data-f="${id}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}</span> of ${all}</span>`; }).join("")}</div>` : "") +
     (parts ? `<p class="jparts">Duplicates gave you ${parts} parts</p>` : "");
   box.hidden = false;
   const bump = x => {
@@ -614,8 +625,8 @@ $("#revealAll").addEventListener("click", () => {
   if (rBusy) return;
   $("#revealAll").hidden = true;
   const left = current.length - rIdx;
-  for (let k = 0; k < left; k++) setTimeout(() => { const s = slots()[rIdx]; if (s) { s.querySelector(".flip").classList.add("flipped"); } thumb(rIdx); SFX.flip(); rIdx++; setStack(); }, k * 160);
-  setTimeout(() => { const p = byId[current[current.length - 1].id]; SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); finished(); }, left * 160 + 200);
+  for (let k = 0; k < left; k++) setTimeout(() => { const s = slots()[rIdx]; if (s) { s.querySelector(".flip").classList.add("flipped"); } thumb(rIdx); SFX.flip(); rIdx++; setStack(); }, k * TIMING.revealAll.step);
+  setTimeout(() => { const p = byId[current[current.length - 1].id]; SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); finished(); }, left * TIMING.revealAll.step + TIMING.revealAll.end);
 });
 document.addEventListener("keydown", e => {
   if (RW.hidden || $("#entry").open) return;
@@ -688,7 +699,7 @@ function renderShelf() {
     (askTilt ? `<div class="tiltask"><p class="muted small" style="margin:0">On iPhone, foil cards can catch the light as you tilt your phone.</p>${askTilt}</div>` : "");
   $("#sets").innerHTML = P.families.map(f => {
     const all = P.pedals.filter(p => p.f === f.id), got = all.filter(p => S.owned[p.id]).length, done = got === all.length;
-    return `<button class="set${done ? " done" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}" style="--fc:${f.c}">` +
+    return `<button class="set${done ? " done" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}">` +
       `<span class="setnm">${esc(f.n)}</span><span class="setn">${got} of ${all.length}</span><i style="width:${got / all.length * 100}%"></i></button>`;
   }).join("");
 }
@@ -932,10 +943,10 @@ $("#iShare").addEventListener("click", () => { if (insp.id) openShare(insp.id, f
 /* ---------- family trees ---------- */
 let curFam = P.families[0].id;
 function renderFamilies() {
-  $("#fams").innerHTML = P.families.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === curFam}" style="--fc:${f.c}">${esc(f.n)}</button>`).join("");
+  $("#fams").innerHTML = P.families.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === curFam}">${esc(f.n)}</button>`).join("");
   const f = famById[curFam], all = P.pedals.filter(p => p.f === f.id), have = all.filter(p => S.owned[p.id]).length, done = have === all.length;
-  $("#famHead").innerHTML = `<div class="sechead" style="margin-top:8px"><div><h2><span aria-hidden="true" style="display:inline-block;width:.4em;height:.4em;border-radius:50%;background:${f.c};vertical-align:.14em;margin-right:.28em;box-shadow:0 0 18px ${f.c}"></span>${esc(f.n)}</h2><p class="muted" style="margin:6px 0 0">${esc(f.place)}. ${esc(f.blurb)}</p></div><p><b>${have}</b> of ${all.length} found</p></div>` +
-    `<div class="progress" style="margin-top:10px"><i style="width:${have / all.length * 100}%;background:${f.c}"></i></div>` +
+  $("#famHead").innerHTML = `<div class="sechead" style="margin-top:8px"><div><h2>${esc(f.n)}</h2><p class="muted" style="margin:6px 0 0">${esc(f.place)}. ${esc(f.blurb)}</p></div><p><b>${have}</b> of ${all.length} found</p></div>` +
+    `<div class="progress" style="margin-top:10px"><i style="width:${have / all.length * 100}%"></i></div>` +
     (done ? `<div class="story"><h3 style="margin-bottom:8px">The full story</h3><p style="margin:0">${esc(f.story)}</p></div>`
           : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${FAMILY_BONUS} boxes.</span></div>`);
   const node = id => {
@@ -1075,7 +1086,7 @@ function refreshPrices() {
   const amts = l.map(s => s.amt);
   stats.innerHTML = (sampleOn && !real.length ? `<p class="sample" style="margin:0 0 6px">Sample data, not real sales. <button class="btn ghost small" id="sampleBtn">Hide sample</button></p>` : "") +
     `<div class="facts" style="margin:0"><div><small>Median</small><b>${money(median(amts), pick)}</b></div><div><small>Range</small>${money(Math.min(...amts), pick)} to ${money(Math.max(...amts), pick)}</div><div><small>Sales</small>${l.length}</div>` +
-    (curs.length > 1 ? `<div><small>Currency</small><select id="pCur" style="min-height:44px;border-radius:8px;background:var(--panel);border:1px solid var(--line)">${curs.map(c => `<option${c === pick ? " selected" : ""}>${c}</option>`).join("")}</select></div>` : "") + `</div>`;
+    (curs.length > 1 ? `<div><small>Currency</small><select id="pCur" style="min-height:44px;border-radius:8px;background:var(--surf);border:1px solid var(--edge)">${curs.map(c => `<option${c === pick ? " selected" : ""}>${c}</option>`).join("")}</select></div>` : "") + `</div>`;
   stats.dataset.cur = pick;
   const svg = $("#pChart"); svg.style.display = "block";
   const draw = () => drawChart(svg, l, pick);
@@ -1099,11 +1110,11 @@ function drawChart(svg, l, cur) {
   let lo = Math.min(...a), hi = Math.max(...a); if (lo === hi) { lo *= 0.9; hi *= 1.1; if (!hi) hi = 1; }
   const X = t => L + (t - t0) / (t1 - t0) * (w - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (h - T - B);
   const med = median(a), pts = l.map((s, i) => [X(ts[i]), Y(s.amt)]);
-  svg.innerHTML = `<line x1="${L}" x2="${w - R}" y1="${Y(med)}" y2="${Y(med)}" stroke="var(--acc)" stroke-dasharray="5 5" opacity=".7"/>` +
+  svg.innerHTML = `<line x1="${L}" x2="${w - R}" y1="${Y(med)}" y2="${Y(med)}" stroke="var(--ink)" stroke-dasharray="5 5" opacity=".7"/>` +
     `<text x="${L - 8}" y="${Y(hi) + 4}" text-anchor="end">${esc(money(hi, cur))}</text><text x="${L - 8}" y="${Y(lo) + 4}" text-anchor="end">${esc(money(lo, cur))}</text>` +
     `<text x="${L}" y="${h - 8}">${esc(l[0].d)}</text><text x="${w - R}" y="${h - 8}" text-anchor="end">${esc(l[l.length - 1].d)}</text>` +
     (pts.length > 1 ? `<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pts.map(p => p.join(",")).join(" ")}"/>` : "") +
-    pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--acc)"/>`).join("");
+    pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--ink)"/>`).join("");
 }
 dlg.addEventListener("click", async e => {
   if (e.target === dlg || e.target.closest("#closeEntry")) { dlg.close(); return; }
