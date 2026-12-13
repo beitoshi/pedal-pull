@@ -10,6 +10,16 @@ Pedal Pull is a web game where you open boxes of guitar pedal cards and learn ea
 
 Season 1 covers the Tube Screamer, Big Muff, Fuzz Face and Klon families.
 
+<p align="center">
+  <img src="docs/screenshots/box.jpg" alt="The Pedal Pull box, ready to open by swiping across its seal" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/legendary.jpg" alt="A legendary pull: the Big Muff Pi Triangle card in gold, with light rays behind it" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/collection.jpg" alt="The collection screen, with a showcase shelf and progress for each pedal family" width="30%">
+</p>
+
+Swipe the seal to open a box, throw each card away with your thumb to see the next, and save the best pull for last. Legendary cards come in full gold art.
+
 ## How to play
 
 Open `index.html` in a browser, or serve the folder with any static web server, for example:
