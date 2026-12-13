@@ -998,6 +998,14 @@ $("#quiz").addEventListener("click", e => {
 
 /* ---------- pedal entry ---------- */
 const dlg = $("#entry");
+/* sheet bar: a hairline once the story scrolls, and the pedal's name once the big title is under the bar */
+function entryBar() {
+  const en = dlg.querySelector(".entry"); if (!en) return;
+  const bar = en.querySelector(".ebar"), h2 = en.querySelector(".ehead h2");
+  en.classList.toggle("scrolled", dlg.scrollTop > 4);
+  en.classList.toggle("titled", !!(h2 && bar && h2.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom));
+}
+dlg.addEventListener("scroll", entryBar, { passive: true });
 let entryId = null, sampleOn = false, chartObs = null;
 function openEntry(id) {
   const p = byId[id]; if (!p) return;
@@ -1028,9 +1036,12 @@ function openEntry(id) {
     body = `<div class="locked"><h3>Locked</h3><p style="margin:0 0 12px">You have ${S.parts} parts. Making this ${TIERS[p.t].toLowerCase()} card costs ${cost}.</p>` +
       `<button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button></div>` + lin + priceSection();
   }
-  dlg.innerHTML = `<div class="entry"><button class="btn ghost close" id="closeEntry">Close</button>${head}<div class="ebody">${body}</div></div>`;
+  dlg.innerHTML = `<div class="entry"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}</span><button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>${head}<div class="ebody">${body}</div></div>`;
   if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
-  dlg.scrollTop = 0;
+  dlg.scrollTop = 0; entryBar();
+  /* open at the very top, with the card fully below the bar, even if the browser moves focus or scroll while the sheet opens */
+  const en = dlg.querySelector(".entry"); if (en) { en.tabIndex = -1; try { en.focus({ preventScroll: true }); } catch (e) {} }
+  requestAnimationFrame(() => { dlg.scrollTop = 0; entryBar(); });
   refreshPrices();
 }
 function priceSection() {
