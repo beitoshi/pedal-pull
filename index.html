@@ -520,6 +520,57 @@ color:var(--ink);background:radial-gradient(ellipse 70% 55% at 50% 42%,#3a342c,#
 #revealWrap .thumb{background:var(--surf2)}
 #revealWrap .face.front .card{--ink:var(--pageInk);--mute:var(--pageMute);--card:var(--pageCard);--rim:var(--pageRim);--sheen:var(--pageSheen);--hi:var(--pageHi);
 --t0:var(--pT0);--t1:var(--pT1);--t2:var(--pT2);--t3:var(--pT3);--t4:var(--pT4);--gold:var(--pGold);color:var(--ink)}
+/* ---------- polish, 2026-12-13: flick cards away, a stage for the best pull, new pulls join the collection ---------- */
+/* a face-up card swiped sideways flies off that side */
+.stack .slot.gone.flung{transform:translate(calc(var(--fd,1) * 115vw),-5vh) rotate(calc(var(--fd,1) * 26deg));opacity:1;transition:transform .55s cubic-bezier(.3,.55,.4,1),opacity .55s}
+/* the last card: the room darkens, the card lifts and trembles, and it turns more slowly */
+#revealWrap > *{position:relative;z-index:1}
+#revealWrap::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 46% 38% at 50% 44%,transparent 30%,rgba(0,0,0,.74));opacity:0;transition:opacity .9s var(--ease)}
+#revealWrap.finale::after{opacity:1}
+#revealWrap .rhead,#revealWrap .tray,#revealWrap .ractions{transition:opacity .7s var(--ease)}
+#revealWrap.finale .tray,#revealWrap.finale .ractions{opacity:.22}
+#revealWrap.finale .rhead:not(.banner){opacity:.45}
+@keyframes charge{0%,100%{transform:translateY(-8px) scale(1.035)}50%{transform:translateY(-13px) scale(1.055)}}
+@keyframes tremble{0%,82%,100%{rotate:0deg}85%{rotate:-1.5deg}88%{rotate:1.5deg}91%{rotate:-1deg}94%{rotate:.5deg}}
+#revealWrap.finale .stack .slot.cur .flip{transform:translateY(-8px) scale(1.035)}
+#revealWrap.finale .stack .slot.cur:not([data-state]) .flip{animation:charge 2.4s ease-in-out infinite,tremble 2.4s linear infinite}
+#revealWrap.finale .stack .slot.cur.dragging .flip{animation:none}
+.stack .slot.slow:not(.dragging) .spin{transition:transform 1.05s cubic-bezier(.22,1.15,.36,1)}
+/* the payoff for an epic or legendary best pull */
+.stack .rays{position:absolute;left:50%;top:50%;width:min(240vw,780px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;z-index:0;opacity:0;scale:.3;
+background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48%,transparent) 0 5deg,transparent 5deg 15deg);
+-webkit-mask:radial-gradient(circle,#000 8%,transparent 58%);mask:radial-gradient(circle,#000 8%,transparent 58%);transition:opacity .8s var(--ease),scale 1.2s var(--spring)}
+.stack.payoff .rays{opacity:.8;scale:1;animation:rays 20s linear infinite}
+.stack.payoff.t4 .rays{opacity:1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g) 70%,#fff 10%) 0 4deg,transparent 4deg 11deg)}
+@keyframes rays{to{rotate:360deg}}
+.stack.payoff .slot.cur .flip{animation:land .85s var(--spring)}
+@keyframes land{0%{transform:translateY(-8px) scale(1.035)}30%{transform:translateY(-10px) scale(1.13)}100%{transform:translateY(-8px) scale(1.035)}}
+#revealWrap > .flash{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--g) 65%,#fff),transparent 66%);animation:flash .9s var(--ease) forwards}
+@keyframes flash{0%{opacity:0}12%{opacity:.85}100%{opacity:0}}
+.rhead h2{transition:color .5s,text-shadow .5s}
+.rhead.banner h2{color:var(--g);text-shadow:0 0 28px color-mix(in srgb,var(--g) 55%,transparent);animation:bannerin .7s var(--spring)}
+@keyframes bannerin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+/* summary: new pulls marked, then they fly into the collection bar */
+#revealWrap.summary{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+#revealWrap.summary > :first-child{margin-top:auto}
+#revealWrap.summary > .ractions{margin-bottom:auto}
+#revealWrap.summary .thumb.isnew{position:relative}
+#revealWrap.summary .thumb.isnew::after{content:"New";position:absolute;top:-7px;right:-7px;font:700 10px/1 var(--mono);padding:4px 6px;border-radius:999px;background:var(--gold);color:#1c1916;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.thumb.ghost{animation:none!important;transition:none!important}
+.join{width:min(92vw,440px);border-radius:16px;padding:14px 16px;background:var(--surf2);border:1px solid var(--edge);text-align:start;animation:joinin .6s var(--spring) backwards;animation-delay:.2s}
+.join[hidden]{display:none}
+@keyframes joinin{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.jn{font:600 13px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;display:inline-block;white-space:nowrap}
+.jn.tick,.jfam.tick{animation:tick .4s var(--spring)}
+@keyframes tick{40%{transform:scale(1.2)}}
+.join .progress{margin-top:10px;background:rgba(255,255,255,.09)}
+.join .progress i{transition:width .45s var(--spring)}
+.jfams{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jfam{font-size:12px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--fc) 18%,transparent);border:1px solid color-mix(in srgb,var(--fc) 45%,transparent);display:inline-block;font-variant-numeric:tabular-nums}
+.jfam b{font-weight:700}
+.jparts{margin:8px 0 0;font-size:12px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){#revealWrap.finale .stack .slot.cur .flip,.stack.payoff .slot.cur .flip{animation:none}.stack.payoff .rays{animation:none}#revealWrap > .flash{display:none}.join{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -593,6 +644,7 @@ color:var(--ink);background:radial-gradient(ellipse 70% 55% at 50% 42%,#3a342c,#
         <button class="btn ghost small" id="rRead" hidden>Read the story</button>
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
+      <div class="join" id="rJoin" aria-live="polite" hidden></div>
       <div class="row ractions"><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>

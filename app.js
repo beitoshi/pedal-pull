@@ -196,10 +196,11 @@ function rollPack() {
   const allFoil = testAllFoil; testAllFoil = false;
   return tiers.map(t => ({ id: pickPedal(t).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
-let current = [];
+let current = [], before = null;
 function openPack() {
   if (S.packs < 1) return false;
   const pulls = rollPack();
+  before = { own: Object.keys(S.owned).length, fam: Object.fromEntries(P.families.map(f => [f.id, P.pedals.filter(p => p.f === f.id && S.owned[p.id]).length])) };
   S.packs--; S.opened++;
   current = pulls.map(x => {
     const p = byId[x.id], had = S.owned[x.id];
@@ -255,8 +256,9 @@ function showReveal() {
   $("#revealAll").hidden = S.opened <= 1;
   $("#nextPack").hidden = true; $("#doneBtn").hidden = true;
   $("#revealTitle").textContent = "Your pulls";
-  $("#rTray").innerHTML = "";
-  $("#reveal").innerHTML = current.map((x, i) => {
+  $("#rTray").innerHTML = ""; $("#rJoin").hidden = true; $("#rJoin").innerHTML = "";
+  RW.classList.remove("finale"); $("#reveal").className = "stack"; $(".rhead").classList.remove("banner"); $(".rhead").style.removeProperty("--g");
+  $("#reveal").innerHTML = `<div class="rays" aria-hidden="true"></div>` + current.map((x, i) => {
     const p = byId[x.id];
     const badge = x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
     const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
@@ -274,8 +276,9 @@ function setStack() {
     const f = s.querySelector(".flip"); f.tabIndex = k === 0 ? 0 : -1; s.setAttribute("aria-hidden", String(k !== 0));
   });
   const n = current.length, top = slots()[rIdx];
+  RW.classList.toggle("finale", n > 1 && rIdx === n - 1);
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
-  $("#rHint").textContent = rIdx === n - 1 ? "Swipe the card to flip it. The best pull is always last." : "Swipe the card sideways to flip it";
+  $("#rHint").textContent = rIdx === n - 1 ? "The best pull is always last. Swipe when you're ready." : rIdx === 0 ? "Swipe the card sideways to flip it" : "Swipe to flip. Then swipe again for the next one";
   $("#rLore").classList.remove("on"); $("#rRead").hidden = true;
   if (top) try { top.querySelector(".flip").focus({ preventScroll: true }); } catch (e) {}
 }
@@ -286,29 +289,53 @@ function flipTop(dir = 0) {
   rBusy = true; slot.dataset.state = "going"; slot.classList.remove("dragging");
   const x = current[rIdx], p = byId[x.id], f = slot.querySelector(".flip");
   const wait = dir ? 0 : 120; // nothing hints at the rarity until the card is face up
-  const quick = p.t === 0; // commons turn and settle faster, so the slow build is kept for the rarer pulls
-  slot.classList.toggle("quick", quick);
+  const last = rIdx === current.length - 1 && current.length > 1;
+  const quick = p.t === 0 && !last; // commons turn and settle faster, so the slow build is kept for the rarer pulls
+  slot.classList.toggle("quick", quick); slot.classList.toggle("slow", last);
   setTimeout(() => {
     if (dir) f.style.setProperty("--a", dir * 180); else f.style.removeProperty("--a");
     f.classList.add("flipped"); SFX.flip();
     setTimeout(() => {
-      f.classList.add("glow"); SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); if (p.t >= 2) buzz([20, 40, 20]);
+      f.classList.add("glow"); SFX.tier(p.t);
+      if (last) payoff(p); else { if (p.t >= 3) burst(`var(--t${p.t})`); if (p.t >= 2) buzz([20, 40, 20]); }
       slot.classList.add("done"); slot.dataset.state = "done"; rBusy = false;
       f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Tap for the next card.`);
       $("#rLore").textContent = p.lore; $("#rLore").classList.add("on");
       $("#rRead").hidden = false; $("#rRead").dataset.read = p.id;
-      $("#rHint").textContent = rIdx === current.length - 1 ? "Tap the card to see all five" : "Tap the card for the next one";
-    }, quick ? 300 : 480);
+      $("#rHint").textContent = rIdx === current.length - 1 ? "Swipe or tap to see all five" : "Swipe the card away for the next one";
+    }, quick ? 300 : last ? 760 : 480);
   }, wait);
 }
 function thumb(i) {
   const x = current[i], p = byId[x.id];
   $("#rTray").insertAdjacentHTML("beforeend",
-    `<button class="thumb" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
+    `<button class="thumb${x.dup ? "" : " isnew"}" data-i="${i}" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
 }
 function advance() {
   thumb(rIdx); SFX.next(); rIdx++; setStack();
-  if (rIdx >= current.length) setTimeout(finished, 280);
+  if (rIdx >= current.length) { setTimeout(finished, 280); return; }
+  if (rIdx === current.length - 1 && current.length > 1) {
+    rBusy = true; setTimeout(() => { rBusy = false; }, RM.matches ? 0 : 650);
+    setTimeout(() => SFX.shimmer(), 180);
+  }
+}
+/* a swipe on a face-up card throws it off the side of the stack */
+function fling(dir) {
+  const s = slots()[rIdx]; if (!s) return;
+  s.style.setProperty("--fd", dir); s.classList.remove("dragging"); s.classList.add("flung"); buzz(6);
+  advance();
+}
+/* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
+function payoff(p) {
+  const st = $("#reveal"), head = $(".rhead");
+  head.style.setProperty("--g", `var(--t${p.t})`); head.classList.add("banner");
+  $("#revealTitle").textContent = TIERS[p.t] + (p.t >= 3 ? "!" : "");
+  if (p.t < 3) { buzz([20, 40, 20]); return; }
+  st.style.setProperty("--g", `var(--t${p.t})`); st.classList.add("payoff", "t" + p.t);
+  const fl = document.createElement("div"); fl.className = "flash"; fl.style.setProperty("--g", `var(--t${p.t})`);
+  RW.appendChild(fl); setTimeout(() => fl.remove(), 900);
+  burst(`var(--t${p.t})`);
+  if (p.t >= 4) { setTimeout(() => burst("var(--gold)"), 260); buzz([30, 60, 30, 60, 90]); } else buzz([25, 50, 40]);
 }
 function finished() {
   const best = byId[current[current.length - 1].id];
@@ -317,21 +344,72 @@ function finished() {
   $("#rCount").textContent = "Tap a pedal to read its story";
   $("#revealAll").hidden = true;
   $("#nextPack").hidden = S.packs < 1; $("#doneBtn").hidden = false;
+  RW.classList.remove("finale");
   try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {}
+  joinCollection();
+}
+/* new pulls fly from the summary into the collection bar, which fills one pedal at a time */
+function joinCollection() {
+  const box = $("#rJoin"), tot = P.pedals.length, b = before || { own: Object.keys(S.owned).length, fam: {} };
+  const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup), parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
+  const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
+  const famCount = Object.fromEntries(famIds.map(id => [id, b.fam[id] ?? 0]));
+  let n = b.own;
+  box.innerHTML = `<div class="jtop"><b>${fresh.length ? `${fresh.length} new pedal${fresh.length === 1 ? "" : "s"} for your collection` : "Nothing new this time"}</b><span class="jn"><span id="jNum">${n}</span> of ${tot}</span></div>` +
+    `<div class="progress jbar"><i id="jFill" style="width:${n / tot * 100}%"></i></div>` +
+    (famIds.length ? `<div class="jfams">${famIds.map(id => { const f = famById[id], all = P.pedals.filter(p => p.f === id).length;
+      return `<span class="jfam" data-f="${id}" style="--fc:${f.c}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}</span> of ${all}</span>`; }).join("")}</div>` : "") +
+    (parts ? `<p class="jparts">Duplicates gave you ${parts} parts</p>` : "");
+  box.hidden = false;
+  const bump = x => {
+    n++; $("#jNum").textContent = n; $("#jFill").style.width = (n / tot * 100) + "%";
+    const fid = byId[x.id].f, chip = box.querySelector(`.jfam[data-f="${fid}"]`);
+    famCount[fid]++; if (chip) { chip.querySelector(".jfn").textContent = famCount[fid]; chip.classList.remove("tick"); void chip.offsetWidth; chip.classList.add("tick"); }
+    const num = $("#jNum").parentElement; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
+    SFX.play("tick", { gain: 0.4, vary: 0.03 }); buzz(5);
+  };
+  if (RM.matches || !fresh.length || !Element.prototype.animate) { fresh.forEach(bump); return; }
+  fresh.forEach((x, k) => setTimeout(() => {
+    if (RW.hidden || !RW.classList.contains("summary")) return;
+    const th = $(`#rTray .thumb[data-i="${x.i}"]`), fill = $("#jFill");
+    if (!th || !fill) { bump(x); return; }
+    const a = th.getBoundingClientRect(), f = fill.getBoundingClientRect();
+    const ghost = th.cloneNode(true); ghost.className = "thumb ghost"; ghost.removeAttribute("data-read");
+    Object.assign(ghost.style, { position: "fixed", left: a.left + "px", top: a.top + "px", width: a.width + "px", margin: 0, zIndex: 60, pointerEvents: "none" });
+    document.body.appendChild(ghost);
+    const dx = f.right - (a.left + a.width / 2), dy = (f.top + f.height / 2) - (a.top + a.height / 2);
+    ghost.animate([
+      { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+      { transform: `translate(${dx * .35}px,${dy * .2 - 40}px) scale(.8) rotate(-6deg)`, opacity: 1, offset: .35 },
+      { transform: `translate(${dx}px,${dy}px) scale(.16) rotate(8deg)`, opacity: .2 }
+    ], { duration: 700, easing: "cubic-bezier(.55,0,.35,1)" }).onfinish = () => { ghost.remove(); bump(x); };
+  }, 650 + k * 240));
 }
 /* swipe to flip: the card turns with your thumb and only flips once it passes the halfway point */
 const drag = { on: false };
 $("#reveal").addEventListener("pointerdown", e => {
-  const slot = e.target.closest(".slot.cur"); if (!slot || slot.dataset.state || rBusy || e.button > 0) return;
+  const slot = e.target.closest(".slot.cur"); if (!slot || rBusy || e.button > 0) return;
+  const st = slot.dataset.state; if (st && st !== "done") return;
   const f = slot.querySelector(".flip"), w = f.getBoundingClientRect().width;
-  Object.assign(drag, { on: true, slot, f, w, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, id: e.pointerId });
+  Object.assign(drag, { on: true, slot, f, w, x0: e.clientX, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, ang: 0, id: e.pointerId, toss: st === "done" });
   try { f.setPointerCapture(e.pointerId); } catch (err) {}
 });
 $("#reveal").addEventListener("pointermove", e => {
   if (!drag.on || e.pointerId !== drag.id) return;
   const now = performance.now(), dx = e.clientX - drag.x0;
   drag.v = (e.clientX - drag.x) / Math.max(1, now - drag.t); drag.x = e.clientX; drag.t = now;
-  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved && Math.abs(dx) < (drag.toss ? 10 : 6)) return;
+  if (drag.toss) {
+    // the face-up card flies off the way the thumb moves; the card under it keeps following the same thumb,
+    // except the last card, which waits for its own swipe
+    drag.toss = false; drag.moved = true; fling(Math.sign(dx) || 1);
+    const next = slots()[rIdx];
+    if (!next || rIdx === current.length - 1 || next.dataset.state || rBusy) { drag.on = false; drag.tapped = performance.now(); return; }
+    const nf = next.querySelector(".flip");
+    Object.assign(drag, { slot: next, f: nf, w: nf.getBoundingClientRect().width, x0: e.clientX, ang: 0, past: false });
+    next.classList.add("dragging");
+    return;
+  }
   if (!drag.moved) { drag.moved = true; drag.slot.classList.add("dragging"); }
   const ang = Math.max(-180, Math.min(180, dx / (drag.w * 0.9) * 180));
   drag.ang = ang;
