@@ -171,7 +171,7 @@ function art(p, dim) {
 function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
-  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}">${o.badge || ""}<div class="nm">${esc(p.n)}</div><div class="art">${art(p, !own)}</div>` +
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}"><div class="nm">${esc(p.n)}</div><div class="art">${o.badge || ""}${art(p, !own)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
