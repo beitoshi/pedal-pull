@@ -1,3 +1,9 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
+  <img alt="Pedal Pull: Open the box. Learn the pedal." src="assets/banner-light.png" width="100%">
+</picture>
+
 # Pedal Pull
 
 Pedal Pull is a web game where you open boxes of guitar pedal cards and learn each pedal's history, lineage and price trends.
