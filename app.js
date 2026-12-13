@@ -125,6 +125,19 @@ SFX.load();
 addEventListener("pointerdown", () => SFX.a(), { once: true, passive: true });
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
+/* with a mouse, dragging a card, the box seal or the big card selects nothing on the page */
+const DRAG_ZONES = "#reveal .slot.cur, #inspect .istage, #boxbtn";
+document.addEventListener("pointerdown", e => {
+  if (e.pointerType !== "mouse" || e.button > 0 || !e.target.closest || !e.target.closest(DRAG_ZONES)) return;
+  e.preventDefault();
+  document.documentElement.classList.add("nosel");
+  try { getSelection().removeAllRanges(); } catch (err) {}
+}, true);
+const selEnd = () => { if (document.documentElement.classList.contains("nosel")) { document.documentElement.classList.remove("nosel"); try { getSelection().removeAllRanges(); } catch (err) {} } };
+addEventListener("pointerup", selEnd, true); addEventListener("pointercancel", selEnd, true);
+document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(DRAG_ZONES)) e.preventDefault(); }, true);
+document.addEventListener("selectstart", e => { if (document.documentElement.classList.contains("nosel")) e.preventDefault(); });
+
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
 function art(p, dim) {

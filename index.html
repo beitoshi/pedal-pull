@@ -684,6 +684,10 @@ position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;align-items
 .stack .slot.under.lifting{transform:translateY(calc((1 - var(--lift,0)) * 9px)) scale(calc(1 - (1 - var(--lift,0)) * .045)) rotate(calc((1 - var(--lift,0)) * var(--tilt,1deg)))}
 .stack .slot.cur[data-state=done] .flip{cursor:grab}
 .stack .slot.cur.dragging[data-state=done] .flip{cursor:grabbing}
+/* nothing gets selected while you drag a card with a mouse */
+html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
+#revealWrap .stack,#inspect .istage,.boxbtn{-webkit-user-select:none;user-select:none}
+#revealWrap .stack svg,#inspect .istage svg{-webkit-user-drag:none}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
