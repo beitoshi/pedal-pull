@@ -196,10 +196,24 @@ function art(p, dim) {
       parts = (a.k === 3 ? knob(85, 62, 8) + knob(115, 62, 8) + knob(100, 84, 6) : row(a.k, 66, 85, 115, 8)) + led(100, 104) + sw(100, 136, 10);
       break;
     case "muff": {
-      const sm = a.small, x = sm ? 45 : 25, w = sm ? 110 : 150;
-      body = `<rect x="${x}" y="50" width="${w}" height="110" rx="8"/>`;
-      parts = (a.lay === "tri" ? knob(sm ? 75 : 68, 78, 11) + knob(sm ? 125 : 132, 78, 11) + knob(100, 106, 11) : row(a.k, 80, x + 28, x + w - 28, a.k > 3 ? 8 : 11)) +
-        sw(a.lay === "tri" ? 100 : 100, a.lay === "tri" ? 140 : 130, 10) + led(x + w - 18, 140);
+      // 2026-12-14: the real Big Muff box is a little taller than wide; small = the newer, smaller reissue box
+      const sm = a.small, x = sm ? 50 : 38, w = sm ? 100 : 124, y = sm ? 40 : 24, h = sm ? 124 : 150, r = sm ? 9 : 11;
+      body = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`;
+      parts = (a.lay === "tri" ? knob(sm ? 78 : 70, sm ? 64 : 56, r) + knob(sm ? 122 : 130, sm ? 64 : 56, r) + knob(100, sm ? 88 : 86, r) : row(a.k, sm ? 66 : 58, x + (sm ? 26 : 30), x + w - (sm ? 26 : 30), a.k > 3 ? 8 : r)) +
+        sw(100, sm ? 146 : 146, sm ? 9 : 11) + led(x + w - 17, sm ? 146 : 146);
+      break;
+    }
+    case "wide": {
+      // a long, low box: big delays and the Deluxe Big Muff; fs = how many footswitches
+      body = `<rect x="20" y="50" width="160" height="114" rx="8"/>`;
+      parts = row(a.k, 78, 42, 158, a.k > 4 ? 8 : 10) + (a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
+      break;
+    }
+    case "coffin": {
+      // 2026-12-14: the early Tone Bender case, narrow at the top, widest by the knobs, long and tapering to the switch
+      body = `<path d="M72 22 H128 Q131 22 133 25 L156 74 Q157 77 157 80 L150 172 Q150 176 146 176 H56 Q52 176 52 172 L43 80 Q43 77 44 74 L67 25 Q69 22 72 22 Z"/>`;
+      parts = (dim ? "" : `<rect x="76" y="15" width="9" height="9" rx="2" fill="#151515"/><rect x="115" y="15" width="9" height="9" rx="2" fill="#151515"/>`) +
+        knob(78, 98, 10) + knob(124, 76, 10) + sw(126, 150, 8);
       break;
     }
     case "round": {
@@ -209,16 +223,17 @@ function art(p, dim) {
       break;
     }
     case "klon":
-      body = `<rect x="55" y="30" width="90" height="140" rx="8"/>`;
-      parts = `<rect x="64" y="40" width="72" height="34" rx="17" fill="#000" opacity=".12"/>` + row(3, 57, 76, 124, 9) + led(100, 108) + sw(100, 140, 11);
+      body = `<rect x="46" y="30" width="108" height="140" rx="9"/>`;
+      parts = `<rect x="58" y="40" width="84" height="34" rx="17" fill="#000" opacity=".12"/>` + row(3, 57, 72, 128, 10) + led(100, 108) + sw(100, 140, 11);
       break;
     case "wah": {
       // a rocker pedal seen from above: rubber treadle, chrome heel plate; small = mini wah
       const k = a.small ? .78 : 1, X = v => (100 + (v - 100) * k).toFixed(1), Y = v => (176 - (176 - v) * k).toFixed(1);
-      body = `<path d="M${X(66)} ${Y(24)} H${X(134)} L${X(148)} ${Y(176)} H${X(52)} Z"/>`;
+      const fl = a.flat;
+      body = fl ? `<rect x="${X(50)}" y="${Y(24)}" width="${(100 * k).toFixed(1)}" height="${(152 * k).toFixed(1)}" rx="6"/>` : `<path d="M${X(66)} ${Y(24)} H${X(134)} L${X(148)} ${Y(176)} H${X(52)} Z"/>`;
       let ridges = "";
-      for (let y = 44; y <= 130; y += 9) { const t = (y - 32) / 108, xl = 71 - 8 * t, xr = 129 + 8 * t; ridges += `<line x1="${X(xl + 4)}" y1="${Y(y)}" x2="${X(xr - 4)}" y2="${Y(y)}" stroke="#fff" stroke-opacity=".09" stroke-width="2.5" stroke-linecap="round"/>`; }
-      parts = `<path d="M${X(71)} ${Y(32)} H${X(129)} L${X(137)} ${Y(140)} H${X(63)} Z" fill="#000" opacity=".55"/>` + ridges +
+      for (let y = 44; y <= 130; y += 9) { const t = (y - 32) / 108, xl = fl ? 60 : 71 - 8 * t, xr = fl ? 140 : 129 + 8 * t; ridges += `<line x1="${X(xl + 4)}" y1="${Y(y)}" x2="${X(xr - 4)}" y2="${Y(y)}" stroke="#fff" stroke-opacity=".09" stroke-width="2.5" stroke-linecap="round"/>`; }
+      parts = (fl ? `<rect x="${X(58)}" y="${Y(32)}" width="${(84 * k).toFixed(1)}" height="${(108 * k).toFixed(1)}" rx="3" fill="#000" opacity=".55"/>` : `<path d="M${X(71)} ${Y(32)} H${X(129)} L${X(137)} ${Y(140)} H${X(63)} Z" fill="#000" opacity=".55"/>`) + ridges +
         `<path d="M${X(57)} ${Y(146)} H${X(143)} L${X(147)} ${Y(172)} H${X(53)} Z" fill="${metal}" opacity=".92"/>` +
         (a.d && a.k ? "" : `<rect x="${X(86)}" y="${Y(153)}" width="${(28 * k).toFixed(1)}" height="${(8 * k).toFixed(1)}" rx="2" fill="#111" opacity=".45"/>`) +
         (a.k ? row(a.k, +Y(163), +X(70), +X(130), 5 * k) : "");
@@ -229,8 +244,8 @@ function art(p, dim) {
       const tape = dim ? "rgba(128,128,140,.4)" : "#4a3524", reel = (x, y) => `<circle cx="${x}" cy="${y}" r="16" fill="${metal}"/><circle cx="${x}" cy="${y}" r="5" fill="${dim ? "rgba(128,128,140,.5)" : "#2a2a2a"}"/>` +
         [0, 120, 240].map(d => { const r = d * Math.PI / 180; return `<line x1="${x}" y1="${y}" x2="${(x + Math.cos(r) * 13).toFixed(1)}" y2="${(y + Math.sin(r) * 13).toFixed(1)}" stroke="${dim ? "rgba(128,128,140,.5)" : "#5d6168"}" stroke-width="2"/>`; }).join("");
       body = `<rect x="20" y="58" width="160" height="104" rx="8"/>`;
-      parts = `<rect x="30" y="66" width="140" height="46" rx="5" fill="#000" opacity=".35"/>` + reel(66, 89) + reel(134, 89) +
-        `<path d="M66 105 H134" stroke="${tape}" stroke-width="3"/>` + row(a.k || 3, 136, 42, 150, (a.k || 3) > 4 ? 7 : 8) + led(166, 136);
+      parts = `<rect x="30" y="66" width="140" height="46" rx="5" fill="#000" opacity=".35"/>` + (a.drum ? `<circle cx="100" cy="89" r="20" fill="${metal}"/><circle cx="100" cy="89" r="14" fill="none" stroke="${dim ? "rgba(128,128,140,.5)" : "#5d6168"}" stroke-width="1.5"/><circle cx="100" cy="89" r="4" fill="${dim ? "rgba(128,128,140,.5)" : "#2a2a2a"}"/>` : reel(66, 89) + reel(134, 89) +
+        `<path d="M66 105 H134" stroke="${tape}" stroke-width="3"/>`) + row(a.k || 3, 136, 42, 150, (a.k || 3) > 4 ? 7 : 8) + led(166, 136);
       break;
     }
     case "nano": {
@@ -279,14 +294,14 @@ function art(p, dim) {
       if (d.sub) face += T(100, Y(65), d.sub.toUpperCase(), 4.2 * k, 700, d.lc || "#e9e6df", 'letter-spacing=".6" opacity=".8"');
     } else if (d.logo) {
       // where the name sits on each body, between the knobs and the light or switch
-      const spot = { nano: [92, 108, 15, 19], klon: [100, 88, 0, 15], mini: [100, 119, 0, 10], boss: [100, 132, 0, 11], ts: [100, 126, 0, 11], muff: a.lay === "tri" ? [100, 63, 0, 10] : [100, a.k > 3 ? 104 : 108, 0, 12], wedge: [100, 112, 0, 11], round: [100, a.small ? 140 : 150, 0, a.small ? 8.5 : 11], tape: [100, d.sub ? 151 : 154, 0, 8], box: [100, a.k === 4 ? 104 : 101, 0, 12] }[a.s] || [100, a.k === 4 ? 104 : 101, 0, 12];
+      const spot = { nano: [92, 108, 15, d.font === "script" ? 19 : 13], klon: [100, 88, 0, 15], mini: [100, 119, 0, 10], boss: [100, 132, 0, 11], ts: [100, 126, 0, 11], muff: a.lay === "tri" ? [100, a.small ? 120 : 122, 0, a.small ? 10 : 12] : [100, a.small ? 104 : 100, 0, a.small ? 10 : 13], wide: [100, 110, 0, 12], coffin: [100, 44, 0, 14], wedge: [100, 112, 0, 11], round: [100, a.small ? 140 : 150, 0, a.small ? 8.5 : 11], tape: [100, d.sub ? 151 : 154, 0, 8], box: [100, a.k === 4 ? 104 : 101, 0, 12] }[a.s] || [100, a.k === 4 ? 104 : 101, 0, 12];
       const lines = [].concat(d.logo), script = d.font === "script", serif = d.font === "serif";
       const fam = script ? "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" : serif ? "Georgia, 'Times New Roman', serif" : "Plus Jakarta Sans, Arial, sans-serif";
       const n = lines.length, sz = (script ? spot[3] : spot[3] * (n > 1 ? .78 : 1)) * (lines.some(t => t.length > 8) ? .82 : 1), gap = script ? 15 : sz * .95;
-      face += lines.map((t, i) => `<text x="${a.s === "nano" ? (i ? 106 : 92) : spot[0]}" y="${(spot[1] - (a.s === "nano" ? 0 : (n - 1) * gap / 2) + i * gap).toFixed(1)}" text-anchor="middle" font-family="${fam}" font-style="${script ? "italic" : "normal"}" font-weight="${serif ? 700 : 800}" font-size="${sz.toFixed(1)}" ${script || serif ? "" : 'letter-spacing=".3"'} fill="${d.lc || ink}"${script ? ` stroke="${bg}" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"` : ""}>${esc(serif || script ? t : t.toUpperCase())}</text>`).join("");
+      face += lines.map((t, i) => `<text x="${a.s === "nano" && n > 1 ? (i ? 106 : 92) : a.s === "coffin" ? (i ? 104 : 86) : spot[0]}" y="${(spot[1] - (a.s === "nano" || a.s === "coffin" ? 0 : (n - 1) * gap / 2) + i * gap).toFixed(1)}" text-anchor="middle" font-family="${fam}" font-style="${script ? "italic" : "normal"}" font-weight="${serif ? 700 : d.font === "light" ? 500 : 800}" font-size="${sz.toFixed(1)}" ${script || serif || d.font === "light" ? "" : 'letter-spacing=".3"'} fill="${d.lc || ink}"${script ? ` stroke="${bg}" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"` : ""}>${esc(serif || script || d.font === "light" ? t : t.toUpperCase())}</text>`).join("");
       if (d.sub) face += T(spot[0], (spot[1] + (n - 1) * gap / 2 + 7.5).toFixed(1), d.sub.toUpperCase(), 3.8, 700, d.lc || ink, 'letter-spacing=".6"');
     }
-    if (d.worn) face += `<rect x="68" y="40" width="64" height="122" rx="8" fill="url(#${id}w)"/>`;
+    if (d.worn) face += body.replace(/\/>$/, ` fill="url(#${id}w)"/>`);
   }
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${extra}</defs>` +
     `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
@@ -939,7 +954,9 @@ $("#shelf").addEventListener("click", e => {
 $("#sets").addEventListener("click", e => {
   const b = e.target.closest("[data-set]"); if (!b) return;
   const on = $("#ff").value === b.dataset.set;
-  $("#ff").value = on ? "" : b.dataset.set; $("#fo").value = on ? "all" : "miss";
+  // 2026-12-14: a family opens on the pedals you own; with none owned yet it shows the whole set
+  const got = P.pedals.some(p => p.f === b.dataset.set && S.owned[p.id]);
+  $("#ff").value = on ? "" : b.dataset.set; $("#fo").value = on || !got ? "all" : "own";
   SFX.click(); renderCollection(true);
 });
 $("#grid").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) inspect(b.dataset.id, b.querySelector(".card")); });
