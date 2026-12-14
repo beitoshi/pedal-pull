@@ -713,7 +713,7 @@ function joinCollection() {
     const num = $("#jNum").parentElement; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
     SFX.play("tick", { gain: 0.4, vary: 0.03 }); buzz(5);
   };
-  const markFiled = x => $(`#rTray .thumb[data-i="${x.i}"]`)?.classList.add("filed");
+  const markFiled = x => { const th = $(`#rTray .thumb[data-i="${x.i}"]`); if (th) { th.classList.add("filed"); th.setAttribute("aria-label", th.getAttribute("aria-label").replace(/, new$/, ", added to your collection")); } };
   if (RM.matches || !fresh.length || !Element.prototype.animate) { fresh.forEach(x => { bump(x); markFiled(x); }); return; }
   fresh.forEach((x, k) => setTimeout(() => {
     if (RW.hidden || !RW.classList.contains("summary")) return;
@@ -736,7 +736,7 @@ function joinCollection() {
       { transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.3)`, opacity: 1, offset: .92 },
       { transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.2)`, opacity: 0 }
     ], { duration: 640, easing: "cubic-bezier(.55,0,.35,1)" }).onfinish = () => {
-      tok.remove(); th.classList.remove("filing"); th.classList.add("filed"); bump(x);
+      tok.remove(); th.classList.remove("filing"); markFiled(x); bump(x);
     };
   }, 650 + k * 240));
 }

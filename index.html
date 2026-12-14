@@ -815,9 +815,12 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 @media(prefers-reduced-motion:reduce){.wled{animation:none}}
 
 /* End of box (2026-12-14): the card stays put; its New tag flies into the bar and the corner turns to Added */
-.summary .thumb.isnew::after{transition:opacity .2s,transform .3s var(--spring)}
-.summary .thumb.filing::after{opacity:0;transform:scale(.6)}
-.summary .thumb.filed::after{content:"Added";background:var(--ok);opacity:1;transform:none;animation:addedin .42s var(--spring)}
+/* 2026-12-14 fix: these need the same #revealWrap weight as the New tag's own rule, or the tag came back unchanged.
+   Once filed, the corner shows a small green tick instead of a second pill. */
+#revealWrap.summary .thumb.isnew::after{transition:opacity .2s,transform .3s var(--spring)}
+#revealWrap.summary .thumb.filing::after{opacity:0;transform:scale(.6)}
+#revealWrap.summary .thumb.filed::after{content:"\2713";background:var(--ok);opacity:1;transform:none;width:20px;height:20px;padding:0;
+  display:grid;place-items:center;font:800 12px/1 var(--sans, system-ui);top:-8px;right:-8px;animation:addedin .42s var(--spring)}
 @keyframes addedin{from{opacity:0;transform:scale(.4)}}
 .jtoken{position:fixed;z-index:60;pointer-events:none;font:700 10px/1 var(--mono);padding:4px 6px;border-radius:999px;background:var(--red);color:#fff;
   box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 0 2px color-mix(in srgb,var(--g) 70%,transparent);transform:translate(-50%,-50%);will-change:transform}
