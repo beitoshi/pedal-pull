@@ -172,6 +172,36 @@ document.addEventListener("selectstart", e => { if (document.documentElement.cla
 
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
+/* 2026-12-14: rough printed width of a word, so names and knob labels can be fitted to the pedal they sit on.
+   Widths are per character, in ems, a little generous for the bold sans so a fit never runs short. */
+function textW(t, sz, kind, ls) {
+  const k = kind === "serif" ? .6 : kind === "script" ? .46 : kind === "light" ? .58 : 1;
+  let w = 0;
+  for (const ch of String(t)) {
+    const u = ch.toUpperCase() === ch && ch.toLowerCase() !== ch;
+    w += (/[ ]/.test(ch) ? .3 : /[.,:'’!|iIl1]/.test(ch) ? .32 : /[MWmw]/.test(ch) ? .92 : /[0-9]/.test(ch) ? .64 : u ? .72 : .6) * (kind === "sans" || kind === "light" ? (kind === "light" ? .86 : 1) : 1);
+  }
+  return w * sz * (kind === "sans" || kind === "light" ? 1 : k / .6 * .9) + (ls || 0) * Math.max(0, [...String(t)].length - 1);
+}
+/* the left and right edge of each pedal's printed face at height y, in the 200-wide drawing */
+function faceEdge(a) {
+  const lerp = (y, y0, x0, y1, x1) => x0 + (x1 - x0) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0)));
+  switch (a.s) {
+    case "ts": case "boss": return () => [55, 145];
+    case "mini": return () => [68, 132];
+    case "muff": return a.small ? () => [50, 150] : () => [38, 162];
+    case "wide": case "tape": return () => [20, 180];
+    case "klon": return () => [46, 154];
+    case "nano": return () => [63, 137];
+    case "wedge": return () => [38, 162];
+    case "round": { const r = a.small ? 56 : 72; return y => { const h = Math.sqrt(Math.max(0, r * r - (y - 102) ** 2)); return [100 - h, 100 + h]; }; }
+    case "coffin": return y => y < 77 ? [lerp(y, 25, 67, 74, 44), lerp(y, 25, 133, 74, 156)] : [lerp(y, 80, 43, 172, 52), lerp(y, 80, 157, 172, 150)];
+    case "wah": { const k = a.small ? .78 : 1, X = v => 100 + (v - 100) * k, Yi = v => 176 - (176 - v) * k;
+      // above the heel plate: the dark treadle; on the plate: the chrome
+      return y => y >= Yi(144) ? [X(a.flat ? 52 : 56), X(a.flat ? 148 : 144)] : a.flat ? [X(58), X(142)] : [X(lerp(176 - (176 - y) / k, 32, 71, 140, 63)), X(lerp(176 - (176 - y) / k, 32, 129, 140, 137))]; }
+    default: return () => [58, 142];
+  }
+}
 function art(p, dim) {
   const a = p.a, id = "g" + (++uid);
   const c = dim ? "rgba(128,128,140,.22)" : a.c, kc = dim ? "rgba(128,128,140,.32)" : (a.kc || "#161616"), metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
@@ -199,7 +229,7 @@ function art(p, dim) {
       // 2026-12-14: the real Big Muff box is a little taller than wide; small = the newer, smaller reissue box
       const sm = a.small, x = sm ? 50 : 38, w = sm ? 100 : 124, y = sm ? 40 : 24, h = sm ? 124 : 150, r = sm ? 9 : 11;
       body = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`;
-      parts = (a.lay === "tri" ? knob(sm ? 78 : 70, sm ? 64 : 56, r) + knob(sm ? 122 : 130, sm ? 64 : 56, r) + knob(100, sm ? 88 : 86, r) : row(a.k, sm ? 66 : 58, x + (sm ? 26 : 30), x + w - (sm ? 26 : 30), a.k > 3 ? 8 : r)) +
+      parts = (a.lay === "tri" ? knob(sm ? 78 : 70, sm ? 64 : 56, r) + knob(sm ? 122 : 130, sm ? 64 : 56, r) + knob(100, sm ? 88 : 86, r) : row(a.k, sm ? 66 : 58, x + (sm ? 20 : 30), x + w - (sm ? 20 : 30), a.k > 3 ? 8 : r)) +
         sw(100, sm ? 146 : 146, sm ? 9 : 11) + led(x + w - 17, sm ? 146 : 146);
       break;
     }
@@ -274,9 +304,30 @@ function art(p, dim) {
   let face = "";
   if (a.d && !dim) {
     const d = a.d, ink = d.ink || "#1b1b1b", bg = d.face || a.c;
-    const T = (x, y, t, sz, w, col, more) => t ? `<text x="${x}" y="${y}" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="${sz}" font-weight="${w}" fill="${col}" ${more || ""}>${esc(t)}</text>` : "";
-    const below = d.below || [];
-    (d.labels || []).forEach((t, i) => { const k = kp[i]; if (k) face += T(k[0], below.includes(i) ? k[1] + k[2] + 6.5 : k[1] - k[2] - 3.2, t, kp.length >= 5 ? 4.2 : 5, 800, ink, 'letter-spacing=".4"'); });
+    const T = (x, y, t, sz, w, col, more) => t ? `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="${(+sz).toFixed(2)}" font-weight="${w}" fill="${col}" ${more || ""}>${esc(t)}</text>` : "";
+    // 2026-12-14: every printed word is fitted inside the face it sits on, so nothing runs off the side
+    const E = faceEdge(a), M = 3;
+    const fitW = (lines, sz, kind, ls, y, lo, hi) => { // shrink to fit between lo and hi (defaults: the face edges at y)
+      const [l, r] = E(y), L = Math.max(lo ?? -1e9, l + M), R = Math.min(hi ?? 1e9, r - M), w = Math.max(...lines.map(t => textW(t, sz, kind, ls)));
+      return w > R - L ? sz * (R - L) / w : sz;
+    };
+    const below = d.below || [], LS = .4, lsz = kp.length >= 5 ? 4.2 : 5, MIN = 3.4;
+    // knob names: each may use the room up to halfway to the next knob on its row, and up to the face's edge
+    const lab = (d.labels || []).map((t, i) => { const k = kp[i]; if (!k || !t) return null; const dn = below.includes(i); return { t, i, x: k[0], dn, y: dn ? k[1] + k[2] + 6.5 : k[1] - k[2] - 3.2 }; }).filter(Boolean);
+    lab.forEach(L => {
+      const row = lab.filter(o => o !== L && o.dn === L.dn && Math.abs(o.y - L.y) < 4);
+      const lo = Math.max(-1e9, ...row.filter(o => o.x < L.x).map(o => (o.x + L.x) / 2 + 1)), hi = Math.min(1e9, ...row.filter(o => o.x > L.x).map(o => (o.x + L.x) / 2 - 1));
+      const [l, r] = E(L.y), left = Math.max(lo, l + M), right = Math.min(hi, r - M);
+      let lines = [L.t], sz = lsz, w = textW(L.t, sz, "sans", LS);
+      if (w > right - left && L.t.includes(" ") && textW(L.t, MIN, "sans", LS) > right - left) { // too long even when small: two lines
+        const cut = L.t.lastIndexOf(" ", Math.ceil(L.t.length / 2)) > 0 ? L.t.lastIndexOf(" ", Math.ceil(L.t.length / 2)) : L.t.indexOf(" ");
+        lines = [L.t.slice(0, cut), L.t.slice(cut + 1)];
+      }
+      w = Math.max(...lines.map(t => textW(t, sz, "sans", LS)));
+      if (w > right - left) { sz = Math.max(MIN, sz * (right - left) / w); w = Math.max(...lines.map(t => textW(t, sz, "sans", LS))); }
+      const x = Math.min(Math.max(L.x, left + w / 2), right - w / 2), gap = sz * 1.08;
+      lines.forEach((t, j) => { const y = L.dn ? L.y + j * gap : L.y - (lines.length - 1 - j) * gap; face += T(x, y, t, sz, 800, ink, `letter-spacing="${LS}"`); });
+    });
     if (a.s === "nano") {
       if (d.top) face += T(100, 36, d.top, 5.5, 700, ink);
       if (d.ring) face += `<circle cx="100" cy="134" r="24" fill="none" stroke="${d.ring}" stroke-width="4.5"/>`;
@@ -288,18 +339,23 @@ function art(p, dim) {
       face += `<text text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="${sz.toFixed(1)}" letter-spacing=".6" fill="${d.lc || ink}"><textPath href="#${id}m" startOffset="50%">${esc(d.logo[0].toUpperCase())}</textPath></text>`;
     } else if (d.logo && a.s === "wah") {
       // the name sits on the toe of the rubber treadle, the model line under it
-      const k = a.small ? .78 : 1, Y = v => (176 - (176 - v) * k).toFixed(1), sz = 9 * k * (d.logo[0].length > 9 ? .82 : 1);
+      const k = a.small ? .78 : 1, Y = v => (176 - (176 - v) * k).toFixed(1), sz = fitW([d.logo[0]], 9 * k * (d.logo[0].length > 9 ? .82 : 1), d.font || "sans", .4, +Y(56));
       const fam = d.font === "script" ? "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" : d.font === "serif" ? "Georgia, 'Times New Roman', serif" : "Plus Jakarta Sans, Arial, sans-serif";
       face += `<text x="100" y="${Y(56)}" text-anchor="middle" font-family="${fam}" font-style="${d.font === "script" ? "italic" : "normal"}" font-weight="800" font-size="${sz.toFixed(1)}" letter-spacing=".4" fill="${d.lc || "#e9e6df"}">${esc(d.font ? d.logo[0] : d.logo[0].toUpperCase())}</text>`;
-      if (d.sub) face += T(100, Y(65), d.sub.toUpperCase(), 4.2 * k, 700, d.lc || "#e9e6df", 'letter-spacing=".6" opacity=".8"');
+      if (d.sub) face += T(100, Y(65), d.sub.toUpperCase(), fitW([d.sub.toUpperCase()], 4.2 * k, "sans", .6, +Y(65)), 700, d.lc || "#e9e6df", 'letter-spacing=".6" opacity=".8"');
     } else if (d.logo) {
       // where the name sits on each body, between the knobs and the light or switch
       const spot = { nano: [92, 108, 15, d.font === "script" ? 19 : 13], klon: [100, 88, 0, 15], mini: [100, 119, 0, 10], boss: [100, 132, 0, 11], ts: [100, 126, 0, 11], muff: a.lay === "tri" ? [100, a.small ? 120 : 122, 0, a.small ? 10 : 12] : [100, a.small ? 104 : 100, 0, a.small ? 10 : 13], wide: [100, 110, 0, 12], coffin: [100, 44, 0, 14], wedge: [100, 112, 0, 11], round: [100, a.small ? 140 : 150, 0, a.small ? 8.5 : 11], tape: [100, d.sub ? 151 : 154, 0, 8], box: [100, a.k === 4 ? 104 : 101, 0, 12] }[a.s] || [100, a.k === 4 ? 104 : 101, 0, 12];
       const lines = [].concat(d.logo), script = d.font === "script", serif = d.font === "serif";
       const fam = script ? "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" : serif ? "Georgia, 'Times New Roman', serif" : "Plus Jakarta Sans, Arial, sans-serif";
-      const n = lines.length, sz = (script ? spot[3] : spot[3] * (n > 1 ? .78 : 1)) * (lines.some(t => t.length > 8) ? .82 : 1), gap = script ? 15 : sz * .95;
-      face += lines.map((t, i) => `<text x="${a.s === "nano" && n > 1 ? (i ? 106 : 92) : a.s === "coffin" ? (i ? 104 : 86) : spot[0]}" y="${(spot[1] - (a.s === "nano" || a.s === "coffin" ? 0 : (n - 1) * gap / 2) + i * gap).toFixed(1)}" text-anchor="middle" font-family="${fam}" font-style="${script ? "italic" : "normal"}" font-weight="${serif ? 700 : d.font === "light" ? 500 : 800}" font-size="${sz.toFixed(1)}" ${script || serif || d.font === "light" ? "" : 'letter-spacing=".3"'} fill="${d.lc || ink}"${script ? ` stroke="${bg}" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"` : ""}>${esc(serif || script || d.font === "light" ? t : t.toUpperCase())}</text>`).join("");
-      if (d.sub) face += T(spot[0], (spot[1] + (n - 1) * gap / 2 + 7.5).toFixed(1), d.sub.toUpperCase(), 3.8, 700, d.lc || ink, 'letter-spacing=".6"');
+      const kind = script ? "script" : serif ? "serif" : d.font === "light" ? "light" : "sans", shown = lines.map(t => serif || script || d.font === "light" ? t : t.toUpperCase());
+      const n = lines.length, sz0 = (script ? spot[3] : spot[3] * (n > 1 ? .78 : 1)) * (lines.some(t => t.length > 8) ? .82 : 1), gap0 = script ? 15 : sz0 * .95;
+      const ys = lines.map((t, i) => spot[1] - (a.s === "nano" || a.s === "coffin" ? 0 : (n - 1) * gap0 / 2) + i * gap0);
+      // multi-line names that sit off-centre (Soul Food, Tone Bender) are checked one line at a time from their own x
+      const xs = lines.map((t, i) => a.s === "nano" ? (n > 1 ? (i ? 106 : 92) : 100) : a.s === "coffin" ? (i ? 104 : 86) : spot[0]);
+      const sz = Math.min(...shown.map((t, i) => { const [l, r] = E(ys[i]), half = Math.min(xs[i] - l, r - xs[i]) - M; const w = textW(t, sz0, kind, script || serif || kind === "light" ? 0 : .3); return w > half * 2 ? sz0 * half * 2 / w : sz0; })), gap = script ? 15 : sz * .95;
+      face += lines.map((t, i) => `<text x="${a.s === "nano" ? (n > 1 ? (i ? 106 : 92) : 100) : a.s === "coffin" ? (i ? 104 : 86) : spot[0]}" y="${(spot[1] - (a.s === "nano" || a.s === "coffin" ? 0 : (n - 1) * gap / 2) + i * gap).toFixed(1)}" text-anchor="middle" font-family="${fam}" font-style="${script ? "italic" : "normal"}" font-weight="${serif ? 700 : d.font === "light" ? 500 : 800}" font-size="${sz.toFixed(1)}" ${script || serif || d.font === "light" ? "" : 'letter-spacing=".3"'} fill="${d.lc || ink}"${script ? ` stroke="${bg}" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"` : ""}>${esc(serif || script || d.font === "light" ? t : t.toUpperCase())}</text>`).join("");
+      if (d.sub) { const sy = spot[1] + (n - 1) * gap / 2 + 7.5; face += T(spot[0], sy, d.sub.toUpperCase(), fitW([d.sub.toUpperCase()], 3.8, "sans", .6, sy), 700, d.lc || ink, 'letter-spacing=".6"'); }
     }
     if (d.worn) face += body.replace(/\/>$/, ` fill="url(#${id}w)"/>`);
   }
