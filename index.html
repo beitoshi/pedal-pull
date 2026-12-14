@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedal Pull</title>
 <meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees and a price log built from sales the owner adds by hand. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@ html,body{margin:0}
 html{overflow-x:hidden;overscroll-behavior-x:none}
 /* nothing may widen the page on a phone */
 main,header,footer{overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:var(--fs-body)/1.55 var(--sans);overflow-x:clip;min-height:100vh;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.02;margin:0}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -34,28 +34,28 @@ header{position:sticky;top:0;z-index:20;-webkit-backdrop-filter:blur(18px) satur
 @media(max-width:1000px){.top{grid-template-columns:minmax(0,1fr) auto}.top nav{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}}
 .brand{display:flex;flex-direction:column;line-height:1}
 .brand h1{font-size:clamp(22px,3vw,26px)}
-.brand span{font:500 11px var(--mono);color:var(--mute);margin-top:4px}
+.brand span{font:500 var(--fs-label) var(--mono);color:var(--mute);margin-top:4px}
 nav{overflow-x:auto;scrollbar-width:none;padding:2px}
 nav::-webkit-scrollbar{display:none}
 .seg{position:relative;display:inline-flex;gap:2px;padding:4px;border-radius:999px;isolation:isolate;width:max-content}
 .seg .short{display:none}
-.seg a{position:relative;z-index:1;flex:none;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center;transition:color var(--dur-2)}
+.seg a{position:relative;z-index:1;flex:none;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:var(--fs-tab);min-height:40px;display:flex;align-items:center;transition:color var(--dur-2)}
 .seg a[aria-current=page]{color:var(--ink)}
 .seg a:hover{color:var(--ink)}
-@media(max-width:600px){.seg .full{display:none}.seg .short{display:inline}.seg a{padding:0 9px;font-size:13px;min-height:38px}}
-@media(max-width:360px){.seg a{padding:0 7px;font-size:12.5px}}
+@media(max-width:600px){.seg .full{display:none}.seg .short{display:inline}.seg a{padding:0 9px;font-size:var(--fs-meta);min-height:38px}}
+@media(max-width:360px){.seg a{padding:0 7px;font-size:var(--fs-caption)}}
 .lens{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--pill);box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px -2px rgba(0,0,0,.12),inset 0 1px 0 var(--rim);transition:transform var(--dur-4) var(--spring),width var(--dur-4) var(--spring),scale var(--dur-2) var(--ease),background var(--dur-2)}
 .lens.moving{scale:1.06 1.16;background:color-mix(in srgb,var(--pill) 40%,transparent);-webkit-backdrop-filter:blur(2px) saturate(200%) brightness(1.08);backdrop-filter:blur(2px) saturate(200%) brightness(1.08)}
 .lens.instant{transition:none}
 .stats{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
-.chip{border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap;color:var(--mute)}
+.chip{border-radius:999px;padding:6px 12px;font-size:var(--fs-meta);white-space:nowrap;color:var(--mute)}
 .chip b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--dur-3) var(--spring)}
 .chip b.bump{transform:scale(1.35)}
-.icon{min-width:44px;min-height:40px;border-radius:999px;font-size:13px;font-weight:600;padding:0 14px;transition:transform var(--dur-3) var(--spring)}
+.icon{min-width:44px;min-height:40px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;padding:0 14px;transition:transform var(--dur-3) var(--spring)}
 main{padding-block:28px 56px}
 [hidden]{display:none!important}
 section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
-.eyebrow{font:500 12px var(--mono);color:var(--mute);letter-spacing:.02em;margin:0 0 10px}
+.eyebrow{font:500 var(--fs-caption) var(--mono);color:var(--mute);letter-spacing:.02em;margin:0 0 10px}
 .btn{position:relative;min-height:44px;border:0;background:var(--pri);color:var(--priInk);font-weight:700;padding:10px 22px;transition:transform var(--dur-3) var(--spring),box-shadow var(--dur-2),opacity var(--dur-2)}
 .btn.ghost{color:var(--ink)}
 .btn:hover:not(:disabled),.icon:hover,.lineage button:hover,.fams button:hover{transform:translateY(-1px)}
@@ -63,7 +63,7 @@ section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--mute)}
-.small{font-size:14px}
+.small{font-size:var(--fs-body-s)}
 /* box stage */
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;min-height:min(72vh,620px)}
 @media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
@@ -71,11 +71,11 @@ section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
 .boxbtn{position:relative;display:grid;place-items:center;width:min(86vw,380px);height:360px;border:0;background:none;padding:0;perspective:1100px;border-radius:28px;transition:opacity .4s var(--ease),transform .5s var(--ease)}
 .boxbtn:disabled{cursor:default}
 .boxglow{position:absolute;left:50%;top:44%;width:min(440px,100vw);height:min(440px,100vw);transform-origin:50% 50%;translate:-50% -50%;border-radius:50%;filter:blur(50px);opacity:0;transform:scale(.3) rotate(0deg);transition:opacity .7s var(--ease),transform 1.4s var(--ease);pointer-events:none}
-.boxshadow{position:absolute;left:50%;top:77%;width:250px;height:40px;margin-left:-125px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.22),transparent 70%);animation:shadowbob 4s ease-in-out infinite}
-.scene{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(var(--ry,-32deg));transition:transform .7s var(--spring)}
+.boxshadow{position:absolute;left:50%;top:76%;width:230px;height:38px;margin-left:-115px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.24),transparent 70%);animation:shadowbob 4s ease-in-out infinite}
+.scene{position:absolute;left:50%;top:56%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-30deg) rotateY(var(--ry,-32deg));transition:transform .7s var(--spring)}
 .bob,.cube,.pulls,.hinge{display:block;position:absolute;left:0;top:0;width:0;height:0}
 .bob{transform-style:preserve-3d;animation:bob 4s ease-in-out infinite}
-.cube{transform-style:preserve-3d;--W:230px;--H:120px;--D:170px;transition:transform .35s var(--spring)}
+.cube{transform-style:preserve-3d;--W:140px;--H:62px;--D:200px;transition:transform .35s var(--spring)}
 .f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;text-align:center;border-radius:4px}
 .f.fb{width:var(--W);height:var(--H);left:calc(var(--W)/-2);top:calc(var(--H)/-2)}
 .f.lr{width:var(--D);height:var(--H);left:calc(var(--D)/-2);top:calc(var(--H)/-2)}
@@ -86,37 +86,35 @@ section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
 .cube .right{transform:translateX(calc(var(--W)/2)) rotateY(90deg)}
 .cube .left{transform:translateX(calc(var(--W)/-2)) rotateY(-90deg)}
 .cube .bottom{transform:translateY(calc(var(--H)/2)) rotateX(-90deg)}
-.cube .front b{font-weight:800}
-.cube .front small{display:block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
-.cube .right span{font:500 10px var(--mono);letter-spacing:.12em;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:999px;padding:4px 10px}
+.cube .front small{position:absolute;left:0;right:0;bottom:9px;font:600 8.5px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.jack{position:relative;display:block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#0d0c0b 0 30%,#5d5a55 34%,#c9ccd0 44%,#8a8e93 62%,#d7d9dc 72%,#6f7277 80%)}
+.cube .right > span,.cube .left > span{display:flex;align-items:center;gap:8px;font:600 8.5px var(--mono);letter-spacing:.14em}
 .hinge{transform-style:preserve-3d;transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(0deg)}
 .lid{transform:translateZ(calc(var(--D)/2)) rotateX(90deg)}
-.lid i{font-style:normal;font-weight:800;font-size:24px;letter-spacing:-.06em;opacity:.75}
+.lid .knobs{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;gap:12px}
 .lid-under{transform:translateZ(calc(var(--D)/2)) translateY(1px) rotateX(-90deg)}
-.flap{width:var(--W);height:26px;left:calc(var(--W)/-2);top:0;transform:translateZ(calc(var(--D) + 1px));border-radius:0 0 8px 8px}
-.tape{position:absolute;left:50%;top:-4px;width:44px;height:44px;margin-left:-22px;border-radius:0 0 10px 10px}
-.tape::after{content:"";position:absolute;inset:9px 8px auto;height:0}
+.flap{width:var(--W);height:12px;left:calc(var(--W)/-2);top:0;transform:translateZ(calc(var(--D) + 1px));border-radius:0 0 5px 5px}
+.tab{position:absolute;left:50%;top:10px;width:34px;height:9px;margin-left:-17px;border-radius:0 0 7px 7px}
 @media(prefers-color-scheme:dark){
 .bottom{background:rgba(255,255,255,.06)}
 .boxshadow{background:radial-gradient(rgba(0,0,0,.6),transparent 70%)}}
-.pc{position:absolute;width:62px;height:86px;left:-31px;top:-43px;border-radius:10px;transform:translateY(calc(var(--H)/2 - 46px)) translateZ(var(--z)) rotateZ(0deg);opacity:.55;transition:transform 1s var(--spring),opacity var(--dur-2)}
-.boxbtn .badge{position:absolute;top:8px;right:14px;background:var(--pri);color:var(--priInk);font-weight:700;font-variant-numeric:tabular-nums;padding:4px 12px;font-size:14px;box-shadow:0 6px 16px -4px rgba(0,0,0,.3);transition:transform .5s var(--spring)}
-.boxstage .hint{position:absolute;bottom:0;font:500 12px var(--mono);color:var(--mute)}
+.pc{position:absolute;width:92px;height:128px;left:-46px;top:-64px;border-radius:9px;transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));opacity:.55;transition:transform 1s var(--spring),opacity var(--dur-2)}
+.boxbtn .badge{position:absolute;top:8px;right:14px;background:var(--pri);color:var(--priInk);font-weight:700;font-variant-numeric:tabular-nums;padding:4px 12px;font-size:var(--fs-body-s);box-shadow:0 6px 16px -4px rgba(0,0,0,.3);transition:transform .5s var(--spring)}
+.boxstage .hint{position:absolute;bottom:0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
 .boxbtn:not(:disabled):hover{--ry:-22deg}
 .boxbtn:not(:disabled):hover .badge{transform:scale(1.08)}
 .boxbtn:not(:disabled):active .cube{transform:scale(.96)}
 .boxbtn.shake .cube{animation:wobble .5s ease-in-out}
-.boxbtn.open .tape{opacity:0}
 .boxbtn.open .hinge{transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(118deg)}
 .boxbtn.open .boxglow{opacity:1;transform:scale(1) rotate(120deg)}
 .boxbtn.open .bob,.boxbtn.open .boxshadow{animation-play-state:paused}
-.boxbtn.rise .pc{opacity:1;transform:translateY(calc(var(--H)/-2 - 120px)) translateX(var(--x)) translateZ(var(--z)) rotateY(32deg) rotateZ(var(--rz))}
+.boxbtn.rise .pc{opacity:1;transform:translateY(calc(var(--H)/-2 - 96px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz))}
 .boxbtn.rise .pc:nth-child(2){transition-delay:.06s}.boxbtn.rise .pc:nth-child(3){transition-delay:.12s}.boxbtn.rise .pc:nth-child(4){transition-delay:.18s}.boxbtn.rise .pc:nth-child(5){transition-delay:.24s}
 .boxbtn.fade{opacity:0;transform:scale(1.06);transition:opacity .35s,transform .35s,filter .35s}
 @keyframes bob{50%{transform:translateY(-10px)}}
 @keyframes shadowbob{50%{transform:scale(.88);opacity:.7}}
 @keyframes wobble{20%{transform:rotateZ(-4deg) translateY(-6px)}45%{transform:rotateZ(3.5deg)}70%{transform:rotateZ(-2deg)}100%{transform:none}}
-.side h2{font-size:clamp(40px,6vw,64px);margin-bottom:14px}
+.side h2{font-size:var(--fs-hero);margin-bottom:14px}
 .side p{max-width:52ch}
 .daily{margin-top:22px;border-radius:var(--r);padding:18px}
 .tester{margin-top:16px;border:1.5px dashed var(--hair);border-radius:var(--r);padding:12px 14px}
@@ -130,8 +128,8 @@ html.locked,html.locked body{overflow:hidden}
 @keyframes rfade{from{opacity:0}}
 .rhead{text-align:center}
 .rhead .eyebrow{margin:0 0 6px}
-.rhead h2{font-size:clamp(26px,4.4vw,40px)}
-.rcount{margin:6px 0 0;font:500 12px var(--mono);color:var(--mute)}
+.rhead h2{font-size:var(--fs-title-s)}
+.rcount{margin:6px 0 0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
 .stack{position:relative;flex:none;margin-bottom:28px}
 .stack .slot{position:absolute;inset:0;perspective:1100px;z-index:calc(10 - var(--k,0));transform:translateY(calc(var(--k,0) * 9px)) scale(calc(1 - var(--k,0) * .045)) rotate(calc(var(--k,0) * var(--tilt,1deg)));transition:transform var(--dur-4) var(--spring),opacity var(--dur-3) var(--ease),filter var(--dur-3);animation:deal var(--deal) var(--spring) backwards;animation-delay:calc(var(--n) * 70ms)}
 .stack .slot:not(.cur){pointer-events:none}
@@ -145,8 +143,8 @@ html.locked,html.locked body{overflow:hidden}
 .stack .slot.cur .flip.flipped{cursor:pointer}
 @keyframes breathe{50%{transform:translateY(-4px)}}
 .rinfo{width:min(92vw,440px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.rhint{margin:0;font:500 12px var(--mono);color:var(--mute)}
-.lore{margin:0;font-size:14px;line-height:1.45;color:var(--mute);opacity:0;transform:translateY(6px);transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.rhint{margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.lore{margin:0;font-size:var(--fs-body-s);line-height:1.45;color:var(--mute);opacity:0;transform:translateY(6px);transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 .lore.on{opacity:1;transform:none}
 .tray{display:flex;gap:8px;justify-content:center;min-height:62px;align-items:flex-end;flex-wrap:nowrap}
 .thumb{width:44px;aspect-ratio:5/7;border-radius:10px;border:2px solid var(--g);display:grid;place-items:center;padding:4px;background:var(--sheen),var(--surf2);box-shadow:0 0 0 0 transparent,var(--shadow);animation:tpop .55s var(--spring) backwards;transition:width var(--dur-4) var(--spring)}
@@ -155,8 +153,8 @@ html.locked,html.locked body{overflow:hidden}
 @keyframes tpop{from{opacity:0;transform:translateY(-70px) scale(.5)}}
 #revealWrap.summary .stack,#revealWrap.summary .rinfo{display:none}
 #revealWrap.summary .tray{flex-wrap:wrap;gap:10px;max-width:min(96vw,640px)}
-#revealWrap.summary .thumb{width:min(28vw,112px);border-radius:14px;padding:8px;gap:6px;cursor:pointer}
-#revealWrap.summary .thumb .tn{display:block;font-size:11px;font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
+#revealWrap.summary .thumb{width:min(28vw,112px);border-radius:14px;padding:8px;gap:6px;cursor:pointer;transition:none}
+#revealWrap.summary .thumb .tn{display:block;font-size:var(--fs-label);font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
 .ractions{justify-content:center}
 /* one turning layer holds both sides: back at 0deg, front at 180deg, each hiding its own reverse */
 .flip{--a:0;position:relative;display:block;aspect-ratio:5/7;perspective:1000px;transition:transform var(--dur-3) var(--spring);border:0;padding:0;background:none;width:100%}
@@ -178,7 +176,7 @@ html.locked,html.locked body{overflow:hidden}
 .flip.shake{animation:shake .4s}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes shake{25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
-.tag{display:inline-block;font:600 11px var(--mono);border-radius:999px;padding:3px 9px;background:var(--pri);color:var(--priInk);box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+.tag{display:inline-block;font:600 var(--fs-label) var(--mono);border-radius:999px;padding:3px 9px;background:var(--pri);color:var(--priInk);box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
 .tag.dup{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:50;display:grid;place-items:center;overflow:hidden}
 .burst i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:fly 1.2s var(--ease) forwards}
@@ -200,20 +198,20 @@ box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1.5px color-mix(in srgb,var(--tc
 .card .new{position:absolute;top:8px;right:8px;z-index:2}
 .card .cnt{font-weight:700;color:var(--ink)}
 .cardbtn{transition:transform var(--dur-3) var(--spring)}
-.cardbtn:hover{transform:translateY(-5px)}
+@media(hover:hover){.cardbtn:hover{transform:translateY(-5px)}}
 .cardbtn:active{transform:scale(.96);transition-duration:var(--dur-press)}
 .foil::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
 .t0{--tc:var(--t0)}.t1{--tc:var(--t1)}.t2{--tc:var(--t2)}.t3{--tc:var(--t3)}.t4{--tc:var(--t4)}
 /* collection */
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-block:18px}
-.filters select,.filters input,.saleform input,.saleform select{min-height:44px;border-radius:14px;padding:8px 14px;font-size:16px;transition:box-shadow var(--dur-1)}
+.filters select,.filters input,.saleform input,.saleform select{min-height:44px;border-radius:14px;padding:8px 14px;font-size:var(--fs-body);transition:box-shadow var(--dur-1)}
 .filters select:focus,.filters input:focus,.saleform input:focus,.saleform select:focus{outline:none;box-shadow:inset 0 1px 0 var(--rim),0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent)}
 .filters input{flex:1 1 200px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .progress{height:8px;border-radius:999px;overflow:hidden;margin-top:12px}
 .progress i{display:block;height:100%;border-radius:999px;transition:width var(--dur-4) var(--ease)}
 .sechead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-.sechead h2{font-size:clamp(34px,5vw,52px)}
+.sechead h2{font-size:var(--fs-title)}
 .sechead > div:first-child{display:block}
 /* trees */
 .fams{display:inline-flex;gap:2px;flex-wrap:wrap;margin-block:18px;padding:4px;border-radius:24px}
@@ -226,14 +224,14 @@ box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1.5px color-mix(in srgb,var(--tc
 .node{display:flex;gap:10px;align-items:center;border-radius:18px;padding:6px 14px 6px 6px;min-height:58px;text-align:left;max-width:100%;transition:transform var(--dur-3) var(--spring)}
 .node:hover{transform:translateX(3px)}
 .node svg{width:44px;height:44px;flex:none}
-.node .rel{font:500 11px var(--mono);color:var(--mute)}
+.node .rel{font:500 var(--fs-label) var(--mono);color:var(--mute)}
 .node.miss{color:var(--mute)}
 .story{border-radius:var(--r);padding:20px;margin-block:16px;max-width:80ch}
 /* challenges */
 .chals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
 .chal{border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;transition:transform var(--dur-3) var(--spring)}
 .chal:hover{transform:translateY(-3px)}
-.chal h3{font-size:19px;letter-spacing:-.03em}
+.chal h3{font-size:var(--fs-heading);letter-spacing:-.03em}
 .chal .progress i{background:var(--pri)}
 .quiz{margin-top:26px;border-radius:var(--r);padding:20px}
 .quiz .opts{display:grid;gap:8px;margin-top:12px}
@@ -249,19 +247,19 @@ dialog::backdrop{background:color-mix(in srgb,var(--bg) 35%,rgba(0,0,0,.25));-we
 .entry{overflow:hidden;overflow:clip}
 .ehead{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;padding:22px}
 @media(max-width:600px){.ehead{grid-template-columns:minmax(0,1fr)}.ehead .card{max-width:220px}}
-.ehead h2{font-size:clamp(28px,4.5vw,44px);margin:4px 0 8px}
+.ehead h2{font-size:var(--fs-title-s);margin:4px 0 8px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
 .facts div{border-radius:14px;padding:9px 12px}
-.facts small{display:block;color:var(--mute);font:500 11px var(--mono);margin-bottom:2px}
+.facts small{display:block;color:var(--mute);font:500 var(--fs-label) var(--mono);margin-bottom:2px}
 .ebody{padding:4px 22px 22px;display:grid;gap:20px}
-.ebody h3{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:8px}
+.ebody h3{font:600 var(--fs-caption) var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:8px}
 .ebody ul{margin:0;padding-left:20px}
-.flag{border-radius:14px;padding:11px 14px;font-size:14px;border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.flag{border-radius:14px;padding:11px 14px;font-size:var(--fs-body-s);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 /* sheet top bar: holds Close, stays put while the story scrolls under it, and shows the pedal's name once the big title has gone */
 #entry{border-radius:26px}
 .ebar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:60px;padding:0 10px 0 22px;background:var(--surf);transition:box-shadow var(--dur-1) ease}
 .entry.scrolled .ebar{box-shadow:0 1px 0 var(--edge),0 10px 18px -14px rgba(0,0,0,.6)}
-.ebt{flex:1;min-width:0;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity var(--dur-1) ease,transform var(--dur-2) var(--spring)}
+.ebt{flex:1;min-width:0;font-weight:800;font-size:var(--fs-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(6px);transition:opacity var(--dur-1) ease,transform var(--dur-2) var(--spring)}
 .entry.titled .ebt{opacity:1;transform:none}
 .ex{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--ink);background:var(--surf2);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);transition:transform var(--dur-2) var(--spring)}
 .ex:active{transform:scale(.9)}
@@ -271,25 +269,25 @@ dialog::backdrop{background:color-mix(in srgb,var(--bg) 35%,rgba(0,0,0,.25));-we
 .entry:focus{outline:none}
 .ehead{padding-top:4px}
 .lineage{display:flex;gap:8px;flex-wrap:wrap}
-.lineage button{min-height:40px;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;transition:transform var(--dur-3) var(--spring)}
+.lineage button{min-height:40px;border-radius:999px;padding:6px 14px;font-size:var(--fs-body-s);font-weight:600;transition:transform var(--dur-3) var(--spring)}
 .locked{border-radius:var(--r);padding:18px}
 /* prices */
 .price{border-radius:var(--r);padding:16px}
 .chart{width:100%;height:190px;display:block}
-.chart text{fill:var(--mute);font-size:11px;font-family:var(--mono)}
+.chart text{fill:var(--mute);font-size:var(--fs-label);font-family:var(--mono)}
 .saleform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
-.saleform label{display:grid;gap:4px;font:500 11px var(--mono);color:var(--mute)}
-.sales{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.saleform label{display:grid;gap:4px;font:500 var(--fs-label) var(--mono);color:var(--mute)}
+.sales{width:100%;border-collapse:collapse;margin-top:10px;font-size:var(--fs-body-s)}
 .sales td,.sales th{padding:8px;border-bottom:1px solid var(--hair);text-align:left}
-.sales th{font:500 11px var(--mono);color:var(--mute)}
+.sales th{font:500 var(--fs-label) var(--mono);color:var(--mute)}
 .sample{color:var(--ink);font-weight:700}
-footer{border-top:1px solid var(--hair);color:var(--mute);font-size:13px;padding-block:22px 44px}
+footer{border-top:1px solid var(--hair);color:var(--mute);font-size:var(--fs-meta);padding-block:22px 44px}
 footer .wrap{border-inline:1px solid var(--hair);padding-block:4px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,24px) scale(.92);color:var(--ink);font-weight:600;padding:11px 20px;border-radius:999px;z-index:60;opacity:0;transition:opacity var(--dur-2),transform var(--dur-4) var(--spring);pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 pre,.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
-@media(max-width:520px){.chip:not(:first-child){display:none}.side h2{font-size:40px}}
+@media(max-width:600px){table{font-size:var(--fs-meta)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:520px){.chip:not(:first-child){display:none}}
 /* reveal layout, fixed sizes: the face-up card always matches the card back exactly */
 .stack{--cw:min(64vw,270px,max(170px,calc((100vh - 470px) * .714)))}
 @supports (height:100dvh){.stack{--cw:min(64vw,270px,max(170px,calc((100dvh - 470px) * .714)))}}
@@ -319,12 +317,16 @@ pre,.scroll{overflow-x:auto}
    Content is solid and printed-looking; glass stays only on the header, tab bar, close button, toasts and dialog backdrop.
    Light theme: aluminium with a schematic grid. Dark theme: pedalboard. Reveals play on a dark stage in both. */
 :root{color-scheme:light dark;
+/* type roles: hero and titles in Archivo, reading text in Plus Jakarta Sans, labels in JetBrains Mono.
+   Cards and the box keep their own small print sizes, as printed things. */
+--fs-hero:clamp(40px,6vw,64px);--fs-title:clamp(34px,5vw,52px);--fs-title-s:clamp(26px,4.4vw,40px);--fs-heading:18px;
+--fs-body:16px;--fs-tab:15px;--fs-body-s:14px;--fs-meta:13px;--fs-caption:12px;--fs-label:11px;
 --r:22px;--sans:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;
 /* motion: a press, then four steps for everything around the cards; three curves */
 --dur-press:.12s;--dur-1:.2s;--dur-2:.3s;--dur-3:.45s;--dur-4:.6s;
 --ease:cubic-bezier(.2,.9,.25,1);--spring:cubic-bezier(.34,1.45,.55,1);--snap:cubic-bezier(.3,0,.2,1);
 /* the reveal's beats, by moment and by tier. app.js times its sounds and glows against these (TIMING there) */
---box-lid:.9s;--box-lid-ease:cubic-bezier(.25,1.2,.4,1);--seal-peel:.55s;--seal-ease:cubic-bezier(.45,0,.6,1);--deal:.75s;
+--box-lid:.9s;--box-lid-ease:cubic-bezier(.25,1.2,.4,1);--lid-fling:.6s;--lid-fling-ease:cubic-bezier(.22,1.3,.4,1);--lid-drop:.26s;--lid-drop-ease:cubic-bezier(.5,0,.9,.6);--deal:.75s;
 --turn-common:.5s;--turn-common-ease:cubic-bezier(.3,1.15,.5,1);--glow-in-common:.35s;
 --turn:.8s;--glow-in:.6s;
 --turn-best:1.05s;--turn-best-ease:cubic-bezier(.22,1.15,.36,1);--best-dim:.9s;--best-land:.85s;--best-flash:.9s;
@@ -337,7 +339,7 @@ pre,.scroll{overflow-x:auto}
 --shadowUp:0 2px 4px rgba(28,25,22,.08),0 26px 50px -18px rgba(28,25,22,.45);
 --pill:#ffffff;--pri:#17181a;--priInk:#f4f4f1;--priLip:#000;
 /* colour has one job each: tiers and gold mean rarity; red means new or wrong; amber means a caution; teal means right;
-   family colours stay on the pedals; orange belongs to the box, its tape and seal; everything else is ink and metal */
+   family colours stay on the pedals; orange belongs to the box; everything else is ink and metal */
 --t0:#6f747b;--t1:#2f8a46;--t2:#2563c9;--t3:#8a3ad1;--t4:#b7860f;--gold:#d9a521;
 --red:#e2483d;--warn:#f5a524;--ok:#13857a;--meter:#3d4047;
 --grid:rgba(52,72,104,.075);
@@ -390,22 +392,28 @@ header{background:var(--navglass)}
 /* views slide in without blurring (blur is costly on phones) */
 @keyframes viewin{from{opacity:0;transform:translateY(12px)}}
 .boxbtn.fade{filter:none}
-/* the box: kraft cardboard with a stamped label and packing tape */
-.out,.cube .right,.lid,.flap{background:linear-gradient(155deg,#d2a676,#bf8f5c 55%,#c99a67);border:1.5px solid rgba(92,58,26,.45);box-shadow:inset 0 0 22px rgba(92,58,26,.25)}
-.cube .right{background:linear-gradient(155deg,#b9895a,#a8784a)}
-.lid{background:linear-gradient(135deg,#d9b082,#c39363)}
-.flap{background:linear-gradient(180deg,#c99a67,#b8885a)}
-.inn,.lid-under,.cube .bottom{background:#8f653d;border-color:rgba(60,36,14,.5)}
-.i-floor{background:radial-gradient(circle at 50% 50%,rgba(255,214,140,.6),#7d5733 72%)}
-.cube .front b,.lid i,.cube .right span{color:#3b2410}
-.cube .front b{font-family:var(--display);font-stretch:125%;text-transform:uppercase;letter-spacing:.01em}
-.cube .front small{color:#5a3a1c}
-.cube .right span{border-color:rgba(59,36,16,.55);opacity:.85}
-.cube .front > span{border:2px solid rgba(59,36,16,.6);border-radius:6px;padding:8px 12px}
-.tape::after{border-top-color:rgba(120,84,40,.55)}
-@media(prefers-color-scheme:dark){.out,.cube .right,.lid,.flap{border-color:rgba(40,24,10,.7);box-shadow:inset 0 0 26px rgba(40,24,10,.45)}
-.out{background:linear-gradient(155deg,#b88d5f,#9e744a 55%,#a97e52)}.cube .right{background:linear-gradient(155deg,#9a7049,#86603c)}
-.lid{background:linear-gradient(135deg,#c09166,#a57b51)}.flap{background:#a87d52}.inn,.lid-under,.cube .bottom{background:#6e4c2d}}
+/* the box: a cream powder-coated pedal tin. The lid is the pedal's face (three knobs, the name, an LED and a footswitch),
+   the jacks are on the sides, the inside is bare aluminium, and a small tab on the lid's front edge is where you lift it */
+.cube .out,.cube .right,.lid,.flap{background:linear-gradient(160deg,#f1e9d8,#ddd0b6);border:1.5px solid rgba(70,58,40,.45);box-shadow:inset 0 0 14px rgba(70,58,40,.16);border-radius:7px}
+.cube .right{background:linear-gradient(160deg,#d9cbae,#c3b393)}
+.lid{background:radial-gradient(120% 80% at 30% 20%,#f8f2e6,#e6dac2 70%);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -6px 14px rgba(70,58,40,.14)}
+.flap{background:linear-gradient(180deg,#e4d8bf,#cdbf9f)}
+.inn,.lid-under,.cube .bottom{background:linear-gradient(160deg,#c3c7cc,#8f959c);border-color:rgba(40,44,50,.45)}
+.i-floor{background:radial-gradient(circle at 50% 50%,rgba(255,214,140,.65),#80868d 72%)}
+.cube .front small,.cube .right > span,.cube .left > span,.lid .ctl,.lid .pname,.lid .pname small{color:#3a3126}
+.cube .front small{opacity:.75}
+.lid .knob{position:relative;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#55504a,#1c1916 64%);box-shadow:0 0 0 2px #0f0d0b,0 3px 0 1px #0a0908,0 5px 8px rgba(0,0,0,.35)}
+.lid .knob::after{content:"";position:absolute;left:50%;top:3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:#f1e9d8;transform-origin:50% 12px;transform:rotate(var(--a,0deg))}
+.lid .ctl{position:absolute;top:54px;left:0;right:0;display:flex;justify-content:center;gap:12px;font:600 6.5px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.lid .ctl span{width:30px;text-align:center}
+.lid .pname{position:absolute;top:80px;left:0;right:0;font-family:var(--display);font-weight:800;font-stretch:125%;font-size:17px;line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.lid .pname small{display:block;margin-top:5px;font:600 7px var(--mono);letter-spacing:.18em;opacity:.7}
+.lid .led{position:absolute;left:50%;top:124px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#b5554c,#5a1712);box-shadow:0 0 0 1.5px #2a2622;transition:background var(--dur-1),box-shadow var(--dur-2)}
+.boxbtn.shake .lid .led,.boxbtn.open .lid .led,.boxbtn.lifting .lid .led{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
+.lid .fsw{position:absolute;left:50%;bottom:20px;width:38px;height:38px;margin-left:-19px;border-radius:50%;background:radial-gradient(circle at 40% 34%,#ffffff,#c9ccd1 38%,#7c8187 70%,#babec4 86%);box-shadow:0 0 0 3px #8d9197,0 0 0 4.5px #4c4f54,0 4px 6px rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){.cube .out,.cube .right,.lid,.flap{border-color:rgba(20,16,10,.7);box-shadow:inset 0 0 16px rgba(20,16,10,.3)}
+.cube .out{background:linear-gradient(160deg,#d9cfbb,#bfb196)}.cube .right{background:linear-gradient(160deg,#b9ab8e,#a09175)}
+.lid{background:radial-gradient(120% 80% at 30% 20%,#e4dccb,#cbbea4 70%)}.flap{background:#c2b496}.inn,.lid-under,.cube .bottom{background:linear-gradient(160deg,#a3a8ae,#6f757c)}}
 .boxglow{background:conic-gradient(from 0deg,rgba(255,196,92,.8),rgba(255,140,60,.55),rgba(255,226,150,.8),rgba(255,160,80,.55),rgba(255,196,92,.8))}
 .pc{background:repeating-linear-gradient(135deg,#2a2622 0 6px,#34302b 6px 12px);border:1.5px solid rgba(233,223,204,.7);box-shadow:inset 0 0 0 3px #1c1916,0 6px 18px -4px rgba(0,0,0,.35)}
 /* the closed box stays solid: its inside and the cards in it only show once the lid opens,
@@ -415,19 +423,16 @@ header{background:var(--navglass)}
 .i-right{transform:translateX(calc(var(--W)/2 - 3px)) rotateY(-90deg) scale(.97)}
 .i-floor{transform:translateY(calc(var(--H)/2 - 3px)) rotateX(90deg) scale(.97)}
 .boxbtn:not(.open) .inn,.boxbtn:not(.open) .i-floor,.boxbtn:not(.open) .pulls{visibility:hidden}
-.cube .front b{font-size:22px;white-space:nowrap}
 /* the lid swings open in view: both of its sides are always drawn, its underside is plain cardboard
    with a dark edge so it reads against the glow, and the swing is a little slower with less bounce */
 .lid,.lid-under,.flap{-webkit-backface-visibility:visible;backface-visibility:visible}
-.cube .lid-under{background:linear-gradient(180deg,#c69766,#a97b4e);border:1.5px solid rgba(60,36,14,.7);box-shadow:inset 0 0 18px rgba(60,36,14,.35)}
+.cube .lid-under{background:linear-gradient(180deg,#c9cdd2,#959ba2);border:1.5px solid rgba(40,44,50,.6);border-radius:12px;box-shadow:inset 0 0 14px rgba(40,44,50,.3)}
 .hinge{transition:transform var(--box-lid) var(--box-lid-ease)}
 .boxbtn.open .hinge{transition-delay:.1s}
-@media(prefers-color-scheme:dark){.cube .lid-under{background:linear-gradient(180deg,#a98057,#8a6340)}}
-/* the seal on the lid's front edge looks like a sticker, not part of the lid, and peels off where you can see it */
-.tape{background:linear-gradient(180deg,#e8622a,#c2410c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.28);transform-origin:15% 0;transition:transform var(--seal-peel) var(--seal-ease),opacity var(--dur-1) linear .38s}
-.tape::after{border-top:1.5px dashed rgba(255,240,220,.85)}
-.boxbtn.open .tape{transform:translate(18px,-46px) rotate(-38deg)}
-@media(prefers-color-scheme:dark){.tape{background:linear-gradient(180deg,#ff8a3d,#d9480f)}}
+@media(prefers-color-scheme:dark){.cube .lid-under{background:linear-gradient(180deg,#aab0b6,#7a8087)}}
+/* the lid's lift tab: a little metal tongue in the tin's colour, a shade darker, sticking out below the front edge */
+.tab{background:linear-gradient(180deg,#d6c8aa,#b9a989);border:1.5px solid rgba(70,58,40,.45);border-top:0;box-shadow:0 2px 4px rgba(0,0,0,.22)}
+@media(prefers-color-scheme:dark){.tab{background:linear-gradient(180deg,#bcae90,#a39477);border-color:rgba(20,16,10,.7)}}
 /* the New / parts badge sits in the top corner of the picture, so the pedal's name always has the full width */
 .card .art > .new,.stack .face.front .card .art > .new{position:absolute;top:8px;right:8px;z-index:2}
 /* commons turn faster with less bounce; rarer cards keep the slow turn */
@@ -436,7 +441,7 @@ header{background:var(--navglass)}
 /* showcase shelf and set checklist on the Collection page */
 .shelf{margin-top:18px;padding:16px;border-radius:18px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip)}
 .shelfhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
-.shelfhead h3{margin:0;font-size:18px}
+.shelfhead h3{margin:0;font-size:var(--fs-heading)}
 .shelfrow{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:12px}
 /* tier badge always fits: small cards (showcase on a phone) get a tighter badge and year, and the badge never spills past its pill */
 .shelfrow .card,.grid .card{container-type:inline-size}
@@ -451,7 +456,7 @@ header{background:var(--navglass)}
 .set:active{transform:translateY(2px)}
 .set[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
 .setnm{font-weight:700}
-.setn{font:500 12px var(--mono);color:var(--mute);white-space:nowrap}
+.setn{font:500 var(--fs-caption) var(--mono);color:var(--mute);white-space:nowrap}
 .set i{position:absolute;left:0;bottom:0;height:4px;background:var(--meter);border-radius:0 4px 4px 0}
 .set.done .setn{color:var(--ink);font-weight:700}
 .set.done .setn::before{content:"\2713  "}
@@ -533,20 +538,19 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
 #revealWrap.summary .thumb.isnew{position:relative}
 #revealWrap.summary .thumb.isnew::after{content:"New";position:absolute;top:-7px;right:-7px;font:700 10px/1 var(--mono);padding:4px 6px;border-radius:999px;background:var(--red);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .thumb.ghost{animation:none!important;transition:none!important}
-.join{width:min(92vw,440px);border-radius:16px;padding:14px 16px;background:var(--surf2);border:1px solid var(--edge);text-align:start;animation:joinin var(--dur-4) var(--spring) backwards;animation-delay:.2s}
+.join{width:min(92vw,440px);border-radius:16px;padding:14px 16px;background:var(--surf2);border:1px solid var(--edge);text-align:start}
 .join[hidden]{display:none}
-@keyframes joinin{from{opacity:0;transform:translateY(24px) scale(.96)}}
-.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
-.jn{font:600 13px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;display:inline-block;white-space:nowrap}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--fs-body-s)}
+.jn{font:600 var(--fs-meta) var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;display:inline-block;white-space:nowrap}
 .jn.tick,.jfam.tick{animation:tick .4s var(--spring)}
 @keyframes tick{40%{transform:scale(1.2)}}
 .join .progress{margin-top:10px;background:rgba(255,255,255,.09)}
 .join .progress i{background:#d8d2c6}
 .join .progress i{transition:width var(--dur-3) var(--spring)}
 .jfams{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.jfam{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--edge);display:inline-block;font-variant-numeric:tabular-nums}
+.jfam{font-size:var(--fs-caption);padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--edge);display:inline-block;font-variant-numeric:tabular-nums}
 .jfam b{font-weight:700}
-.jparts{margin:8px 0 0;font-size:12px;color:var(--mute)}
+.jparts{margin:8px 0 0;font-size:var(--fs-caption);color:var(--mute)}
 /* ---------- polish batch 2, 2026-12-13: full-art cards, big card view, seal to open ---------- */
 /* full art: epic and legendary cards carry a whole-card scene */
 .card.full .art{position:absolute;inset:0;margin:0;padding:0;border-radius:inherit;background:none!important;display:grid;place-items:center;overflow:hidden}
@@ -562,10 +566,16 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
 .card.full.t4::before{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px rgba(255,236,170,.55),inset 0 0 0 6px color-mix(in srgb,var(--gold) 40%,transparent)}
 .card.full .art > .new,.stack .face.front .card.full .art > .new{top:auto;bottom:50px;right:10px}
 .card.full .art > .foiltag{bottom:50px}
-/* the box: a sideways swipe peels the seal */
+/* the tin: push the lid up with your thumb. It is stiff for the first few millimetres, pops free, then follows the thumb;
+   let go past the line and it swings open, let go before it and it drops shut. Touches on the tin itself don't scroll the page. */
 .boxbtn{touch-action:pan-y}
-.boxbtn.peeling .scene{transition:transform .25s var(--ease)}
-.boxbtn.peeling .tape{transition:none;opacity:1;transform:translate(calc(var(--pl,0) * 18px),calc(var(--pl,0) * -46px)) rotate(calc(var(--pl,0) * -38deg))}
+/* iPhone Safari ignores touch-action on the tilted 3D faces, so a flat, invisible pad over the tin takes the touch instead */
+.liftzone{position:absolute;left:50%;top:56%;width:250px;height:220px;margin:-115px 0 0 -125px;border-radius:24px;touch-action:none;z-index:2}
+.boxbtn.lifting .hinge{transition:none;transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(var(--lid,0deg))}
+.boxbtn.lifting .boxglow{transition:opacity var(--dur-1),transform var(--dur-1);opacity:calc(var(--lp,0) * .9);transform:scale(calc(.3 + var(--lp,0) * .5)) rotate(calc(var(--lp,0) * 90deg))}
+.boxbtn.lifting .inn,.boxbtn.lifting .i-floor,.boxbtn.lifting .pulls,.boxbtn.dropping .inn,.boxbtn.dropping .i-floor,.boxbtn.dropping .pulls{visibility:visible}
+.boxbtn.flung .hinge{transition:transform var(--lid-fling) var(--lid-fling-ease)}
+.boxbtn.dropping .hinge{transition:transform var(--lid-drop) var(--lid-drop-ease)}
 /* big card view */
 #inspect{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:none}
 #inspect[hidden]{display:none}
@@ -585,7 +595,7 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
 #inspect .icard .card .tier{font-size:12px}
 #inspect .iglare{position:absolute;inset:0;border-radius:var(--r);pointer-events:none;z-index:6;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.42),rgba(255,255,255,.1) 28%,rgba(255,255,255,0) 58%);mix-blend-mode:overlay}
 #inspect .foil::after{animation:none!important;transition:none}
-#inspect .iname{margin:0;font:500 12px var(--mono);color:var(--mute);text-align:center}
+#inspect .iname{margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute);text-align:center}
 #inspect .iactions{justify-content:center}
 /* set numbers, like 012/068, in the art's top-right corner; hidden while a reveal badge sits there */
 .card .art > .setno{position:absolute;top:6px;right:9px;z-index:2;font:600 8.5px/1 var(--mono);letter-spacing:.04em;color:var(--mute);opacity:.75;pointer-events:none}
@@ -645,7 +655,7 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px
 #share.making .sframe{background:linear-gradient(110deg,#141210 30%,#24211d 50%,#141210 70%) 0 0/250% 100%;animation:shload 1.2s linear infinite}
 @keyframes shload{to{background-position:-250% 0}}
 @keyframes shin{from{opacity:0;transform:scale(.94)}}
-#share .shint{margin:0;font-size:13px;color:var(--mute);text-align:center}
+#share .shint{margin:0;font-size:var(--fs-meta);color:var(--mute);text-align:center}
 #share .sactions{justify-content:center;flex-wrap:wrap;gap:10px}
 #share.making .sactions{visibility:hidden}
 /* a thrown card stays visible as it flies off; the card under it steps forward with your thumb */
@@ -657,8 +667,42 @@ box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px
 html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
 #revealWrap .stack,#inspect .istage,.boxbtn{-webkit-user-select:none;user-select:none}
 #revealWrap .stack svg,#inspect .istage svg{-webkit-user-drag:none}
+/* phones: the four tabs sit in a bar along the bottom, in reach of a thumb */
+.seg .ti{display:none}
+@media(max-width:600px){
+header{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.top nav{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;justify-self:stretch;align-self:auto;margin:0;z-index:30;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--navglass);
+-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-top:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--navrim),0 -10px 24px -18px rgba(0,0,0,.35)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}
+.seg a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font-size:var(--fs-label);letter-spacing:.01em;border-radius:14px;text-align:center}
+.seg .ti{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lens{top:0;bottom:0;border-radius:14px}
+.seg a.dotted::after{top:5px;right:calc(50% - 19px)}
+main{padding-bottom:calc(56px + 76px)}
+footer{padding-bottom:calc(44px + 76px)}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
 /* reduced motion: one rule for the whole app; the reveal flash is skipped as well */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#revealWrap > .flash{display:none}}
+/* pedal sheet on iPhone, 2026-12-14: Safari dropped the shadowed pedal drawing once the sheet scrolled, and could open the sheet unable to scroll.
+   The sheet itself is the one scroller and never moves; its opening spring runs on the content inside it instead. */
+#entry{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+dialog#entry[open]{animation:none}
+#entry .entry.in{animation:pop var(--dur-4) var(--spring)}
+#entry .ehead,#entry .ebody{isolation:auto}
+#entry .card .art svg{filter:none!important}
+@media(max-width:600px){.ehead .card{margin-inline:auto}}
+/* closing the big card, 2026-12-14: the card stops swaying, settles flat, and hands over to the grid card as it lands,
+   so the bigger print on the big card never snaps; touch screens no longer keep a lifted "hover" on the tapped card */
+#inspect.leaving .icard{transition:transform .26s var(--ease),box-shadow .26s var(--ease);box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+#inspect.leaving .iglare,#inspect.leaving .iring{opacity:0;transition:opacity .2s var(--ease)}
+.cardbtn.homing{transform:none!important;transition:none!important}
+/* family boxes, 2026-12-14: name on one line (it shrinks a little on narrow boxes), count under it, so every box is the same height
+   and every count starts in the same place; the phone header is solid so the page title can't show through it */
+.set{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-content:stretch;gap:4px;container-type:inline-size}
+.setnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(1em,9.6cqi)}
+.setn{justify-self:start}
+@media(max-width:600px){header{background:var(--bg)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -667,10 +711,10 @@ html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!impo
   <div class="wrap top">
     <div class="brand"><h1>Pedal Pull</h1><span>Season 1</span></div>
     <nav aria-label="Views"><div class="seg"><span class="lens instant" aria-hidden="true"></span>
-      <a href="#packs"><span class="full">Open boxes</span><span class="short">Boxes</span></a>
-      <a href="#collection">Collection</a>
-      <a href="#families"><span class="full">Family trees</span><span class="short">Families</span></a>
-      <a href="#challenges">Challenges</a>
+      <a href="#packs"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg><span class="full">Open boxes</span><span class="short">Boxes</span></a>
+      <a href="#collection"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="7" height="10" rx="1.5"/><rect x="13.5" y="5" width="7" height="10" rx="1.5"/><path d="M6 19h12"/></svg>Collection</a>
+      <a href="#families"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7.5v4M6 16.5v-2.5h12v2.5M12 11.5v2.5"/></svg><span class="full">Family trees</span><span class="short">Families</span></a>
+      <a href="#challenges"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3M8.5 20h7M10 16h4v4h-4z"/></svg>Challenges</a>
     </div></nav>
     <div class="stats">
       <span class="chip">Boxes <b id="sPacks">0</b></span>
@@ -687,16 +731,16 @@ html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!impo
     <div class="stage" id="stage">
       <div class="boxstage">
         <button class="boxbtn" id="boxbtn" aria-label="Open a box of pedals">
-          <span class="boxglow"></span><span class="boxshadow"></span>
+          <span class="boxglow"></span><span class="boxshadow"></span><span class="liftzone" aria-hidden="true"></span>
           <span class="scene"><span class="bob"><span class="cube">
             <span class="f fb inn i-back"></span><span class="f lr inn i-left"></span><span class="f lr inn i-right"></span><span class="f tb i-floor"></span>
-            <span class="pulls"><span class="pc" style="--x:-96px;--z:-30px;--rz:-18deg"></span><span class="pc" style="--x:-48px;--z:-15px;--rz:-9deg"></span><span class="pc" style="--x:0px;--z:0px;--rz:0deg"></span><span class="pc" style="--x:48px;--z:15px;--rz:9deg"></span><span class="pc" style="--x:96px;--z:30px;--rz:18deg"></span></span>
-            <span class="f fb out front"><span><b>PEDAL PULL</b><small>Season 1 · 5 pedals inside</small></span></span>
+            <span class="pulls"><span class="pc" style="--k:0;--x:-108px;--z:-30px;--rz:-18deg"></span><span class="pc" style="--k:1;--x:-54px;--z:-15px;--rz:-9deg"></span><span class="pc" style="--k:2;--x:0px;--z:0px;--rz:0deg"></span><span class="pc" style="--k:3;--x:54px;--z:15px;--rz:9deg"></span><span class="pc" style="--k:4;--x:108px;--z:30px;--rz:18deg"></span></span>
+            <span class="f fb out front"><small>5 pedals inside</small></span>
             <span class="f fb out back"></span>
-            <span class="f lr right"><span>HANDLE WITH TONE</span></span>
-            <span class="f lr out left"></span>
+            <span class="f lr right"><span><i class="jack"></i>INPUT</span></span>
+            <span class="f lr out left"><span>OUTPUT<i class="jack"></i></span></span>
             <span class="f tb bottom"></span>
-            <span class="hinge"><span class="f tb lid"><i>PP</i></span><span class="f tb lid-under"></span><span class="f flap"><span class="tape"></span></span></span>
+            <span class="hinge"><span class="f tb lid"><span class="knobs"><i class="knob" style="--a:-120deg"></i><i class="knob" style="--a:20deg"></i><i class="knob" style="--a:135deg"></i></span><span class="ctl"><span>Tone</span><span>Drive</span><span>Luck</span></span><b class="pname">Pedal Pull<small>Season 1</small></b><i class="led"></i><i class="fsw"></i></span><span class="f tb lid-under"></span><span class="f flap"><span class="tab"></span></span></span>
           </span></span></span>
           <span class="badge" id="packCount">0</span>
         </button>

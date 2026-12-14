@@ -25,3 +25,8 @@ epic.mp3       "Magic sweep game trophy" (Mixkit sfx 257)   - epic reveal
 legendary.mp3  "Choir magic shine" (Mixkit sfx 658)         - legendary reveal
 
 No sound in Pedal Pull is synthesized: every sound is one of these recordings.
+
+Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
+pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - tin lid pops free
+clank.mp3    from chips-collide-3.ogg (pitched down 28%)   - tin lid lands open or drops shut
+lid.mp3 (cardboard lid) is no longer played.

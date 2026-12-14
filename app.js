@@ -71,7 +71,7 @@ const note = t => { $("#saveNote").textContent = t; };
 const SFX = {
   ctx: null, out: null,
   rec: {}, raw: {},
-  names: ["shake", "lid", "takeout", "deal", "flip", "fan", "next", "tick", "uncommon", "rare", "epic", "legendary"],
+  names: ["shake", "pop", "clank", "takeout", "deal", "flip", "fan", "next", "tick", "uncommon", "rare", "epic", "legendary"],
   // fetch the recordings early; they are decoded once the audio context exists
   load() {
     this.names.forEach(n =>
@@ -104,7 +104,10 @@ const SFX = {
   },
   click() { this.play("tick", { gain: 0.35, vary: 0.04 }); },
   thud() { this.play("shake", { gain: 0.75 }); },
-  lid() { this.play("lid", { gain: 0.85 }); },
+  pop() { this.play("pop", { gain: 0.7, vary: 0.03 }); },
+  clank(g = 1) { this.play("clank", { gain: 0.65 * g, vary: 0.03 }); },
+  // a tapped tin: the lid pops free, swings over and settles open
+  lid() { this.pop(); this.play("clank", { gain: 0.3, delay: 0.7 }); },
   shimmer() { this.play("takeout", { gain: 0.5 }); },
   flip() { this.play("flip", { gain: 0.85, vary: 0.04 }); },
   deal() { this.play("deal", { gain: 0.75 }); },
@@ -125,7 +128,7 @@ SFX.load();
 addEventListener("pointerdown", () => SFX.a(), { once: true, passive: true });
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
-/* with a mouse, dragging a card, the box seal or the big card selects nothing on the page */
+/* with a mouse, dragging a card, the tin's lid or the big card selects nothing on the page */
 const DRAG_ZONES = "#reveal .slot.cur, #inspect .istage, #boxbtn";
 document.addEventListener("pointerdown", e => {
   if (e.pointerType !== "mouse" || e.button > 0 || !e.target.closest || !e.target.closest(DRAG_ZONES)) return;
@@ -318,23 +321,25 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)");
    The turns and glows themselves are drawn by the stylesheet (--turn, --glow-in and the rest in :root),
    so a change to a beat here usually wants its partner there. */
 const TIMING = {
-  box: { tap: [0, 420, 1050, 1900], peeled: [0, 0, 620, 1480], reduced: [0, 0, 0, 250], fadeBefore: 300 }, // shake, lid, rise, reveal
+  box: { tap: [0, 420, 1050, 1900], lifted: [0, 0, 620, 1480], reduced: [0, 0, 0, 250], fadeBefore: 300 }, // shake, lid, rise, reveal
   swipeWait: 0, tapWait: 120,                      // a tap waits a moment so nothing hints at the rarity early
   faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
   springBack: 520, toSummary: 280,
   best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
-  revealAll: { step: 160, end: 200 }
+  revealAll: { step: 160, end: 200 },
+  summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
+  inspectClose: 420                                // big card flies home and hands over to the grid card
 };
-function tear(peeled) {
+function tear(lifted) {
   if (tearing) return;
   if (S.packs < 1) { toast("No boxes left. Claim your daily box or finish a challenge."); return; }
   tearing = true; boxbtn.disabled = true; $("#openBtn").disabled = true;
-  peeled = peeled === true;
-  // a broken seal skips the shake: the lid opens straight away
-  const steps = RM.matches ? TIMING.box.reduced : peeled ? TIMING.box.peeled : TIMING.box.tap;
+  lifted = lifted === true;
+  // a lid lifted by hand skips the shake: it is already on its way open
+  const steps = RM.matches ? TIMING.box.reduced : lifted ? TIMING.box.lifted : TIMING.box.tap;
   const at = (ms, fn) => setTimeout(fn, ms);
-  if (!peeled) at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
-  at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); if (!peeled) { SFX.lid(); buzz(25); } });
+  if (!lifted) at(steps[0], () => { boxbtn.classList.add("shake"); SFX.thud(); buzz(15); });
+  at(steps[1], () => { boxbtn.classList.remove("shake"); boxbtn.classList.add("open"); if (!lifted) { SFX.lid(); buzz(25); } });
   at(steps[2], () => { boxbtn.classList.add("rise"); SFX.shimmer(); });
   at(steps[3] - TIMING.box.fadeBefore, () => { if (!RM.matches) boxbtn.classList.add("fade"); });
   at(steps[3], () => {
@@ -343,42 +348,57 @@ function tear(peeled) {
     finally { boxbtn.disabled = S.packs < 1; $("#openBtn").disabled = S.packs < 1; }
   });
 }
-let sealNoClick = 0;
-boxbtn.addEventListener("click", () => { if (Date.now() < sealNoClick) return; tear(); });
+let liftNoClick = 0;
+boxbtn.addEventListener("click", () => { if (Date.now() < liftNoClick) return; tear(); });
 $("#openBtn").addEventListener("click", () => tear());
-/* a sideways swipe across the box peels the seal; past the line it breaks and the box opens. A tap still opens it. */
-const seal = { on: false };
+/* push the lid up with your thumb: stiff for the first LIFT.stiff px, then it pops free and follows.
+   Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the tin. */
+const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
+const lift = { on: false };
 boxbtn.addEventListener("pointerdown", e => {
-  if (tearing || S.packs < 1 || e.button > 0) return;
-  Object.assign(seal, { on: true, x0: e.clientX, y0: e.clientY, x: e.clientX, t: performance.now(), v: 0, moved: false, past: false, id: e.pointerId });
+  if (tearing || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
+  Object.assign(lift, { on: true, x0: e.clientX, y0: e.clientY, y: e.clientY, t: performance.now(), v: 0, moved: false, popped: false, past: false, ang: 0, id: e.pointerId });
 });
 boxbtn.addEventListener("pointermove", e => {
-  if (!seal.on || e.pointerId !== seal.id) return;
-  const dx = e.clientX - seal.x0, dy = e.clientY - seal.y0, now = performance.now();
-  seal.v = (e.clientX - seal.x) / Math.max(1, now - seal.t); seal.x = e.clientX; seal.t = now;
-  if (!seal.moved) {
-    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { seal.on = false; return; } // a scroll, not a peel
-    if (Math.abs(dx) < 8) return;
-    seal.moved = true; boxbtn.classList.add("peeling");
+  if (!lift.on || e.pointerId !== lift.id) return;
+  const up = lift.y0 - e.clientY, dx = e.clientX - lift.x0, now = performance.now();
+  lift.v = (lift.y - e.clientY) / Math.max(1, now - lift.t); lift.y = e.clientY; lift.t = now;
+  if (!lift.moved) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(up)) { lift.on = false; return; } // sideways: not a lift
+    if (up < 6) return;
+    lift.moved = true; boxbtn.classList.remove("dropping"); boxbtn.classList.add("lifting");
     try { boxbtn.setPointerCapture(e.pointerId); } catch (err) {}
   }
-  const pl = Math.max(0, Math.min(1, Math.abs(dx) / 150));
-  boxbtn.style.setProperty("--pl", pl.toFixed(3));
-  boxbtn.style.setProperty("--ry", (-32 + Math.sign(dx) * pl * 12).toFixed(1) + "deg");
-  const past = pl > 0.6;
-  if (past !== seal.past) { seal.past = past; if (past) { SFX.click(); buzz(8); } }
+  if (!lift.popped && up >= LIFT.stiff) { lift.popped = true; SFX.pop(); buzz(12); }
+  const ang = !lift.popped ? Math.max(0, up) / LIFT.stiff * LIFT.pop * 0.5
+    : LIFT.pop + (LIFT.open - LIFT.pop) * Math.pow(Math.min(1, Math.max(0, up - LIFT.stiff) / LIFT.travel), 1.15);
+  lift.ang = ang;
+  boxbtn.style.setProperty("--lid", ang.toFixed(1) + "deg");
+  boxbtn.style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  const past = lift.popped && ang > LIFT.open * LIFT.line;
+  if (past !== lift.past) { lift.past = past; if (past) { SFX.click(); buzz(6); } }
 });
-function sealEnd(e) {
-  if (!seal.on || (e && e.pointerId !== seal.id)) return;
-  seal.on = false; if (!seal.moved) return;
-  sealNoClick = Date.now() + 500;
-  const go = seal.past || (Math.abs(seal.v) > 0.8 && (+boxbtn.style.getPropertyValue("--pl") || 0) > 0.25);
-  boxbtn.classList.remove("peeling"); boxbtn.style.removeProperty("--ry");
-  if (go) { SFX.lid(); buzz(20); tear(true); }
-  boxbtn.style.removeProperty("--pl");
+function liftEnd(e) {
+  if (!lift.on || (e && e.pointerId !== lift.id)) return;
+  lift.on = false; if (!lift.moved) return;
+  liftNoClick = Date.now() + 500;
+  const go = e.type !== "pointercancel" && (lift.past || (lift.popped && lift.v > LIFT.flick));
+  if (go) {
+    // the lid keeps going from where the thumb left it and lands open with a small bounce
+    boxbtn.classList.add("flung", "open"); boxbtn.classList.remove("lifting");
+    buzz(18); SFX.play("clank", { gain: 0.3, delay: 0.32 }); tear(true);
+  } else {
+    // the lid falls back under its own weight and shuts with a clank
+    boxbtn.classList.add("dropping"); boxbtn.classList.remove("lifting");
+    if (lift.ang > 2) setTimeout(() => { SFX.clank(Math.min(1, 0.45 + lift.ang / 80)); buzz(15); }, 230);
+    setTimeout(() => boxbtn.classList.remove("dropping"), 320);
+  }
+  boxbtn.style.removeProperty("--lid"); boxbtn.style.removeProperty("--lp");
 }
-boxbtn.addEventListener("pointerup", sealEnd);
-boxbtn.addEventListener("pointercancel", e => { if (seal.on && e.pointerId === seal.id) { seal.on = false; boxbtn.classList.remove("peeling"); boxbtn.style.removeProperty("--pl"); boxbtn.style.removeProperty("--ry"); } });
+// belt and braces for iPhone: while a lift is under way, the page must not scroll
+boxbtn.addEventListener("touchmove", e => { if (lift.on) e.preventDefault(); }, { passive: false });
+boxbtn.addEventListener("pointerup", liftEnd);
+boxbtn.addEventListener("pointercancel", liftEnd);
 
 const RW = $("#revealWrap");
 let rIdx = 0, rBusy = false;
@@ -504,6 +524,8 @@ function payoff(p) {
 }
 function finished() {
   const best = byId[current[current.length - 1].id];
+  // note where each small card sits before the layout changes, so they can glide to their new places (no jumps or re-wrapping mid-move)
+  const thumbs = [...document.querySelectorAll("#rTray .thumb")], from = thumbs.map(t => t.getBoundingClientRect());
   RW.classList.add("summary"); SFX.fan();
   $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
   $("#rCount").textContent = "Tap a pedal to read its story";
@@ -512,6 +534,22 @@ function finished() {
   RW.classList.remove("finale");
   try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {}
   joinCollection();
+  RW.scrollTop = 0;
+  if (!RM.matches && Element.prototype.animate) settleSummary(thumbs, from);
+}
+/* each card moves from where it was to where it now sits in one eased glide, and the title, bar and buttons fade in around them */
+function settleSummary(thumbs, from) {
+  const ease = "cubic-bezier(.2,.8,.2,1)";
+  thumbs.forEach((t, k) => {
+    const a = from[k], b = t.getBoundingClientRect(); if (!a || !b.width) return;
+    const dx = a.left - b.left, dy = a.top - b.top, sc = a.width / b.width;
+    t.animate([{ transformOrigin: "0 0", transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc.toFixed(3)})` },
+               { transformOrigin: "0 0", transform: "none" }],
+              { duration: TIMING.summary.glide, delay: k * TIMING.summary.stagger, easing: ease, fill: "backwards" });
+  });
+  [$(".rhead"), $("#rJoin"), $(".ractions")].forEach(el => el && !el.hidden && el.animate(
+    [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }],
+    { duration: TIMING.summary.fade, delay: TIMING.summary.fadeDelay, easing: ease, fill: "backwards" }));
 }
 /* new pulls fly from the summary into the collection bar, which fills one pedal at a time */
 function joinCollection() {
@@ -645,7 +683,7 @@ function burst(color) {
 function renderPacks() {
   $("#packCount").textContent = S.packs;
   $("#openBtn").disabled = S.packs < 1; boxbtn.disabled = S.packs < 1 || tearing;
-  $("#packHint").textContent = S.packs ? "Swipe across the seal, or tap the box" : "No boxes left for now";
+  $("#packHint").textContent = S.packs ? "Push the lid up with your thumb, or tap the tin" : "No boxes left for now";
   $("#packTitle").textContent = S.opened ? "Open a box" : "Your first box is waiting";
   const t = today(), ready = S.lastDaily !== t;
   $("#daily").innerHTML = ready
@@ -737,7 +775,7 @@ function inspect(id, fromEl) {
   try { $("#iClose").focus({ preventScroll: true }); } catch (e) {}
 }
 function inspStep(now) {
-  insp.raf = 0; if (IN.hidden) return;
+  insp.raf = 0; if (IN.hidden || IN.classList.contains("leaving")) return;
   if (!insp.drag) {
     // a slow sway when nobody touches it, so the light keeps moving over the card
     const t = now - insp.t0, k = Math.min(1, Math.max(0, (t - 700) / 900));
@@ -795,18 +833,26 @@ ISTAGE.addEventListener("contextmenu", e => e.preventDefault());
 ISTAGE.addEventListener("pointerup", inspRelease);
 ISTAGE.addEventListener("pointercancel", inspRelease);
 function closeInspect(toEntry) {
-  if (IN.hidden) return;
+  if (IN.hidden || IN.classList.contains("leaving")) return;
   const from = insp.from, done = () => {
     IN.hidden = true; IN.classList.remove("leaving"); holdCancel(); setOn(false); if (from) from.style.visibility = "";
     if (RW.hidden) document.documentElement.classList.remove("locked");
     if (toEntry) openEntry(insp.id);
   };
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) { done(); return; }
+  // hold the grid card still where it rests, then measure where the big card lands
+  const btn = from.closest(".cardbtn"); if (btn) btn.classList.add("homing");
   const r0 = from.getBoundingClientRect(), r1 = ISTAGE.getBoundingClientRect();
   const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2), sc = r0.width / r1.width;
-  IN.classList.add("leaving"); SFX.next();
-  ISTAGE.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) scale(${sc})` }], { duration: 380, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" })
-    .onfinish = e => { done(); try { e.target.cancel(); } catch (err) {} };
+  // stop the sway: the card eases flat while it flies home
+  IN.classList.add("leaving"); ICARD.style.setProperty("--rx", "0deg"); ICARD.style.setProperty("--ry", "0deg"); SFX.next();
+  const dur = TIMING.inspectClose;
+  // the grid card fades in underneath as the big card lands and fades out, so the two never swap with a jump
+  from.style.visibility = "";
+  const under = from.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: dur, easing: "linear", fill: "backwards" });
+  ISTAGE.animate([{ transform: "none", opacity: 1 }, { opacity: 1, offset: .62 }, { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0 }],
+    { duration: dur, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" })
+    .onfinish = e => { done(); try { e.target.cancel(); under.cancel(); } catch (err) {} if (btn) requestAnimationFrame(() => btn.classList.remove("homing")); };
 }
 $("#iClose").addEventListener("click", () => closeInspect(false));
 $("#iRead").addEventListener("click", () => closeInspect(true));
@@ -1047,7 +1093,9 @@ function openEntry(id) {
     body = `<div class="locked"><h3>Locked</h3><p style="margin:0 0 12px">You have ${S.parts} parts. Making this ${TIERS[p.t].toLowerCase()} card costs ${cost}.</p>` +
       `<button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button></div>` + lin + priceSection();
   }
+  const opening = !dlg.open;
   dlg.innerHTML = `<div class="entry"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}</span><button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>${head}<div class="ebody">${body}</div></div>`;
+  if (opening && !RM.matches) dlg.querySelector(".entry").classList.add("in");
   if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
   dlg.scrollTop = 0; entryBar();
   /* open at the very top, with the card fully below the bar, even if the browser moves focus or scroll while the sheet opens */
