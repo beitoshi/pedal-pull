@@ -72,14 +72,34 @@ const SFX = {
   ctx: null, out: null,
   rec: {}, raw: {},
   names: ["shake", "pop", "clank", "takeout", "deal", "flip", "fan", "next", "tick", "uncommon", "rare", "epic", "legendary"],
-  // fetch the recordings early; they are decoded once the audio context exists
+  // the sounds of opening a box load first and are decoded straight away, before any tap, so they are ready the moment the app is;
+  // the bigger rarity sounds follow once those are in
+  core: ["tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
+  wait: {},
   load() {
-    this.names.forEach(n =>
-      fetch(`sfx/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) { this.raw[n] = b; if (this.ctx) this.decode(n); } }).catch(() => {}));
+    const get = (n, hi) => fetch(`sfx/${n}.mp3`, hi ? { priority: "high" } : {}).then(r => r.ok ? r.arrayBuffer() : null)
+      .then(b => { if (b) { this.raw[n] = b; this.decode(n); } }).catch(() => {});
+    const rest = this.names.filter(n => !this.core.includes(n));
+    Promise.all(this.core.map(n => get(n, true))).then(() => rest.forEach(n => get(n)));
+  },
+  // decoding needs no tap: an offline context decodes before the real one exists, and its buffers play in either
+  dec: null,
+  decoder() {
+    if (this.ctx) return this.ctx;
+    if (!this.dec) { const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { this.dec = O ? new O(1, 1, 44100) : null; } catch (e) { this.dec = null; } }
+    return this.dec;
   },
   decode(n) {
-    const b = this.raw[n]; if (!b || !this.ctx) return; delete this.raw[n];
-    try { const pr = this.ctx.decodeAudioData(b, d => { this.rec[n] = d; }, () => {}); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+    const b = this.raw[n], c = this.decoder(); if (!b || !c) return; delete this.raw[n];
+    const done = d => {
+      this.rec[n] = d;
+      // a sound asked for a moment before it was ready still plays, as long as it is only a beat late
+      const w = this.wait[n]; delete this.wait[n];
+      if (w && performance.now() - w.t < 450) this.play(n, w.o);
+    };
+    // if the offline decode fails, keep the file so the real audio context decodes it instead
+    const fail = () => { if (c !== this.ctx && !this.rec[n]) { this.raw[n] = b; if (this.ctx) this.decode(n); } };
+    try { const pr = c.decodeAudioData(b.slice(0), done, fail); if (pr && pr.catch) pr.catch(fail); } catch (e) { this.raw[n] = b; }
   },
   a() {
     if (S.mute) return null;
@@ -94,9 +114,10 @@ const SFX = {
     return this.ctx;
   },
   // play a recording; stays silent if it hasn't loaded yet
-  play(n, { gain = 0.8, delay = 0, vary = 0 } = {}) {
+  play(n, o = {}) {
+    const { gain = 0.8, delay = 0, vary = 0 } = o;
     const c = this.a(); if (!c) return;
-    const b = this.rec[n]; if (!b) return;
+    const b = this.rec[n]; if (!b) { this.wait[n] = { t: performance.now(), o }; return; }
     const s = c.createBufferSource(), g = c.createGain();
     s.buffer = b; if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
     g.gain.value = gain; s.connect(g).connect(this.out);
@@ -124,8 +145,14 @@ const SFX = {
   }
 };
 SFX.load();
-// wake the audio context on the first touch anywhere, so the recordings are decoded before the first box opens
-addEventListener("pointerdown", () => SFX.a(), { once: true, passive: true });
+// iPhone only lets sound start from a real tap, so every touch, click or key wakes the audio until it is running,
+// with a silent blip that unlocks it for good
+const audioWake = () => {
+  const c = SFX.a(); if (!c) return;
+  if (!SFX.blip) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); SFX.blip = true; } catch (e) {} }
+  if (c.state === "running") ["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(t => removeEventListener(t, audioWake, true));
+};
+["touchstart", "touchend", "pointerdown", "click", "keydown"].forEach(t => addEventListener(t, audioWake, { capture: true, passive: true }));
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
 /* with a mouse, dragging a card, the tin's lid or the big card selects nothing on the page */
@@ -478,6 +505,8 @@ function advance() {
 }
 /* a face-up card follows your thumb and is thrown off the way you swipe it */
 const TOSS = { dist: 0.3, speed: 0.55 };
+// a thrown card: its speed stays between vmin and vmax px per ms, its flight lasts min to max ms, and it rises arc px on the way
+const THROW = { vmin: 1.1, vmax: 2.2, min: 340, max: 560, arc: 30 };
 function tossMove(dx, dy) {
   const s = drag.slot, rot = Math.max(-28, Math.min(28, dx / drag.w * 22 * drag.grip));
   drag.rot = rot;
@@ -498,15 +527,30 @@ function tossEnd(dx, dy) {
     setTimeout(() => { s.style.transition = ""; }, TIMING.springBack);
     return;
   }
-  // thrown: it keeps going the way you swiped, faster if you flicked it
+  // thrown: it keeps going the way you swiped, but never so fast that it just vanishes.
+  // The speed is capped, the flight always lasts long enough to watch, and it spins and arcs a little on its way out
   let ux = dx, uy = dy * 0.55;
   if (flick && sp > 0) { ux = vx * 0.7 + dx / Math.max(d, 1) * 0.3; uy = (vy * 0.7 + dy / Math.max(d, 1) * 0.3) * 0.55; }
-  const n = Math.hypot(ux, uy) || 1, reach = Math.max(innerWidth, innerHeight) * 1.25;
-  const tx = dx + ux / n * reach, ty = dy * 0.55 + uy / n * reach, spin = drag.rot + Math.sign(ux || 1) * (18 + Math.min(30, sp * 20));
-  const dur = Math.round(Math.max(260, Math.min(520, 520 - sp * 160)));
+  // fly just far enough to clear the screen edge, so the whole flight is on screen and none of it is wasted out of sight
+  const n = Math.hypot(ux, uy) || 1, nx = ux / n, ny = uy / n, r = s.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, cr = Math.hypot(r.width, r.height) / 2 + 12;
+  const toX = nx > 0.01 ? (innerWidth + cr - cx) / nx : nx < -0.01 ? (cx + cr) / -nx : Infinity;
+  const toY = ny > 0.01 ? (innerHeight + cr - cy) / ny : ny < -0.01 ? (cy + cr) / -ny : Infinity;
+  const reach = Math.max(160, Math.min(toX, toY, Math.max(innerWidth, innerHeight) * 1.2));
+  const x0 = dx, y0 = dy * 0.55, tx = x0 + nx * reach, ty = y0 + ny * reach;
+  const turn = Math.sign(ux || 1) * (40 + Math.min(1, sp / THROW.vmax) * 50), spin = drag.rot + turn;
+  const v = Math.min(THROW.vmax, Math.max(THROW.vmin, sp)); // px per ms, kept in a readable range
+  const dur = Math.round(Math.max(THROW.min, Math.min(THROW.max, reach / (v / 1.5))));
+  const from = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px) rotate(${drag.rot.toFixed(2)}deg)`;
+  const mid = `translate(${(x0 + (tx - x0) * .42).toFixed(0)}px,${(y0 + (ty - y0) * .42 - THROW.arc).toFixed(0)}px) rotate(${(drag.rot + turn * .5).toFixed(1)}deg) scale(.96)`;
+  const end = `translate(${tx.toFixed(0)}px,${ty.toFixed(0)}px) rotate(${spin.toFixed(1)}deg) scale(.88)`;
   s.classList.add("thrown");
-  s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`;
-  s.style.transform = `translate(${tx.toFixed(0)}px,${ty.toFixed(0)}px) rotate(${spin.toFixed(1)}deg)`;
+  if (s.animate && !RM.matches) {
+    s.style.transition = "none"; s.style.transform = end;
+    s.animate([{ transform: from }, { transform: mid, offset: .42 }, { transform: end }], { duration: dur, easing: "cubic-bezier(.32,.42,.52,1)" });
+  } else {
+    s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`; s.style.transform = end;
+  }
   SFX.play("deal", { gain: 0.45, vary: 0.06 }); buzz(6);
   advance();
 }

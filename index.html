@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedal Pull</title>
 <meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees and a price log built from sales the owner adds by hand. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
+<link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/clank.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/takeout.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -703,6 +704,34 @@ dialog#entry[open]{animation:none}
 .setnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(1em,9.6cqi)}
 .setn{justify-self:start}
 @media(max-width:600px){header{background:var(--bg)}}
+/* cards out of the tin, 2026-12-14: they rise lying flat like the tin, clear the rim, then tip up toward you as they fan out */
+:root{--rise-dur:.86s}
+@keyframes pcrise{
+  0%{opacity:1;transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));animation-timing-function:cubic-bezier(.25,.8,.35,1)}
+  38%{opacity:1;transform:translateY(calc(var(--H)/-2 - 16px - var(--k) * 5px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));animation-timing-function:cubic-bezier(.3,1.2,.5,1)}
+  100%{opacity:1;transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85)}
+}
+.boxbtn.rise .pc{animation:pcrise var(--rise-dur) linear both}
+.boxbtn.rise .pc:nth-child(2){animation-delay:.04s}.boxbtn.rise .pc:nth-child(3){animation-delay:.08s}.boxbtn.rise .pc:nth-child(4){animation-delay:.12s}.boxbtn.rise .pc:nth-child(5){animation-delay:.16s}
+/* the card stack holds its own 3D: without this the browser squashed the flat cards into one plane, edge-on, so they vanished until upright */
+.pulls{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.pc{opacity:1}
+/* the cards fill the tin's well: 124 by 174 in a 140 by 200 tin leaves an even 8 to 13px all round; they ease a little smaller as they fan out so the fan still fits */
+.pc{width:124px;height:174px;left:-62px;top:-87px;border-radius:11px}
+.boxbtn.rise .pc{transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85)}
+/* the open tin, 2026-12-14: the inner walls now sit flush with the outer ones, so there's no open slot along the back rim;
+   the lid's hinge edge is square so it meets the back wall along its whole length; and the stage has 30px more headroom
+   so the open lid stays clear of the top bar */
+.i-back{transform:translateZ(calc(var(--D)/-2 + .5px))}
+.i-left{transform:translateX(calc(var(--W)/-2 + .5px)) rotateY(90deg)}
+.i-right{transform:translateX(calc(var(--W)/2 - .5px)) rotateY(-90deg)}
+.cube .lid{border-radius:3px 3px 12px 12px}
+.cube .lid-under{border-radius:12px 12px 3px 3px}
+.boxstage{min-height:430px}
+.boxbtn{height:390px}
+.scene,.liftzone{top:232px}
+.boxglow{top:188px}
+.boxshadow{top:304px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
