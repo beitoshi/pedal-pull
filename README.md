@@ -6,6 +6,8 @@
 
 # Pedal Pull
 
+**Play it at https://beitoshi.github.io/pedal-pull/**. On a phone, add it to your home screen and it opens full screen like an app.
+
 Pedal Pull is a web game where you open tins of guitar pedal cards and learn each pedal's history and lineage, with a link to see what it sells for on Reverb today.
 
 Season 2 has 102 pedals across the Tube Screamer, Big Muff, Fuzz Face, Klon, Wah and Delay families.
@@ -24,7 +26,7 @@ Every pedal is drawn in the game's own style, with its product name, knob names 
 
 ## How to play
 
-Open `index.html` in a browser, or serve the folder with any static web server, for example:
+Play online at https://beitoshi.github.io/pedal-pull/, or run it yourself: open `index.html` in a browser, or serve the folder with any static web server, for example:
 
 ```
 python3 -m http.server 8000
