@@ -20,6 +20,8 @@ Season 2 has 102 pedals across the Tube Screamer, Big Muff, Fuzz Face, Klon, Wah
 
 Swipe the seal to open a box, throw each card away with your thumb to see the next, and save the best pull for last. Legendary cards come in full gold art.
 
+Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
+
 ## How to play
 
 Open `index.html` in a browser, or serve the folder with any static web server, for example:

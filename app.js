@@ -175,10 +175,11 @@ let uid = 0;
 function art(p, dim) {
   const a = p.a, id = "g" + (++uid);
   const c = dim ? "rgba(128,128,140,.22)" : a.c, kc = dim ? "rgba(128,128,140,.32)" : (a.kc || "#161616"), metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
-  const knob = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#fff" opacity=".18"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .75}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`);
+  const kp = [];
+  const knob = (x, y, r) => (kp.push([x, y, r]), "") + `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#fff" opacity=".18"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .75}" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>`);
   const sw = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${metal}"/><circle cx="${x}" cy="${y}" r="${r * .62}" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>`;
   const led = (x, y) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="7" fill="#ff3b3b" opacity=".25"/><circle class="led" cx="${x}" cy="${y}" r="3.5" fill="#ff3b3b"/>`;
-  let body = "", parts = "";
+  let body = "", parts = "", extra = "";
   const row = (n, y, x0, x1, r) => { let s = ""; for (let i = 0; i < n; i++) s += knob(n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y, r); return s; };
   switch (a.s) {
     case "ts":
@@ -219,7 +220,7 @@ function art(p, dim) {
       for (let y = 44; y <= 130; y += 9) { const t = (y - 32) / 108, xl = 71 - 8 * t, xr = 129 + 8 * t; ridges += `<line x1="${X(xl + 4)}" y1="${Y(y)}" x2="${X(xr - 4)}" y2="${Y(y)}" stroke="#fff" stroke-opacity=".09" stroke-width="2.5" stroke-linecap="round"/>`; }
       parts = `<path d="M${X(71)} ${Y(32)} H${X(129)} L${X(137)} ${Y(140)} H${X(63)} Z" fill="#000" opacity=".55"/>` + ridges +
         `<path d="M${X(57)} ${Y(146)} H${X(143)} L${X(147)} ${Y(172)} H${X(53)} Z" fill="${metal}" opacity=".92"/>` +
-        `<rect x="${X(86)}" y="${Y(153)}" width="${(28 * k).toFixed(1)}" height="${(8 * k).toFixed(1)}" rx="2" fill="#111" opacity=".45"/>` +
+        (a.d && a.k ? "" : `<rect x="${X(86)}" y="${Y(153)}" width="${(28 * k).toFixed(1)}" height="${(8 * k).toFixed(1)}" rx="2" fill="#111" opacity=".45"/>`) +
         (a.k ? row(a.k, +Y(163), +X(70), +X(130), 5 * k) : "");
       break;
     }
@@ -232,6 +233,17 @@ function art(p, dim) {
         `<path d="M66 105 H134" stroke="${tape}" stroke-width="3"/>` + row(a.k || 3, 136, 42, 150, (a.k || 3) > 4 ? 7 : 8) + led(166, 136);
       break;
     }
+    case "nano": {
+      // 2026-12-14: EHX Nano box drawn from the real pedal: hammered metal frame, printed face, three knobs over a footswitch.
+      const d = a.d || {}, face = dim ? "rgba(128,128,140,.16)" : (d.face || "#e8e2d2");
+      body = `<rect x="58" y="22" width="84" height="154" rx="7"/>`;
+      if (!dim) extra = `<pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" opacity=".22"/><circle cx="5.5" cy="5.5" r="1.4" fill="#000" opacity=".16"/></pattern>`;
+      parts = (dim ? "" : `<rect x="58" y="22" width="84" height="154" rx="7" fill="url(#${id}h)"/>` +
+          `<rect x="52" y="52" width="7" height="16" rx="2" fill="#2a2a2a"/><rect x="141" y="52" width="7" height="16" rx="2" fill="#2a2a2a"/>`) +
+        `<rect x="63" y="27" width="74" height="144" rx="3.5" fill="${face}"/>` + (dim ? "" : `<rect x="63" y="27" width="74" height="144" rx="3.5" fill="url(#${id})" opacity=".35"/>`) +
+        knob(80, 56, 9.5) + knob(120, 56, 9.5) + knob(100, 80, 8.5) + sw(100, 136, 9.5) + led(115, 147);
+      break;
+    }
     case "wedge":
       body = `<path d="M38 72 L162 48 L166 162 L34 162 Z"/>`;
       parts = row(a.k, 82, 68, 132, 10) + sw(100, 132, 11);
@@ -240,10 +252,45 @@ function art(p, dim) {
       body = `<rect x="58" y="30" width="84" height="140" rx="8"/>`;
       parts = (a.k === 2 ? knob(80, 58, 10) + knob(120, 58, 10) : a.k === 3 ? knob(78, 56, 10) + knob(122, 56, 10) + knob(100, 82, 8) : knob(80, 52, 9) + knob(120, 52, 9) + knob(80, 82, 9) + knob(120, 82, 9)) + led(100, 112) + sw(100, 140, 11);
   }
+  if (a.d && a.d.worn && !dim) extra += `<pattern id="${id}w" width="11" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.3" fill="#000" opacity=".14"/><circle cx="8" cy="7" r=".9" fill="#fff" opacity=".2"/><rect x="5" y="1" width="3" height=".8" fill="#000" opacity=".1"/></pattern>`;
   const shade = body.replace(/\/>$/, ` fill="url(#${id})"/>`);
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>` +
+  // 2026-12-14: printed face details from the real pedal (product name, knob labels, ring), only on owned cards.
+  // Rule from the user: never print a maker's name or web address on a drawing.
+  let face = "";
+  if (a.d && !dim) {
+    const d = a.d, ink = d.ink || "#1b1b1b", bg = d.face || a.c;
+    const T = (x, y, t, sz, w, col, more) => t ? `<text x="${x}" y="${y}" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="${sz}" font-weight="${w}" fill="${col}" ${more || ""}>${esc(t)}</text>` : "";
+    const below = d.below || [];
+    (d.labels || []).forEach((t, i) => { const k = kp[i]; if (k) face += T(k[0], below.includes(i) ? k[1] + k[2] + 6.5 : k[1] - k[2] - 3.2, t, kp.length >= 5 ? 4.2 : 5, 800, ink, 'letter-spacing=".4"'); });
+    if (a.s === "nano") {
+      if (d.top) face += T(100, 36, d.top, 5.5, 700, ink);
+      if (d.ring) face += `<circle cx="100" cy="134" r="24" fill="none" stroke="${d.ring}" stroke-width="4.5"/>`;
+    }
+    if (d.logo && d.smile && a.s === "round") {
+      // the Fuzz Face's name curves under the switch like a mouth
+      const k = a.small ? 56 / 72 : 1, y0 = a.small ? 136 : 146, L = d.logo[0].length, dy = 14 * k, sz = (a.small ? 8.5 : 11) * (L > 9 ? .76 : 1), w = Math.max(34 * k, L * sz * .36 + 4);
+      extra += `<path id="${id}m" d="M${100 - w} ${y0} Q100 ${y0 + dy} ${100 + w} ${y0}" fill="none"/>`;
+      face += `<text text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="${sz.toFixed(1)}" letter-spacing=".6" fill="${d.lc || ink}"><textPath href="#${id}m" startOffset="50%">${esc(d.logo[0].toUpperCase())}</textPath></text>`;
+    } else if (d.logo && a.s === "wah") {
+      // the name sits on the toe of the rubber treadle, the model line under it
+      const k = a.small ? .78 : 1, Y = v => (176 - (176 - v) * k).toFixed(1), sz = 9 * k * (d.logo[0].length > 9 ? .82 : 1);
+      const fam = d.font === "script" ? "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" : d.font === "serif" ? "Georgia, 'Times New Roman', serif" : "Plus Jakarta Sans, Arial, sans-serif";
+      face += `<text x="100" y="${Y(56)}" text-anchor="middle" font-family="${fam}" font-style="${d.font === "script" ? "italic" : "normal"}" font-weight="800" font-size="${sz.toFixed(1)}" letter-spacing=".4" fill="${d.lc || "#e9e6df"}">${esc(d.font ? d.logo[0] : d.logo[0].toUpperCase())}</text>`;
+      if (d.sub) face += T(100, Y(65), d.sub.toUpperCase(), 4.2 * k, 700, d.lc || "#e9e6df", 'letter-spacing=".6" opacity=".8"');
+    } else if (d.logo) {
+      // where the name sits on each body, between the knobs and the light or switch
+      const spot = { nano: [92, 108, 15, 19], klon: [100, 88, 0, 15], mini: [100, 119, 0, 10], boss: [100, 132, 0, 11], ts: [100, 126, 0, 11], muff: a.lay === "tri" ? [100, 63, 0, 10] : [100, a.k > 3 ? 104 : 108, 0, 12], wedge: [100, 112, 0, 11], round: [100, a.small ? 140 : 150, 0, a.small ? 8.5 : 11], tape: [100, d.sub ? 151 : 154, 0, 8], box: [100, a.k === 4 ? 104 : 101, 0, 12] }[a.s] || [100, a.k === 4 ? 104 : 101, 0, 12];
+      const lines = [].concat(d.logo), script = d.font === "script", serif = d.font === "serif";
+      const fam = script ? "'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" : serif ? "Georgia, 'Times New Roman', serif" : "Plus Jakarta Sans, Arial, sans-serif";
+      const n = lines.length, sz = (script ? spot[3] : spot[3] * (n > 1 ? .78 : 1)) * (lines.some(t => t.length > 8) ? .82 : 1), gap = script ? 15 : sz * .95;
+      face += lines.map((t, i) => `<text x="${a.s === "nano" ? (i ? 106 : 92) : spot[0]}" y="${(spot[1] - (a.s === "nano" ? 0 : (n - 1) * gap / 2) + i * gap).toFixed(1)}" text-anchor="middle" font-family="${fam}" font-style="${script ? "italic" : "normal"}" font-weight="${serif ? 700 : 800}" font-size="${sz.toFixed(1)}" ${script || serif ? "" : 'letter-spacing=".3"'} fill="${d.lc || ink}"${script ? ` stroke="${bg}" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round"` : ""}>${esc(serif || script ? t : t.toUpperCase())}</text>`).join("");
+      if (d.sub) face += T(spot[0], (spot[1] + (n - 1) * gap / 2 + 7.5).toFixed(1), d.sub.toUpperCase(), 3.8, 700, d.lc || ink, 'letter-spacing=".6"');
+    }
+    if (d.worn) face += `<rect x="68" y="40" width="64" height="122" rx="8" fill="url(#${id}w)"/>`;
+  }
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${extra}</defs>` +
     `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
-    `<g fill="${c}">${body}</g>${shade}${parts}` +
+    `<g fill="${c}">${body}</g>${shade}${parts}${face}` +
     (dim ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>` : "") + `</svg>`;
 }
 
