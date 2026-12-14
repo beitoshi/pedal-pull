@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedal Pull</title>
-<meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees and a price log built from sales the owner adds by hand. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
+<meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees and a link to each pedal on Reverb. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
 <link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/clank.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/takeout.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,6 +62,7 @@ section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
 .btn:hover:not(:disabled),.icon:hover,.lineage button:hover,.fams button:hover{transform:translateY(-1px)}
 .btn:active:not(:disabled),.icon:active,.lineage button:active,.fams button:active,.quiz .opts button:active{transform:scale(.95);transition-duration:var(--dur-press)}
 .btn:disabled{opacity:.4;cursor:default}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .muted{color:var(--mute)}
 .small{font-size:var(--fs-body-s)}
@@ -732,13 +733,94 @@ dialog#entry[open]{animation:none}
 .scene,.liftzone{top:232px}
 .boxglow{top:188px}
 .boxshadow{top:304px}
+
+/* Out of boxes (2026-12-14) */
+/* the filter sits on the button, not the cube: a filter on a preserve-3d element would flatten the tin */
+.boxbtn{transition:opacity .4s var(--ease),transform .5s var(--ease),filter .5s var(--ease)}
+.boxbtn.empty{filter:saturate(.5) brightness(.92)}
+.boxbtn.empty .badge{background:var(--surf2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--edge)}
+.boxbtn.empty .lid .led{background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310)}
+.boxbtn.empty .bob{animation-play-state:paused}
+.boxbtn.refill .cube{animation:refill .8s var(--spring)}
+.boxbtn.refill .lid .led{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
+@keyframes refill{0%{transform:scale(.94)}35%{transform:translateY(-14px) scale(1.04)}65%{transform:translateY(2px) scale(.99)}100%{transform:none}}
+.boxstage .hint .cd,.daily .cd{font-variant-numeric:tabular-nums;color:var(--ink)}
+.daily.out{display:flex;flex-direction:column;gap:16px}
+.nextbox .cd.big{display:block;font:700 34px/1.05 var(--mono);letter-spacing:-.02em;margin:4px 0 0}
+.nextbox .progress,.earn .progress{margin-top:10px;height:6px}
+.earn{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--hair)}
+.earn .eyebrow,.nextbox .eyebrow{margin:0}
+.erow{display:flex;align-items:center;gap:14px}
+.erow .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.erow .etext b{font-size:var(--fs-body-s)}
+.erow .progress{margin-top:6px}
+.erow.ready .progress i{background:var(--ok)}
+.erow .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
+#claimDaily.glow{animation:claimglow 1.8s ease-in-out infinite}
+@keyframes claimglow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--pri) 30%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pri) 0%,transparent)}}
+@media(prefers-reduced-motion:reduce){#claimDaily.glow{animation:none}}
+
+/* Thicker tin walls (2026-12-14): inner walls sit --T in from the outside, and a rolled rim covers the wall tops.
+   Rims sit .75px under the lid's plane so the closed lid never fights them. */
+.cube{--T:6px}
+.i-back{width:calc(var(--W) - 2*var(--T));left:calc((var(--W) - 2*var(--T))/-2);transform:translateZ(calc(var(--D)/-2 + var(--T)))}
+.i-left,.i-right{width:calc(var(--D) - 2*var(--T));left:calc((var(--D) - 2*var(--T))/-2)}
+.i-left{transform:translateX(calc(var(--W)/-2 + var(--T))) rotateY(90deg)}
+.i-right{transform:translateX(calc(var(--W)/2 - var(--T))) rotateY(-90deg)}
+.cube .rim{border-radius:0;--cream:#efe6d3;--bev:linear-gradient(var(--dir),var(--cream) 0%,#fbf7ee 38%,#dcdfe3 62%,#9aa0a7 100%);background:var(--bev);box-shadow:inset 0 0 0 .5px rgba(70,58,40,.35)}
+.rim-f,.rim-b{width:calc(var(--W) - 2*var(--T));height:var(--T);left:calc((var(--W) - 2*var(--T))/-2);top:calc(var(--T)/-2)}
+.rim-l,.rim-r{width:var(--T);height:var(--D);left:calc(var(--T)/-2);top:calc(var(--D)/-2)}
+.rim-f{--dir:to top;transform:translate3d(0,calc(var(--H)/-2 + .75px),calc(var(--D)/2 - var(--T)/2)) rotateX(90deg)}
+.rim-b{--dir:to bottom;transform:translate3d(0,calc(var(--H)/-2 + .75px),calc(var(--D)/-2 + var(--T)/2)) rotateX(90deg)}
+.rim-l{--dir:to right;transform:translate3d(calc(var(--W)/-2 + var(--T)/2),calc(var(--H)/-2 + .75px),0) rotateX(90deg)}
+.rim-r{--dir:to left;transform:translate3d(calc(var(--W)/2 - var(--T)/2),calc(var(--H)/-2 + .75px),0) rotateX(90deg)}
+.boxbtn:not(.open):not(.lifting):not(.dropping) .rim{visibility:hidden}
+@media(prefers-color-scheme:dark){.cube .rim{--cream:#d9cfbb}}
+.pc{width:120px;height:168px;left:-60px;top:-84px}
+
+/* First visit welcome (2026-12-14) */
+dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
+#welcome::backdrop{animation:fadein var(--dur-2) ease}
+#welcome.in[open] .wcard{animation:wrise .55s var(--spring) both}
+#welcome.leaving .wcard{animation:wdrop .26s var(--ease) both}
+#welcome.leaving::backdrop{opacity:0;transition:opacity .26s}
+@keyframes wrise{from{opacity:0;transform:translateY(40px) scale(.96)}}
+@keyframes wdrop{to{opacity:0;transform:translateY(24px) scale(.97)}}
+.wcard{background:var(--sheen),var(--surf);border:1px solid var(--edge);border-radius:26px;padding:24px 22px 22px;box-shadow:inset 0 1px 0 var(--hi),var(--shadowUp)}
+.wtop{display:flex;align-items:center;gap:8px}
+.wtop .eyebrow{margin:0}
+.wled{width:9px;height:9px;border-radius:50%;flex:none;background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.55);animation:wled 2.2s ease-in-out infinite}
+@keyframes wled{50%{box-shadow:0 0 0 1.5px #2a2622,0 0 4px 1px rgba(255,68,51,.35)}}
+.wcard h2{margin:12px 0 6px;font-size:clamp(22px,6vw,28px);line-height:1.1;letter-spacing:-.03em}
+#wCount{margin:0;font:500 var(--fs-caption) var(--mono)}
+.wsteps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.wsteps li{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-body-s);line-height:1.4}
+.wn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--mono);background:var(--surf2);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
+#welcome.in[open] .wsteps li{animation:wrise .5s var(--spring) both}
+#welcome.in[open] .wsteps li:nth-child(1){animation-delay:.12s}#welcome.in[open] .wsteps li:nth-child(2){animation-delay:.2s}#welcome.in[open] .wsteps li:nth-child(3){animation-delay:.28s}
+.wfoot{margin:18px 0 14px}
+#wGo{width:100%}
+@media(max-width:600px){dialog#welcome{margin:auto auto 12px}}
+.boxbtn.nudge .cube{animation:wobble .7s ease-in-out .15s}
+.boxbtn.nudge .lid .led{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
+.boxstage .hint.lit{color:var(--ink);transition:color .4s}
+.tester #testReset.armed{background:color-mix(in srgb,var(--red) 16%,var(--surf2));box-shadow:inset 0 0 0 1.5px var(--red);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.wled{animation:none}}
+
+/* End of box (2026-12-14): the card stays put; its New tag flies into the bar and the corner turns to Added */
+.summary .thumb.isnew::after{transition:opacity .2s,transform .3s var(--spring)}
+.summary .thumb.filing::after{opacity:0;transform:scale(.6)}
+.summary .thumb.filed::after{content:"Added";background:var(--ok);opacity:1;transform:none;animation:addedin .42s var(--spring)}
+@keyframes addedin{from{opacity:0;transform:scale(.4)}}
+.jtoken{position:fixed;z-index:60;pointer-events:none;font:700 10px/1 var(--mono);padding:4px 6px;border-radius:999px;background:var(--red);color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 0 2px color-mix(in srgb,var(--g) 70%,transparent);transform:translate(-50%,-50%);will-change:transform}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><h1>Pedal Pull</h1><span>Season 1</span></div>
+    <div class="brand"><h1>Pedal Pull</h1><span>Season 2</span></div>
     <nav aria-label="Views"><div class="seg"><span class="lens instant" aria-hidden="true"></span>
       <a href="#packs"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg><span class="full">Open boxes</span><span class="short">Boxes</span></a>
       <a href="#collection"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="7" height="10" rx="1.5"/><rect x="13.5" y="5" width="7" height="10" rx="1.5"/><path d="M6 19h12"/></svg>Collection</a>
@@ -764,19 +846,19 @@ dialog#entry[open]{animation:none}
           <span class="scene"><span class="bob"><span class="cube">
             <span class="f fb inn i-back"></span><span class="f lr inn i-left"></span><span class="f lr inn i-right"></span><span class="f tb i-floor"></span>
             <span class="pulls"><span class="pc" style="--k:0;--x:-108px;--z:-30px;--rz:-18deg"></span><span class="pc" style="--k:1;--x:-54px;--z:-15px;--rz:-9deg"></span><span class="pc" style="--k:2;--x:0px;--z:0px;--rz:0deg"></span><span class="pc" style="--k:3;--x:54px;--z:15px;--rz:9deg"></span><span class="pc" style="--k:4;--x:108px;--z:30px;--rz:18deg"></span></span>
-            <span class="f fb out front"><small>5 pedals inside</small></span>
+            <span class="f rim rim-f"></span><span class="f rim rim-b"></span><span class="f rim rim-l"></span><span class="f rim rim-r"></span><span class="f fb out front"><small>5 pedals inside</small></span>
             <span class="f fb out back"></span>
             <span class="f lr right"><span><i class="jack"></i>INPUT</span></span>
             <span class="f lr out left"><span>OUTPUT<i class="jack"></i></span></span>
             <span class="f tb bottom"></span>
-            <span class="hinge"><span class="f tb lid"><span class="knobs"><i class="knob" style="--a:-120deg"></i><i class="knob" style="--a:20deg"></i><i class="knob" style="--a:135deg"></i></span><span class="ctl"><span>Tone</span><span>Drive</span><span>Luck</span></span><b class="pname">Pedal Pull<small>Season 1</small></b><i class="led"></i><i class="fsw"></i></span><span class="f tb lid-under"></span><span class="f flap"><span class="tab"></span></span></span>
+            <span class="hinge"><span class="f tb lid"><span class="knobs"><i class="knob" style="--a:-120deg"></i><i class="knob" style="--a:20deg"></i><i class="knob" style="--a:135deg"></i></span><span class="ctl"><span>Tone</span><span>Drive</span><span>Luck</span></span><b class="pname">Pedal Pull<small>Season 2</small></b><i class="led"></i><i class="fsw"></i></span><span class="f tb lid-under"></span><span class="f flap"><span class="tab"></span></span></span>
           </span></span></span>
           <span class="badge" id="packCount">0</span>
         </button>
         <span class="hint" id="packHint">Tap the box to open it</span>
       </div>
       <div class="side">
-        <p class="eyebrow">Season 1 · Box opening</p>
+        <p class="eyebrow">Season 2 · Box opening</p>
         <h2 id="packTitle">Open a box</h2>
         <p class="muted" id="packText">Five illustrated pedal cards, commons first and the best pull last. Every new card unlocks its full entry: the maker, the history, the versions and where it sits in its family tree.</p>
         <div class="row" style="margin-top:16px">
@@ -787,7 +869,7 @@ dialog#entry[open]{animation:none}
         <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button></div>
+          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
         </div>
       </div>
     </div>
@@ -841,7 +923,7 @@ dialog#entry[open]{animation:none}
 <footer>
   <div class="wrap">
     <p>Pedal Pull is a fan-made collector's database. It is not affiliated with or endorsed by Ibanez, Maxon, Boss, Electro-Harmonix, Sovtek, Dunlop, Arbiter, Klon or any other maker named here. Names are used only to describe the pedals, and the card art is our own drawing with no logos.</p>
-    <p>Facts were written from the sources listed on each entry. Anything marked "not confirmed" is still being checked. Prices come only from sales logged by hand and are estimates, not advice.</p>
+    <p>Facts were written from the sources listed on each entry. Anything marked "not confirmed" is still being checked. Pedal Pull shows no prices; each pedal page links to a Reverb search instead.</p>
     <p class="small">Box and card sounds: Casino Audio by Kenney (kenney.nl), released under CC0. Rarity reveal sounds: Mixkit (mixkit.co), under the Mixkit Sound Effects Free License.</p>
     <p id="saveNote" class="small"></p>
   </div>
@@ -861,6 +943,20 @@ dialog#entry[open]{animation:none}
   <div class="row sactions"><button class="btn" id="shGo">Share</button><button class="btn ghost" id="shSave">Save picture</button><button class="btn ghost" id="shCopy">Copy text</button><button class="btn ghost" id="shClose">Close</button></div>
 </div>
 <dialog id="entry" aria-label="Pedal entry"></dialog>
+<dialog id="welcome" aria-labelledby="wTitle">
+  <div class="wcard">
+    <div class="wtop"><span class="wled"></span><span class="eyebrow">Welcome to Pedal Pull</span></div>
+    <h2 id="wTitle">Collect the pedals that shaped guitar tone</h2>
+    <p class="muted" id="wCount"></p>
+    <ol class="wsteps">
+      <li><span class="wn">1</span><span><b>Open a tin.</b> Push the lid up with your thumb. Five pedal cards wait inside, best pull last.</span></li>
+      <li><span class="wn">2</span><span><b>Swipe each card.</b> Drag to flip it over, then flick it away for the next one.</span></li>
+      <li><span class="wn">3</span><span><b>Read its story.</b> Every new pedal unlocks who made it, what it led to and where it sits in its family tree.</span></li>
+    </ol>
+    <p class="small muted wfoot">You have 3 boxes to start, and a free one every day.</p>
+    <button class="btn" id="wGo">Open my first box</button>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="data.js"></script>

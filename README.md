@@ -6,9 +6,9 @@
 
 # Pedal Pull
 
-Pedal Pull is a web game where you open boxes of guitar pedal cards and learn each pedal's history, lineage and price trends.
+Pedal Pull is a web game where you open tins of guitar pedal cards and learn each pedal's history and lineage, with a link to see what it sells for on Reverb today.
 
-Season 1 covers the Tube Screamer, Big Muff, Fuzz Face and Klon families.
+Season 2 has 102 pedals across the Tube Screamer, Big Muff, Fuzz Face, Klon, Wah and Delay families.
 
 <p align="center">
   <img src="docs/screenshots/box.jpg" alt="The Pedal Pull box, ready to open by swiping across its seal" width="30%">

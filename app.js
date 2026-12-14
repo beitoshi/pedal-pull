@@ -1,9 +1,11 @@
-/* Pedal Pull, season 1 app. Data lives in data.js (window.PP). */
+/* Pedal Pull app, seasons 1 and 2. Data lives in data.js (window.PP). */
 {
 const P = window.PP;
 const TIERS = P.tiers;
 const byId = Object.fromEntries(P.pedals.map(p => [p.id, p]));
 const famById = Object.fromEntries(P.families.map(f => [f.id, f]));
+// each pedal belongs to its family's season; tiers are fixed within a season
+const seasonOf = p => "Season " + (famById[p.f]?.season || 1);
 const kids = {};
 for (const p of P.pedals) if (p.p) (kids[p.p] = kids[p.p] || []).push(p.id);
 
@@ -28,7 +30,7 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 /* ---------- state ---------- */
-const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], savedAt: 0 });
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0 });
 let S = fresh();
 try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
 
@@ -209,6 +211,27 @@ function art(p, dim) {
       body = `<rect x="55" y="30" width="90" height="140" rx="8"/>`;
       parts = `<rect x="64" y="40" width="72" height="34" rx="17" fill="#000" opacity=".12"/>` + row(3, 57, 76, 124, 9) + led(100, 108) + sw(100, 140, 11);
       break;
+    case "wah": {
+      // a rocker pedal seen from above: rubber treadle, chrome heel plate; small = mini wah
+      const k = a.small ? .78 : 1, X = v => (100 + (v - 100) * k).toFixed(1), Y = v => (176 - (176 - v) * k).toFixed(1);
+      body = `<path d="M${X(66)} ${Y(24)} H${X(134)} L${X(148)} ${Y(176)} H${X(52)} Z"/>`;
+      let ridges = "";
+      for (let y = 44; y <= 130; y += 9) { const t = (y - 32) / 108, xl = 71 - 8 * t, xr = 129 + 8 * t; ridges += `<line x1="${X(xl + 4)}" y1="${Y(y)}" x2="${X(xr - 4)}" y2="${Y(y)}" stroke="#fff" stroke-opacity=".09" stroke-width="2.5" stroke-linecap="round"/>`; }
+      parts = `<path d="M${X(71)} ${Y(32)} H${X(129)} L${X(137)} ${Y(140)} H${X(63)} Z" fill="#000" opacity=".55"/>` + ridges +
+        `<path d="M${X(57)} ${Y(146)} H${X(143)} L${X(147)} ${Y(172)} H${X(53)} Z" fill="${metal}" opacity=".92"/>` +
+        `<rect x="${X(86)}" y="${Y(153)}" width="${(28 * k).toFixed(1)}" height="${(8 * k).toFixed(1)}" rx="2" fill="#111" opacity=".45"/>` +
+        (a.k ? row(a.k, +Y(163), +X(70), +X(130), 5 * k) : "");
+      break;
+    }
+    case "tape": {
+      // a tabletop tape echo: a window with two reels over a row of knobs
+      const tape = dim ? "rgba(128,128,140,.4)" : "#4a3524", reel = (x, y) => `<circle cx="${x}" cy="${y}" r="16" fill="${metal}"/><circle cx="${x}" cy="${y}" r="5" fill="${dim ? "rgba(128,128,140,.5)" : "#2a2a2a"}"/>` +
+        [0, 120, 240].map(d => { const r = d * Math.PI / 180; return `<line x1="${x}" y1="${y}" x2="${(x + Math.cos(r) * 13).toFixed(1)}" y2="${(y + Math.sin(r) * 13).toFixed(1)}" stroke="${dim ? "rgba(128,128,140,.5)" : "#5d6168"}" stroke-width="2"/>`; }).join("");
+      body = `<rect x="20" y="58" width="160" height="104" rx="8"/>`;
+      parts = `<rect x="30" y="66" width="140" height="46" rx="5" fill="#000" opacity=".35"/>` + reel(66, 89) + reel(134, 89) +
+        `<path d="M66 105 H134" stroke="${tape}" stroke-width="3"/>` + row(a.k || 3, 136, 42, 150, (a.k || 3) > 4 ? 7 : 8) + led(166, 136);
+      break;
+    }
     case "wedge":
       body = `<path d="M38 72 L162 48 L166 162 L34 162 Z"/>`;
       parts = row(a.k, 82, 68, 132, 10) + sw(100, 132, 11);
@@ -295,7 +318,20 @@ function card(p, o = {}) {
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
-/* ---------- prices ---------- */
+/* ---------- prices ----------
+   Price history is switched off for now (beitoshi, 14 Dec 2026) until there is an automated source
+   that sits within the source's terms. The sale log, chart and storage code stay below, so turning
+   SHOW_PRICES back on brings it all back. Each pedal page links to Reverb instead. */
+const SHOW_PRICES = false;
+function reverbQuery(p) {
+  if (p.rq) return p.rq;
+  let q = p.n.replace(/\(([^)]*)\)/g, (m, x) => /\d/.test(x) ? " " + x : " ").replace(/[“”"]/g, "");
+  const mk = (p.m || "").split(/,| \(| with /)[0].trim();
+  const first = mk.split(" ")[0];
+  if (first && !q.toLowerCase().includes(first.toLowerCase())) q = mk + " " + q;
+  return q.replace(/\s+/g, " ").trim();
+}
+const reverbUrl = p => "https://reverb.com/marketplace?query=" + encodeURIComponent(reverbQuery(p));
 const money = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v); } catch (e) { return cur + " " + Math.round(v); } };
 const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const salesFor = id => SALES.filter(s => s.pid === id && typeof s.amt === "number");
@@ -615,21 +651,31 @@ function joinCollection() {
     const num = $("#jNum").parentElement; num.classList.remove("tick"); void num.offsetWidth; num.classList.add("tick");
     SFX.play("tick", { gain: 0.4, vary: 0.03 }); buzz(5);
   };
-  if (RM.matches || !fresh.length || !Element.prototype.animate) { fresh.forEach(bump); return; }
+  const markFiled = x => $(`#rTray .thumb[data-i="${x.i}"]`)?.classList.add("filed");
+  if (RM.matches || !fresh.length || !Element.prototype.animate) { fresh.forEach(x => { bump(x); markFiled(x); }); return; }
   fresh.forEach((x, k) => setTimeout(() => {
     if (RW.hidden || !RW.classList.contains("summary")) return;
     const th = $(`#rTray .thumb[data-i="${x.i}"]`), fill = $("#jFill");
-    if (!th || !fill) { bump(x); return; }
+    if (!th || !fill) { bump(x); markFiled(x); return; }
+    // 2026-12-14: the card stays (it's what you tap to read), so only its "New" tag travels: it lifts off the
+    // card's corner, shrinks into a dot and lands at the end of the bar, and the card's corner turns to "Added".
     const a = th.getBoundingClientRect(), f = fill.getBoundingClientRect();
-    const ghost = th.cloneNode(true); ghost.className = "thumb ghost"; ghost.removeAttribute("data-read");
-    Object.assign(ghost.style, { position: "fixed", left: a.left + "px", top: a.top + "px", width: a.width + "px", margin: 0, zIndex: 60, pointerEvents: "none" });
-    document.body.appendChild(ghost);
-    const dx = f.right - (a.left + a.width / 2), dy = (f.top + f.height / 2) - (a.top + a.height / 2);
-    ghost.animate([
-      { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
-      { transform: `translate(${dx * .35}px,${dy * .2 - 40}px) scale(.8) rotate(-6deg)`, opacity: 1, offset: .35 },
-      { transform: `translate(${dx}px,${dy}px) scale(.16) rotate(8deg)`, opacity: .2 }
-    ], { duration: 700, easing: "cubic-bezier(.55,0,.35,1)" }).onfinish = () => { ghost.remove(); bump(x); };
+    const tok = document.createElement("span"); tok.className = "jtoken"; tok.textContent = "New";
+    tok.style.setProperty("--g", `var(--t${byId[x.id].t})`);
+    const sx = a.right - 8, sy = a.top + 2;
+    Object.assign(tok.style, { left: sx + "px", top: sy + "px" });
+    document.body.appendChild(tok);
+    th.classList.add("filing");
+    th.animate([{ transform: "none" }, { transform: "scale(.95)", offset: .3 }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    const dx = Math.min(f.right, f.left + f.width) - sx, dy = (f.top + f.height / 2) - sy;
+    tok.animate([
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${(dx * .3).toFixed(1)}px),calc(-50% + ${(Math.min(dy * .25, 0) - 46).toFixed(1)}px)) scale(1.15)`, opacity: 1, offset: .32 },
+      { transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.3)`, opacity: 1, offset: .92 },
+      { transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.2)`, opacity: 0 }
+    ], { duration: 640, easing: "cubic-bezier(.55,0,.35,1)" }).onfinish = () => {
+      tok.remove(); th.classList.remove("filing"); th.classList.add("filed"); bump(x);
+    };
   }, 650 + k * 240));
 }
 /* swipe to flip: the card turns with your thumb and only flips once it passes the halfway point */
@@ -724,17 +770,71 @@ function burst(color) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 1300);
 }
 
-function renderPacks() {
-  $("#packCount").textContent = S.packs;
-  $("#openBtn").disabled = S.packs < 1; boxbtn.disabled = S.packs < 1 || tearing;
-  $("#packHint").textContent = S.packs ? "Push the lid up with your thumb, or tap the tin" : "No boxes left for now";
-  $("#packTitle").textContent = S.opened ? "Open a box" : "Your first box is waiting";
-  const t = today(), ready = S.lastDaily !== t;
-  $("#daily").innerHTML = ready
-    ? `<b>Your daily box is ready.</b><p class="small muted" style="margin:4px 0 10px">Come back on consecutive days: every third day in a row adds a bonus box.</p><button class="btn" id="claimDaily">Claim daily box</button>`
-    : `<b>Daily box claimed.</b><p class="small muted" style="margin:4px 0 0">The next one is ready tomorrow. Current streak: ${S.streak} day${S.streak === 1 ? "" : "s"}.</p>`;
+/* Out of boxes (2026-12-14): the empty tin dims, the hint counts down to the next daily box,
+   and the panel offers the challenges closest to earning a box now. */
+const PACK_TEXT = $("#packText").textContent;
+let wasEmpty = null;
+function untilMidnight() { const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0); return m - n; }
+function countdown(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(mins / 60), m = mins % 60;
+  return h ? `${h}h ${pad(m)}m` : `${m}m`;
 }
+function nearChallenges() {
+  return CHALLENGES.filter(c => !S.claimed[c.id])
+    .map(c => ({ c, v: Math.min(c.cur(), c.goal) }))
+    .sort((a, b) => (b.v >= b.c.goal) - (a.v >= a.c.goal) || b.v / b.c.goal - a.v / a.c.goal || b.c.r - a.c.r)
+    .slice(0, 3);
+}
+function renderPacks() {
+  const empty = S.packs < 1, t = today(), ready = S.lastDaily !== t;
+  $("#packCount").textContent = S.packs;
+  $("#openBtn").disabled = empty; boxbtn.disabled = empty || tearing;
+  $("#openBtn").textContent = empty ? "No boxes left" : "Open a box";
+  if (!tearing) {
+    boxbtn.classList.toggle("empty", empty);
+    if (wasEmpty === true && !empty && !RM.matches) { boxbtn.classList.remove("refill"); void boxbtn.offsetWidth; boxbtn.classList.add("refill"); setTimeout(() => boxbtn.classList.remove("refill"), 900); }
+    wasEmpty = empty;
+  }
+  $("#packHint").innerHTML = !empty ? "Push the lid up with your thumb, or tap the tin"
+    : ready ? "Your daily box is waiting below"
+    : `Next box in <b class="cd">${countdown(untilMidnight())}</b>`;
+  $("#packTitle").textContent = empty ? (ready ? "Claim today's box" : "Out of boxes for today") : S.opened ? "Open a box" : "Your first box is waiting";
+  $("#packText").textContent = empty
+    ? (ready ? "Your tin is empty, but today's free box hasn't been claimed yet." : "A new box arrives at midnight. You can also earn one now by finishing a challenge.")
+    : PACK_TEXT;
+  const streak = `Current streak: ${S.streak} day${S.streak === 1 ? "" : "s"}.`;
+  let h;
+  if (ready) h = `<b>Your daily box is ready.</b><p class="small muted" style="margin:4px 0 10px">Come back on consecutive days: every third day in a row adds a bonus box.</p><button class="btn${empty ? " glow" : ""}" id="claimDaily">Claim daily box</button>`;
+  else if (!empty) h = `<b>Daily box claimed.</b><p class="small muted" style="margin:4px 0 0">The next one is ready tomorrow. ${streak}</p>`;
+  else {
+    const left = untilMidnight(), day = 864e5, near = nearChallenges();
+    const next = (S.streak + 1) % 3 === 0 ? " Tomorrow is a bonus day, so you'll get two." : "";
+    h = `<div class="nextbox"><span class="eyebrow">Next daily box</span><b class="cd big">${countdown(left)}</b>` +
+      `<div class="progress"><i style="width:${((1 - left / day) * 100).toFixed(1)}%"></i></div>` +
+      `<p class="small muted" style="margin:8px 0 0">${streak}${next}</p></div>`;
+    h += near.length
+      ? `<div class="earn"><span class="eyebrow">Earn a box now</span>` + near.map(({ c, v }) => {
+          const done = v >= c.goal;
+          return `<div class="erow${done ? " ready" : ""}"><div class="etext"><b>${c.n}</b><span class="small muted">${done ? "Done" : `${v} of ${c.goal}`} · ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
+            `<div class="progress"><i style="width:${v / c.goal * 100}%"></i></div></div>` +
+            (done ? `<button class="btn small" data-earn="${c.id}">Claim</button>` : `<a class="btn ghost small" href="#challenges">Go</a>`) + `</div>`;
+        }).join("") + `</div>`
+      : `<p class="small muted" style="margin:14px 0 0">You've finished every challenge, so tomorrow's box is the next one.</p>`;
+  }
+  $("#daily").innerHTML = h;
+  $("#daily").classList.toggle("out", empty && !ready);
+}
+function tickCountdown() {
+  if (S.packs >= 1 || $("#v-packs").hidden || !$("#revealWrap").hidden) return;
+  if (S.lastDaily && S.lastDaily !== today()) { renderPacks(); return; }
+  const s = countdown(untilMidnight());
+  document.querySelectorAll("#v-packs .cd").forEach(e => { if (e.textContent !== s) e.textContent = s; });
+}
+setInterval(tickCountdown, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tickCountdown(); });
 $("#daily").addEventListener("click", e => {
+  const eb = e.target.closest("[data-earn]");
+  if (eb) { claimChallenge(eb.dataset.earn); renderPacks(); return; }
   if (!e.target.closest("#claimDaily")) return;
   const t = today(); if (S.lastDaily === t) return;
   S.streak = S.lastDaily === yesterday() ? S.streak + 1 : 1;
@@ -995,7 +1095,7 @@ async function openShare(id, best) {
     if (SH.hidden) return;
     sh.url = cv.toDataURL("image/png"); img.src = sh.url;
     sh.file = new File([blob], `pedal-pull-${p.id}.png`, { type: "image/png" });
-    sh.text = `I pulled the ${p.n} (${TIERS[p.t]}${S.owned[id].foil ? ", foil" : ""}, ${setNo(p)}) in Pedal Pull ${P.season}.`;
+    sh.text = `I pulled the ${p.n} (${TIERS[p.t]}${S.owned[id].foil ? ", foil" : ""}, ${setNo(p)}) in Pedal Pull ${seasonOf(p)}.`;
     try { sh.canFiles = !!(navigator.canShare && navigator.canShare({ files: [sh.file] })); } catch (e) { sh.canFiles = false; }
     $("#shGo").hidden = !navigator.share;
     $("#shSave").hidden = TOUCH;
@@ -1053,7 +1153,7 @@ $("#tree").addEventListener("click", e => { const b = e.target.closest("[data-id
 const ownedList = () => P.pedals.filter(p => S.owned[p.id]);
 const CHALLENGES = [
   { id: "open3", n: "First stomps", d: "Open 3 boxes.", goal: 3, cur: () => S.opened, r: 1 },
-  { id: "fam4", n: "Four families", d: "Own a pedal from each of the four families.", goal: 4, cur: () => P.families.filter(f => P.pedals.some(p => p.f === f.id && S.owned[p.id])).length, r: 1 },
+  { id: "fam4", n: "Four families", d: "Own a pedal from four different families.", goal: 4, cur: () => P.families.filter(f => P.pedals.some(p => p.f === f.id && S.owned[p.id])).length, r: 1 },
   { id: "vint", n: "Vintage hunter", d: "Own 3 pedals first made before 1980.", goal: 3, cur: () => ownedList().filter(p => p.y && p.y < 1980).length, r: 2 },
   { id: "read5", n: "Reader", d: "Read 5 pedal entries.", goal: 5, cur: () => Object.keys(S.read).length, r: 1 },
   { id: "quiz3", n: "Know your roots", d: "Answer 3 lineage questions correctly below.", goal: 3, cur: () => S.quiz, r: 2 }
@@ -1069,10 +1169,13 @@ function renderChallenges() {
 }
 $("#chals").addEventListener("click", e => {
   const b = e.target.closest("[data-claim]"); if (!b) return;
-  const c = CHALLENGES.find(x => x.id === b.dataset.claim);
-  if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
-  S.claimed[c.id] = 1; S.packs += c.r; save(); SFX.tier(2); toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`); renderChallenges();
+  claimChallenge(b.dataset.claim); renderChallenges();
 });
+function claimChallenge(id) {
+  const c = CHALLENGES.find(x => x.id === id);
+  if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
+  S.claimed[c.id] = 1; S.packs += c.r; save(); SFX.tier(2); toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
+}
 let Q = null;
 function newQuestion() {
   const pool = ownedList().filter(p => p.p);
@@ -1122,7 +1225,7 @@ function openEntry(id) {
   const head = `<div class="ehead"><div>${card(p, { foil: S.owned[id]?.foil })}</div><div><span class="muted">${esc(f.n)} family</span><h2>${esc(p.n)}</h2>` +
     `<p style="margin:0">${own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story."}</p>` +
     `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
-    `<div><small>Tier, ${esc(P.season)}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div><div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` +
+    `<div><small>Tier, ${esc(seasonOf(p))}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div>${SHOW_PRICES ? `<div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` : ""}` +
     (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div>` +
     (own ? `<button class="btn ghost small" id="showBtn" style="margin-top:14px">${shown().includes(id) ? "Remove from showcase" : "Add to showcase"}</button>` : "") + `</div></div>`;
   let body;
@@ -1148,6 +1251,11 @@ function openEntry(id) {
   refreshPrices();
 }
 function priceSection() {
+  if (!SHOW_PRICES) {
+    const p = byId[entryId];
+    return `<div class="price"><h3>On the market</h3><p style="margin:0 0 10px">See what this pedal sells for on Reverb today.</p>` +
+      `<a class="btn ghost small" href="${esc(reverbUrl(p))}" target="_blank" rel="noopener">Search Reverb for the ${esc(p.n)}</a></div>`;
+  }
   const form = CAN_WRITE === false
     ? `<p class="small muted" style="margin:10px 0 0">Only the page's owner and editors can log sales.</p>`
     : `<form class="saleform" id="saleForm">
@@ -1162,7 +1270,7 @@ function priceSection() {
     `<div id="pStats"></div><svg class="chart" id="pChart" role="img" aria-label="Price history chart"></svg><div id="pTable"></div>${form}</div>`;
 }
 function refreshPrices() {
-  if (!dlg.open || !entryId) return;
+  if (!SHOW_PRICES || !dlg.open || !entryId) return;
   const id = entryId, real = salesFor(id), head = $("#pHead");
   if (head) head.textContent = priceLine(id);
   const stats = $("#pStats"); if (!stats) return;
@@ -1380,6 +1488,7 @@ function renderView() {
   document.querySelectorAll("nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   moveLens();
   if (v === "packs" && $("#revealWrap").hidden) renderPacks();
+  if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
   if (v === "collection") renderCollection();
   if (v === "families") renderFamilies();
   if (v === "challenges") renderChallenges();
@@ -1396,7 +1505,7 @@ async function connect() {
     clearTimeout(timer);
     if (!db) { note("Progress is saved in this browser."); return; }
     DB = db; USER = user;
-    db.collection("sales").onSnapshot(qs => {
+    if (SHOW_PRICES) db.collection("sales").onSnapshot(qs => {
       salesOnline = true;
       SALES = qs.docs.map(d => ({ id: d.id, ...d.data() }));
       refreshPrices();
@@ -1415,17 +1524,56 @@ async function connect() {
   } catch (e) { clearTimeout(timer); note("Your account's save didn't load, so progress is kept in this browser."); }
 }
 
+/* First visit welcome (2026-12-14): shown once, to a player who has never opened a box.
+   It waits for the account save (or 1.5s) so a returning player on a new browser never sees it. */
+function maybeWelcome() {
+  const dlg = $("#welcome"), need = !S.welcomed && !S.opened;
+  if (!need) { if (dlg.open) dlg.close(); return; }
+  if (dlg.open || $("#v-packs").hidden || !$("#revealWrap").hidden) return;
+  $("#wCount").textContent = `${P.pedals.length} pedals across ${P.families.length} families`;
+  dlg.classList.toggle("in", !RM.matches);
+  dlg.showModal();
+  try { $("#wGo").focus({ preventScroll: true }); } catch (e) {}
+}
+function closeWelcome() {
+  const dlg = $("#welcome"); if (!dlg.open) return;
+  S.welcomed = true; save(); SFX.click();
+  const done = () => {
+    dlg.classList.remove("leaving"); dlg.close();
+    if (!RM.matches) { boxbtn.classList.remove("nudge"); void boxbtn.offsetWidth; boxbtn.classList.add("nudge"); setTimeout(() => boxbtn.classList.remove("nudge"), 1400); }
+    $("#packHint").classList.add("lit"); setTimeout(() => $("#packHint").classList.remove("lit"), 4000);
+  };
+  if (RM.matches) done(); else { dlg.classList.add("leaving"); setTimeout(done, 260); }
+}
+$("#wGo").addEventListener("click", closeWelcome);
+$("#welcome").addEventListener("cancel", e => { e.preventDefault(); closeWelcome(); });
+
 function start(data) {
   if (data && data.v === 1) S = Object.assign(fresh(), data);
   try { window.claude?.hot?.snapshot?.(() => S); } catch (e) {}
   renderView();
-  connect();
+  Promise.race([connect(), new Promise(r => setTimeout(r, 1500))]).finally(() => setTimeout(maybeWelcome, 250));
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 
 /* ---------- TESTER ONLY: remove this block and the #tester panel in index.html before launch ---------- */
 $("#testBoxes").addEventListener("click", () => { S.packs += 5; save(); SFX.click(); toast("5 test boxes added."); renderPacks(); });
+// Start over: wipes this player's progress (here and in the account save). Needs a second tap within 4s.
+$("#testReset").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains("armed")) {
+    b.classList.add("armed"); b.textContent = "Tap again to wipe your collection";
+    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Start over as a new player"; }, 4000);
+    return;
+  }
+  clearTimeout(b._t); b.classList.remove("armed"); b.textContent = "Start over as a new player";
+  S = fresh(); testEveryTier = false; testAllFoil = false; Q = null; wasEmpty = null;
+  save(); if (saveDoc) { clearTimeout(writeTimer); flush(); }
+  toast("Progress wiped. You're a new player.");
+  if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
+  scrollTo({ top: 0 }); setTimeout(maybeWelcome, 300);
+});
 $("#testRarity").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
   testEveryTier = true; save(); SFX.click(); renderPacks();
