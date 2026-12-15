@@ -471,9 +471,12 @@ function rollPack() {
   return tiers.map(t => ({ id: pickPedal(t).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
 let current = [], before = null;
+/* the next box is rolled a moment early, as the lid starts to lift, so the tin's light can hint at the best card inside */
+let pendingPulls = null;
+function nextPulls() { if (!pendingPulls) pendingPulls = rollPack(); return pendingPulls; }
 function openPack() {
   if (S.packs < 1) return false;
-  const pulls = rollPack();
+  const pulls = nextPulls(); pendingPulls = null;
   before = { own: Object.keys(S.owned).length, fam: Object.fromEntries(P.families.map(f => [f.id, P.pedals.filter(p => p.f === f.id && S.owned[p.id]).length])) };
   S.packs--; S.opened++;
   current = pulls.map(x => {
@@ -490,10 +493,58 @@ function checkFamilies() {
     if (S.famDone[f.id]) continue;
     if (P.pedals.filter(p => p.f === f.id).every(p => S.owned[p.id])) {
       S.famDone[f.id] = 1; S.packs += FAMILY_BONUS;
-      setTimeout(() => toast(`You completed the ${f.n} family. Its story is unlocked, and ${FAMILY_BONUS} boxes are yours.`), 1200);
+      famQueue.push(f.id); // celebrated once the cards are out (see celebrate)
     }
   }
 }
+
+/* Family complete (2026-12-15): finishing a family gets its own moment once the box's cards are out:
+   the whole family fans out, then the bonus boxes drop in. It waits while a pedal sheet is open or a box is mid-reveal. */
+const famQueue = [], FD = $("#famDone");
+let famTimer = 0;
+function celebrateSoon(ms) { clearTimeout(famTimer); famTimer = setTimeout(celebrate, ms); }
+function celebrate() {
+  if (!famQueue.length || !FD.hidden) return;
+  if ($("#entry").open || tearing || (!RW.hidden && !RW.classList.contains("summary"))) return; // tried again later
+  const f = famById[famQueue.shift()]; if (!f) return;
+  const list = P.pedals.filter(p => p.f === f.id), n = list.length;
+  const spread = Math.min(76, (n - 1) * 12), step = n > 1 ? spread / (n - 1) : 0;
+  const fanEnd = 250 + n * 45 + 500, tinsAt = fanEnd + 50, doneAt = tinsAt + FAMILY_BONUS * 150 + 450;
+  const sec = ms => (RM.matches ? 0 : ms / 1000).toFixed(2) + "s";
+  FD.innerHTML = `<p class="eyebrow">Family complete</p><h2 id="fdTitle">${esc(f.n)}</h2>` +
+    `<div class="ffan" aria-hidden="true">${list.map((p, i) => `<div class="fcard" style="--i:${i};--r:${(-spread / 2 + i * step).toFixed(1)}deg;--g:var(--t${p.t})">${art(p)}</div>`).join("")}</div>` +
+    `<p class="fstory" style="--sd:${sec(fanEnd - 200)}">You found all ${n} pedals, so the family's full story is unlocked.</p>` +
+    `<div class="ftins" aria-hidden="true" style="--td:${sec(tinsAt)}">${Array.from({ length: FAMILY_BONUS }, (_, i) => `<span class="ftin" style="--i:${i}"></span>`).join("")}</div>` +
+    `<p class="fplus" style="--pd:${sec(doneAt - 250)}">+${FAMILY_BONUS} boxes</p>` +
+    `<div class="row" style="--pd:${sec(doneAt - 250)}"><button class="btn" id="fdRead">Read the story</button><button class="btn ghost" id="fdOk">Keep going</button></div>`;
+  FD.classList.remove("leaving"); FD.hidden = false; FD.dataset.f = f.id;
+  document.documentElement.classList.add("locked");
+  SFX.tier(3); buzz([20, 40, 30]);
+  if (!RM.matches) {
+    setTimeout(() => { if (!FD.hidden) { SFX.fan(); burst("var(--gold)"); } }, 300);
+    for (let i = 0; i < FAMILY_BONUS; i++) setTimeout(() => { if (!FD.hidden) { SFX.clank(0.55); buzz(10); } }, tinsAt + i * 150 + 340);
+  }
+  stats();
+  try { $("#fdOk").focus({ preventScroll: true }); } catch (e) {}
+}
+function closeFam(toStory) {
+  if (FD.hidden || FD.classList.contains("leaving")) return;
+  const id = FD.dataset.f;
+  const done = () => {
+    FD.hidden = true; FD.classList.remove("leaving"); FD.innerHTML = "";
+    if (RW.hidden) document.documentElement.classList.remove("locked");
+    if (toStory) { curFam = id; if (!RW.hidden) showStage(); if (location.hash === "#families") renderFamilies(); else location.hash = "#families"; scrollTo({ top: 0 }); }
+    else if (famQueue.length) celebrateSoon(250);
+    else if (!RW.hidden) { try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {} }
+  };
+  SFX.click();
+  if (RM.matches) done(); else { FD.classList.add("leaving"); setTimeout(done, 240); }
+}
+FD.addEventListener("click", e => {
+  if (e.target.closest("#fdRead")) closeFam(true);
+  else if (e.target.closest("#fdOk") || e.target === FD) closeFam(false);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !FD.hidden) { e.stopImmediatePropagation(); closeFam(false); } }, true);
 
 const boxbtn = $("#boxbtn");
 let tearing = false;
@@ -511,9 +562,16 @@ const TIMING = {
   summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
   inspectClose: 420                                // big card flies home and hands over to the grid card
 };
+/* Tin hint (2026-12-15): the light flickers in the colour of the best card's rarity as the lid comes up */
+function tinHint() {
+  if (S.packs < 1) return;
+  const best = nextPulls().reduce((m, x) => Math.max(m, byId[x.id].t), 0);
+  boxbtn.style.setProperty("--lc", `var(--t${best})`); boxbtn.classList.add("hint");
+}
 function tear(lifted) {
-  if (tearing) return;
+  if (tearing || !FD.hidden) return;
   if (S.packs < 1) { toast("No boxes left. Claim your daily box or finish a challenge."); return; }
+  tinHint();
   tearing = true; boxbtn.disabled = true; $("#openBtn").disabled = true;
   lifted = lifted === true;
   // a lid lifted by hand skips the shake: it is already on its way open
@@ -537,7 +595,7 @@ $("#openBtn").addEventListener("click", () => tear());
 const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
 const lift = { on: false };
 boxbtn.addEventListener("pointerdown", e => {
-  if (tearing || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
+  if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
   Object.assign(lift, { on: true, x0: e.clientX, y0: e.clientY, y: e.clientY, t: performance.now(), v: 0, moved: false, popped: false, past: false, ang: 0, id: e.pointerId });
 });
 boxbtn.addEventListener("pointermove", e => {
@@ -547,7 +605,7 @@ boxbtn.addEventListener("pointermove", e => {
   if (!lift.moved) {
     if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(up)) { lift.on = false; return; } // sideways: not a lift
     if (up < 6) return;
-    lift.moved = true; boxbtn.classList.remove("dropping"); boxbtn.classList.add("lifting");
+    lift.moved = true; boxbtn.classList.remove("dropping", "hint"); void boxbtn.offsetWidth; tinHint(); boxbtn.classList.add("lifting");
     try { boxbtn.setPointerCapture(e.pointerId); } catch (err) {}
   }
   if (!lift.popped && up >= LIFT.stiff) { lift.popped = true; SFX.pop(); buzz(12); }
@@ -572,7 +630,7 @@ function liftEnd(e) {
     // the lid falls back under its own weight and shuts with a clank
     boxbtn.classList.add("dropping"); boxbtn.classList.remove("lifting");
     if (lift.ang > 2) setTimeout(() => { SFX.clank(Math.min(1, 0.45 + lift.ang / 80)); buzz(15); }, 230);
-    setTimeout(() => boxbtn.classList.remove("dropping"), 320);
+    setTimeout(() => boxbtn.classList.remove("dropping", "hint"), 320);
   }
   boxbtn.style.removeProperty("--lid"); boxbtn.style.removeProperty("--lp");
 }
@@ -584,7 +642,8 @@ boxbtn.addEventListener("pointercancel", liftEnd);
 const RW = $("#revealWrap");
 let rIdx = 0, rBusy = false;
 function showStage() {
-  RW.hidden = true; RW.classList.remove("summary"); document.documentElement.classList.remove("locked");
+  RW.hidden = true; RW.classList.remove("summary"); if (FD.hidden) document.documentElement.classList.remove("locked");
+  if (famQueue.length && FD.hidden) celebrateSoon(150);
   $("#stage").hidden = false; renderPacks();
   try { boxbtn.focus({ preventScroll: true }); } catch (e) {}
 }
@@ -600,7 +659,7 @@ function showReveal() {
     const p = byId[x.id];
     const badge = x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
     const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
-    return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
+    return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip${p.t >= 2 ? " tease" : ""}" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
       `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">${card(p, { force: true, foil: x.foil, badge })}</div></div></div></div>`;
   }).join("");
   setStack(); stats();
@@ -743,6 +802,18 @@ function flyHome(i) {
   return total;
 }
 /* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
+/* Opening a pedal (2026-12-15): the sheet starts shrunk so its card sits exactly over the tapped card,
+   then grows into place in one move, so the small card seems to become the page */
+function growEntry(fromEl) {
+  const c = dlg.querySelector(".ehead .card"), a = fromEl.getBoundingClientRect(), d = dlg.getBoundingClientRect();
+  const b = c && c.getBoundingClientRect(); if (!b || !b.width || !a.width || !d.width) return;
+  const s = a.width / b.width, tx = a.left - d.left - s * (b.left - d.left), ty = a.top - d.top - s * (b.top - d.top);
+  dlg.animate([
+    { transformOrigin: "0 0", transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`, opacity: 0 },
+    { opacity: 1, offset: 0.22 },
+    { transformOrigin: "0 0", transform: "none", opacity: 1 }
+  ], { duration: 480, easing: "cubic-bezier(.2,.85,.25,1)" });
+}
 function payoff(p) {
   const st = $("#reveal"), head = $(".rhead");
   head.style.setProperty("--g", `var(--t${p.t})`); head.classList.add("banner");
@@ -767,6 +838,8 @@ function finished() {
   try { ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true }); } catch (e) {}
   joinCollection();
   RW.scrollTop = 0;
+  // the family moment comes once the new pedals have flown into the collection bar
+  if (famQueue.length) celebrateSoon(RM.matches ? 500 : 650 + current.filter(x => !x.dup).length * 240 + 650);
   if (!RM.matches && Element.prototype.animate) settleSummary(thumbs, from);
 }
 /* each card moves from where it was to where it now sits in one eased glide, and the title, bar and buttons fade in around them */
@@ -900,7 +973,7 @@ $("#reveal").addEventListener("keydown", e => {   // the card is a div acting as
   if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) { e.preventDefault(); flipTop(); }
 });
 $("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
-$("#rTray").addEventListener("click", e => { const r = e.target.closest("[data-read]"); if (r && RW.classList.contains("summary")) openEntry(r.dataset.read); });
+$("#rTray").addEventListener("click", e => { const r = e.target.closest("[data-read]"); if (r && RW.classList.contains("summary")) openEntry(r.dataset.read, r); });
 $("#revealAll").addEventListener("click", () => {
   if (rBusy) return;
   $("#revealAll").hidden = true;
@@ -1365,7 +1438,7 @@ function entryBar() {
 }
 dlg.addEventListener("scroll", entryBar, { passive: true });
 let entryId = null, sampleOn = false, chartObs = null;
-function openEntry(id) {
+function openEntry(id, fromEl) {
   const p = byId[id]; if (!p) return;
   markSeen(id);
   entryId = id; sampleOn = false;
@@ -1395,10 +1468,12 @@ function openEntry(id) {
       `<button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button></div>` + lin + priceSection();
   }
   const opening = !dlg.open;
+  const grow = opening && fromEl && fromEl.isConnected && !RM.matches && !!dlg.animate;
   dlg.innerHTML = `<div class="entry"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}</span><button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>${head}<div class="ebody">${body}</div></div>`;
-  if (opening && !RM.matches) dlg.querySelector(".entry").classList.add("in");
+  if (opening && !RM.matches && !grow) dlg.querySelector(".entry").classList.add("in");
   if (!dlg.open) { try { dlg.showModal(); } catch (e) { dlg.setAttribute("open", ""); } }
   dlg.scrollTop = 0; entryBar();
+  if (grow) growEntry(fromEl);
   /* open at the very top, with the card fully below the bar, even if the browser moves focus or scroll while the sheet opens */
   const en = dlg.querySelector(".entry"); if (en) { en.tabIndex = -1; try { en.focus({ preventScroll: true }); } catch (e) {} }
   requestAnimationFrame(() => { dlg.scrollTop = 0; entryBar(); });
@@ -1484,7 +1559,7 @@ dlg.addEventListener("click", async e => {
   if (e.target.closest("#craft")) {
     const p = byId[entryId], cost = CRAFT_COST[p.t];
     if (S.owned[p.id] || S.parts < cost) return;
-    S.parts -= cost; S.owned[p.id] = { n: 1, foil: false, at: Date.now() }; checkFamilies(); save();
+    S.parts -= cost; S.owned[p.id] = { n: 1, foil: false, at: Date.now() }; checkFamilies(); save(); stats();
     SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); openEntry(p.id); return;
   }
   const del = e.target.closest("[data-del]");
@@ -1510,7 +1585,7 @@ dlg.addEventListener("submit", async e => {
   } else { SALES.push({ id: sid, ...sale }); saveLocalSales(); $("#saleMsg").textContent = "Sale logged in this browser."; refreshPrices(); }
   $("#sAmt").value = ""; $("#sNote").value = "";
 });
-dlg.addEventListener("close", () => { entryId = null; if (chartObs) { chartObs.disconnect(); chartObs = null; } renderView(); });
+dlg.addEventListener("close", () => { if (famQueue.length) celebrateSoon(300); entryId = null; if (chartObs) { chartObs.disconnect(); chartObs = null; } renderView(); });
 function saveLocalSales() { try { localStorage.setItem(SALES_KEY, JSON.stringify(SALES)); } catch (e) {} }
 
 /* ---------- shell ---------- */
@@ -1722,7 +1797,7 @@ $("#testReset").addEventListener("click", e => {
     return;
   }
   clearTimeout(b._t); b.classList.remove("armed"); b.textContent = "Start over as a new player";
-  S = fresh(); testEveryTier = false; testAllFoil = false; Q = null; wasEmpty = null;
+  S = fresh(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; wasEmpty = null;
   save(); if (saveDoc) { clearTimeout(writeTimer); flush(); }
   toast("Progress wiped. You're a new player.");
   if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
@@ -1730,12 +1805,12 @@ $("#testReset").addEventListener("click", e => {
 });
 $("#testRarity").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
-  testEveryTier = true; save(); SFX.click(); renderPacks();
+  testEveryTier = true; pendingPulls = null; save(); SFX.click(); renderPacks();
   toast("Your next box holds one pedal of every rarity.");
 });
 $("#testFoil").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
-  testAllFoil = true; save(); SFX.click(); renderPacks();
+  testAllFoil = true; pendingPulls = null; save(); SFX.click(); renderPacks();
   toast("Every card in your next box is foil.");
 });
 }
