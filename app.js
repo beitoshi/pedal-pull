@@ -197,6 +197,9 @@ function faceEdge(a) {
     case "mini": return () => [68, 132];
     case "muff": return a.small ? () => [50, 150] : () => [38, 162];
     case "wide": case "tape": return () => [20, 180];
+    case "dmm": return () => [22, 178];
+    case "mmo": return () => [24, 176];
+    case "dmmtt": return () => [25, 175];
     case "klon": return () => [46, 154];
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
@@ -243,6 +246,95 @@ function art(p, dim, worn) {
       // a long, low box: big delays and the Deluxe Big Muff; fs = how many footswitches
       body = `<rect x="20" y="50" width="160" height="114" rx="8"/>`;
       parts = row(a.k, 78, 42, 158, a.k > 6 ? 6.5 : a.k > 4 ? 8 : 10) + (a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
+      break;
+    }
+    case "dmm": {
+      // 2026-12-15: the five-knob Deluxe Memory Man, drawn from the user's photo of a real one: brushed steel box,
+      // black diagonal panel lower left with the outlined name, red knob scales and labels, jacks and slide switches on top.
+      // Maker's name and "made in" line left off on purpose (project rule).
+      const red = "#e2231a", lt = "#e9e9e6";
+      body = `<rect x="22" y="40" width="156" height="123" rx="5"/>`;
+      const jack = x => `<rect x="${x - 5}" y="34" width="10" height="7" rx="1.5" fill="${metal}"/>` + (dim ? "" : `<rect x="${x - 3}" y="35.5" width="6" height="3.5" rx="1" fill="#4a4d52"/>`);
+      const slide = x => `<rect x="${x - 4}" y="36" width="8" height="5" rx="1" fill="${metal}"/><rect x="${x - 1.8}" y="31.5" width="3.6" height="8" rx=".8" fill="${dim ? "rgba(128,128,140,.45)" : "#1a1a1a"}"/>`;
+      const hw = jack(78) + jack(104) + jack(130) + slide(50) + slide(157);
+      // a red scale round each knob, open at the bottom, with tick marks
+      const scale = (x, y, R) => { if (dim) return ""; const pt = (d, r) => [x + r * Math.cos(d * Math.PI / 180), y + r * Math.sin(d * Math.PI / 180)].map(v => v.toFixed(1));
+        const [sx, sy] = pt(135, R), [ex, ey] = pt(45, R); let t = `<path d="M${sx} ${sy} A${R} ${R} 0 1 1 ${ex} ${ey}" fill="none" stroke="${red}" stroke-width=".7"/>`;
+        for (let i = 0; i <= 10; i++) { const d = 135 + i * 27, [a1, b1] = pt(d, R), [a2, b2] = pt(d, R + (i % 5 ? 1.6 : 2.6)); t += `<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="${red}" stroke-width=".6"/>`; }
+        return t; };
+      const K = [[119, 70], [157, 70], [158, 104], [158, 140], [120, 140]];
+      if (!dim) extra = `<pattern id="${id}b" width="37" height="3.4" patternUnits="userSpaceOnUse"><rect y=".5" width="37" height=".45" fill="#fff" opacity=".13"/><rect x="8" y="2.2" width="22" height=".4" fill="#000" opacity=".06"/></pattern>`;
+      const L = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col}" ${more || ""}>${t}</text>`;
+      parts = hw + (dim ? "" : `<rect x="22" y="40" width="156" height="123" rx="5" fill="url(#${id}b)"/>` +
+          [[40, 43.5], [60, 43.5], [146, 43.5], [168, 43.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8e9196"/>`).join("") +
+          `<path d="M28 56 Q28 51 32.5 53.6 L138 134 V154 Q138 158 134 158 H32 Q28 158 28 154 Z" fill="#141414"/>`) +
+        K.map(([x, y]) => scale(x, y, 12.5)).join("") + K.map(([x, y]) => knob(x, y, 9.5)).join("") +
+        sw(48, 140, 7) + led(50, 56) + led(119, 93.5);
+      if (!dim) parts +=
+        // top row labels
+        L(51, 50.5, "Power", 3.6, red) + L(78, 50.5, "Echo Out", 3.6, red) + L(104, 50.5, "Direct Out", 3.6, red) + L(130, 50.5, "Input", 3.6, red) + L(157, 50.5, "Chorus Vibrato", 3.6, red) +
+        // knob labels
+        L(119, 86.5, "Level", 3.8, red) + L(157, 87, "Blend", 3.8, red) + L(158, 121, "Feedback", 3.8, red) + L(158, 157.5, "Delay", 3.8, red) + L(120, 157.5, "Chorus-Vibrato", 3.6, lt) + L(119, 102, "OverLoad", 3.6, red) +
+        // the printed name: red DELUXE, outlined MEMORY MAN, the diagonal Echo/Chorus/Vibrato along the panel's edge
+        L(80.5, 84, "Echo/Chorus/Vibrato", 5.4, red, 'transform="rotate(37 80.5 84)"') +
+        `<text x="30.5" y="102.5" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-size="13" font-weight="900" fill="${red}" stroke="#f0d8d4" stroke-width=".35" textLength="42" lengthAdjust="spacingAndGlyphs">DELUXE</text>` +
+        `<text x="30.5" y="126.5" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="none" stroke="#d4d6d9" stroke-width=".85" textLength="72" lengthAdjust="spacingAndGlyphs">MEMORY</text>` +
+        `<text x="61" y="140.5" font-family="Arial, Helvetica, sans-serif" font-size="17.5" font-weight="700" fill="none" stroke="#d4d6d9" stroke-width=".85" textLength="42" lengthAdjust="spacingAndGlyphs">MAN</text>`;
+      break;
+    }
+    case "mmo": {
+      // 2026-12-15: the first Memory Man (1976), drawn from a photo of a real one: plain grey box, a thin black frame round
+      // the name on the left and another round the three stacked knobs on the right, jacks and the boost switch on top.
+      // Maker's name and "made in" line left off on purpose (project rule).
+      const ink = "#151515";
+      body = `<rect x="24" y="46" width="152" height="120" rx="5"/>`;
+      const jack = x => `<rect x="${x - 5}" y="40" width="10" height="7" rx="1.5" fill="${metal}"/>` + (dim ? "" : `<rect x="${x - 3}" y="41.5" width="6" height="3.5" rx="1" fill="#4a4d52"/>`);
+      parts = jack(60) + jack(86) + jack(118) + `<rect x="148" y="41" width="9" height="6" rx="1" fill="${metal}"/><rect x="150.5" y="35" width="4" height="9" rx="1" fill="${dim ? "rgba(128,128,140,.45)" : "#1a1a1a"}"/>` +
+        (dim ? "" : `<circle cx="136" cy="45" r="1.6" fill="#9a9ea3"/>` +
+          `<rect x="30" y="62" width="106" height="98" rx="5" fill="none" stroke="${ink}" stroke-width=".9"/><rect x="141" y="62" width="30" height="98" rx="5" fill="none" stroke="${ink}" stroke-width=".9"/>`) +
+        knob(156, 77, 9) + knob(156, 106, 9) + knob(156, 135, 9) + sw(46, 147, 6.5);
+      if (!dim) {
+        const L = (x, y, t, sz) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${ink}">${t}</text>`;
+        parts += L(60, 54, "ECHO", 3.8) + L(86, 54, "DIRECT", 3.8) + L(118, 54, "INPUT", 3.8) + L(150, 54, "BOOST ▸▸", 3.8) +
+          `<path d="M56 55.5 V58 H64.5 M81.5 58 H90 V55.5" fill="none" stroke="${ink}" stroke-width=".55"/>` + L(73, 59.3, "OUTPUT", 3.3) +
+          L(156, 92, "BLEND", 3.9) + L(156, 121, "FEEDBACK", 3.9) + L(156, 150.5, "DELAY", 3.9) +
+          `<text x="37" y="90" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="${ink}" textLength="88" lengthAdjust="spacingAndGlyphs">MEMORY</text>` +
+          `<text x="37" y="113" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="${ink}" textLength="43" lengthAdjust="spacingAndGlyphs">MAN</text>` +
+          `<text x="37.5" y="127" font-family="'Arial Narrow', Arial, sans-serif" font-size="5.6" font-weight="700" fill="${ink}" textLength="87" lengthAdjust="spacingAndGlyphs">SOLID STATE ECHO/ANALOG DELAY LINE</text>`;
+      }
+      break;
+    }
+    case "dmmtt": {
+      // 2026-12-15: the Deluxe Memory Man 1100-TT, drawn from the maker's product photo: pale rim, blue face with a red and
+      // navy line round it and a darker diagonal on the left, six knobs along the top, tap-divide and expression buttons,
+      // the outlined name with a red model tag, two footswitches and jacks on both sides. Maker's name left off on purpose.
+      const red = "#d6262b", navy = "#1c2c6e", wh = "#f4f6fa", amb = "#ffb21e";
+      body = `<rect x="20" y="40" width="160" height="132" rx="6"/>`;
+      const sj = (x, y) => `<rect x="${x}" y="${y - 4}" width="6" height="8" rx="1" fill="${metal}"/>`;
+      parts = sj(14, 74) + sj(14, 102) + sj(14, 130) + sj(180, 74) + sj(180, 102) + sj(180, 130) + `<rect x="95" y="35" width="10" height="6" rx="1.5" fill="${metal}"/>`;
+      if (!dim) {
+        extra = `<clipPath id="${id}f"><rect x="25" y="45" width="150" height="122" rx="3"/></clipPath>`;
+        let traces = "";
+        [[112, 108, 150, 108, 150, 96, 172, 96], [118, 150, 140, 150, 140, 122, 160, 122], [128, 160, 165, 160], [104, 82, 118, 82, 118, 70, 172, 70], [96, 160, 108, 160, 108, 142, 130, 142]]
+          .forEach(p => { let d = "M" + p[0] + " " + p[1]; for (let i = 2; i < p.length; i += 2) d += " L" + p[i] + " " + p[i + 1]; traces += `<path d="${d}" fill="none" stroke="#8cc4ec" stroke-width=".7" opacity=".7"/><circle cx="${p[0]}" cy="${p[1]}" r="1.2" fill="#8cc4ec" opacity=".8"/>`; });
+        parts += `<g clip-path="url(#${id}f)"><rect x="25" y="45" width="150" height="122" fill="#4f9ad6"/>${traces}<path d="M25 45 H92 L64 167 H25 Z" fill="#1f4fb4"/></g>` +
+          `<rect x="26.5" y="46.5" width="147" height="119" rx="2.5" fill="none" stroke="${red}" stroke-width=".9"/><rect x="28.5" y="48.5" width="143" height="115" rx="2" fill="none" stroke="${navy}" stroke-width=".9"/>`;
+      }
+      parts += row(6, 62, 40, 160, 7.5);
+      if (!dim) {
+        const L = (x, y, t, sz, col, anc) => `<text x="${x}" y="${y}" text-anchor="${anc || "middle"}" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col || wh}">${t}</text>`;
+        const pill = (x, y, w, t) => `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" rx="4" fill="${red}"/>` + L(x + 3, y + 1.3, t, 3.2) + `<circle cx="${x - w / 2 + 4.5}" cy="${y}" r="2.6" fill="${wh}"/>`;
+        const dot = (x, y, col) => `<circle cx="${x}" cy="${y}" r="1.4" fill="${col}"/>`;
+        parts += ["BLEND", "GAIN", "RATE", "DEPTH", "FEEDBACK", "DELAY"].map((t, i) => L(40 + i * 24, 75, t, 3.4)).join("") +
+          pill(50, 93, 30, "TAP DIVIDE") + pill(98, 93, 28, "EXP MODE") + dot(38, 84, amb) + dot(46, 84, amb) + dot(54, 84, amb) +
+          ["RATE", "DEPTH", "FEEDBACK", "BLEND", "DELAY"].map((t, i) => dot(130, 83 + i * 5, amb) + L(133.5, 84.2 + i * 5, t, 3, wh, "start")).join("") +
+          `<text x="100" y="117" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" font-weight="700" fill="none" stroke="${wh}" stroke-width=".5" textLength="30" lengthAdjust="spacingAndGlyphs">DELUXE</text>` +
+          `<text x="100" y="131" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="none" stroke="${wh}" stroke-width=".75" textLength="78" lengthAdjust="spacingAndGlyphs">MEMORY MAN</text>` +
+          `<rect x="86" y="135" width="28" height="8" rx="4" fill="${red}"/>` + L(100, 140.8, "1100-TT", 4.6) +
+          `<circle cx="48" cy="128" r="5.5" fill="#3cff6a" opacity=".22"/><circle cx="48" cy="128" r="2.6" fill="#3cff6a"/>` + L(48, 120.5, "BEAT", 3.2) +
+          led(152, 128) + L(152, 120.5, "STATUS", 3.2) + L(48, 161.5, "TAP TEMPO", 3.3) + L(152, 161.5, "BYPASS", 3.3);
+      }
+      parts += sw(48, 147, 8.5) + sw(152, 147, 8.5);
       break;
     }
     case "coffin": {
