@@ -236,7 +236,7 @@ function art(p, dim) {
     case "wide": {
       // a long, low box: big delays and the Deluxe Big Muff; fs = how many footswitches
       body = `<rect x="20" y="50" width="160" height="114" rx="8"/>`;
-      parts = row(a.k, 78, 42, 158, a.k > 4 ? 8 : 10) + (a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
+      parts = row(a.k, 78, 42, 158, a.k > 6 ? 6.5 : a.k > 4 ? 8 : 10) + (a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
       break;
     }
     case "coffin": {
