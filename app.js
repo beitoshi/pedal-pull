@@ -701,38 +701,46 @@ function tossEnd(dx, dy) {
   s.classList.add("thrown");
   let fly = null;
   if (s.animate && !RM.matches) {
-    s.style.transition = "none"; s.style.transform = end;
-    fly = s.animate([{ transform: from }, { transform: mid, offset: .42 }, { transform: end }], { duration: dur, easing: "cubic-bezier(.32,.42,.52,1)" });
+    // the whole out-and-back flight is one animation (see flyHome), so it never stops at the screen edge
+    s.style.transition = "none"; s.style.transform = end; fly = true;
   } else {
     s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`; s.style.transform = end;
   }
   SFX.play("deal", { gain: 0.45, vary: 0.06 }); buzz(6);
   // remember where it left the screen, so its small copy can fly back from there into the row at the bottom
-  lastThrow = fly && { s, fly, end, spin, bx: cx - x0, by: cy - y0, bw: s.offsetWidth };
+  lastThrow = fly && { s, from, mid, end, dur, bx: cx - x0, by: cy - y0, bw: s.offsetWidth };
   advance();
 }
 /* after a throw, the card comes back from wherever it left and shrinks into its place in the row at the bottom */
 let lastThrow = null;
-// the same card that was thrown turns round at the screen edge and glides down into its spot, so it stays sharp and never waits off to the side
-const HOME = { dur: 420 };
+// the thrown card flies out, turns round just past the screen edge without stopping, and glides down into its spot in the row
+const HOME = { out: [240, 360], back: 400 };
 function flyHome(i) {
   const t = lastThrow; lastThrow = null;
   const th = $(`#rTray .thumb[data-i="${i}"]`);
-  if (!t || !th) return 0;
-  th.classList.add("ghost", "homing");
-  t.fly.onfinish = () => {
+  if (!t) return 0;
+  const out = Math.max(HOME.out[0], Math.min(HOME.out[1], t.dur * 0.65)), total = out + HOME.back, at = out / total;
+  let to = t.end;
+  if (th) {
+    th.classList.add("ghost", "homing");
     const r = th.getBoundingClientRect(), k = r.width / Math.max(t.bw, 1);
-    const dx = r.left + r.width / 2 - t.bx, dy = r.top + r.height / 2 - t.by;
-    const to = `translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(0deg) scale(${k.toFixed(3)})`;
-    const back = t.s.animate([{ transform: t.end }, { transform: to }], { duration: HOME.dur, easing: "cubic-bezier(.2,.75,.3,1)" });
-    t.s.style.transform = to;
-    back.onfinish = () => {
-      t.s.style.opacity = "0"; th.classList.remove("homing");
-      th.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 200, easing: "ease-out" });
-      SFX.play("tick", { gain: 0.3, vary: 0.08 });
-    };
+    to = `translate(${(r.left + r.width / 2 - t.bx).toFixed(0)}px,${(r.top + r.height / 2 - t.by).toFixed(0)}px) rotate(0deg) scale(${k.toFixed(3)})`;
+  }
+  const a = t.s.animate([
+    { transform: t.from, easing: "cubic-bezier(.2,.65,.45,1)" },
+    { transform: t.mid, offset: at * .42, easing: "cubic-bezier(.3,.5,.6,1)" },
+    { transform: t.end, offset: at, easing: "cubic-bezier(.45,0,.25,1)" },
+    { transform: to }
+  ], { duration: total, easing: "linear" });
+  t.s.style.transform = to;
+  a.onfinish = () => {
+    t.s.style.opacity = "0";
+    if (!th) return;
+    th.classList.remove("homing");
+    th.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+    SFX.play("tick", { gain: 0.3, vary: 0.08 });
   };
-  return t.fly.effect.getTiming().duration + HOME.dur;
+  return total;
 }
 /* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
 function payoff(p) {
