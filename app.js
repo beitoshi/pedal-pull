@@ -650,8 +650,8 @@ function thumb(i) {
     `<button class="thumb${x.dup ? "" : " isnew"}" data-i="${i}" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
 }
 function advance() {
-  thumb(rIdx); SFX.next(); rIdx++; setStack();
-  if (rIdx >= current.length) { setTimeout(finished, TIMING.toSummary); return; }
+  thumb(rIdx); const home = flyHome(rIdx); SFX.next(); rIdx++; setStack();
+  if (rIdx >= current.length) { setTimeout(finished, TIMING.toSummary + home); return; }
   if (rIdx === current.length - 1 && current.length > 1) {
     rBusy = true; setTimeout(() => { rBusy = false; }, RM.matches ? 0 : TIMING.best.lock);
     setTimeout(() => SFX.shimmer(), TIMING.best.shimmer);
@@ -706,7 +706,27 @@ function tossEnd(dx, dy) {
     s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`; s.style.transform = end;
   }
   SFX.play("deal", { gain: 0.45, vary: 0.06 }); buzz(6);
+  // remember where it left the screen, so its small copy can fly back from there into the row at the bottom
+  lastThrow = { x: cx + (tx - x0), y: cy + (ty - y0), w: r.width, spin, dur };
   advance();
+}
+/* after a throw, the card comes back from wherever it left and shrinks into its place in the row at the bottom */
+let lastThrow = null;
+const HOME = { start: 0.8, dur: 560, arc: 60 };
+function flyHome(i) {
+  const t = lastThrow; lastThrow = null;
+  const th = $(`#rTray .thumb[data-i="${i}"]`);
+  if (!t || !th || !th.animate || RM.matches) return 0;
+  const r = th.getBoundingClientRect(), k = Math.max(1, t.w / Math.max(r.width, 1));
+  const dx = t.x - (r.left + r.width / 2), dy = t.y - (r.top + r.height / 2);
+  const from = `translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(${t.spin.toFixed(1)}deg) scale(${(k * 0.88).toFixed(2)})`;
+  const mid = `translate(${(dx * 0.35).toFixed(0)}px,${(dy * 0.35 - HOME.arc).toFixed(0)}px) rotate(${(t.spin * 0.25).toFixed(1)}deg) scale(${(1 + (k - 1) * 0.3).toFixed(2)})`;
+  th.classList.add("ghost", "homing");
+  const delay = Math.round(t.dur * HOME.start);
+  const a = th.animate([{ transform: from, opacity: 1 }, { transform: mid, offset: .6 }, { transform: "none", opacity: 1 }],
+    { duration: HOME.dur, delay, easing: "cubic-bezier(.3,.7,.35,1)", fill: "backwards" });
+  a.onfinish = () => { th.classList.remove("ghost", "homing"); th.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 220, easing: "ease-out" }); SFX.play("tick", { gain: 0.3, vary: 0.08 }); };
+  return delay + HOME.dur;
 }
 /* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
 function payoff(p) {
