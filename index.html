@@ -851,6 +851,12 @@ dialog{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);m
 @keyframes tedge{0%,100%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(233,223,204,.6),0 0 0 0 transparent}
   30%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px color-mix(in srgb,var(--g) 70%,#fff),0 0 22px 3px color-mix(in srgb,var(--g) 65%,transparent)}}
 @media(prefers-reduced-motion:reduce){.stack .slot.cur:not([data-state]) .flip.tease .back{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px color-mix(in srgb,var(--g) 70%,#fff),0 0 18px 2px color-mix(in srgb,var(--g) 55%,transparent)!important}}
+/* 2b. Uncommon cards get a fainter version: a gentle green edge pulse and no shine sweep, so rares still stand out */
+.stack .slot.cur:not([data-state]) .flip.tease.soft .back::after{animation:none;opacity:0}
+.stack .slot.cur:not([data-state]) .flip.tease.soft .back{animation:tedgesoft 2.8s ease-in-out .5s infinite}
+@keyframes tedgesoft{0%,100%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(233,223,204,.6),0 0 0 0 transparent}
+  35%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px color-mix(in srgb,var(--g) 50%,rgba(233,223,204,.8)),0 0 12px 1px color-mix(in srgb,var(--g) 35%,transparent)}}
+@media(prefers-reduced-motion:reduce){.stack .slot.cur:not([data-state]) .flip.tease.soft .back{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px color-mix(in srgb,var(--g) 50%,rgba(233,223,204,.8)),0 0 10px 1px color-mix(in srgb,var(--g) 30%,transparent)!important}}
 /* 4. Tin hint: while the lid still faces you, the red light flickers and settles in the colour of the best card inside;
    once the lid has swung away, the light spilling out of the open tin carries the same colour
    (2026-12-15 fix: the flicker was too late, the lid had already turned away) */

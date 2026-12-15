@@ -659,7 +659,7 @@ function showReveal() {
     const p = byId[x.id];
     const badge = x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
     const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
-    return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip${p.t >= 2 ? " tease" : ""}" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
+    return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip${p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : ""}" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
       `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">${card(p, { force: true, foil: x.foil, badge })}</div></div></div></div>`;
   }).join("");
   setStack(); stats();
