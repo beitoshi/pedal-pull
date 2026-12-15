@@ -2144,6 +2144,27 @@ $("#testReset").addEventListener("click", e => {
   if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
   scrollTo({ top: 0 }); setTimeout(maybeWelcome, 300);
 });
+// Add every pedal: puts one copy of each missing pedal in the collection, to look at every card and pedal page.
+// Pedals already owned keep their copies. Finished families are marked done quietly (no bonus boxes, no celebration),
+// the pity meter is left alone, and a pinned wishlist pedal is cleared as if it had been pulled. Needs a second tap within 4s.
+$("#testAll").addEventListener("click", e => {
+  const b = e.currentTarget, label = "Add every pedal";
+  const missing = P.pedals.filter(p => !S.owned[p.id]);
+  if (!missing.length) { toast("You already have every pedal."); return; }
+  if (!b.classList.contains("armed")) {
+    b.classList.add("armed"); b.textContent = `Tap again to add ${missing.length} pedals`;
+    clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("armed"); b.textContent = label; }, 4000);
+    return;
+  }
+  clearTimeout(b._t); b.classList.remove("armed"); b.textContent = label;
+  const now = Date.now();
+  missing.forEach((p, i) => { S.owned[p.id] = { n: 1, foil: false, at: now - (missing.length - i) }; });
+  for (const f of P.families) if (P.pedals.filter(p => p.f === f.id).every(p => S.owned[p.id])) S.famDone[f.id] = 1;
+  if (S.wish && S.owned[S.wish]) S.wish = "";
+  pendingPulls = null; Q = null; save(); stats(); SFX.click();
+  toast(`${missing.length} pedals added. Start over to go back to a new player.`);
+  renderView();
+});
 $("#testRarity").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
   testEveryTier = true; pendingPulls = null; save(); SFX.click(); renderPacks();

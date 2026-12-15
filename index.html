@@ -813,7 +813,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 .boxbtn.nudge .cube{animation:wobble .7s ease-in-out .15s}
 .boxbtn.nudge .lid .led{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
 .boxstage .hint.lit{color:var(--ink);transition:color .4s}
-.tester #testReset.armed{background:color-mix(in srgb,var(--red) 16%,var(--surf2));box-shadow:inset 0 0 0 1.5px var(--red);color:var(--ink)}
+.tester #testAll.armed,.tester #testReset.armed{background:color-mix(in srgb,var(--red) 16%,var(--surf2));box-shadow:inset 0 0 0 1.5px var(--red);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.wled{animation:none}}
 
 /* End of box (2026-12-14): the card stays put; its New tag flies into the bar and the corner turns to Added */
@@ -1004,7 +1004,7 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
         <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
+          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testAll">Add every pedal</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
         </div>
       </div>
     </div>
