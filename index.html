@@ -896,6 +896,58 @@ dialog{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);m
 .fplus{margin:0;font:600 var(--fs-caption) var(--mono);color:var(--ink);animation:fdup .4s var(--ease) both;animation-delay:var(--pd,1.6s)}
 #famDone .row{justify-content:center;margin-top:6px;animation:fdup .4s var(--ease) both;animation-delay:var(--pd,1.6s)}
 /* 5. Opening a pedal from the summary row: the sheet grows out of the tapped card (growEntry in app.js) */
+/* ---------- gameplay loop, 2026-12-15: goals on the Boxes screen, copies, road-worn art, daily quiz, odds sheet ---------- */
+.goals{margin-top:14px;border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:14px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip),var(--shadow)}
+.goal{display:flex;align-items:center;gap:14px}
+.goal + .goal{padding-top:14px;border-top:1px solid var(--hair)}
+.goal .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.goal .eyebrow{margin:0}
+.goal .etext b{font-size:var(--fs-body-s)}
+.goal .progress{margin-top:8px;height:6px}
+.goal .progress.pity i{background:linear-gradient(90deg,color-mix(in srgb,var(--t4) 55%,var(--meter)),var(--t4))}
+.goal .progress.full i{background:var(--ok)}
+.goal .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
+.wthumb{flex:none;width:46px;aspect-ratio:5/7;border-radius:10px;border:2px dashed color-mix(in srgb,var(--g) 70%,transparent);display:grid;place-items:center;padding:4px;background:var(--surf2);cursor:pointer}
+.wthumb svg{width:100%;height:auto;display:block}
+.oddslink{align-self:flex-start;border:0;background:none;padding:2px 0;color:var(--ink);font-family:inherit;font-weight:600;font-size:var(--fs-body-s);text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px;cursor:pointer}
+.tag.up{background:var(--t4);color:#1a1405}
+.card .new.up + .nm{padding-right:120px}
+#revealWrap.summary .thumb.isup{position:relative}
+#revealWrap.summary .thumb.isup::after{content:"\2605";position:absolute;top:-7px;right:-7px;width:20px;height:20px;display:grid;place-items:center;font:700 11px/1 var(--mono);border-radius:999px;background:var(--t4);color:#1a1405;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* copies and their unlocks on the pedal sheet */
+.copies .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cdots{display:inline-flex;gap:5px}
+.cdots i{width:12px;height:12px;border-radius:50%;background:var(--surf2);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.cdots i.mark{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t4) 70%,var(--edge))}
+.cdots i.on{background:var(--t4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 8px -1px color-mix(in srgb,var(--t4) 70%,transparent)}
+.ulocks{display:grid;gap:8px}
+.ulock{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;padding:10px 14px;background:var(--surf2);border:1px dashed var(--hair)}
+.ulock b{font-size:var(--fs-body-s)}
+.ulock.open{border-style:solid;border-color:color-mix(in srgb,var(--t4) 45%,var(--edge))}
+.trail{margin:0;padding-left:22px;display:grid;gap:6px}
+.trail li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.trail button{border:0;background:none;padding:0;color:var(--ink);font:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px;cursor:pointer}
+/* road-worn art: the paint fades a little, the scuffs are drawn into the pedal itself */
+.card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04) drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+#entry .card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04)!important}
+/* daily quiz */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qdots{display:inline-flex;gap:5px}
+.qdots i{width:10px;height:10px;border-radius:50%;background:var(--surf2);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.qdots i.ok{background:var(--ok);box-shadow:none}
+.qdots i.no{background:color-mix(in srgb,var(--red) 70%,var(--surf2));box-shadow:none}
+/* what's in a box */
+#odds{border-radius:26px;max-width:min(680px,100vw - 24px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
+#odds .ebody{padding-top:4px}
+#odds .ebt{opacity:1;transform:none}
+.otable{overflow-x:auto;border-radius:14px;border:1px solid var(--edge)}
+.otable table{width:100%;border-collapse:collapse;font-size:var(--fs-body-s);font-variant-numeric:tabular-nums}
+.otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
+.otable th:first-child,.otable td:first-child{text-align:left}
+.otable thead th{font:600 var(--fs-label) var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:var(--surf2);white-space:normal;vertical-align:bottom}
+.otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
+.otable tbody th{font-weight:800}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -948,10 +1000,11 @@ dialog{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);m
           <a class="btn ghost" href="#collection" style="display:inline-flex;align-items:center;text-decoration:none">See your collection</a>
         </div>
         <div class="daily" id="daily"></div>
+        <div class="goals" id="goals"></div>
         <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
+          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
         </div>
       </div>
     </div>
@@ -1025,6 +1078,7 @@ dialog{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);m
   <div class="row sactions"><button class="btn" id="shGo">Share</button><button class="btn ghost" id="shSave">Save picture</button><button class="btn ghost" id="shCopy">Copy text</button><button class="btn ghost" id="shClose">Close</button></div>
 </div>
 <dialog id="entry" aria-label="Pedal entry"></dialog>
+<dialog id="odds" aria-labelledby="oTitle"></dialog>
 <dialog id="welcome" aria-labelledby="wTitle">
   <div class="wcard">
     <div class="wtop"><span class="wled"></span><span class="eyebrow">Welcome to Pedal Pull</span></div>

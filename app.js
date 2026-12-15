@@ -16,6 +16,11 @@ const DUP_PARTS = [5, 10, 25, 60, 150];
 const CRAFT_COST = [40, 80, 200, 500, 1200];
 const FOIL_CHANCE = 1 / 12;
 const FAMILY_BONUS = 3;
+const PITY = 19;            // boxes in a row with no legendary; card 5 of the next box is then legendary
+const DAILY_BANK = 2;       // daily boxes that wait for you if you miss days
+const BONUS_EVERY = 3;      // every third daily box claimed brings a bonus box
+const QUIZ_DAILY = 3, QUIZ_PARTS = 5;
+const UNLOCKS = [{ n: 2, k: "file", t: "Collector's file" }, { n: 3, k: "trail", t: "Lineage trail" }, { n: 5, k: "worn", t: "Road-worn art" }];
 const KEY = "pedalpull.v1";
 const SALES_KEY = "pedalpull.sales.v1";
 const CURRENCIES = ["USD", "SGD", "GBP", "EUR", "JPY", "AUD"];
@@ -27,10 +32,11 @@ const pad = n => String(n).padStart(2, "0");
 const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const today = () => ymd(new Date());
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 /* ---------- state ---------- */
-const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0 });
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0, dry: 0, wish: "", clean: {}, dq: null });
 let S = fresh();
 try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
 
@@ -202,7 +208,7 @@ function faceEdge(a) {
     default: return () => [58, 142];
   }
 }
-function art(p, dim) {
+function art(p, dim, worn) {
   const a = p.a, id = "g" + (++uid);
   const c = dim ? "rgba(128,128,140,.22)" : a.c, kc = dim ? "rgba(128,128,140,.32)" : (a.kc || "#161616"), metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
   const kp = [];
@@ -361,8 +367,32 @@ function art(p, dim) {
   }
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${extra}</defs>` +
     `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
-    `<g fill="${c}">${body}</g>${shade}${parts}${face}` +
+    `<g fill="${c}">${body}</g>${shade}${parts}${face}` + (worn && !dim ? roadWorn(p, id, body) : "") +
     (dim ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>` : "") + `</svg>`;
+}
+
+/* road-worn art: copy 5 of a pedal scuffs its paint, the way a pedal looks after years on a gigging board.
+   The marks are seeded by the pedal's id, so the same pedal always wears the same way. */
+const isWorn = id => (S.owned[id]?.n || 0) >= 5 && !(S.clean && S.clean[id]);
+function roadWorn(p, id, body) {
+  const r = rng(seedOf(p.id + ":worn")), f = n => n.toFixed(1);
+  let s = `<defs><clipPath id="${id}rw">${body}</clipPath><radialGradient id="${id}rg" cx=".5" cy=".46" r=".62"><stop offset=".5" stop-color="#2a1c10" stop-opacity="0"/><stop offset="1" stop-color="#2a1c10" stop-opacity=".5"/></radialGradient></defs><g clip-path="url(#${id}rw)">`;
+  s += `<rect width="200" height="200" fill="url(#${id}rg)"/>`;
+  // a boot scuff low on the case
+  s += `<ellipse cx="${f(70 + r() * 60)}" cy="${f(150 + r() * 22)}" rx="${f(22 + r() * 16)}" ry="${f(7 + r() * 5)}" fill="#1b130c" opacity=".2" transform="rotate(${f(-12 + r() * 24)} 100 160)"/>`;
+  // fine scratches
+  for (let i = 0; i < 16; i++) {
+    const x = 18 + r() * 164, y = 18 + r() * 164, l = 5 + r() * 22, a = (r() < .7 ? -0.7 : 0.4) + (r() - .5) * .8;
+    s += `<line x1="${f(x)}" y1="${f(y)}" x2="${f(x + Math.cos(a) * l)}" y2="${f(y + Math.sin(a) * l)}" stroke="#fff" stroke-opacity="${(.22 + r() * .28).toFixed(2)}" stroke-width="${(.5 + r() * .8).toFixed(2)}" stroke-linecap="round"/>`;
+  }
+  // chipped paint showing bare metal, mostly near the edges
+  for (let i = 0; i < 9; i++) {
+    const edge = r() < .7, ang = r() * Math.PI * 2, rad = edge ? 62 + r() * 40 : r() * 55;
+    const cx = 100 + Math.cos(ang) * rad, cy = 100 + Math.sin(ang) * rad * .95, k = 1.6 + r() * 3.6, pts = [];
+    for (let j = 0; j < 6; j++) { const t = j / 6 * Math.PI * 2, q = k * (.55 + r() * .7); pts.push(f(cx + Math.cos(t) * q) + "," + f(cy + Math.sin(t) * q)); }
+    s += `<polygon points="${pts.join(" ")}" fill="#c7c1b4" opacity=".9"/><polygon points="${pts.join(" ")}" fill="none" stroke="#3a2a1a" stroke-opacity=".35" stroke-width=".6"/>`;
+  }
+  return s + `</g>`;
 }
 
 /* full art: epic and legendary cards owned by the player get a whole-card scene behind the pedal */
@@ -431,8 +461,8 @@ function setNo(p) {
 function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
-  const full = own && p.t >= 3;
-  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}${o.dot ? " hasdot" : ""}">${o.dot ? `<i class="ndot" aria-hidden="true"></i>` : ""}<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}<span class="setno">${setNo(p)}</span>${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own)}</div>` +
+  const full = own && p.t >= 3, worn = own && !o.force && isWorn(p.id);
+  return `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}">${o.dot ? `<i class="ndot" aria-hidden="true"></i>` : ""}<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}<span class="setno">${setNo(p)}</span>${o.badge || ""}${foil ? `<span class="foiltag">Foil</span>` : ""}${art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>${o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : ""}${esc(p.y || "")}</span></div></div>`;
 }
 
@@ -466,13 +496,15 @@ function pickPedal(t) { const pool = P.pedals.filter(p => p.t === t); return poo
 let testEveryTier = false, testAllFoil = false; // TESTER ONLY
 function rollPack() {
   const tiers = testEveryTier ? [0, 1, 2, 3, 4] : [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
+  // the legendary guarantee: after PITY boxes in a row with no legendary, card 5 is legendary
+  if (!testEveryTier && (S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
   testEveryTier = false;
   const allFoil = testAllFoil; testAllFoil = false;
   return tiers.map(t => ({ id: pickPedal(t).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
 let current = [], before = null;
 /* the next box is rolled a moment early, as the lid starts to lift, so the tin's light can hint at the best card inside */
-let pendingPulls = null;
+let pendingPulls = null, wishFound = "";
 function nextPulls() { if (!pendingPulls) pendingPulls = rollPack(); return pendingPulls; }
 function openPack() {
   if (S.packs < 1) return false;
@@ -481,10 +513,16 @@ function openPack() {
   S.packs--; S.opened++;
   current = pulls.map(x => {
     const p = byId[x.id], had = S.owned[x.id];
-    if (had) { had.n++; if (x.foil) had.foil = true; S.parts += DUP_PARTS[p.t]; return { ...x, dup: true, parts: DUP_PARTS[p.t] }; }
+    if (had) {
+      had.n++; if (x.foil) had.foil = true; S.parts += DUP_PARTS[p.t];
+      const un = UNLOCKS.find(u => u.n === had.n);
+      return { ...x, dup: true, parts: DUP_PARTS[p.t], unlock: un ? { n: had.n, t: unlockName(p, un) } : null };
+    }
     S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now(), nw: 1 };
     return { ...x, dup: false };
   });
+  S.dry = pulls.some(x => byId[x.id].t === 4) ? 0 : (S.dry || 0) + 1;
+  if (S.wish && S.owned[S.wish]) { wishFound = S.wish; S.wish = ""; }
   checkFamilies(); save();
   return true;
 }
@@ -657,7 +695,7 @@ function showReveal() {
   RW.classList.remove("finale"); $("#reveal").className = "stack"; $(".rhead").classList.remove("banner"); $(".rhead").style.removeProperty("--g");
   $("#reveal").innerHTML = `<div class="rays" aria-hidden="true"></div>` + current.map((x, i) => {
     const p = byId[x.id];
-    const badge = x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
+    const badge = x.unlock ? `<span class="tag new up">Copy ${x.unlock.n} unlocked</span>` : x.dup ? `<span class="tag dup new">+${x.parts} parts</span>` : `<span class="tag new">New</span>`;
     const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
     return `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip${p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : ""}" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
       `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">${card(p, { force: true, foil: x.foil, badge })}</div></div></div></div>`;
@@ -706,7 +744,7 @@ function flipTop(dir = 0) {
 function thumb(i) {
   const x = current[i], p = byId[x.id];
   $("#rTray").insertAdjacentHTML("beforeend",
-    `<button class="thumb${x.dup ? "" : " isnew"}" data-i="${i}" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
+    `<button class="thumb${x.dup ? (x.unlock ? " isup" : "") : " isnew"}" data-i="${i}" data-read="${esc(p.id)}" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}">${art(p)}<span class="tn">${esc(p.n)}</span></button>`);
 }
 function advance() {
   thumb(rIdx); const home = flyHome(rIdx); SFX.next(); rIdx++; setStack();
@@ -860,6 +898,7 @@ function settleSummary(thumbs, from) {
 function joinCollection() {
   const box = $("#rJoin"), tot = P.pedals.length, b = before || { own: Object.keys(S.owned).length, fam: {} };
   const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup), parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
+  const ups = current.filter(x => x.unlock);
   const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
   const famCount = Object.fromEntries(famIds.map(id => [id, b.fam[id] ?? 0]));
   let n = b.own;
@@ -867,7 +906,9 @@ function joinCollection() {
     `<div class="progress jbar"><i id="jFill" style="width:${n / tot * 100}%"></i></div>` +
     (famIds.length ? `<div class="jfams">${famIds.map(id => { const f = famById[id], all = P.pedals.filter(p => p.f === id).length;
       return `<span class="jfam" data-f="${id}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}</span> of ${all}</span>`; }).join("")}</div>` : "") +
-    (parts ? `<p class="jparts">Duplicates gave you ${parts} parts</p>` : "");
+    (parts ? `<p class="jparts">Duplicates gave you ${parts} parts${ups.length ? `, and ${ups.length === 1 ? `your ${esc(byId[ups[0].id].n)} unlocked its ${esc(ups[0].unlock.t.toLowerCase())}` : `${ups.length} pedals unlocked more of their story`}` : ""}</p>` : "") +
+    (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
+  wishFound = "";
   box.hidden = false;
   const bump = x => {
     n++; $("#jNum").textContent = n; $("#jFill").style.width = (n / tot * 100) + "%";
@@ -1010,8 +1051,15 @@ function nearChallenges() {
     .sort((a, b) => (b.v >= b.c.goal) - (a.v >= a.c.goal) || b.v / b.c.goal - a.v / a.c.goal || b.c.r - a.c.r)
     .slice(0, 3);
 }
+/* daily boxes: one a day, and missed days wait for you, up to DAILY_BANK. Claimed days add up and never reset. */
+function dailyWaiting() {
+  if (!S.lastDaily) return 1;
+  const days = Math.round((parseYmd(today()) - parseYmd(S.lastDaily)) / 864e5);
+  return Math.max(0, Math.min(DAILY_BANK, days));
+}
+const toBonus = () => BONUS_EVERY - (S.streak % BONUS_EVERY);
 function renderPacks() {
-  const empty = S.packs < 1, t = today(), ready = S.lastDaily !== t;
+  const empty = S.packs < 1, t = today(), waiting = dailyWaiting(), ready = waiting > 0;
   $("#packCount").textContent = S.packs;
   $("#openBtn").disabled = empty; boxbtn.disabled = empty || tearing;
   $("#openBtn").textContent = empty ? "No boxes left" : "Open a box";
@@ -1027,13 +1075,13 @@ function renderPacks() {
   $("#packText").textContent = empty
     ? (ready ? "Your tin is empty, but today's free box hasn't been claimed yet." : "A new box arrives at midnight. You can also earn one now by finishing a challenge.")
     : PACK_TEXT;
-  const streak = `Current streak: ${S.streak} day${S.streak === 1 ? "" : "s"}.`;
+  const streak = `Daily boxes claimed: ${S.streak}. ${toBonus() === 1 ? "The next one brings a bonus box." : `${toBonus()} more until a bonus box.`}`;
   let h;
-  if (ready) h = `<b>Your daily box is ready.</b><p class="small muted" style="margin:4px 0 10px">Come back on consecutive days: every third day in a row adds a bonus box.</p><button class="btn${empty ? " glow" : ""}" id="claimDaily">Claim daily box</button>`;
+  if (ready) h = `<b>${waiting > 1 ? `${waiting} daily boxes are waiting for you.` : "Your daily box is ready."}</b><p class="small muted" style="margin:4px 0 10px">${waiting > 1 ? "Missed days are saved, up to two boxes. " : "Miss a day and its box waits for you, up to two. "}Every third daily box comes with a bonus box.</p><button class="btn${empty ? " glow" : ""}" id="claimDaily">${waiting > 1 ? `Claim ${waiting} daily boxes` : "Claim daily box"}</button>`;
   else if (!empty) h = `<b>Daily box claimed.</b><p class="small muted" style="margin:4px 0 0">The next one is ready tomorrow. ${streak}</p>`;
   else {
     const left = untilMidnight(), day = 864e5, near = nearChallenges();
-    const next = (S.streak + 1) % 3 === 0 ? " Tomorrow is a bonus day, so you'll get two." : "";
+    const next = toBonus() === 1 ? " Tomorrow's box brings a bonus box, so you'll get two." : "";
     h = `<div class="nextbox"><span class="eyebrow">Next daily box</span><b class="cd big">${countdown(left)}</b>` +
       `<div class="progress"><i style="width:${((1 - left / day) * 100).toFixed(1)}%"></i></div>` +
       `<p class="small muted" style="margin:8px 0 0">${streak}${next}</p></div>`;
@@ -1048,7 +1096,62 @@ function renderPacks() {
   }
   $("#daily").innerHTML = h;
   $("#daily").classList.toggle("out", empty && !ready);
+  renderGoals();
 }
+/* the three things that always move forward: the legendary guarantee, the wishlist and today's quiz */
+function renderGoals() {
+  const dry = Math.min(S.dry || 0, PITY), left = PITY + 1 - dry;
+  let h = `<div class="goal"><div class="etext"><span class="eyebrow">Legendary guarantee</span>` +
+    `<b>${left <= 1 ? "Your next box holds a legendary." : `A legendary within ${left} boxes.`}</b>` +
+    `<span class="small muted">${dry ? `${dry} box${dry === 1 ? "" : "es"} since your last legendary.` : "The count starts again after each legendary."}</span>` +
+    `<div class="progress pity"><i style="width:${(dry / PITY * 100).toFixed(1)}%"></i></div></div></div>`;
+  const w = S.wish && byId[S.wish] && !S.owned[S.wish] ? byId[S.wish] : null;
+  if (w) {
+    const cost = CRAFT_COST[w.t], have = Math.min(S.parts, cost);
+    h += `<div class="goal wish"><button class="wthumb" data-wish="${w.id}" style="--g:var(--t${w.t})" aria-label="Open the ${esc(w.n)} page">${art(w, true)}</button>` +
+      `<div class="etext"><span class="eyebrow">Wishlist</span><b>${esc(w.n)}</b><span class="small muted">${S.parts >= cost ? `You have the ${cost} parts to make it.` : `${have} of ${cost} parts saved.`}</span>` +
+      `<div class="progress${S.parts >= cost ? " full" : ""}"><i style="width:${(have / cost * 100).toFixed(1)}%"></i></div></div>` +
+      `<button class="btn small${S.parts >= cost ? "" : " ghost"}" data-wish="${w.id}">${S.parts >= cost ? "Make it" : "View"}</button></div>`;
+  } else {
+    h += `<div class="goal"><div class="etext"><span class="eyebrow">Wishlist</span><span class="small muted">Pin a missing pedal from its page, and your parts will count toward it here.</span></div><a class="btn ghost small" href="#collection" data-miss="1">Pick one</a></div>`;
+  }
+  const dq = dailyQuiz(), qdone = dq.n >= QUIZ_DAILY;
+  h += `<div class="goal"><div class="etext"><span class="eyebrow">Daily lineage quiz</span><b>${qdone ? `Done for today: ${dq.ok} of ${QUIZ_DAILY} right.` : `${QUIZ_DAILY - dq.n} question${QUIZ_DAILY - dq.n === 1 ? "" : "s"} left today`}</b>` +
+    `<span class="small muted">${qdone ? "Three new questions arrive at midnight." : `${QUIZ_PARTS} parts for each right answer.`}</span></div>` +
+    (qdone ? "" : `<a class="btn ghost small" href="#challenges" data-quiz="1">Play</a>`) + `</div>`;
+  h += `<button class="oddslink" id="oddsBtn" type="button">What's in a box: odds and guarantees</button>`;
+  $("#goals").innerHTML = h;
+}
+$("#goals").addEventListener("click", e => {
+  const w = e.target.closest("[data-wish]");
+  if (w) { openEntry(w.dataset.wish, w.classList.contains("wthumb") ? w : null); return; }
+  if (e.target.closest("[data-miss]")) { $("#fo").value = "miss"; return; }
+  if (e.target.closest("[data-quiz]")) { setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80); return; }
+  if (e.target.closest("#oddsBtn")) openOdds();
+});
+
+/* ---------- what's in a box: every figure comes from the constants above, so the page can't drift from the game ---------- */
+const OD = $("#odds");
+function openOdds() {
+  const counts = TIERS.map((_, t) => P.pedals.filter(p => p.t === t).length);
+  const pct = v => (Number.isInteger(v) ? v : v.toFixed(1)) + "%";
+  const noLeg = Math.pow(1 - ODDS[4] / 100, 4) * (1 - GUARANTEE[4] / 100), perBox = Math.round(1 / (1 - noLeg));
+  const rows = TIERS.map((t, i) => `<tr><th scope="row"><span style="color:var(--t${i})">${t}</span></th><td>${counts[i]}</td><td>${pct(ODDS[i])}</td><td>${pct(GUARANTEE[i])}</td><td>${DUP_PARTS[i]}</td><td>${CRAFT_COST[i].toLocaleString()}</td></tr>`).join("");
+  OD.innerHTML = `<div class="entry"><div class="ebar"><span class="ebt" aria-hidden="true">What's in a box</span><button class="ex" id="closeOdds" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>` +
+    `<div class="ebody odds"><div><p class="eyebrow" style="margin:0 0 4px">Odds and guarantees</p><h2 id="oTitle" style="margin:0 0 8px">What's in a box</h2>` +
+    `<p style="margin:0">Every box holds five cards. Cards 1 to 4 roll on the main odds, and card 5 is always rare or better. Within a rarity, every pedal from both seasons is equally likely.</p></div>` +
+    `<div class="otable" role="region" aria-label="Odds table" tabindex="0"><table><thead><tr><th scope="col">Rarity</th><th scope="col">Pedals</th><th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th><th scope="col">Parts per duplicate</th><th scope="col">Parts to make</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox} holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1} boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
+    `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look.</p></div>` +
+    `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
+    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>${FAMILY_BONUS} boxes for each family you finish, and more for challenges.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
+    `<p class="small muted" style="margin:0">Pedal Pull is free. Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
+  if (!OD.open) { try { OD.showModal(); } catch (e) { OD.setAttribute("open", ""); } }
+  OD.scrollTop = 0;
+  const en = OD.querySelector(".entry"); if (en) { en.tabIndex = -1; try { en.focus({ preventScroll: true }); } catch (e) {} }
+}
+OD.addEventListener("click", e => { if (e.target === OD || e.target.closest("#closeOdds")) OD.close(); });
+OD.addEventListener("scroll", () => { const en = OD.querySelector(".entry"); if (en) en.classList.toggle("scrolled", OD.scrollTop > 4); }, { passive: true });
 function tickCountdown() {
   if (S.packs >= 1 || $("#v-packs").hidden || !$("#revealWrap").hidden) return;
   if (S.lastDaily && S.lastDaily !== today()) { renderPacks(); return; }
@@ -1061,11 +1164,11 @@ $("#daily").addEventListener("click", e => {
   const eb = e.target.closest("[data-earn]");
   if (eb) { claimChallenge(eb.dataset.earn); renderPacks(); return; }
   if (!e.target.closest("#claimDaily")) return;
-  const t = today(); if (S.lastDaily === t) return;
-  S.streak = S.lastDaily === yesterday() ? S.streak + 1 : 1;
-  S.lastDaily = t; S.packs++;
-  let msg = "Daily box added.";
-  if (S.streak % 3 === 0) { S.packs++; msg = `Day ${S.streak} in a row, so you get a bonus box too.`; }
+  const n = dailyWaiting(); if (!n) return;
+  let bonus = 0;
+  for (let i = 0; i < n; i++) { S.streak++; S.packs++; if (S.streak % BONUS_EVERY === 0) { S.packs++; bonus++; } }
+  S.lastDaily = today();
+  const msg = (n > 1 ? `${n} daily boxes added` : "Daily box added") + (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
   save(); SFX.click(); toast(msg); renderPacks();
 });
 
@@ -1403,29 +1506,164 @@ function claimChallenge(id) {
   if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
   S.claimed[c.id] = 1; S.packs += c.r; save(); SFX.tier(2); toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
 }
-let Q = null;
+/* ---------- lineage quiz ----------
+   Three questions a day pay parts; after that it keeps going as practice. Every question is built from
+   facts already in data.js: the family tree, first years that aren't flagged as unsure, and countries. */
+let Q = null, practice = false;
+function dailyQuiz() {
+  if (!S.dq || S.dq.d !== today()) S.dq = { d: today(), n: 0, ok: 0, seen: [], q: null };
+  return S.dq;
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const COUNTRIES = ["Japan", "Taiwan", "USA", "UK", "Italy", "Russia", "China"];
+const inCountry = c => (c === "USA" || c === "UK" ? "the " : "") + c;
+const countrySure = p => COUNTRIES.includes(p.c) && !p.fl.some(x => /countr/i.test(x));
+function makeQuestion(seen) {
+  const own = ownedList();
+  const kinds = [];
+  const parentPool = own.filter(p => p.p);
+  if (parentPool.length) kinds.push("parent");
+  const dated = own.filter(yearSure);
+  if (dated.length >= 2 && dated.some(a => dated.some(b => Math.abs(a.y - b.y) >= 2))) kinds.push("first");
+  if (dated.length) kinds.push("decade");
+  if (own.some(countrySure)) kinds.push("country");
+  if (!kinds.length) return null;
+  for (let tries = 0; tries < 30; tries++) {
+    const k = pick(kinds); let q = null;
+    if (k === "parent") {
+      const p = pick(parentPool), others = shuffle(P.pedals.filter(x => x.id !== p.id && x.id !== p.p && x.f === p.f)).slice(0, 2);
+      q = { k, id: p.id, ans: p.p, opts: shuffle([p.p, ...others.map(x => x.id)]) };
+    } else if (k === "first") {
+      const a = pick(dated), b = pick(dated.filter(x => Math.abs(x.y - a.y) >= 2));
+      if (!b) continue;
+      q = { k, id: a.id, id2: b.id, ans: a.y < b.y ? a.id : b.id, opts: shuffle([a.id, b.id]) };
+    } else if (k === "decade") {
+      const p = pick(dated), d = Math.floor(p.y / 10) * 10;
+      const near = shuffle([d - 20, d - 10, d + 10, d + 20].filter(x => x >= 1960 && x <= 2020)).slice(0, 2);
+      q = { k, id: p.id, ans: d + "s", opts: shuffle([d, ...near].map(x => x + "s")) };
+    } else {
+      const p = pick(own.filter(countrySure));
+      q = { k, id: p.id, ans: p.c, opts: shuffle([p.c, ...shuffle(COUNTRIES.filter(c => c !== p.c)).slice(0, 2)]) };
+    }
+    const key = q.k + ":" + q.id + (q.id2 ? ":" + q.id2 : "");
+    if (seen && seen.includes(key) && tries < 25) continue;
+    q.key = key; q.picked = null;
+    return q;
+  }
+  return null;
+}
 function newQuestion() {
-  const pool = ownedList().filter(p => p.p);
-  if (!pool.length) { Q = null; return; }
-  const p = pool[Math.floor(Math.random() * pool.length)];
-  const others = P.pedals.filter(x => x.id !== p.id && x.id !== p.p && x.f === p.f).sort(() => Math.random() - .5).slice(0, 2);
-  Q = { id: p.id, ans: p.p, opts: [p.p, ...others.map(x => x.id)].sort(() => Math.random() - .5), picked: null };
+  const dq = dailyQuiz();
+  practice = dq.n >= QUIZ_DAILY;
+  if (!practice && dq.q && !dq.q.picked) { Q = dq.q; return; }
+  Q = makeQuestion(practice ? null : dq.seen);
+  if (Q && !practice) { dq.q = Q; save(); }
+}
+const optLabel = (q, o) => q.k === "parent" || q.k === "first" ? byId[o].n : o;
+function quizAsk(q) {
+  const p = byId[q.id];
+  if (q.k === "parent") return `Which pedal sits directly above the <b>${esc(p.n)}</b> in its family tree?`;
+  if (q.k === "first") return `Which came first?`;
+  if (q.k === "decade") return `In which decade was the <b>${esc(p.n)}</b> first made?`;
+  return `Where was the <b>${esc(p.n)}</b> made?`;
+}
+function quizWhy(q) {
+  const p = byId[q.id];
+  if (q.k === "parent") return `The ${esc(p.n)} is listed as a ${esc(p.r)} of the ${esc(byId[q.ans].n)}.`;
+  if (q.k === "first") { const a = byId[q.ans], b = byId[q.ans === q.id ? q.id2 : q.id]; return `The ${esc(a.n)} dates from ${a.y}, and the ${esc(b.n)} from ${b.y}.`; }
+  if (q.k === "decade") return `The ${esc(p.n)} was first made in ${p.y}${String(p.yr).startsWith(String(p.y)) ? "" : ` (${esc(p.yr)})`}.`;
+  return `The ${esc(p.n)} was made in ${esc(inCountry(p.c))}.`;
 }
 function renderQuiz() {
+  const dq = dailyQuiz();
+  if (Q && !Q.picked && (practice ? dq.n < QUIZ_DAILY : dq.q !== Q)) Q = null; // a new day brings new questions
   if (!Q) newQuestion();
-  if (!Q) { $("#quiz").innerHTML = `<h3>Lineage quiz</h3><p class="muted" style="margin:6px 0 0">Pull a pedal that sits below another in its family tree, and questions about it will appear here.</p>`; return; }
-  const p = byId[Q.id];
-  $("#quiz").innerHTML = `<h3>Lineage quiz</h3><p style="margin:6px 0 0">Which pedal sits directly above the <b>${esc(p.n)}</b> in its family tree?</p><div class="opts">` +
-    Q.opts.map(o => `<button data-o="${o}" class="${Q.picked ? (o === Q.ans ? "ok" : o === Q.picked ? "no" : "") : ""}" ${Q.picked ? "disabled" : ""}>${esc(byId[o].n)}</button>`).join("") + `</div>` +
-    (Q.picked ? `<p style="margin:10px 0">${Q.picked === Q.ans ? "Right." : "Not quite."} The ${esc(p.n)} is listed as a ${esc(p.r)} of the ${esc(byId[Q.ans].n)}.</p><button class="btn" id="nextQ">Next question</button>` : "");
+  if (!Q) { $("#quiz").innerHTML = `<h3>Daily lineage quiz</h3><p class="muted" style="margin:6px 0 0">Pull a few pedals and questions about them will appear here: ${QUIZ_DAILY} a day, worth ${QUIZ_PARTS} parts each.</p>`; return; }
+  const head = practice
+    ? `<div class="qhead"><h3>Practice</h3><span class="small muted">Today's ${QUIZ_DAILY} are done: ${dq.ok} right. New ones at midnight.</span></div>`
+    : `<div class="qhead"><h3>Daily lineage quiz</h3><span class="qdots" aria-label="Question ${Math.min(dq.n + (Q.picked ? 0 : 1), QUIZ_DAILY)} of ${QUIZ_DAILY}">${Array.from({ length: QUIZ_DAILY }, (_, i) => `<i class="${i < dq.n ? ((dq.res || [])[i] ? "ok" : "no") : ""}"></i>`).join("")}</span><span class="small muted">${QUIZ_PARTS} parts for each right answer</span></div>`;
+  const right = Q.picked === Q.ans;
+  $("#quiz").innerHTML = head + `<p style="margin:6px 0 0">${quizAsk(Q)}</p><div class="opts">` +
+    Q.opts.map(o => `<button data-o="${esc(o)}" class="${Q.picked ? (o === Q.ans ? "ok" : o === Q.picked ? "no" : "") : ""}" ${Q.picked ? "disabled" : ""}>${esc(optLabel(Q, o))}</button>`).join("") + `</div>` +
+    (Q.picked ? `<p style="margin:10px 0">${right ? (Q.paid ? `Right, plus ${QUIZ_PARTS} parts.` : "Right.") : "Not quite."} ${quizWhy(Q)}</p>` +
+      `<button class="btn" id="nextQ">${!practice && dq.n < QUIZ_DAILY ? "Next question" : !practice ? "Keep practising" : "Another question"}</button>` : "");
 }
 $("#quiz").addEventListener("click", e => {
   if (e.target.closest("#nextQ")) { Q = null; renderQuiz(); return; }
   const b = e.target.closest("[data-o]"); if (!b || !Q || Q.picked) return;
   Q.picked = b.dataset.o;
-  if (Q.picked === Q.ans) { S.quiz++; save(); SFX.tier(2); } else SFX.click();
+  const right = Q.picked === Q.ans;
+  if (right) S.quiz++;
+  if (!practice) {
+    const dq = dailyQuiz();
+    dq.n++; dq.res = [...(dq.res || []), right ? 1 : 0]; dq.seen = [...(dq.seen || []), Q.key]; dq.q = null;
+    if (right) { dq.ok++; S.parts += QUIZ_PARTS; Q.paid = true; }
+  }
+  save(); stats();
+  if (right) SFX.tier(2); else SFX.click();
   renderChallenges();
 });
+
+/* ---------- copies unlock more of a pedal ----------
+   Copy 2 opens the collector's file (and, on epic and legendary pedals, how it sounds), copy 3 the lineage trail
+   (and where you've heard it), copy 5 road-worn card art. The file and trail are worked out from data.js only. */
+const NOTES = P.notes || {};
+const yearSure = p => p.y && !p.fl.some(x => /year|date|when|decade|exact/i.test(x));
+function unlockName(p, u) {
+  if (u.k === "file") return NOTES[p.id]?.sound ? "How it sounds" : u.t;
+  if (u.k === "trail") return NOTES[p.id]?.heard ? "Where you've heard it" : u.t;
+  return u.t;
+}
+function dupFile(p) {
+  const f = famById[p.f], fam = P.pedals.filter(x => x.f === p.f), out = [];
+  if (yearSure(p)) {
+    const dated = fam.filter(yearSure).sort((a, b) => a.y - b.y), k = dated.filter(x => x.y < p.y).length;
+    out.push(k === 0 ? `The oldest dated pedal in the ${f.n} family, from ${p.y}.` : `${ordinal(k + 1)} oldest of the ${dated.length} dated pedals in the ${f.n} family.`);
+    const par = p.p && byId[p.p];
+    if (par && yearSure(par) && p.y > par.y) out.push(`Came ${p.y - par.y} year${p.y - par.y === 1 ? "" : "s"} after its parent, the ${par.n}.`);
+    const dec = Math.floor(p.y / 10) * 10, same = P.pedals.filter(x => x.id !== p.id && yearSure(x) && Math.floor(x.y / 10) * 10 === dec).length;
+    out.push(same ? `${same} other pedal${same === 1 ? "" : "s"} in the set ${same === 1 ? "comes" : "come"} from the ${dec}s.` : `The only pedal in the set from the ${dec}s.`);
+  }
+  const ch = kids[p.id] || [];
+  out.push(ch.length ? `Leads to ${ch.length} pedal${ch.length === 1 ? "" : "s"} in this set.` : "No pedal in this set comes after it in the tree.");
+  if (p.c && !/,| and /.test(p.c) && !p.fl.some(x => /countr/i.test(x))) {
+    const n = P.pedals.filter(x => x.c === p.c).length;
+    out.push(n > 1 ? `One of ${n} pedals in the set made in ${inCountry(p.c)}.` : `The only pedal in the set made in ${inCountry(p.c)}.`);
+  }
+  out.push(`Worth ${DUP_PARTS[p.t]} parts for each extra copy, and ${CRAFT_COST[p.t]} parts to make.`);
+  return out;
+}
+function trail(p) {
+  const chain = []; let x = p; const seen = {};
+  while (x && !seen[x.id]) { seen[x.id] = 1; chain.unshift(x); x = x.p ? byId[x.p] : null; }
+  return chain;
+}
+function unlockSections(p) {
+  const n = S.owned[p.id]?.n || 0, note = NOTES[p.id];
+  const next = UNLOCKS.find(u => u.n > n);
+  const dots = [1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}${UNLOCKS.some(u => u.n === i) || i === 1 ? " mark" : ""}"></i>`).join("");
+  let h = `<div class="copies"><div class="crow"><h3 style="margin:0">Copies</h3><span class="cdots" aria-hidden="true">${dots}</span><span class="small muted">${Math.min(n, 5)} of 5</span></div>` +
+    `<p class="small muted" style="margin:6px 0 0">${next ? `Pull a ${ordinal(next.n)} copy to unlock ${esc(unlockName(p, next).toLowerCase())}.` : "Every unlock for this pedal is open."}</p></div>`;
+  const lock = (u) => `<div class="ulock"><b>${esc(unlockName(p, u))}</b><span class="small muted">Opens at copy ${u.n}</span></div>`;
+  const [uf, ut, uw] = UNLOCKS;
+  if (n >= uf.n) {
+    if (note?.sound) h += `<div><h3>How it sounds</h3><p style="margin:0">${esc(note.sound)}</p></div>`;
+    h += `<div><h3>Collector's file</h3><ul>${dupFile(p).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  }
+  if (n >= ut.n) {
+    if (note?.heard) h += `<div><h3>Where you've heard it</h3><p style="margin:0">${esc(note.heard)}</p></div>`;
+    const c = trail(p);
+    h += `<div><h3>Lineage trail</h3><p class="small muted" style="margin:0 0 8px">Generation ${c.length} of the ${esc(famById[p.f].n)} tree.</p><ol class="trail">${c.map((x, i) => `<li>${x.id === p.id ? `<b>${esc(x.n)}</b>` : `<button data-go="${x.id}">${esc(x.n)}</button>`}${i && x.r ? `<span class="small muted">${esc(x.r)}</span>` : ""}</li>`).join("")}</ol></div>`;
+    if (note?.src?.length) h += `<div><h3>Sources for these notes</h3><ul>${note.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>`;
+  } else if (n >= uf.n && note?.src?.length && note.sound) {
+    h += `<div><h3>Sources for this note</h3><ul>${note.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>`;
+  }
+  if (n >= uw.n) h += `<div class="ulock open"><b>Road-worn art</b><button class="btn ghost small" id="wornBtn">${S.clean?.[p.id] ? "Show road-worn art" : "Show clean art"}</button></div>`;
+  const locked = UNLOCKS.filter(u => n < u.n);
+  if (locked.length) h += `<div class="ulocks">${locked.map(lock).join("")}</div>`;
+  return h;
+}
 
 /* ---------- pedal entry ---------- */
 const dlg = $("#entry");
@@ -1461,11 +1699,13 @@ function openEntry(id, fromEl) {
       (p.v ? `<div><h3>Versions</h3><ul>${p.v.map(v => `<li>${esc(v)}</li>`).join("")}</ul></div>` : "") +
       (p.u ? `<div><h3>Who made it famous</h3><p style="margin:0">${esc(p.u)}</p></div>` : "") +
       (p.tip ? `<div><h3>When buying</h3><p style="margin:0">${esc(p.tip)}</p><p class="small muted" style="margin:4px 0 0">General collector advice, not checked against a source.</p></div>` : "") +
-      lin + fl + priceSection() + src;
+      lin + unlockSections(p) + fl + priceSection() + src;
   } else {
     const cost = CRAFT_COST[p.t];
     body = `<div class="locked"><h3>Locked</h3><p style="margin:0 0 12px">You have ${S.parts} parts. Making this ${TIERS[p.t].toLowerCase()} card costs ${cost}.</p>` +
-      `<button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button></div>` + lin + priceSection();
+      `<div class="row"><button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost} parts</button>` +
+      `<button class="btn ghost" id="wishBtn">${S.wish === id ? "Unpin from wishlist" : "Pin to wishlist"}</button></div>` +
+      `<p class="small muted" style="margin:10px 0 0">${S.wish === id ? "This is your wishlist pedal. The Boxes screen shows your parts against its cost." : "Pin it to watch your parts add up toward it on the Boxes screen."}</p></div>` + lin + priceSection();
   }
   const opening = !dlg.open;
   const grow = opening && fromEl && fromEl.isConnected && !RM.matches && !!dlg.animate;
@@ -1556,10 +1796,19 @@ dlg.addEventListener("click", async e => {
     e.target.closest("#showBtn").textContent = on ? "Add to showcase" : "Remove from showcase";
     toast(on ? "Taken off your showcase." : "Added to your showcase."); return;
   }
+  if (e.target.closest("#wishBtn")) {
+    const id = entryId, on = S.wish === id; S.wish = on ? "" : id; save(); SFX.click();
+    toast(on ? "Taken off your wishlist." : "Pinned to your wishlist."); openEntry(id); return;
+  }
+  if (e.target.closest("#wornBtn")) {
+    const id = entryId; S.clean = S.clean || {};
+    if (S.clean[id]) delete S.clean[id]; else S.clean[id] = 1;
+    save(); SFX.click(); openEntry(id); return;
+  }
   if (e.target.closest("#craft")) {
     const p = byId[entryId], cost = CRAFT_COST[p.t];
     if (S.owned[p.id] || S.parts < cost) return;
-    S.parts -= cost; S.owned[p.id] = { n: 1, foil: false, at: Date.now() }; checkFamilies(); save(); stats();
+    S.parts -= cost; S.owned[p.id] = { n: 1, foil: false, at: Date.now() }; if (S.wish === p.id) S.wish = ""; checkFamilies(); save(); stats();
     SFX.tier(p.t); if (p.t >= 3) burst(`var(--t${p.t})`); openEntry(p.id); return;
   }
   const del = e.target.closest("[data-del]");
@@ -1797,7 +2046,7 @@ $("#testReset").addEventListener("click", e => {
     return;
   }
   clearTimeout(b._t); b.classList.remove("armed"); b.textContent = "Start over as a new player";
-  S = fresh(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; wasEmpty = null;
+  S = fresh(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; practice = false; wasEmpty = null;
   save(); if (saveDoc) { clearTimeout(writeTimer); flush(); }
   toast("Progress wiped. You're a new player.");
   if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
@@ -1812,5 +2061,21 @@ $("#testFoil").addEventListener("click", () => {
   if (S.packs < 1) { S.packs += 1; }
   testAllFoil = true; pendingPulls = null; save(); SFX.click(); renderPacks();
   toast("Every card in your next box is foil.");
+});
+// Skip a day: moves the last daily claim and today's quiz back a day, to try saved boxes and new questions.
+$("#testDay").addEventListener("click", () => {
+  const back = d => { const x = parseYmd(d); x.setDate(x.getDate() - 1); return ymd(x); };
+  if (S.lastDaily) S.lastDaily = back(S.lastDaily);
+  if (S.dq) S.dq.d = back(S.dq.d);
+  Q = null; save(); SFX.click(); renderView(); const w = dailyWaiting(); toast(`A day has passed: ${w} daily box${w === 1 ? "" : "es"} waiting.`);
+});
+$("#testPity").addEventListener("click", () => {
+  S.dry = PITY; if (S.packs < 1) S.packs += 1; pendingPulls = null; save(); SFX.click(); renderPacks();
+  toast("Legendary meter filled. Your next box holds a legendary.");
+});
+$("#testCopies").addEventListener("click", () => {
+  const l = Object.entries(S.owned).sort((a, b) => (b[1].at || 0) - (a[1].at || 0))[0];
+  if (!l) { toast("Open a box first."); return; }
+  l[1].n += 4; save(); SFX.click(); toast(`Your ${byId[l[0]].n} now has ${l[1].n} copies.`); openEntry(l[0]);
 });
 }

@@ -763,3 +763,325 @@ Object.assign(window.PP.sources, {
   g140: ["Dunlop Lifestyle blog: comparing the Carbon Copy pedals (May 2019)","https://lifestyle.jimdunlop.com/?p=12357"],
   g141: ["zZounds: MXR Carbon Copy reviews","https://www.zzounds.com/productreview--MXRCC"]
 });
+
+/* Duplicate unlocks (added 2026-12-15). Copy 2 of a pedal unlocks its sound note, copy 3 where you've heard it.
+   Written in our own words for the 20 epic and legendary pedals from the sources listed with each note.
+   Pedals without a note unlock facts worked out from the data above instead (see app.js, dupFile). */
+window.PP.notes = {
+ "ts808": {
+  "sound": "A smooth, sweet overdrive with the Tube Screamer's trademark midrange push and trimmed bass, which keeps a guitar clear in a band mix. Fans credit much of its vocal mid character to the JRC4558 chip inside.",
+  "heard": "Released in 1979, the TS-808 was later popularized by Stevie Ray Vaughan, whose blues-rock tone made it a byword for Texas-style overdrive. Sources name no specific records made with an original 808.",
+  "src": [
+   [
+    "Wikipedia: Ibanez Tube Screamer",
+    "https://en.wikipedia.org/wiki/Ibanez_Tube_Screamer"
+   ],
+   [
+    "Premier Guitar: Tube Screamer history",
+    "https://www.premierguitar.com/gear/tube-screamer-history"
+   ]
+  ]
+ },
+ "ts9": {
+  "sound": "The Tube Screamer's mid-forward voice, a little brighter and less smooth than the TS-808 because of its changed output stage. Originals vary from batch to batch, so two TS9s can sound slightly different.",
+  "heard": "Made from about 1981 into the mid 1980s. Wikipedia names Gary Moore, Iron Maiden's Adrian Smith and Phish's Trey Anastasio as long-time TS9 users, though it does not say their units are early originals.",
+  "src": [
+   [
+    "Wikipedia: Ibanez Tube Screamer",
+    "https://en.wikipedia.org/wiki/Ibanez_Tube_Screamer"
+   ],
+   [
+    "Premier Guitar: Tube Screamer history",
+    "https://www.premierguitar.com/gear/tube-screamer-history"
+   ]
+  ]
+ },
+ "bm-tri": {
+  "sound": "The first Big Muff circuit gives a thick, warm, smooth fuzz that still keeps notes articulate, and it is less fuzzy than later versions. Some early units lean heavy, bassy and a bit muddy.",
+  "heard": "Electro-Harmonix's first Big Muffs, the Triangle-knob units, appeared around 1969. Jimi Hendrix is reported as one of the first buyers that year, though the sources do not say which version he bought.",
+  "src": [
+   [
+    "Wikipedia: Big Muff",
+    "https://en.wikipedia.org/wiki/Big_Muff"
+   ],
+   [
+    "Kit Rae's Big Muff Page: versions part 1",
+    "https://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part1.html"
+   ],
+   [
+    "Guitar Player: Big Muff history",
+    "https://www.guitarplayer.com/gear/electro-harmonix-big-muff-history"
+   ]
+  ]
+ },
+ "bm-ram": {
+  "sound": "A growlier fuzz in the midrange than the Triangle, sitting between it and the later Russian Muffs. Kit Rae rates the violet-ink units among the best 1970s Muffs, with a balanced spread of lows and highs and medium gain.",
+  "heard": "The Ram's Head version arrived around 1973. David Gilmour is noted for preferring it in his Pink Floyd and solo live rigs, and J Mascis of Dinosaur Jr has a favourite Ram's Head on his board.",
+  "src": [
+   [
+    "Wikipedia: Big Muff",
+    "https://en.wikipedia.org/wiki/Big_Muff"
+   ],
+   [
+    "Kit Rae's Big Muff Page: versions part 1",
+    "https://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part1.html"
+   ],
+   [
+    "Kit Rae's Big Muff Page: versions part 2",
+    "https://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part2.html"
+   ]
+  ]
+ },
+ "bm-opamp": {
+  "sound": "The late-1970s redesign swapped the transistor gain stages for op-amps and gives a midrange-heavy Muff with a stronger, more saturated fuzz character than the earlier transistor versions.",
+  "heard": "Made around the late 1970s. Billy Corgan of the Smashing Pumpkins helped make this version famous by using it on the 1993 album Siamese Dream.",
+  "src": [
+   [
+    "Wikipedia: Big Muff",
+    "https://en.wikipedia.org/wiki/Big_Muff"
+   ],
+   [
+    "Kit Rae's Big Muff Page: versions part 2",
+    "https://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part2.html"
+   ]
+  ]
+ },
+ "sov-cw": {
+  "sound": "The Russian-made Sovtek redesign puts more weight on bass and midrange than the American Muffs, giving a heavier, darker fuzz. Kit Rae describes one boosted Civil War variant as heavy on saturation and low end.",
+  "heard": "From the early 1990s Russian Sovtek run, in its blue and grey Civil War graphics. Sonic Youth's Lee Ranaldo and Thurston Moore both preferred this Sovtek version.",
+  "src": [
+   [
+    "Wikipedia: Big Muff",
+    "https://en.wikipedia.org/wiki/Big_Muff"
+   ],
+   [
+    "Guitar Player: Big Muff history",
+    "https://www.guitarplayer.com/gear/electro-harmonix-big-muff-history"
+   ],
+   [
+    "Kit Rae's Big Muff Page: versions part 4",
+    "https://www.bigmuffpage.com/Big_Muff_Pi_versions_schematics_part4.html"
+   ]
+  ]
+ },
+ "supa-tb": {
+  "sound": "Essentially a lightly modified Big Muff with four silicon transistors and diode clipping, it gives a big, woolly, fat fuzz with thundering low end and a scooped midrange, unlike the germanium Tone Benders before it.",
+  "heard": "Released in 1973 under the Colorsound brand and renamed the Jumbo Tone Bender around late 1975. Steve Hackett used one during his years in Genesis.",
+  "src": [
+   [
+    "Premier Guitar: The story of the Tone Bender",
+    "https://www.premierguitar.com/gear/fifty-years-of-filth-the-story-of-the-mighty-tone-bender-fuzz"
+   ],
+   [
+    "Wikipedia: Tone Bender",
+    "https://en.wikipedia.org/wiki/Tone_Bender"
+   ]
+  ]
+ },
+ "ff-arb": {
+  "sound": "The early germanium Fuzz Face has a warm, fat, full fuzz with less gain and noise than later silicon units, and it cleans up nicely when the guitar volume is rolled back. Heat makes it drift and sound worse.",
+  "heard": "Launched in 1966, it became Jimi Hendrix's fuzz in London, and Vintage Guitar ties it to Purple Haze. Roger Mayer has said units were still germanium only in early 1967, though no source names the transistor on that record.",
+  "src": [
+   [
+    "Wikipedia: Fuzz Face",
+    "https://en.wikipedia.org/wiki/Fuzz_Face"
+   ],
+   [
+    "Vintage Guitar: Arbiter Fuzz Face",
+    "https://vintageguitar.com/16117/arbiter-fuzz-face"
+   ],
+   [
+    "MusicRadar: Fuzz Faces explained",
+    "https://www.musicradar.com/news/guitars/fuzz-faces-explained-567750"
+   ]
+  ]
+ },
+ "ff-dallas": {
+  "sound": "Silicon transistors made the Fuzz Face brighter, more cutting and more aggressive, with a harder attack. Some players hear it as harsh, and it turns brittle when the guitar is turned down, but it is more consistent and reliable than germanium.",
+  "heard": "Roger Mayer has said Hendrix's Fuzz Faces were silicon by Axis: Bold As Love. Gilmourish records David Gilmour moving to a BC108 silicon Dallas-Arbiter unit live in 1971, seen in the Pompeii footage.",
+  "src": [
+   [
+    "MusicRadar: Fuzz Faces explained",
+    "https://www.musicradar.com/news/guitars/fuzz-faces-explained-567750"
+   ],
+   [
+    "Guitar World: Classic gear, Fuzz Faces",
+    "https://guitarworld.com/features/classic-gear-fuzz-faces"
+   ],
+   [
+    "Gilmourish: Meddle 1971",
+    "https://www.gilmourish.com/"
+   ]
+  ]
+ },
+ "tonebender": {
+  "sound": "A two-transistor germanium fuzz related to the Fuzz Face circuit but biased differently. It is less saturated with more low end than the MkI, and many units sound choppy and gated, with little sustain.",
+  "heard": "Made around 1965 and 1966. Fuzzboxes.org, citing original owners, links it to mid-1960s British beat singles such as the Downliners Sect's Glendora; Jimmy Page and Syd Barrett were pictured with grey Tone Benders that may be this model.",
+  "src": [
+   [
+    "Guitar World: History of the Tone Bender",
+    "https://www.guitarworld.com/features/the-history-of-the-sola-sound-tone-bender"
+   ],
+   [
+    "Premier Guitar: The story of the Tone Bender",
+    "https://www.premierguitar.com/gear/fifty-years-of-filth-the-story-of-the-mighty-tone-bender-fuzz"
+   ],
+   [
+    "Fuzzboxes.org: The transitional Tone Bender",
+    "https://fuzzboxes.org/transitionaltonebender"
+   ]
+  ]
+ },
+ "klon-gold": {
+  "sound": "The overdrive that made transparent drive popular: it adds gain and thickness while keeping the guitar's own tone, with a slight mid boost. In one side-by-side test, a gold unit had a slightly softer midrange than a silver.",
+  "heard": "Gold Centaurs come from Bill Finnegan's original run, which began in 1994. Joe Bonamassa took to a gold Klon's thick gain tone, and Centaur users include Jeff Beck, John Mayer, Joe Perry and Nels Cline.",
+  "src": [
+   [
+    "Wikipedia: Klon Centaur",
+    "https://en.wikipedia.org/wiki/Klon_Centaur"
+   ],
+   [
+    "MusicRadar: The FX files, Klon Centaur",
+    "https://www.musicradar.com/how-to/the-fx-files-klon-centaur"
+   ],
+   [
+    "MusicRadar: KTR, Gold and Silver comparison",
+    "https://www.musicradar.com/news/guitars/video-klon-ktr-gold-and-silver-centaur-comparison-536735"
+   ]
+  ]
+ },
+ "klon-silver": {
+  "sound": "The same circuit and parts values as the gold Centaur in a bare polished aluminium case, so it gives the same clean, mid-focused, low-colour boost and drive. Any difference between units comes from component tolerances.",
+  "heard": "Silver Centaurs were introduced in the early 2000s and made alongside gold ones until production ended. Joe Bonamassa owns a silver unit as well as a gold one.",
+  "src": [
+   [
+    "Coda Effects: Klon Centaur versions",
+    "https://www.coda-effects.com/p/klon-centaur-versions.html"
+   ],
+   [
+    "MusicRadar: The FX files, Klon Centaur",
+    "https://www.musicradar.com/how-to/the-fx-files-klon-centaur"
+   ]
+  ]
+ },
+ "wah-clyde-pic": {
+  "sound": "Built to mimic a trumpet player's muted wah, it sweeps a band-pass filter as you rock the pedal. Its halo inductor is credited with a distinctive growl, and one tester praised its wide sweep and snarl.",
+  "heard": "The first Vox wahs, with McCoy's picture on the base plate, appeared in 1967. Vox aimed the pedal at guitarists after Clapton and Hendrix took up wah, though sources don't say they used this version.",
+  "src": [
+   [
+    "Guitar World: Wah pedal history",
+    "https://www.guitarworld.com/features/wah-pedal-history-evolution"
+   ],
+   [
+    "Vox Showroom: Clyde McCoy wah",
+    "https://voxshowroom.com/us/misc/clyde.html"
+   ],
+   [
+    "Gearnews: The Vox Clyde McCoy wah",
+    "https://www.gearnews.com/the-vox-clyde-mccoy-wah-a-quick-look-at-the-classic-effect"
+   ]
+  ]
+ },
+ "wah-clyde-script": {
+  "sound": "The same circuit and 500mH halo inductor as the picture version, so it shares that early growling, vocal sweep. Only the base plate changed, from McCoy's portrait to his name in cursive script.",
+  "heard": "A late-1960s pedal: the script plate followed the picture plate soon after 1967, and the McCoy name was dropped not long after, so few were made. Sources read here tie no artist to a script unit.",
+  "src": [
+   [
+    "Vox Showroom: Clyde McCoy wah",
+    "https://voxshowroom.com/us/misc/clyde.html"
+   ],
+   [
+    "Wikipedia: Wah-wah pedal",
+    "https://en.wikipedia.org/wiki/Wah-wah_pedal"
+   ]
+  ]
+ },
+ "wah-to-cb": {
+  "sound": "A classic sweep from bass to treble as you rock the pedal. Its voice depends a lot on the inductor: early halo units are often called the best sounding, and later Fasel and other inductors saturate and colour the tone differently.",
+  "heard": "Thomas Organ's US-market name for the wah from 1967. Mick Ronson used a Cry Baby on Ziggy Stardust, and Miles Davis played trumpet through one on Bitches Brew.",
+  "src": [
+   [
+    "Vintage Guitar: Cry Baby",
+    "https://vintageguitar.com/18699/cry-baby"
+   ],
+   [
+    "Wikipedia: Wah-wah pedal",
+    "https://en.wikipedia.org/wiki/Wah-wah_pedal"
+   ]
+  ]
+ },
+ "dly-echoplex": {
+  "sound": "A tube tape echo known for warm, round, thick repeats that grow filtered and dark as they fade. Many players liked the woody colour its tube preamp added even with the echo off, and high repeats feed back into a squall.",
+  "heard": "The tube units date from around 1959 through the 1960s. Sources link the Echoplex family, without naming tube models, to Led Zeppelin and Pink Floyd; Andy Summers of the Police used one just to thicken his tone.",
+  "src": [
+   [
+    "Wikipedia: Echoplex",
+    "https://en.wikipedia.org/wiki/Echoplex"
+   ],
+   [
+    "Vintage Guitar: Echoplex EP-2",
+    "https://vintageguitar.com/18229/echoplex-ep-2"
+   ],
+   [
+    "MusicRadar: Blast from the past, Maestro Echoplex",
+    "https://www.musicradar.com/news/tech/blast-from-the-past-maestro-echoplex-613696"
+   ]
+  ]
+ },
+ "dly-copicat": {
+  "sound": "A valve tape-loop echo made to give British players slapback and short echoes, with a feedback path for multiple repeats. Like other old tape-loop units, its repeats come back warmer and less distinct, thinning and dulling as they die away.",
+  "heard": "First sold in 1958, the first unit went to Johnny Kidd, whose 1960 number one Shakin' All Over carries its echo. It went on to grace hits by Hank Marvin and the Shadows.",
+  "src": [
+   [
+    "Guitar Player: Watkins Copicat",
+    "https://www.guitarplayer.com/gear/heres-how-the-watkins-copicat-tape-delay-helped-define-the-sound-of-an-era"
+   ],
+   [
+    "Wikipedia: Watkins Copicat",
+    "https://en.wikipedia.org/wiki/Watkins_Copicat"
+   ],
+   [
+    "Sound On Sound: Watkins Copicat review",
+    "https://www.soundonsound.com/reviews/watkins-copicat"
+   ]
+  ]
+ },
+ "dly-echorec": {
+  "sound": "Records onto a spinning magnetic drum instead of tape, so its repeats are cleaner than tape echo, coloured by a tube preamp. Players describe a bubbling swell, where echoes build and grow rather than simply fading.",
+  "heard": "An Italian unit from the mid 1950s on. Hank Marvin used Binsons through the 1960s, and Pink Floyd's Echorec is heard on Interstellar Overdrive, Echoes, Time and Shine On You Crazy Diamond.",
+  "src": [
+   [
+    "Guitar World: Binson Echorec explainer",
+    "https://www.guitarworld.com/gear/effects-pedals/binson-echorec-explainer"
+   ],
+   [
+    "Wikipedia: Binson Echorec",
+    "https://en.wikipedia.org/wiki/Binson_Echorec"
+   ]
+  ]
+ },
+ "dly-re201": {
+  "sound": "A tape echo with spring reverb whose repeats sound warm, rich and saturated, and seem to recede rather than just get quieter. Slight motor speed drift adds wow and flutter, and the sound changes as the tape wears.",
+  "heard": "Made from 1974 to 1990 and used in everything from prog to dub. MusicRadar names Sonic Youth, Radiohead and Pink Floyd as RE-201 users; Lee Perry and Bob Marley are tied to Space Echoes more generally.",
+  "src": [
+   [
+    "Wikipedia: Roland RE-201",
+    "https://en.wikipedia.org/wiki/Roland_RE-201"
+   ],
+   [
+    "MusicRadar: The FX files, Roland Space Echo",
+    "https://www.musicradar.com/news/the-fx-files-roland-space-echo"
+   ]
+  ]
+ },
+ "dly-dmm": {
+  "sound": "A bucket-brigade analog delay whose repeats lose treble and gain grit as they go, giving a warm, gritty tone. Its chorus and vibrato add a tape-like warble, short settings turn washy, and high feedback self-oscillates.",
+  "heard": "The Deluxe arrived around 1980, after the first Memory Man of 1976. U2's The Edge is its most famous player, having used the standard Memory Man on early U2 records; Robert Smith and Ed O'Brien also used the Deluxe.",
+  "src": [
+   [
+    "MusicRadar: The FX files, Deluxe Memory Man",
+    "https://www.musicradar.com/news/the-fx-files-electro-harmonix-deluxe-memory-man"
+   ]
+  ]
+ }
+};
