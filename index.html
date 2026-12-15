@@ -832,30 +832,39 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
    status bar's height, sheets stay inside the safe area, and in the light theme a soft shade sits behind the
    clock, since the home screen app always draws the clock in white */
 header{padding-top:env(safe-area-inset-top,0px)}
+@media(max-width:600px){header{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}}
+@media(max-width:600px) and (prefers-color-scheme:dark){header{background-image:radial-gradient(var(--grid) 1px,transparent 1.6px);background-size:7px 7px}}
 .wrap{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
 dialog{top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);max-height:calc(100% - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 @media (display-mode:standalone) and (prefers-color-scheme:light){
   body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 6px);z-index:70;pointer-events:none;
     background:linear-gradient(rgba(23,24,26,.62),rgba(23,24,26,.38) 70%,rgba(23,24,26,0))}
 }
-/* 2. Rare card tease: a rare or better card, still face down, has a faint glint running round its back edge.
-   It is the same glint for every rarity, so it says "something good" and nothing more */
-.flip.tease .back::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;opacity:0;
-  background:linear-gradient(118deg,transparent 0 40%,rgba(255,232,186,.95) 50%,transparent 60% 100%) 100% 100%/320% 320% no-repeat;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.stack .slot.cur:not([data-state]) .flip.tease .back::after{animation:glint 2.6s cubic-bezier(.45,0,.4,1) 1s infinite}
-@keyframes glint{0%{opacity:0;background-position:100% 100%}8%{opacity:.85}46%{opacity:.85;background-position:0 0}54%,100%{opacity:0;background-position:0 0}}
-@media(prefers-reduced-motion:reduce){.stack .slot.cur:not([data-state]) .flip.tease .back::after{opacity:.45;background-position:50% 50%}}
-/* 4. Tin hint: as the lid comes up, the red light flickers and settles in the colour of the best card inside */
+/* 2. Rare card tease: a rare or better card, still face down, glows softly round its edge and a shine sweeps
+   across its back now and then. It is the same for every rarity, so it says "something good" and nothing more.
+   (2026-12-15 fix: the first version was a 2px ring drawn with a mask, too faint to notice and fragile in Safari) */
+.flip.tease .back::after{content:"";position:absolute;top:-25%;bottom:-25%;left:-70%;width:48%;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(255,236,200,.5) 50%,transparent);transform:translateX(0) skewX(-18deg);will-change:transform,opacity}
+.stack .slot.cur:not([data-state]) .flip.tease .back::after{animation:tsweep 2.4s cubic-bezier(.45,0,.35,1) .5s infinite}
+.stack .slot.cur:not([data-state]) .flip.tease .back{animation:tedge 2.4s ease-in-out .5s infinite}
+@keyframes tsweep{0%{opacity:0;transform:translateX(0) skewX(-18deg)}10%{opacity:1}48%{opacity:1;transform:translateX(390%) skewX(-18deg)}55%,100%{opacity:0;transform:translateX(390%) skewX(-18deg)}}
+@keyframes tedge{0%,100%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(233,223,204,.6),0 0 0 0 rgba(255,210,140,0)}
+  30%{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(255,228,176,.95),0 0 22px 3px rgba(255,206,130,.55)}}
+@media(prefers-reduced-motion:reduce){.stack .slot.cur:not([data-state]) .flip.tease .back{box-shadow:inset 0 0 0 6px #1a1815,inset 0 0 0 7.5px rgba(255,228,176,.95),0 0 18px 2px rgba(255,206,130,.45)!important}}
+/* 4. Tin hint: while the lid still faces you, the red light flickers and settles in the colour of the best card inside;
+   once the lid has swung away, the light spilling out of the open tin carries the same colour
+   (2026-12-15 fix: the flicker was too late, the lid had already turned away) */
 .boxbtn.hint.shake .lid .led,.boxbtn.hint.open .lid .led,.boxbtn.hint.lifting .lid .led{
   background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);
-  box-shadow:0 0 0 1.5px #2a2622,0 0 11px 4px color-mix(in srgb,var(--lc) 75%,transparent);animation:ledhint 1.2s linear both}
+  box-shadow:0 0 0 1.5px #2a2622,0 0 12px 5px color-mix(in srgb,var(--lc) 80%,transparent);animation:ledhint .42s linear both}
 @keyframes ledhint{
-  0%,12%{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
-  13%,19%,31%,37%,52%,100%{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);box-shadow:0 0 0 1.5px #2a2622,0 0 11px 4px color-mix(in srgb,var(--lc) 75%,transparent)}
-  20%,24%,45%,48%{background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310);box-shadow:0 0 0 1.5px #2a2622,0 0 2px 0 transparent}
-  25%,30%{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 8px 2px rgba(255,68,51,.5)}
-  38%,44%,49%,51%{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 18%,#2a2622),color-mix(in srgb,var(--lc) 55%,#1a1815) 58%);box-shadow:0 0 0 1.5px #2a2622,0 0 5px 1px color-mix(in srgb,var(--lc) 40%,transparent)}}
+  0%,8%{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65)}
+  9%,22%,40%,62%,100%{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);box-shadow:0 0 0 1.5px #2a2622,0 0 12px 5px color-mix(in srgb,var(--lc) 80%,transparent)}
+  23%,30%,52%,56%{background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310);box-shadow:0 0 0 1.5px #2a2622,0 0 2px 0 transparent}
+  31%,39%{background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);box-shadow:0 0 0 1.5px #2a2622,0 0 8px 2px rgba(255,68,51,.5)}
+  57%,61%{background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 18%,#2a2622),color-mix(in srgb,var(--lc) 55%,#1a1815) 58%);box-shadow:0 0 0 1.5px #2a2622,0 0 5px 1px color-mix(in srgb,var(--lc) 40%,transparent)}}
+.boxbtn.hint .boxglow{background:conic-gradient(from 0deg,color-mix(in srgb,var(--lc) 90%,transparent),rgba(255,214,150,.55),color-mix(in srgb,var(--lc) 80%,transparent),rgba(255,200,120,.5),color-mix(in srgb,var(--lc) 90%,transparent))}
+.boxbtn.hint .i-floor{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--lc) 75%,#fff),#80868d 72%)}
 /* 3. Family complete: its own moment on the dark stage. The family's cards fan out, then the bonus boxes drop in */
 #famDone{position:fixed;inset:0;z-index:49;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
   padding:max(18px,env(safe-area-inset-top,0px)) 18px max(18px,env(safe-area-inset-bottom,0px));overscroll-behavior:none;touch-action:none;
