@@ -38,11 +38,11 @@ then visit http://localhost:8000. Serving the folder is the better choice, becau
 
 Box and card sounds are from Kenney's Casino Audio, released under CC0 (https://kenney.nl).
 
-The rarity reveal sounds are from Mixkit (https://mixkit.co), used under the Mixkit Sound Effects Free License. That licence doesn't allow sharing the files on their own or with source code, so they aren't in this repo. To hear them locally, download these four from Mixkit and save them in `sfx/` under these names:
+The rarity reveal sounds are from Freesound (https://freesound.org), all released under CC0:
 
-- `uncommon.mp3`: "Unlock game notification"
-- `rare.mp3`: "Video game treasure"
-- `epic.mp3`: "Magic sweep game trophy"
-- `legendary.mp3`: "Choir magic shine"
+- `uncommon.mp3`: "Gem Drop Treasure - Rare item drop in games" by el_boss (https://freesound.org/s/826644/)
+- `rare.mp3`: "Short Success Sound Glockenspiel Treasure Video Game" by FunWithSound (https://freesound.org/s/456965/)
+- `epic.mp3`: "Level Up" by qubodup (https://freesound.org/s/442943/)
+- `legendary.mp3`: "Angel Reveal" by MarknKris1996 (https://freesound.org/s/608892/)
 
-The game plays fine without them; the reveals are just silent. See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.
+See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.

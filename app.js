@@ -75,7 +75,7 @@ async function flush() {
 }
 const note = t => { $("#saveNote").textContent = t; };
 
-/* ---------- sound: every sound is a recording from Kenney's Casino Audio (CC0), see sfx/CREDITS.txt ---------- */
+/* ---------- sound: every sound is a recording, from Kenney's Casino Audio and Freesound (all CC0), see sfx/CREDITS.txt ---------- */
 const SFX = {
   ctx: null, out: null,
   rec: {}, raw: {},
@@ -143,7 +143,7 @@ const SFX = {
   fan() { this.play("fan", { gain: 0.55 }); },
   next() { this.play("next", { gain: 0.5, vary: 0.05 }); },
   fuzz() { this.tier(4); },
-  // the rarer the pedal, the bigger the reveal (Mixkit recordings, levelled to match)
+  // the rarer the pedal, the bigger the reveal (Freesound CC0 recordings, levelled to match)
   tier(t) {
     if (t <= 0) return;
     if (t === 1) this.play("uncommon", { gain: 0.5 });
