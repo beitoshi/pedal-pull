@@ -213,6 +213,8 @@ function faceEdge(a) {
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
     case "bm": return ({ mf: () => [46, 150], ram: () => [36, 164], dlx: () => [20, 180], fm3: () => [24, 176], little: () => [54, 146], bass: () => [54, 146], hoof: () => [56, 144], musket: () => [56, 144], vd1: () => [44, 156] })[a.v] || (["triri", "ramri", "oari", "grri", "nano", "bm2", "supa"].includes(a.v) ? () => [63, 137] : () => [40, 160]);
+    case "ff": if (a.v === "m173") return () => [54, 146]; if (a.v === "sun") return () => [62, 138]; if (a.v === "f69") return () => [60, 140];
+      { const r = /^ffm/.test(a.v) ? 56 : 72; return y => { const h = Math.sqrt(Math.max(0, r * r - (y - 102) ** 2)); return [100 - h, 100 + h]; }; }
     case "round": { const r = a.small ? 56 : 72; return y => { const h = Math.sqrt(Math.max(0, r * r - (y - 102) ** 2)); return [100 - h, 100 + h]; }; }
     case "coffin": return y => y < 77 ? [lerp(y, 25, 67, 74, 44), lerp(y, 25, 133, 74, 156)] : [lerp(y, 80, 43, 172, 52), lerp(y, 80, 157, 172, 150)];
     case "wah": { const k = a.small ? .78 : 1, X = v => 100 + (v - 100) * k, Yi = v => 176 - (176 - v) * k;
@@ -1062,6 +1064,96 @@ function art(p, dim, worn) {
             T(172, 109, "IN PUT ▸", 3, wh, 'text-anchor="end"') + T(172, 131, "OUT PUT ▸", 3, wh, 'text-anchor="end"');
           break;
         }
+      }
+      break;
+    }
+    case "ff": {
+      // 2026-12-16: the Fuzz Face family, each drawn from photos of the real pedal. a.v picks the pedal:
+      // round full size: arb, dallas, crest, arb90, jdf2, jhf1, jbf3b, ejf1; round minis: ffm1, ffm2, ffm3, ffm4, ffm6;
+      // boxes: m173 (Classic 108), sun (Sun Face), f69 ('69).
+      // The real layout: jacks on a flat strip at the top, Volume on the left and Fuzz on the right like two eyes, the name curving
+      // between them, a ribbed rubber pad over the lower half with the switch on it, and on the old ones a curved plate at the bottom.
+      // Makers' names, the plate's wording and people's names on the faces are left off on purpose (project rule).
+      const v = a.v, ink0 = "#151515", wh = "#f3f2ee";
+      const T = (x, y, t, sz, col, more) => { if (dim || t === "") return ""; more = more || ""; let tf = "";
+        const m = more.match(/textLength="([\d.]+)"/);
+        if (m) { more = more.replace(/textLength="[\d.]+"/, ""); const k = Math.min(1, +m[1] / textW(String(t), sz, "sans"));
+          if (k < 1) { tf = `transform="translate(${x} ${y}) scale(${k.toFixed(3)} 1)" `; x = 0; y = 0; } }
+        return `<text x="${x}" y="${y}" ${tf}${/text-anchor/.test(more) ? "" : 'text-anchor="middle"'} ${/font-family/.test(more) ? "" : 'font-family="Arial, Helvetica, sans-serif"'} font-size="${sz}" ${/font-weight/.test(more) ? "" : 'font-weight="700"'} fill="${col}" ${more}>${t}</text>`; };
+      const BLK = `font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900"`, SER = `font-family="Georgia, 'Times New Roman', serif"`;
+      const bled = (x, y, col, r) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="${(r || 2.2) * 2}" fill="${col || "#ff3b3b"}" opacity=".22"/><circle class="led" cx="${x}" cy="${y}" r="${r || 2.2}" fill="${col || "#ff3b3b"}"/>`;
+      const hammered = (op) => { if (dim) return ""; extra += `<pattern id="${id}h" width="13" height="11" patternUnits="userSpaceOnUse">` + [[2, 2, 1.5, 1], [7.5, 1.2, 1.1, 0], [11, 4.5, 1.6, 1], [4.5, 6, 1.3, 0], [9, 8.8, 1.2, 1], [1.4, 9.5, 1, 0], [6.5, 4, .8, 1], [12, 9.8, .9, 0]]
+        .map(([x, y, r, w]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${w ? "#fff" : "#000"}" opacity="${((w ? .13 : .1) * (op || 1)).toFixed(3)}"/>`).join("") + `</pattern>`; return body.replace(/\/>$/, ` fill="url(#${id}h)"/>`); };
+      // a black knob top on a chrome skirt with number ticks, as on every Fuzz Face
+      const sk = (x, y, r, top) => { kp.push([x, y, r + 3]); let t = "";
+        if (!dim) for (let i = 0; i < 11; i++) { const g = (-135 + i * 27) * Math.PI / 180, r1 = r + 1.2, r2 = r + 2.8;
+          t += `<line x1="${(x + Math.sin(g) * r1).toFixed(1)}" y1="${(y - Math.cos(g) * r1).toFixed(1)}" x2="${(x + Math.sin(g) * r2).toFixed(1)}" y2="${(y - Math.cos(g) * r2).toFixed(1)}" stroke="#55595e" stroke-width=".6"/>`; }
+        const tc = dim ? kc : (top || kc);
+        return `<circle cx="${x}" cy="${y}" r="${r + 3.4}" fill="${metal}"/>` + t + `<circle cx="${x}" cy="${y}" r="${r}" fill="${tc}"/>` +
+          (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .32}" fill="#fff" opacity="${tc === "#f1efe8" ? .5 : .16}"/><line x1="${x}" y1="${y}" x2="${(x - r * .55).toFixed(1)}" y2="${(y - r * .55).toFixed(1)}" stroke="${tc === "#f1efe8" ? "#333" : "#fff"}" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>`); };
+      const round = { arb: { ink: ink0, plate: "#ece3c6", io: 1 }, dallas: { ink: ink0, plate: "#ece3c6", io: 1 }, crest: { ink: ink0, plate: "#ece3c6", io: 1 },
+        arb90: { ink: wh, plate: "#c9ccd1", io: 1 }, jdf2: { ink: ink0 }, jhf1: { ink: ink0 }, jbf3b: { ink: "#d9b24a" }, ejf1: { ink: ink0 },
+        ffm1: { ink: wh, mini: 1 }, ffm2: { ink: wh, mini: 1 }, ffm3: { ink: wh, mini: 1 }, ffm4: { ink: wh, mini: 1 }, ffm6: { ink: wh, mini: 1, top: "#f1efe8" } }[v];
+      if (round) {
+        const s = round.mini ? 56 / 72 : 1, X = x => +(100 + (x - 100) * s).toFixed(1), Y = y => +(102 + (y - 102) * s).toFixed(1), R = 72 * s, ink = round.ink;
+        const pad = dim ? "rgba(128,128,140,.3)" : "#151515";
+        body = `<circle cx="100" cy="102" r="${R.toFixed(1)}"/>`;
+        // the ribbed rubber pad: a rounded wedge from between the eyes down to the rim, ribs fanning out from its top
+        const padD = `M${X(92)} ${Y(90)} Q${X(100)} ${Y(81)} ${X(108)} ${Y(90)} L${X(156)} ${Y(160)} L${X(156)} ${Y(186)} L${X(44)} ${Y(186)} L${X(44)} ${Y(160)} Z`;
+        extra += `<clipPath id="${id}c"><circle cx="100" cy="102" r="${(R - 1.2).toFixed(1)}"/></clipPath><clipPath id="${id}p"><path d="${padD}"/></clipPath>`;
+        let ribs = "";
+        if (!dim) for (let k = -13; k <= 13; k++) ribs += `<line x1="${X(100 + k * .6)}" y1="${Y(86)}" x2="${X(100 + k * 5)}" y2="${Y(186)}" stroke="#3a3a3a" stroke-width="${(1.1 * s).toFixed(2)}"/>`;
+        const plate = round.plate ? `<path d="M${X(62)} ${Y(150)} Q${X(100)} ${Y(170)} ${X(138)} ${Y(150)} L${X(144)} ${Y(162)} Q${X(100)} ${Y(184)} ${X(56)} ${Y(162)} Z" fill="${dim ? "rgba(128,128,140,.35)" : round.plate}"/>` +
+          (dim ? "" : `<path d="M${X(62)} ${Y(150)} Q${X(100)} ${Y(170)} ${X(138)} ${Y(150)}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>`) : "";
+        const jk = (x) => `<rect x="${X(x - 4.5)}" y="${Y(25)}" width="${(9 * s).toFixed(1)}" height="${(7 * s).toFixed(1)}" rx="1.2" fill="${metal}"/>` + (dim ? "" : `<circle cx="${X(x)}" cy="${Y(28.5)}" r="${(2 * s).toFixed(1)}" fill="#2a2a2a"/>`);
+        const io = round.io ? ["IN", "OUT"] : ["OUT", "IN"];
+        // the name curves over the gap between the two knobs; each letter is placed on the arc by hand
+        const arcText = (str, sz, col, x0, x1, yE, yC) => { if (dim) return ""; const q = t => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * 100 + t * t * x1, (1 - t) ** 2 * yE + 2 * (1 - t) * t * yC + t * t * yE];
+          const pts = [], N = 120; let L = 0; for (let n = 0; n <= N; n++) { const pt = q(n / N); if (n) L += Math.hypot(pt[0] - pts[n - 1][0], pt[1] - pts[n - 1][1]); pts.push([...pt, L]); }
+          const ws = [...str].map(ch => textW(ch, sz, "sans") * 1.12 + sz * .06), W = ws.reduce((x, y) => x + y, 0);
+          let at = (L - W) / 2, out = "";
+          ws.forEach((w, n) => { const want = at + w / 2; at += w; const ch = str[n]; if (ch === " ") return;
+            let m = pts.findIndex(pt => pt[2] >= want); if (m < 1) m = 1; const [ax, ay] = pts[m - 1], [bx, by] = pts[m], g = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+            out += `<text x="0" y="0" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${g.toFixed(1)})" text-anchor="middle" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900" font-size="${sz.toFixed(2)}" fill="${col}">${ch}</text>`; });
+          return out; };
+        const name = a.v === "ffm6" ? arcText("BAND OF GYPSYS", 4.5 * s, ink, X(77), X(123), Y(66), Y(45)) : arcText("FUZZ FACE", 6.2 * s, ink, X(79), X(121), Y(67), Y(45));
+        parts = hammered(round.mini ? .8 : 1) + (dim ? "" : `<circle cx="100" cy="102" r="${(R - .6).toFixed(1)}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1.2"/>`) +
+          jk(80) + jk(120) + (dim ? "" : `<path d="M${X(70)} ${Y(42)} H${X(130)}" stroke="#000" stroke-opacity=".18" stroke-width="${(.8 * s).toFixed(2)}"/>`) +
+          T(X(80), Y(39.5), io[0], +(4 * s).toFixed(2), ink) + T(X(120), Y(39.5), io[1], +(4 * s).toFixed(2), ink) +
+          `<g clip-path="url(#${id}c)"><path d="${padD}" fill="${pad}"/><g clip-path="url(#${id}p)">${ribs}</g>${plate}</g>` +
+          sk(X(64), Y(77), +(9.5 * s).toFixed(1), round.top) + sk(X(136), Y(77), +(9.5 * s).toFixed(1), round.top) + name +
+          T(X(57), Y(100), "VOLUME", +(4 * s).toFixed(2), ink) + T(X(143), Y(100), "FUZZ", +(4 * s).toFixed(2), ink) +
+          (round.mini ? bled(X(100), Y(76), "#ff3b3b", 2.4) : "") +
+          (dim ? "" : `<circle cx="100" cy="${Y(128)}" r="${(11 * s).toFixed(1)}" fill="#0c0c0c"/>`) + sw(100, Y(128), +(8 * s).toFixed(1)) +
+          (v === "arb" && !dim ? `<circle class="ledg" cx="100" cy="${Y(128)}" r="15" fill="#ff7a4a" opacity="0"/>` : "");
+      } else if (v === "m173") {
+        // the larger hammertone box: two big knobs, the power light and Buffer button between them, the name along the bottom
+        body = `<rect x="54" y="26" width="92" height="148" rx="7"/>`;
+        const big = (x, y) => { kp.push([x, y, 13]); return `<circle cx="${x}" cy="${y}" r="13" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="1.2 1.2" opacity=".6"/><circle cx="${x - 4}" cy="${y - 4}" r="4.5" fill="#fff" opacity=".16"/><line x1="${x}" y1="${y - 2}" x2="${x}" y2="${y - 11}" stroke="#f2f2ee" stroke-width="1.8" stroke-linecap="round"/>`); };
+        parts = hammered(1.2) + `<rect x="68" y="21" width="10" height="6" rx="1" fill="${metal}"/><rect x="122" y="21" width="10" height="6" rx="1" fill="${metal}"/>` +
+          T(76, 44, "OUTPUT", 4, ink0) + T(124, 44, "INPUT", 4, ink0) + big(76, 61) + big(124, 61) + T(76, 82, "VOLUME", 4, ink0) + T(124, 82, "FUZZ", 4, ink0) +
+          T(100, 44, "POWER", 3.6, ink0) + bled(100, 52, "#ff3b3b", 2) + (dim ? "" : `<circle cx="100" cy="62" r="3.6" fill="#d9eeea" stroke="#5c6066" stroke-width=".7"/>`) + T(100, 72, "BUFFER", 3.6, ink0) +
+          (dim ? "" : `<circle cx="100" cy="128" r="2.6" fill="#c9ccd1"/>`) + sw(100, 146, 10) + T(100, 167, "CLASSIC 108 FUZZ", 7, ink0, `font-weight="400" textLength="78" font-family="'Arial Narrow', Arial, Helvetica, sans-serif"`);
+      } else if (v === "sun") {
+        // the small gold box: two knobs marked V and F, a red sunburst in the middle, the name in red low on the left
+        const red = dim ? "rgba(128,128,140,.35)" : "#b3262a";
+        body = `<rect x="62" y="28" width="76" height="144" rx="6"/>`;
+        let rays = "";
+        for (let i = 0; i < 16; i++) { const g = i * Math.PI / 8, x1 = 100 + Math.cos(g) * 9, y1 = 97 + Math.sin(g) * 9, x2 = 100 + Math.cos(g) * 26, y2 = 97 + Math.sin(g) * 26;
+          rays += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${red}" stroke-width="${i % 2 ? 1.4 : 2.6}"/>`; }
+        extra += `<clipPath id="${id}s"><rect x="76" y="73" width="48" height="48"/></clipPath>`;
+        parts = `<rect x="70" y="22" width="9" height="7" rx="1" fill="${metal}"/><rect x="121" y="22" width="9" height="7" rx="1" fill="${metal}"/>` +
+          knob(81, 50, 10) + knob(119, 50, 10) + T(70, 72, "V", 6, "#2a1d08", SER) + T(130, 72, "F", 6, "#2a1d08", SER) +
+          `<rect x="76" y="73" width="48" height="48" fill="none" stroke="${red}" stroke-width="1.6"/><g clip-path="url(#${id}s)">${rays}</g>` +
+          `<circle cx="100" cy="97" r="7.5" fill="${dim ? "rgba(128,128,140,.35)" : "#e9c25a"}" stroke="${red}" stroke-width="1.6"/>` +
+          sw(108, 146, 9) + T(78, 141, "SUN", 7.5, "#b3262a", BLK) + T(78, 151, "FACE", 7.5, "#b3262a", `${BLK} textLength="21"`);
+      } else if (v === "f69") {
+        // the red box: four knobs in a row across the top, the big '69 in the middle, a light and the switch below
+        body = `<rect x="60" y="28" width="80" height="144" rx="7"/>`;
+        const X = [70, 90, 110, 130];
+        parts = `<rect x="70" y="22" width="9" height="7" rx="1" fill="${metal}"/><rect x="121" y="22" width="9" height="7" rx="1" fill="${metal}"/>` +
+          X.map(x => knob(x, 52, 7.2)).join("") + ["VOLUME", "BIAS", "CONTOUR", "FUZZ"].map((t, i) => T(X[i], 41, t, 3, wh, `textLength="17"`)).join("") +
+          T(100, 106, "'69", 30, wh, `${SER} font-style="italic"`) + bled(100, 128, "#ff3b3b", 2.4) + sw(100, 150, 10);
       }
       break;
     }
