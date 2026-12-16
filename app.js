@@ -36,7 +36,7 @@ const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "
 const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 /* ---------- state ---------- */
-const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0, dry: 0, wish: "", clean: {}, dq: null });
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0, dry: 0, wish: "", clean: {}, dq: null, gig: null, bb: null });
 let S = fresh();
 try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
 
@@ -3087,7 +3087,7 @@ function stats() {
   const m = $("#mute"); m.textContent = S.mute ? "Sound off" : "Sound on"; m.setAttribute("aria-pressed", String(S.mute));
 }
 $("#mute").addEventListener("click", () => { S.mute = !S.mute; save(); if (!S.mute) SFX.click(); });
-const VIEWS = ["packs", "collection", "families", "challenges"];
+const VIEWS = ["packs", "collection", "families", "battle", "gigs", "challenges"];
 const seg = $(".seg"), lens = $(".lens");
 function moveLens() {
   const a = seg.querySelector("[aria-current=page]"); if (!a) return;
@@ -3110,6 +3110,8 @@ function renderView() {
   if (v === "collection") renderCollection();
   if (v === "families") renderFamilies();
   if (v === "challenges") renderChallenges();
+  if (v === "gigs" && window.renderGigs) window.renderGigs();
+  if (v === "battle" && window.renderBattle) window.renderBattle();
   stats();
 }
 window.addEventListener("hashchange", renderView);
@@ -3175,6 +3177,1016 @@ function start(data) {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 
+/* ---------- Gig Night (first playable, 2026-12-16) ----------
+   A band asks for a sound. You chain up to four of your own pedals and tap Play. Each pedal fires in turn,
+   left to right, and adds Tone (points) and Crowd (a multiplier). Score = Tone x Crowd.
+   Tone comes from how well a pedal fits the brief: its family, its first year and where it was made.
+   Crowd comes from pedal order, using real signal-chain advice (fuzz first, wah before drive, delay last),
+   plus four secret combos to discover. Venues bend one rule each.
+   Everything is worked out from facts already in data.js: family, first year, country, rarity and lineage parent.
+   Uses the helpers above (S, byId, famById, art, SFX, save, toast). */
+
+const GIG_KIND = { ts: "drive", kl: "drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay" };
+const GIG_DAILY = 3;
+const GIG_STAR_PARTS = [0, 5, 10, 20];   // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
+const GIG_STAR_AT = [0.15, 0.4, 0.65];   // stars at these shares of the best chain anyone could build from all 102 pedals
+const GIG_TONE = { base: 10, main: 30, also: 15, era: 10, place: 10, tier: 3 };
+
+/* Band briefs. Bands and their names are made up. w: families the sound wants, main first.
+   era: first years that suit the sound. c: where the pedals that suit it were made. */
+const GIGS = [
+  { id: "festfuzz", band: "The Velvet Static", sound: "1969 festival fuzz", say: "Big, woolly fuzz like the summer festivals of the late 60s.", w: ["ff", "wah"], era: [1966, 1972], c: "UK" },
+  { id: "shoegaze", band: "Lowlight Choir", sound: "90s shoegaze wall", say: "A wall of fuzz you can lie down in, with echoes trailing off it.", w: ["bm", "dly"], era: [1990, 1999], c: "Russia" },
+  { id: "bluesdrive", band: "Desert Kings", sound: "Texas blues drive", say: "A warm, mid-heavy overdrive that sings on every bent note.", w: ["ts", "wah"], era: [1979, 1989], c: "Japan" },
+  { id: "dub", band: "Glass Harbor", sound: "Dub echo night", say: "Long, warbly echoes that feed back on themselves between the beats.", w: ["dly"], era: [1970, 1985], c: "Japan" },
+  { id: "boutique", band: "The Copper Pennies", sound: "Boutique clean boost", say: "Push the amp harder without changing its voice.", w: ["kl", "ts"], era: [1994, 2025], c: "USA" },
+  { id: "arena", band: "Neon Lagoon", sound: "80s arena lead", say: "A singing lead with a clean digital echo behind every note.", w: ["dly", "ts"], era: [1980, 1989], c: "Japan" },
+  { id: "psychwah", band: "Mothwing", sound: "Psych wah freakout", say: "Vocal wah sweeps over a fuzz that's about to fall apart.", w: ["wah", "ff"], era: [1966, 1975] },
+  { id: "doom", band: "Static Bloom", sound: "70s stoner doom", say: "Slow riffs, huge sustain, and as much low end as the room can take.", w: ["bm", "ff"], era: [1969, 1979], c: "USA" },
+  { id: "ambient", band: "Harbour Lights", sound: "Ambient swells", say: "Soft swells and long repeats that fill the room without getting loud.", w: ["dly", "kl"], era: [2000, 2025] },
+  { id: "indie", band: "Paper Lanterns", sound: "Modern indie crunch", say: "Crunchy chords that stay clear, from pedals made this century.", w: ["kl", "bm"], era: [2005, 2025] },
+  { id: "slapback", band: "The Tape Ghosts", sound: "Early tape echo", say: "The first echo machines, from before pedals were small.", w: ["dly"], era: [1958, 1969] },
+  { id: "garage", band: "Brick Lane Riot", sound: "British garage fuzz", say: "Raw, splatty fuzz from London's first fuzz boxes.", w: ["ff", "bm"], era: [1966, 1973], c: "UK" },
+  { id: "funk", band: "The Sunday Strut", sound: "Funky wah rhythm", say: "Choppy rhythm guitar with a wah that talks on every strum.", w: ["wah", "ts"], era: [1967, 1985], c: "USA" },
+  { id: "klone", band: "Second Opinion", sound: "Klones on a budget", say: "That famous transparent drive, from the pedals that copied it.", w: ["kl"], era: [2010, 2025] }
+];
+
+/* Venues each bend one rule. */
+const VENUES = [
+  { id: "club", n: "Small club", rule: "Three pedals at most.", max: 3 },
+  { id: "fest", n: "Festival main stage", rule: "Delay pedals add double Tone.", dbl: p => GIG_KIND[p.f] === "delay" },
+  { id: "pub", n: "Pub back room", rule: "Common and uncommon pedals add double Tone.", dbl: p => p.t <= 1 },
+  { id: "basement", n: "Basement show", rule: "Fuzz first is worth double Crowd." , fuzzx: 2 },
+  { id: "studio", n: "Studio session", rule: "No Crowd is lost for an awkward order.", soft: true },
+  { id: "vintage", n: "Vintage night", rule: "Pedals first made before 1980 add +0.5 Crowd.", old: 0.5 },
+  { id: "stadium", n: "Stadium", rule: "Room for five pedals.", max: 5 }
+];
+
+/* Order rules. Each one counts once per chain (Family line counts once for each pedal that has kin before it),
+   so a chain can't win by repeating the same pair. Secret rules stay hidden in the list until a chain sets them off. */
+const GIG_RULES = [
+  { id: "fuzzfirst", n: "Fuzz first", secret: false, t: "A fuzz first in the chain. A vintage Fuzz Face wants to hear the guitar's pickup directly: +1 Crowd, or +0.5 for a Big Muff." },
+  { id: "ffcleanup", n: "Fuzz Face after another pedal", secret: false, t: "With a pedal before it, a Fuzz Face stops cleaning up when the guitar's volume is rolled back: -0.5 Crowd." },
+  { id: "wahdrive", n: "Wah before drive", secret: false, t: "A wah with drive or fuzz after it, so the dirt picks up the vocal sweep: +1 Crowd." },
+  { id: "delaylast", n: "Delay last", secret: false, t: "A delay at the end repeats the whole sound: +1 Crowd." },
+  { id: "mud", n: "Dirt after delay", secret: false, t: "Drive or fuzz after a delay distorts the repeats into a blur: -0.5 Crowd." },
+  { id: "wahfuzz", n: "Wah after fuzz", secret: true, t: "Some players put the wah straight after the fuzz for a wilder, more cutting sweep: +1.5 Crowd." },
+  { id: "wahff", n: "Wah into Fuzz Face", secret: true, t: "Hendrix ran his wah straight into his Fuzz Face, so the Fuzz Face keeps its clean-up: +1 Crowd." },
+  { id: "stack", n: "Stacked drive", secret: true, t: "A Tube Screamer or Klon straight before another drive or a Big Muff pushes and tightens it: +0.5 Crowd." },
+  { id: "line", n: "Family line", secret: true, t: "A pedal and the one it came from, both in the chain: +1 Crowd." }
+];
+const gigRule = Object.fromEntries(GIG_RULES.map(r => [r.id, r]));
+
+const gigMax = v => v.max || 4;
+const madeIn = (p, c) => !!c && !!p.c && p.c.split(/,| and /).map(s => s.trim()).some(s => s === c || s.startsWith(c + " "));
+const inEra = (p, g) => !!g.era && !!p.y && p.y >= g.era[0] && p.y <= g.era[1];
+
+/* Score one chain. ids: pedal ids in order. Returns each pedal's steps, so the screen can play them back. */
+function scoreChain(ids, g, v) {
+  const ch = ids.map(id => byId[id]).filter(Boolean);
+  const kind = p => GIG_KIND[p.f];
+  const dirt = p => kind(p) === "drive" || kind(p) === "fuzz";
+  let tone = 0, crowd = 1;
+  const steps = [], fired = [];
+  ch.forEach((p, i) => {
+    const t = [], c = [];
+    const prev = ch[i - 1], after = ch.slice(i + 1);
+    // tone: how well this pedal fits the brief
+    let pt = GIG_TONE.base; t.push({ v: GIG_TONE.base, why: "Stomp" });
+    const wi = g.w.indexOf(p.f);
+    if (wi === 0) { pt += GIG_TONE.main; t.push({ v: GIG_TONE.main, why: "Right sound" }); }
+    else if (wi > 0) { pt += GIG_TONE.also; t.push({ v: GIG_TONE.also, why: "Fits the sound" }); }
+    if (inEra(p, g)) { pt += GIG_TONE.era; t.push({ v: GIG_TONE.era, why: "Right era" }); }
+    if (madeIn(p, g.c)) { pt += GIG_TONE.place; t.push({ v: GIG_TONE.place, why: "Right place" }); }
+    if (p.t) { pt += GIG_TONE.tier * p.t; t.push({ v: GIG_TONE.tier * p.t, why: TIERS[p.t] }); }
+    if (v.dbl && v.dbl(p)) { t.push({ v: pt, why: v.n }); pt *= 2; }
+    // crowd: order rules
+    const add = (rule, x) => { if (x < 0 && v.soft) return; if (rule !== "line" && fired.includes(rule)) return; c.push({ v: x, rule }); fired.push(rule); };
+    if (i === 0 && kind(p) === "fuzz" && ch.length > 1) add("fuzzfirst", (p.f === "ff" ? 1 : 0.5) * (v.fuzzx || 1));
+    if (p.f === "ff" && i > 0) { if (kind(prev) === "wah") add("wahff", 1); else add("ffcleanup", -0.5); }
+    if (kind(p) === "wah") {
+      if (after.some(dirt)) add("wahdrive", 1);
+      if (prev && kind(prev) === "fuzz") add("wahfuzz", 1.5);
+    }
+    if (kind(p) === "delay") {
+      if (i === ch.length - 1 && ch.length > 1) add("delaylast", 1);
+      if (after.some(dirt)) add("mud", -0.5);
+    }
+    if (kind(p) === "drive" && ch[i + 1] && (kind(ch[i + 1]) === "drive" || ch[i + 1].f === "bm")) add("stack", 0.5);
+    const kin = ch.slice(0, i).filter(q => q.p === p.id || p.p === q.id);
+    if (kin.length) add("line", 1);
+    if (v.old && p.y && p.y < 1980) c.push({ v: v.old, rule: "venue", why: v.n });
+    tone += pt;
+    crowd = Math.max(0.5, crowd + c.reduce((s, x) => s + x.v, 0));
+    steps.push({ id: p.id, tone: pt, tparts: t, crowd: c, toneSoFar: tone, crowdSoFar: crowd });
+  });
+  return { steps, tone, crowd, score: Math.round(tone * crowd), fired: [...new Set(fired)] };
+}
+
+/* The best score any chain of all 102 pedals could reach, by a beam search over ordered chains.
+   It sets the star lines, so the stars mean the same for every player. */
+const gigPar = {};
+function bestPossible(g, v, pool) {
+  const key = g.id + ":" + v.id + (pool ? ":" + pool.length : "");
+  if (!pool && gigPar[key]) return gigPar[key];
+  const ids = (pool || P.pedals).map(p => p.id || p), max = Math.min(gigMax(v), ids.length);
+  let beam = [[]], best = { score: 0, ids: [] };
+  for (let d = 0; d < max; d++) {
+    const next = [];
+    for (const ch of beam) for (const id of ids) {
+      if (ch.includes(id)) continue;
+      const c = [...ch, id], r = scoreChain(c, g, v);
+      next.push({ c, s: r.score + r.tone * 0.5 });
+      if (r.score > best.score) best = { score: r.score, ids: c };
+    }
+    next.sort((a, b) => b.s - a.s);
+    beam = next.slice(0, 40).map(x => x.c);
+  }
+  if (!pool) gigPar[key] = best;
+  return best;
+}
+const starLines = (g, v) => { const b = bestPossible(g, v).score; return GIG_STAR_AT.map(f => Math.round(b * f / 5) * 5); };
+const starsFor = (score, lines) => lines.filter(x => score >= x).length;
+
+/* Today's three gigs, the same for the whole day, each at a different venue. */
+function todaysGigs(day) {
+  const r = rng(seedOf("gig:" + day));
+  const gs = [...GIGS], vs = [...VENUES], out = [];
+  for (let i = 0; i < GIG_DAILY; i++) {
+    const g = gs.splice(Math.floor(r() * gs.length), 1)[0];
+    const v = vs.splice(Math.floor(r() * vs.length), 1)[0];
+    out.push({ g, v });
+  }
+  return out;
+}
+
+gigUI();
+
+/* ---------- the Gig Night screen ---------- */
+function gigUI() {
+const GV = $("#gigs");
+const G = { open: -1, pick: -1, playing: false, result: null, fam: "all", t: [] };
+
+// today's state; a new day brings new gigs and clears stars, but secrets found stay found
+function gigDay() {
+  const d = today();
+  if (!S.gig || typeof S.gig !== "object") S.gig = { d: "", f: {} };
+  if (S.gig.d !== d) S.gig = { d, best: [0, 0, 0], stars: [0, 0, 0], ch: [[], [], []], enc: 0, f: S.gig.f || {} };
+  if (!Array.isArray(S.gig.ch)) S.gig.ch = [[], [], []];
+  if (!S.gig.f) S.gig.f = {};
+  return S.gig;
+}
+const dayGigs = () => { const d = gigDay(); return todaysGigs(d.d + (d.r ? ":" + d.r : "")); }; // r: tester re-rolls only
+const ownedPedals = () => P.pedals.filter(p => S.owned[p.id]);
+const famOrd = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
+const starRow = n => `<span class="gstars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+const wantText = g => g.w.map((f, i) => (i ? "also " : "") + famById[f].n).join(", ");
+const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
+function clearTimers() { G.t.forEach(clearTimeout); G.t = []; }
+const later = (fn, ms) => G.t.push(setTimeout(fn, ms));
+
+function render() {
+  if (!GV) return;
+  gigDay();
+  if (G.open >= 0) return renderGig();
+  clearTimers(); G.playing = false; G.result = null; G.pick = -1;
+  const day = dayGigs(), st = S.gig.stars, total = st.reduce((a, b) => a + b, 0), earned = st.reduce((a, n) => a + GIG_STAR_PARTS[n], 0);
+  const have = ownedPedals().length;
+  GV.innerHTML = `<p class="eyebrow">Tonight's gigs</p><div class="sechead"><h2>Gig Night</h2><p class="muted">A band asks for a sound. Chain up to four of your pedals, put them in order and play. Order matters, just like on a real board.</p></div>` +
+    (have ? "" : `<div class="gempty"><p>You need pedals to play a gig. Open a box and come back with your first pulls.</p><a class="btn" href="#packs">Open a box</a></div>`) +
+    `<div class="gtix">` + day.map(({ g, v }, i) => `<button class="gticket" data-gig="${i}" ${have ? "" : "disabled"}>` +
+      `<span class="gvenue">${esc(v.n)}<small>${esc(v.rule)}</small></span>` +
+      `<span class="gband">${esc(g.band)}</span><span class="gsound">wants <b>${esc(g.sound)}</b></span>` +
+      `<span class="gfoot">${starRow(st[i])}<span class="small muted">${S.gig.best[i] ? "Best " + S.gig.best[i].toLocaleString() : "Not played yet"}</span></span></button>`).join("") + `</div>` +
+    `<div class="gday"><div class="row" style="justify-content:space-between"><span><b>${total} of 9 stars</b> today · ${earned} parts earned</span><span class="small muted">${S.gig.enc ? "Encore box earned" : "All 9 stars brings an encore box"}</span></div><div class="progress"><i style="width:${total / 9 * 100}%"></i></div><p class="small muted" style="margin:8px 0 0">Each star pays parts: 5 for one star, 10 for two, 20 for three. Replay as often as you like; only your best counts. New gigs at midnight.</p></div>` +
+    rulesBox();
+}
+function rulesBox() {
+  const f = S.gig.f, secrets = GIG_RULES.filter(r => r.secret), found = secrets.filter(r => f[r.id]).length;
+  return `<details class="grules"><summary><b>How scoring works</b><span class="small muted">${found} of ${secrets.length} secret combos found</span></summary>` +
+    `<p>Each pedal adds <b>Tone</b> when it fires: 10 for a stomp, 30 if it's the sound the band wants (15 for the second sound), 10 for the right era, 10 for the right country, and 3 for each step of rarity.</p>` +
+    `<p>Pedal order changes the <b>Crowd</b>, which starts at 1. Your score is Tone times Crowd. Each rule counts once per chain.</p><ul>` +
+    GIG_RULES.map(r => r.secret && !f[r.id] ? `<li class="gsecret"><b>Secret combo</b> Not found yet. Try orders real players use.</li>` : `<li><b>${esc(r.n)}${r.secret ? " · secret" : ""}</b> ${esc(r.t)}</li>`).join("") + `</ul></details>`;
+}
+
+function renderGig() {
+  const { g, v } = dayGigs()[G.open], i = G.open, ch = S.gig.ch[i] = (S.gig.ch[i] || []).filter(id => S.owned[id]).slice(0, gigMax(v));
+  const lines = starLines(g, v), top = lines[2] * 1.12;
+  const chips = [`Wants ${wantText(g)}`, g.era ? `First made ${g.era[0]} to ${g.era[1]}` : "", g.c ? `Made in ${inCountry(g.c)}` : ""].filter(Boolean);
+  const own = ownedPedals().sort((a, b) => famOrd[a.f] - famOrd[b.f] || (a.y || 9999) - (b.y || 9999));
+  const fams = P.families.filter(f => own.some(p => p.f === f.id));
+  if (G.fam !== "all" && !fams.some(f => f.id === G.fam)) G.fam = "all";
+  const list = own.filter(p => G.fam === "all" || p.f === G.fam);
+  GV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="gBack">All gigs</button><span class="small muted">Gig ${i + 1} of ${GIG_DAILY} · best ${S.gig.best[i].toLocaleString()} ${starRow(S.gig.stars[i])}</span></div>` +
+    `<div class="gbrief"><p class="eyebrow">${esc(v.n)} · ${esc(v.rule)}</p><h2>${esc(g.band)}</h2><p class="gwant">wants <b>${esc(g.sound)}</b></p><p class="muted">${esc(g.say)}</p>` +
+    `<div class="gchips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div></div>` +
+    `<div class="gscore" aria-live="polite"><div class="gnums"><span><small>Tone</small><b id="gTone">0</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">1</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">0</b></span></div>` +
+    `<div class="gtrack"><i id="gFill"></i>${lines.map((x, k) => `<span class="gmark" style="left:${x / top * 100}%"><em><u>${"★".repeat(k + 1)}</u> ${x.toLocaleString()}</em></span>`).join("")}</div></div>` +
+    `<div class="gboard" style="--n:${gigMax(v)}"><span class="gend">Guitar</span><div class="gslots">` +
+    Array.from({ length: gigMax(v) }, (_, k) => { const p = byId[ch[k]];
+      return `<button class="gslot${p ? " full t" + p.t : ""}${G.pick === k ? " pick" : ""}" data-slot="${k}" aria-label="${p ? `Slot ${k + 1}: ${esc(p.n)}` : `Slot ${k + 1}, empty`}">` +
+        (p ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}</span>` : `<span class="gnum">${k + 1}</span>`) + `<span class="gpop"></span></button>`; }).join("") +
+    `</div><span class="gend">Amp</span></div>` +
+    `<p class="small muted gtip" id="gTip">${ch.length ? (G.pick >= 0 ? "Tap another slot to move it there, or tap it again to take it off." : "Tap a pedal on the board to move it or take it off. Drag works too.") : "Tap your pedals below to put them on the board, first to last."}</p>` +
+    `<div class="row gact"><button class="btn" id="gPlay" ${ch.length ? "" : "disabled"}>Play the gig</button><button class="btn ghost" id="gClear" ${ch.length ? "" : "disabled"}>Clear the board</button></div>` +
+    `<ol class="glog" id="gLog" aria-live="polite"></ol><div class="gres" id="gRes" hidden></div>` +
+    `<div class="gtrayhead"><h3>Your pedals</h3><div class="gfams"><button data-fam="all" class="${G.fam === "all" ? "on" : ""}">All</button>${fams.map(f => `<button data-fam="${f.id}" class="${G.fam === f.id ? "on" : ""}">${esc(f.n)}</button>`).join("")}</div></div>` +
+    `<div class="gtray">${list.map(p => `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}" data-id="${p.id}"><span class="gart">${art(p)}</span><span class="gnm">${esc(p.n)}</span><span class="gmeta"><span class="tier">${TIERS[p.t]}</span>${p.y || ""}</span></button>`).join("")}</div>` +
+    rulesBox();
+}
+
+/* ---------- building the chain ---------- */
+function chain() { return S.gig.ch[G.open]; }
+function busy() { return G.playing; }
+function resetPlay() { clearTimers(); G.playing = false; G.result = null; }
+function addPedal(id) {
+  const { v } = dayGigs()[G.open], ch = chain();
+  if (ch.includes(id)) { const k = ch.indexOf(id); ch.splice(k, 1); G.pick = -1; SFX.click(); save(); renderGig(); return; }
+  if (ch.length >= gigMax(v)) { toast(v.max ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off."); return; }
+  ch.push(id); G.pick = -1; SFX.play("deal", { gain: 0.5, vary: 0.05 }); save(); renderGig();
+}
+function slotTap(k) {
+  const ch = chain();
+  if (G.pick < 0) { if (!ch[k]) return; G.pick = k; SFX.click(); renderGig(); return; }
+  if (G.pick === k) { ch.splice(k, 1); G.pick = -1; SFX.click(); save(); renderGig(); return; }
+  moveSlot(G.pick, k);
+}
+function moveSlot(a, b) {
+  const ch = chain();
+  if (b >= ch.length) { const [x] = ch.splice(a, 1); ch.push(x); }
+  else [ch[a], ch[b]] = [ch[b], ch[a]];
+  G.pick = -1; SFX.play("flip", { gain: 0.5, vary: 0.05 }); save(); renderGig();
+}
+
+GV.addEventListener("click", e => {
+  if (e.target.closest("#gBack")) { resetPlay(); G.open = -1; G.pick = -1; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  const t = e.target.closest("[data-gig]");
+  if (t && !t.disabled) { G.open = +t.dataset.gig; G.pick = -1; resetPlay(); SFX.click(); renderGig(); scrollTo({ top: 0 }); return; }
+  if (busy()) return;
+  if (gdrag.moved && Date.now() - gdrag.moved < 300) return;
+  const f = e.target.closest("[data-fam]"); if (f) { G.fam = f.dataset.fam; SFX.click(); renderGig(); return; }
+  const tile = e.target.closest(".gtile"); if (tile) { addPedal(tile.dataset.id); return; }
+  const sl = e.target.closest(".gslot"); if (sl) { slotTap(+sl.dataset.slot); return; }
+  if (e.target.closest("#gClear")) { S.gig.ch[G.open] = []; G.pick = -1; SFX.click(); save(); renderGig(); return; }
+  if (e.target.closest("#gPlay")) { play(); return; }
+  if (e.target.closest("#gAgain")) { resetPlay(); renderGig(); document.querySelector(".gboard")?.scrollIntoView({ block: "center", behavior: RM.matches ? "auto" : "smooth" }); return; }
+  if (e.target.closest("#gNext")) { const n = (G.open + 1) % GIG_DAILY; resetPlay(); G.open = n; renderGig(); scrollTo({ top: 0 }); return; }
+});
+
+// drag a pedal on the board onto another slot to swap them
+const gdrag = { on: false, moved: 0 };
+GV.addEventListener("pointerdown", e => {
+  const sl = e.target.closest(".gslot.full"); if (!sl || busy() || e.button > 0) return;
+  gdrag.on = true; gdrag.from = +sl.dataset.slot; gdrag.x = e.clientX; gdrag.y = e.clientY; gdrag.el = sl; gdrag.go = false;
+});
+addEventListener("pointermove", e => {
+  if (!gdrag.on) return;
+  const dx = e.clientX - gdrag.x, dy = e.clientY - gdrag.y;
+  if (!gdrag.go && Math.hypot(dx, dy) < 8) return;
+  if (!gdrag.go) { gdrag.go = true; gdrag.el.classList.add("lifted"); try { gdrag.el.setPointerCapture(e.pointerId); } catch (err) {} }
+  gdrag.el.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`;
+  const over = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains("gslot") && x !== gdrag.el);
+  GV.querySelectorAll(".gslot.over").forEach(x => x !== over && x.classList.remove("over"));
+  if (over) over.classList.add("over");
+});
+const gdragEnd = e => {
+  if (!gdrag.on) return; gdrag.on = false;
+  if (!gdrag.go) return;
+  gdrag.moved = Date.now();
+  const over = GV.querySelector(".gslot.over");
+  gdrag.el.style.transform = ""; gdrag.el.classList.remove("lifted");
+  if (over) moveSlot(gdrag.from, +over.dataset.slot); else renderGig();
+};
+addEventListener("pointerup", gdragEnd); addEventListener("pointercancel", gdragEnd);
+
+/* ---------- play: each pedal lights in turn and adds to the score ---------- */
+function countTo(el, to, ms, fmt = x => Math.round(x).toLocaleString()) {
+  if (!el) return; const from = parseFloat(el.dataset.v || "0"), t0 = performance.now();
+  el.dataset.v = to;
+  if (RM.matches || ms <= 0) { el.textContent = fmt(to); return; }
+  const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+const crowdFmt = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+function play() {
+  const { g, v } = dayGigs()[G.open], ch = chain(); if (!ch.length || G.playing) return;
+  resetPlay(); renderGig();
+  G.playing = true;
+  const r = scoreChain(ch, g, v), lines = starLines(g, v), top = lines[2] * 1.12;
+  const fresh = r.fired.filter(id => gigRule[id] && gigRule[id].secret && !S.gig.f[id]);
+  document.querySelectorAll("#gPlay,#gClear").forEach(b => b.disabled = true);
+  GV.querySelector(".gboard").classList.add("live");
+  const log = $("#gLog"), slots = [...GV.querySelectorAll(".gslot")];
+  const beat = RM.matches ? 260 : 900, shown = new Set();
+  r.steps.forEach((s, k) => later(() => {
+    const p = byId[s.id], el = slots[k];
+    slots.forEach(x => x.classList.remove("now"));
+    el.classList.add("on", "now");
+    SFX.clank(0.8);
+    const pops = [`<b class="pt">+${s.tone} Tone</b>`, ...s.crowd.map(c => `<b class="${c.v < 0 ? "gpc neg" : "gpc"}">${c.v > 0 ? "+" : ""}${crowdFmt(c.v)} Crowd</b>`)];
+    el.querySelector(".gpop").innerHTML = pops.join("");
+    countTo($("#gTone"), s.toneSoFar, beat * 0.6);
+    if (s.crowd.length) later(() => { countTo($("#gCrowd"), s.crowdSoFar, beat * 0.4, crowdFmt); SFX.pop(); $("#gCrowd").parentNode.classList.remove("bump"); void $("#gCrowd").offsetWidth; $("#gCrowd").parentNode.classList.add("bump"); }, beat * 0.35);
+    countTo($("#gTot"), s.toneSoFar * s.crowdSoFar, beat * 0.8);
+    $("#gFill").style.width = Math.min(100, s.toneSoFar * s.crowdSoFar / top * 100) + "%";
+    const why = s.tparts.filter(x => x.why !== "Stomp").map(x => x.why).join(", ");
+    const cr = s.crowd.map(c => c.rule === "venue" ? `${esc(c.why)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}` : `${fresh.includes(c.rule) && !shown.has(c.rule) && shown.add(c.rule) ? `<span class="gnew">Secret found</span> ` : ""}${esc(gigRule[c.rule].n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}`).join(" · ");
+    log.insertAdjacentHTML("beforeend", `<li><b>${esc(shortName(p))}</b> +${s.tone} Tone${why ? ` <span class="muted">(${esc(why)})</span>` : ""}${cr ? `<br><span class="gcr">${cr} Crowd</span>` : ""}</li>`);
+  }, 350 + k * beat));
+  later(() => finish(r, lines), 350 + r.steps.length * beat + (RM.matches ? 0 : 250));
+}
+function finish(r, lines) {
+  const i = G.open, d = S.gig, stars = starsFor(r.score, lines), old = d.stars[i], wasBest = d.best[i];
+  GV.querySelectorAll(".gslot").forEach(x => x.classList.remove("now"));
+  const fresh = r.fired.filter(id => gigRule[id] && gigRule[id].secret && !d.f[id]);
+  fresh.forEach(id => d.f[id] = 1);
+  let pay = 0, encore = false;
+  if (stars > old) { pay = GIG_STAR_PARTS[stars] - GIG_STAR_PARTS[old]; d.stars[i] = stars; S.parts += pay; }
+  if (r.score > wasBest) d.best[i] = r.score;
+  if (!d.enc && d.stars.every(n => n === 3)) { d.enc = 1; S.packs += 1; encore = true; }
+  save(); stats();
+  countTo($("#gTot"), r.score, 300);
+  GV.querySelector(".gscore").classList.add("done", "s" + stars);
+  const next = lines.find(x => x > r.score);
+  const res = $("#gRes"); res.hidden = false;
+  res.innerHTML = `<div class="gresult">${starRow(stars)}<b class="gfinal">${r.score.toLocaleString()}</b>` +
+    `<p>${stars === 3 ? "The crowd went wild." : stars === 2 ? "A solid set. The band would book you again." : stars === 1 ? "You got through the set." : "A quiet night. Try a pedal that suits the sound, or a different order."}` +
+    `${r.score > wasBest && wasBest ? " New best for this gig." : ""}${pay ? ` <b>+${pay} parts.</b>` : ""}${encore ? " <b>All 9 stars today: an encore box is waiting in Boxes.</b>" : ""}</p>` +
+    (fresh.length ? `<p class="gfound">${fresh.map(id => `<b>Secret combo found: ${esc(gigRule[id].n)}.</b> ${esc(gigRule[id].t)}`).join("<br>")}</p>` : "") +
+    (next ? `<p class="small muted">${"★".repeat(lines.indexOf(next) + 1)} at ${next.toLocaleString()}. Try another order, or swap in a pedal that fits the brief better.</p>` : "") +
+    `<div class="row"><button class="btn" id="gAgain">Try another order</button><button class="btn ghost" id="gNext">Next gig</button></div></div>`;
+  if (stars) { SFX.tier(Math.min(4, stars + (stars === 3 ? 1 : 0))); buzz(stars === 3 ? [20, 40, 20] : 15); }
+  else SFX.click();
+  if (stars === 3 && !RM.matches) burst("var(--t4)");
+  else if (fresh.length && !RM.matches) burst("var(--t3)");
+  G.playing = false;
+  GV.querySelector(".gboard").classList.remove("live");
+  res.scrollIntoView({ block: "nearest", behavior: RM.matches ? "auto" : "smooth" });
+}
+
+window.renderGigs = () => { if (G.playing) return; render(); };
+if (location.hash === "#gigs") render();
+window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = false; };
+}
+
+/* ---------- Battle of the Bands: a best-of-three row battle against a computer band ----------
+   Power comes from rarity, each family has one power, a parent and child on the same side both get a bonus,
+   and each round's venue bends one rule. Bands and their names are made up. */
+const BB_POW = [2, 4, 6, 8, 10];                       // power by rarity: Common to Legendary
+const BB_ROW = { ts: 0, kl: 0, bm: 1, ff: 1, wah: 2, dly: 2 };
+const BB_ROWS = ["Drive", "Fuzz", "Effects"];
+const BB_DECK = 15, BB_HAND = 8, BB_DRAW = [0, 2, 1], BB_SWAP = 2, BB_LEG = 2, BB_KIN = 2, BB_TO_RANK = 3;
+const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
+const BB_WIN_PARTS = [10, 15, 20, 25, 30];
+/* every card has one ability. Each family draws from its own small set, and rarer pedals get the stronger ones */
+const BB_ABS = {
+  boost:  { n: "Boost", t: "Adds 1 to the other cards in its row." },
+  lift:   { n: "Lift", t: "Adds 2 to the strongest other card in its row." },
+  stack:  { n: "Stack", t: "Gets 2 for each other card of its family in its row." },
+  clean:  { n: "Clean signal", t: "The venue rule doesn't touch its row." },
+  encore: { n: "Encore", t: "Draw a card when you play it." },
+  wall:   { n: "Wall", t: "Gets 1 for each card already in its row when played." },
+  first:  { n: "First in", t: "Gets 3 while it's the first card in its row." },
+  squeal: { n: "Squeal", t: "Takes 2 off every band card in the same row." },
+  grow:   { n: "Swell", t: "Gets 1 each time you play another card this round." },
+  blowout:{ n: "Blow out", t: "Knocks out the band's strongest card in the same row." },
+  sweep:  { n: "Sweep", t: "Doubles the base power of your strongest card on the board." },
+  echo:   { n: "Echo", t: "Copies the base power of the last card you played this round." },
+  tempo:  { n: "Tap tempo", t: "The next card you play this round gets +3." },
+  reissue:{ n: "Reissue", t: "Brings back a card you played in an earlier round." }
+};
+/* by family: [Common and Uncommon, Rare and Epic, Legendary] */
+const BB_POOL = {
+  ts:  [["boost", "stack"], ["boost", "stack", "clean", "encore"], ["encore"]],
+  kl:  [["lift", "clean"], ["lift", "encore", "clean"], ["lift"]],
+  bm:  [["wall", "stack"], ["wall", "squeal", "stack", "blowout"], ["blowout"]],
+  ff:  [["first", "grow"], ["first", "squeal", "grow", "blowout"], ["squeal"]],
+  wah: [["sweep", "grow"], ["sweep", "tempo", "grow"], ["sweep"]],
+  dly: [["echo", "tempo"], ["echo", "tempo", "reissue"], ["reissue"]]
+};
+const BB_AB = {};
+P.pedals.forEach(p => {
+  const pool = BB_POOL[p.f][p.t >= 4 ? 2 : p.t >= 2 ? 1 : 0];
+  BB_AB[p.id] = pool[seedOf("bbab:" + p.id) % pool.length];
+});
+const bbAb = id => BB_AB[id];
+const bbAbOf = p => BB_ABS[BB_AB[p.id]];
+/* venue rules apply to both sides; legendaries keep their own power under them */
+const BB_VENUES = [
+  { id: "basement", n: "Basement show", t: "The Fuzz row counts double.", dbl: 1 },
+  { id: "festival", n: "Festival stage", t: "The Effects row counts double.", dbl: 2 },
+  { id: "blues", n: "Blues bar", t: "The Drive row counts double.", dbl: 0 },
+  { id: "noise", n: "Noise complaint", t: "Fuzz cards count 1 each.", flat: 1 },
+  { id: "unplugged", n: "Unplugged night", t: "Drive cards count 1 each.", flat: 0 },
+  { id: "vintage", n: "Vintage night", t: "Pedals first made before 1980 get +2.", vintage: 1 },
+  { id: "small", n: "Small stage", t: "Each row holds three cards.", cap: 3 },
+  { id: "echo", n: "Echo chamber", t: "Delays echo twice.", echo: 2 },
+  { id: "open", n: "Open mic", t: "No special rules tonight." }
+];
+const BB_BANDS = [
+  { id: "velvet", n: "The Velvet Static", lean: ["ff", "wah"], say: "Leans on Fuzz Faces and wah." },
+  { id: "lowlight", n: "Lowlight Choir", lean: ["bm", "dly"], say: "Walls of Big Muff and long echoes." },
+  { id: "desert", n: "Desert Kings", lean: ["ts", "wah"], say: "Tube Screamers and a talking wah." },
+  { id: "harbor", n: "Glass Harbor", lean: ["dly", "kl"], say: "Echo after echo, lifted by a Klon." },
+  { id: "copper", n: "The Copper Pennies", lean: ["kl", "ts"], say: "Stacks of drive pedals." },
+  { id: "static", n: "Static Bloom", lean: ["bm", "ff"], say: "All fuzz, all night." },
+  { id: "lanterns", n: "Paper Lanterns", lean: ["kl", "bm"], say: "Clean boosts into a wall of fuzz." },
+  { id: "riot", n: "Brick Lane Riot", lean: ["ff", "bm"], say: "Loud, early and very fuzzy." },
+  { id: "strut", n: "The Sunday Strut", lean: ["wah", "ts"], say: "Funky wah over a light drive." },
+  { id: "ghosts", n: "The Tape Ghosts", lean: ["dly", "ff"], say: "Old fuzz through old tape echoes." }
+];
+const bbPow = p => BB_POW[p.t];
+const bbKin = (id, ids) => { const p = byId[id]; return ids.some(o => o !== id && (o === p.p || byId[o].p === id)); };
+
+/* the value of every card on one side, and the side's total, under a venue */
+function bbScore(side, v) {
+  const ids = side.flat().map(c => c.id), rows = [], vals = [];
+  let total = 0;
+  side.forEach((row, r) => {
+    const pre = row.map((c, i) => { const p = byId[c.id], a = bbAb(c.id); let x = bbPow(p) + c.b;
+      if (a === "first" && i === 0) x += 3;
+      if (a === "stack") x += 2 * row.filter(o => o !== c && byId[o.id].f === p.f).length;
+      if (bbKin(c.id, ids)) x += BB_KIN; return x; });
+    const x = pre.slice();
+    row.forEach((c, j) => {
+      const a = bbAb(c.id);
+      if (a === "boost") row.forEach((_, i) => { if (i !== j) x[i] += 1; });
+      if (a === "lift") { let best = -1; pre.forEach((y, i) => { if (i !== j && (best < 0 || y > pre[best])) best = i; }); if (best >= 0) x[best] += 2; }
+    });
+    const clean = row.some(c => bbAb(c.id) === "clean");
+    let sum = 0;
+    row.forEach((c, i) => {
+      const p = byId[c.id], leg = p.t === 4;
+      let y = x[i];
+      if (!leg && !clean) { if (v.vintage && p.y && p.y < 1980) y += 2; if (v.flat === r) y = 1; if (v.dbl === r) y *= 2; }
+      y = Math.max(0, y);
+      vals.push(y); c.v = y; sum += y;
+    });
+    rows.push(sum); total += sum;
+  });
+  return { rows, total };
+}
+const bbCap = (v, row) => v.cap && row.length >= v.cap;
+
+/* play one card for one side; returns what the card did, for the log */
+function bbPlay(m, who, k) {
+  const id = m.hand[who][k], p = byId[id], a = bbAb(id), r = BB_ROW[p.f], v = m.venues[m.round], side = m.board[who], row = side[r];
+  const foe = m.board[bbOther(who)], frow = foe[r];
+  if (bbCap(v, row)) return null;
+  m.hand[who].splice(k, 1);
+  const c = { id, b: 0 }, did = { id, who, r, a };
+  side.forEach(rw => rw.forEach(o => { if (bbAb(o.id) === "grow") { o.b += 1; did.grew = (did.grew || 0) + 1; } }));
+  if (m.next && m.next[who]) { c.b += m.next[who]; did.tempoed = m.next[who]; m.next[who] = 0; }
+  if (a === "wall") c.b += row.length;
+  if (a === "echo") { const e = (m.last[who] || 0) * (v.echo || 1); c.b += e; did.echo = e; }
+  row.push(c);
+  if (a === "sweep") {
+    bbScore(side, v);
+    let tgt = null; side.forEach(rw => rw.forEach(o => { if (o !== c && (!tgt || o.v > tgt.v)) tgt = o; }));
+    if (tgt) { const add = bbPow(byId[tgt.id]); tgt.b += add; did.sweep = { id: tgt.id, add }; }
+  }
+  if (a === "squeal" && frow.length) { frow.forEach(o => { o.b -= 2; }); did.squeal = frow.length; }
+  if (a === "blowout" && frow.length) {
+    bbScore(foe, v);
+    let t = 0; frow.forEach((o, i) => { if (o.v > frow[t].v) t = i; });
+    did.ko = frow.splice(t, 1)[0].id;
+  }
+  if (a === "tempo") { m.next = m.next || { me: 0, ai: 0 }; m.next[who] = 3; did.tempo = 1; }
+  if (a === "encore" && m.deck[who].length) { m.hand[who].push(m.deck[who].shift()); did.drew = 1; }
+  if (a === "reissue" && m.used && m.used[who] && m.used[who].length) { const u = m.used[who]; did.back = u.splice(Math.floor(Math.random() * u.length), 1)[0]; m.hand[who].push(did.back); }
+  m.last[who] = bbPow(p);
+  return did;
+}
+const bbOther = w => w === "me" ? "ai" : "me";
+function bbClone(m) { return { ...m, next: { ...(m.next || {}) }, used: { me: (m.used && m.used.me || []).slice(), ai: (m.used && m.used.ai || []).slice() }, deck: { me: m.deck.me.slice(), ai: m.deck.ai.slice() }, hand: { me: m.hand.me.slice(), ai: m.hand.ai.slice() }, board: { me: m.board.me.map(r => r.map(c => ({ ...c }))), ai: m.board.ai.map(r => r.map(c => ({ ...c }))) }, last: { ...m.last } }; }
+
+/* how a computer band plays: it knows the scores and how many cards you hold, never which ones */
+function bbThink(m) {
+  const v = m.venues[m.round], hand = m.hand.ai;
+  if (!hand.length) return -1;
+  const mine = bbScore(m.board.ai, v).total, theirs = bbScore(m.board.me, v).total;
+  const opts = [];
+  hand.forEach((id, k) => { const t = bbClone(m), d = bbPlay(t, "ai", k); if (!d) return;
+    let gain = (bbScore(t.board.ai, v).total - mine) - (bbScore(t.board.me, v).total - theirs);
+    if (d.drew || d.back) gain += 3; if (d.tempo && hand.length > 1) gain += 2; if (d.a === "grow" && hand.length > 1) gain += 1.5;
+    opts.push({ k, gain, base: bbPow(byId[id]) }); });
+  if (!opts.length) return -1;
+  const decisive = m.round === 2 || m.wins.ai === 1 || m.wins.me === 1;
+  const sloppy = [0.3, 0.18, 0.08, 0, 0][m.rank] || 0;
+  if (Math.random() < sloppy) return opts[Math.floor(Math.random() * opts.length)].k;
+  if (m.passed.me) {
+    if (mine > theirs) return -1;
+    const win = opts.filter(o => mine + o.gain > theirs).sort((a, b) => a.base - b.base || a.gain - b.gain);
+    if (win.length) return win[0].k;
+    if (!decisive) {
+      const top = opts.map(o => o.gain).sort((a, b) => b - a), two = (top[0] || 0) + (top[1] || 0);
+      if (mine + two <= theirs || hand.length <= m.hand.me.length) return -1;
+    }
+    return opts.sort((a, b) => b.gain - a.gain)[0].k;
+  }
+  if (!decisive) {
+    const lead = mine - theirs, played = m.board.ai.flat().length;
+    if (played >= 3 && lead >= 5 && hand.length >= m.hand.me.length) return -1;
+    if (played >= 2 && lead <= -14 && hand.length <= m.hand.me.length + 1) return -1;
+    return opts.sort((a, b) => (b.gain - b.base * 0.5) - (a.gain - a.base * 0.5))[0].k;
+  }
+  return opts.sort((a, b) => b.gain - a.gain || a.base - b.base)[0].k;
+}
+
+function bbShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* a band's deck: 15 pedals leaning on its two families, with more rare ones the higher your rank */
+function bbBandDeck(band, rank) {
+  const R = rng(seedOf("bb:" + band.id + ":" + rank)), out = [];
+  const mix = [[10, 4, 1, 0, 0], [6, 5, 3, 1, 0], [3, 4, 5, 3, 0], [1, 3, 5, 5, 1], [0, 2, 4, 7, 2]][rank];
+  mix.forEach((want, t) => {
+    const pool = P.pedals.filter(p => p.t === t);
+    for (let k = 0; k < want && pool.length; k++) {
+      const w = pool.map(p => band.lean.includes(p.f) ? 4 : 1);
+      let x = R() * w.reduce((a, b) => a + b, 0), i = 0;
+      while ((x -= w[i]) > 0 && i < w.length - 1) i++;
+      out.push(pool.splice(i, 1)[0].id);
+    }
+  });
+  return out;
+}
+
+/* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons */
+function bbState() {
+  if (!S.bb || typeof S.bb !== "object") S.bb = {};
+  const b = S.bb; b.rank = Math.min(4, b.rank || 0); b.w = b.w || 0; b.won = b.won || 0; b.played = b.played || 0;
+  if (Array.isArray(b.deck)) b.deck = b.deck.filter(id => S.owned[id] && byId[id]); else b.deck = null;
+  return b;
+}
+function bbBest() {
+  const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => b.t - a.t || (a.y || 9999) - (b.y || 9999));
+  const out = []; let leg = 0;
+  for (const p of own) { if (out.length >= BB_DECK) break; if (p.t === 4) { if (leg >= BB_LEG) continue; leg++; } out.push(p.id); }
+  return out;
+}
+function bbDeck() {
+  const b = bbState(), mine = (b.deck || bbBest()).slice(0, BB_DECK), loan = [];
+  if (mine.length < BB_DECK) {
+    const R = rng(seedOf("bb:loan")), fams = P.families.map(f => f.id);
+    const spare = P.pedals.filter(p => p.t <= 1 && !mine.includes(p.id));
+    let i = 0;
+    while (mine.length + loan.length < BB_DECK && spare.length) {
+      const f = fams[i % fams.length], t = i++ % 2, pick = spare.filter(p => p.f === f && p.t === t);
+      const from = pick.length ? pick : spare, p = from[Math.floor(R() * from.length)];
+      spare.splice(spare.indexOf(p), 1); loan.push(p.id);
+    }
+  }
+  return { ids: mine.concat(loan), loan };
+}
+function bbBands(rank) {
+  const R = rng(seedOf("bb:bands:" + today() + ":" + rank)), list = BB_BANDS.slice();
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list.slice(0, 3);
+}
+function bbVenues() {
+  const list = bbShuffle(BB_VENUES.filter(v => v.id !== "open")).slice(0, 3);
+  if (Math.random() < 0.25) list[0] = BB_VENUES.find(v => v.id === "open");
+  return list;
+}
+function bbNew(band) {
+  const b = bbState(), mine = bbDeck();
+  const m = {
+    band, rank: b.rank, venues: bbVenues(), round: 0, turn: "me", phase: "swap", swaps: BB_SWAP,
+    deck: { me: bbShuffle(mine.ids.slice()), ai: bbShuffle(bbBandDeck(band, b.rank)) }, loan: mine.loan,
+    hand: { me: [], ai: [] }, board: { me: [[], [], []], ai: [[], [], []] }, passed: { me: false, ai: false },
+    wins: { me: 0, ai: 0 }, last: { me: 0, ai: 0 }, next: { me: 0, ai: 0 }, used: { me: [], ai: [] }, res: [], log: []
+  };
+  bbDraw(m, "me", BB_HAND); bbDraw(m, "ai", BB_HAND);
+  return m;
+}
+function bbDraw(m, who, n) { for (let i = 0; i < n && m.deck[who].length; i++) m.hand[who].push(m.deck[who].shift()); }
+
+function battleUI() {
+const BV = $("#battle");
+const B = { m: null, sel: -1, deck: false, t: [], hot: null, busy: false, guide: null };
+const later = (fn, ms) => B.t.push(setTimeout(fn, ms));
+const clear = () => { B.t.forEach(clearTimeout); B.t = []; B.intro = null; };
+const beat = () => RM.matches ? 300 : 850;
+const sname = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
+const lights = n => `<span class="bblights" aria-label="${n} of 2 rounds won">${[0, 1].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+const famName = f => famById[f].n;
+
+const AR = document.createElement("div"); AR.id = "bbArena"; AR.hidden = true; AR.setAttribute("role", "region"); AR.setAttribute("aria-label", "Battle");
+document.body.appendChild(AR);
+function arena(on) { AR.hidden = !on; document.body.classList.toggle("bbon", on); }
+function render() {
+  if (!BV) return;
+  arena(!!B.m && !B.guide && !B.deck && location.hash === "#battle");
+  if (B.guide) return renderGuide();
+  if (B.deck) return renderDeck();
+  if (B.m) { BV.innerHTML = `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p><button class="btn" id="bbResume">Back to the battle</button></div>`; return renderMatch(); }
+  const b = bbState(), d = bbDeck(), bands = bbBands(b.rank);
+  const toNext = b.rank < 4 ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}` : `Top rank. Each win pays ${BB_WIN_PARTS[4]} parts.`;
+  BV.innerHTML = `<p class="eyebrow">Battle of the Bands</p><div class="sechead"><h2>Battle of the Bands</h2><p class="muted">Play your pedals against a band, best of three rounds. Higher total wins the round. Pass to save your cards for later.</p></div>` +
+    `<div class="bbrank"><div><small>Your rank</small><b>${BB_RANKS[b.rank]}</b><span class="small muted">${toNext}</span></div>` +
+    `<div class="bbsteps" aria-hidden="true">${BB_RANKS.map((_, i) => `<i class="${i < b.rank ? "done" : i === b.rank ? "now" : ""}"></i>`).join("")}</div></div>` +
+    `<button class="bbhow" id="bbHow"><b>New here? How to play</b><span class="small muted">Five quick pages, about a minute</span></button><div class="bbdeckbar"><span><b>Your deck</b> · ${d.ids.length} cards${d.loan.length ? `, ${d.loan.length} on loan` : ""}</span><button class="btn ghost small" id="bbDeck">Change deck</button></div>` +
+    `<h3 class="bbh">Bands at your rank</h3><div class="bbbands">` + bands.map(x => `<button class="bbband" data-band="${x.id}"><span class="bbbn">${esc(x.n)}</span>` +
+      `<span class="small muted">${esc(x.say)}</span><span class="bbfams">${x.lean.map(f => `<span class="chip">${esc(famName(f))}</span>`).join("")}</span><span class="bbgo">Battle</span></button>`).join("") + `</div>` +
+    rules();
+}
+function rules() {
+  return `<details class="grules bbrules"><summary><b>All the rules</b><span class="small muted">${b0()}</span></summary>` +
+    `<p>You and the band take turns playing one card. Each card goes in its family's row: <b>Drive</b> for Tube Screamer and Klon, <b>Fuzz</b> for Big Muff and Fuzz Face, <b>Effects</b> for Wah and Delay.</p>` +
+    `<p>Power comes from rarity: Common 2, Uncommon 4, Rare 6, Epic 8, Legendary 10. A parent and child on your side both get +${BB_KIN}. Each round's venue bends one rule, but legendaries keep their own power.</p>` +
+    `<p>When you pass, you're out of that round and the band can keep playing. Win two rounds to win. You draw ${BB_DRAW[1]} more cards after round 1 and ${BB_DRAW[2]} after round 2, so cards you save count later.</p><ul>` +
+    Object.entries(BB_POOL).map(([f, pl]) => `<li><b>${esc(famName(f))}:</b> ${[...new Set(pl.flat())].map(k => `<b>${esc(BB_ABS[k].n)}</b> ${esc(BB_ABS[k].t)}`).join(" ")}</li>`).join("") + `</ul></details>`;
+}
+function b0() { const b = bbState(); return b.played ? `${b.won} won of ${b.played} played` : "Takes about five minutes"; }
+
+/* ---------- deck ---------- */
+function renderDeck() {
+  const b = bbState(), deck = b.deck || bbBest(), own = P.pedals.filter(p => S.owned[p.id]).sort((a, x) => x.t - a.t || BB_ROW[a.f] - BB_ROW[x.f]);
+  const leg = deck.filter(id => byId[id].t === 4).length, d = bbDeck();
+  const tile = (p, inDeck) => `<button class="bbtile t${p.t}${inDeck ? " in" : ""}" data-pick="${p.id}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sname(p))}</span>` +
+    `<span class="bbtm"><b>${bbPow(p)}</b> ${esc(bbAbOf(p).n)}${bbKin(p.id, deck) && inDeck ? ` <em>kin</em>` : ""}</span></button>`;
+  BV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="bbBack">Back</button><span class="small muted">${deck.length} of ${BB_DECK} picked · ${leg} of ${BB_LEG} legendaries</span></div>` +
+    `<div class="sechead"><h2>Your deck</h2><p class="muted">Tap a pedal to take it out or put it in. Empty places are filled with borrowed commons${d.loan.length ? ` (${d.loan.length} right now)` : ""}. Pedals marked kin have a parent or child in the deck.</p></div>` +
+    `<div class="row"><button class="btn ghost small" id="bbAuto">Pick my strongest</button></div>` +
+    (own.length ? "" : `<div class="gempty"><p>You don't own any pedals yet, so you'll play with a borrowed deck. Open a box to start your own.</p><a class="btn" href="#packs">Open a box</a></div>`) +
+    `<h3 class="bbh">In your deck</h3><div class="bbtray">${deck.map(id => tile(byId[id], true)).join("") || `<p class="small muted">Nothing picked yet.</p>`}</div>` +
+    `<h3 class="bbh">Your other pedals</h3><div class="bbtray">${own.filter(p => !deck.includes(p.id)).map(p => tile(p, false)).join("") || `<p class="small muted">Every pedal you own is in the deck.</p>`}</div>`;
+}
+function pick(id) {
+  const b = bbState(); if (!b.deck) b.deck = bbBest();
+  const k = b.deck.indexOf(id);
+  if (k >= 0) { b.deck.splice(k, 1); SFX.click(); }
+  else if (b.deck.length >= BB_DECK) { toast(`Your deck is full at ${BB_DECK}. Take one out first.`); return; }
+  else if (byId[id].t === 4 && b.deck.filter(x => byId[x].t === 4).length >= BB_LEG) { toast(`A deck can hold ${BB_LEG} legendaries.`); return; }
+  else { b.deck.push(id); SFX.play("deal", { gain: 0.5, vary: 0.05 }); }
+  save(); renderDeck();
+}
+
+
+/* ---------- how to play ---------- */
+const GUIDE = [
+  { h: "Win 2 of 3 rounds", v: () => `<div class="bbgv bbgv-score"><span><small>Band</small><b>14</b></span><i>vs</i><span class="me"><small>You</small><b>17</b></span></div>` +
+      `<div class="bbgv-lights">${lights(1)}<span class="small">Win a round, light a lamp. Two lamps wins.</span></div>`,
+    t: `You and a band take turns putting pedal cards down. When you both stop, the side with the bigger total wins the round. Win 2 rounds to win the battle.` },
+  { h: "Rarer pedal, bigger number", v: () => `<div class="bbgv bbgv-tiers">${TIERS.map((n, i) => `<span class="t${i}"><b>${BB_POW[i]}</b>${esc(n)}</span>`).join("")}</div>`,
+    t: `Every pedal you own is a card. Its number comes from its rarity, so a Legendary is worth five Commons. You don't need to know anything about the pedal itself.` },
+  { h: "Tap a card, then its row", v: () => `<div class="bbgv bbgv-rows">${BB_ROWS.map((r, i) => `<span><b>${r}</b>${Object.keys(BB_ROW).filter(f => BB_ROW[f] === i).map(f => esc(famName(f))).join(" and ")}</span>`).join("")}</div>`,
+    t: `Tap a card in your hand to see its number and its bonus. Its row lights up, so tap that row to play it. Press and hold any card to see it large. Every card also has its own ability, like adding 1 to the cards beside it, drawing a card, or knocking out one of the band's cards.` },
+  { h: "Passing is the trick", v: () => `<div class="bbgv bbgv-pass"><span class="btn ghost">Pass</span><span class="small">Cards you keep come with you to the next round.</span></div>`,
+    t: `When you think you've done enough, tap Pass at the top of the screen. You stop for that round and the band can keep playing. You only get ${BB_DRAW[1] + BB_DRAW[2]} new cards for the rest of the battle, so winning a round by a little and keeping cards is better than winning it by a lot.` },
+  { h: "Two small extras", v: () => `<div class="bbgv bbgv-extra"><span><b class="kintag">kin</b> A pedal and its parent or child on your side both get +${BB_KIN}.</span><span><b class="ventag">Venue</b> Each round's venue changes one rule. It's shown in the middle of the board.</span></div>`,
+    t: `That's everything. A few tips will show under the board during your first battles. You can open this guide again from the ? at the top of a battle.` }
+];
+function renderGuide() {
+  const g = B.guide, pg = GUIDE[g.p], last = g.p === GUIDE.length - 1;
+  BV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="bbGuideX">${B.m ? "Back to the battle" : "Close"}</button><span class="small muted">How to play · ${g.p + 1} of ${GUIDE.length}</span></div>` +
+    `<div class="bbguide"><h2>${pg.h}</h2>${pg.v()}<p>${pg.t}</p>` +
+    `<div class="bbgdots" aria-hidden="true">${GUIDE.map((_, i) => `<i class="${i === g.p ? "on" : ""}"></i>`).join("")}</div>` +
+    `<div class="row">${g.p ? `<button class="btn ghost" id="bbGuidePrev">Back</button>` : ""}<button class="btn" id="bbGuideNext">${last ? (g.band ? "Start my first battle" : B.m ? "Back to the battle" : "Got it") : "Next"}</button></div></div>`;
+}
+function closeGuide() {
+  const g = B.guide; B.guide = null; bbState().tut = true; save();
+  if (g.band) start(BB_BANDS.find(x => x.id === g.band)); else { render(); scrollTo({ top: 0 }); }
+}
+function tip(m, me, ai) {
+  if (bbState().played >= 3) return "";
+  const lead = me - ai, mine = m.hand.me.length;
+  if (m.phase === "swap") return "Tip: swap out cards you don't want, like Commons, for a fresh draw. Or just tap Start the battle.";
+  if (m.phase !== "play" || m.turn !== "me" || m.passed.me) return "";
+  if (!m.board.me.flat().length && !m.round) return "Tip: tap any card in your hand. You'll see its number before you play it.";
+  if (m.round < 2 && lead >= 4 && mine > 2 && !m.passed.ai) return "Tip: you're ahead. Passing now keeps your cards for the next round, but the band may catch up.";
+  if (m.round < 2 && lead < -12 && mine < m.hand.ai.length + 2) return "Tip: this round looks lost. Passing now saves your cards so you can win the next two.";
+  return "";
+}
+/* ---------- a match ---------- */
+function cardHTML(c, who, hot) {
+  const p = byId[c.id], base = bbPow(p), kin = bbKin(c.id, B.m.board[who].flat().map(x => x.id));
+  const up = c.v > base ? " up" : c.v < base ? " down" : "";
+  return `<span class="bbc t${p.t}${kin ? " kin" : ""}${p.t === 4 ? " leg" : ""}${hot ? " drop" : ""}" title="${esc(p.n)}" data-id="${c.id}"><span class="gart">${art(p)}</span><span class="bbcn">${esc(sname(p))}</span><b class="bbv${up}">${c.v}</b></span>`;
+}
+function renderMatch() {
+  const m = B.m, v = m.venues[m.round], me = bbScore(m.board.me, v), ai = bbScore(m.board.ai, v), mine = m.board.me.flat().map(c => c.id);
+  const myTurn = m.phase === "play" && m.turn === "me" && !m.passed.me && !B.busy;
+  const gap = Math.abs(me.total - ai.total), behind = me.total < ai.total;
+  const status = m.phase === "swap" ? `Before you start: you can swap up to ${m.swaps} card${m.swaps === 1 ? "" : "s"} for new ones. Tap a card, then Swap.` :
+    m.phase === "round" || m.phase === "over" ? "" : m.passed.me ? `You passed. ${esc(m.band.n)} keeps playing.` :
+    m.turn === "me" ? (m.passed.ai ? (behind || !gap ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.` : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`) : "Your turn. Tap a card, then tap its glowing row.") : `${esc(m.band.n)} is playing…`;
+  const hint = tip(m, me.total, ai.total);
+  const sel = B.sel >= 0 ? byId[m.hand.me[B.sel]] : null, selRow = sel ? BB_ROW[sel.f] : -1;
+  const full = sel && m.phase === "play" && bbCap(v, m.board.me[selRow]);
+  B.st = { status, hint };
+  const info = infoHTML(sel, full, myTurn, status, hint);
+  const over = m.phase === "round" || m.phase === "over";
+  const topBtn = m.phase === "swap" ? `<button class="btn small" id="bbStart">Start</button>` : over ? "" : `<button class="btn small ghost" id="bbPass" ${myTurn ? "" : "disabled"}>Pass</button>`;
+  const side = (who, name, count) => `<div class="bbside"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who])}</div>`;
+  AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
+    `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
+    `<div class="bbm${over ? " done" : ""}">` + side("ai", esc(m.band.n), m.hand.ai.length) +
+    [2, 1, 0].map(r => rowHTML("ai", r, ai.rows[r], v)).join("") +
+    `<div class="bbvenue${B.flip ? " bbvflip" : ""}"><span><small>${esc(v.n)}</small>${esc(v.t)}</span><span class="bbtot"><small>Them</small><b>${ai.total}</b><i>·</i><small>You</small><b class="me">${me.total}</b></span></div>` +
+    [0, 1, 2].map(r => rowHTML("me", r, me.rows[r], v, r === selRow && m.phase === "play" ? (full ? " full" : " target") : "")).join("") +
+    side("me", "You", m.hand.me.length) + (over ? resultHTML(me.total, ai.total) : "") + `</div>` +
+    `<div class="bbhand" style="--n:${Math.max(m.hand.me.length, 6)}">${m.hand.me.map((id, k) => { const p = byId[id], nofit = m.phase === "play" && bbCap(v, m.board.me[BB_ROW[p.f]]);
+      return `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}${B.dealt && B.dealt.includes(id) ? " dealt" : ""}" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]} row"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}>` +
+        `<span class="gart">${art(p)}</span><b class="bbhp">${bbPow(p)}</b>${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
+    info + (B.big ? bigHTML(byId[B.big]) : "") + (B.intro ? introHTML(B.intro.first) : "");
+  if (!B.intro) B.flip = false; B.hot = null; B.dealt = null;
+  if (B.fx) playFx();
+}
+function infoHTML(sel, full, myTurn, status, hint) {
+  const m = B.m, mine = m.board.me.flat().map(c => c.id);
+  if (sel) {
+    const kin = bbKin(sel.id, mine.concat(sel.id)), ab = bbAbOf(sel);
+    return `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}</span><span class="bbnt">${esc(sname(sel))}</span><span class="bbmeta">${TIERS[sel.t]} · ${BB_ROWS[BB_ROW[sel.f]]}</span></b>` +
+      `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}${kin ? ` Kin on your side: both get +${BB_KIN}.` : ""}${sel.t === 4 ? " Venue rules don't change it." : ""}</small></div>` +
+      (m.phase === "swap" ? `<button class="btn small" id="bbSwap">Swap</button>` : `<button class="btn small" id="bbPlay" ${myTurn && !full ? "" : "disabled"}>${full ? "Row full" : "Play"}</button>`) + `</div>`;
+  }
+  const last = m.log.length ? m.log[m.log.length - 1] : "";
+  return `<div class="bbinfo"><div class="bbit"><b class="bbst" aria-live="polite">${status}</b>${hint ? `<small class="bbtip">${hint}</small>` : last && m.phase === "play" ? `<small>${last}</small>` : ""}</div></div>`;
+}
+function rowHTML(who, r, tot, v, glow = "") {
+  const row = B.m.board[who][r], tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : ""].filter(Boolean).join(" ");
+  return `<div class="bbrow${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}><span class="bbrl">${BB_ROWS[r]}${tag ? `<em>${tag}</em>` : ""}</span><div class="bbcs">` +
+    row.map(c => cardHTML(c, who, B.hot && B.hot.who === who && B.hot.c === c)).join("") + `</div><b class="bbrt">${tot}</b></div>`;
+}
+function bigHTML(p) {
+  return `<div class="bbbig" id="bbBig"><div class="bbbc t${p.t}"><span class="gart">${art(p)}</span><b>${esc(p.n)}</b>` +
+    `<span>${TIERS[p.t]} · ${esc(famName(p.f))} · ${p.y || ""}</span><span class="bbbp">Power ${bbPow(p)} · ${BB_ROWS[BB_ROW[p.f]]} row</span>` +
+    `<small><b>${esc(bbAbOf(p).n)}:</b> ${esc(bbAbOf(p).t)}</small><span class="small muted">Tap anywhere to close</span></div></div>`;
+}
+function resultHTML(mt, at) {
+  const m = B.m, last = m.res[m.res.length - 1];
+  if (m.phase === "round") return `<div class="bbbanner${last === "me" ? " win" : ""}"><b>${last === "me" ? "Round won" : last === "ai" ? "Round lost" : "Round tied"}</b>` +
+    `<span>${mt} to ${at}. ${last === "tie" ? "You both get a round. " : ""}You both draw ${BB_DRAW[m.round + 1]} more. Next venue: ${esc(m.venues[m.round + 1].n)}.</span><button class="btn" id="bbNext">Next round</button></div>`;
+  const r = m.result;
+  return `<div class="bbbanner${r.win ? " win" : ""}"><b>${r.win ? "You win the battle" : r.draw ? "The battle is a draw" : `${esc(m.band.n)} won`}</b>` +
+    `<span>Rounds ${m.wins.me} to ${m.wins.ai}.${r.parts ? ` +${r.parts} parts.` : ""}${r.up ? ` You're now at ${BB_RANKS[r.up]}, and that earned you a box.` : ""}${!r.win && !r.draw ? " Nothing lost. Try passing earlier to save cards." : ""}</span>` +
+    `<div class="row"><button class="btn" id="bbAgain">Play again</button><button class="btn ghost" id="bbHome">All bands</button></div></div>`;
+}
+function say(t) { B.m.log.push(t); }
+function describe(d) {
+  const p = byId[d.id], who = d.who === "me" ? "You" : B.m.band.n;
+  let t = `${esc(who)} played <b>${esc(sname(p))}</b> in ${BB_ROWS[d.r]}`;
+  if (d.sweep) t += `, doubling ${esc(sname(byId[d.sweep.id]))} (+${d.sweep.add})`;
+  if (d.echo) t += `, echoing for +${d.echo}`;
+  if (d.tempoed) t += ` with +${d.tempoed} from tap tempo`;
+  if (d.squeal) t += `, taking 2 off ${d.squeal} card${d.squeal > 1 ? "s" : ""}`;
+  if (d.ko) t += `, knocking out ${esc(sname(byId[d.ko]))}`;
+  if (d.drew) t += `, and drew a card`;
+  if (d.back) t += `, bringing back ${d.who === "me" ? esc(sname(byId[d.back])) : "a card"}`;
+  return t + ".";
+}
+function act(who, k) {
+  const m = B.m, v = m.venues[m.round], foe = bbOther(who), before = bbScore(m.board[who], v).total, fbefore = bbScore(m.board[foe], v).total;
+  const id = m.hand[who][k], q = sel => AR.querySelector(sel);
+  const srcEl = who === "me" ? q(`.bbh1[data-card="${k}"]`) : q(".bbm .bbside");
+  let from = srcEl && srcEl.getBoundingClientRect ? srcEl.getBoundingClientRect() : null;
+  if (from && who === "ai") from = { left: from.left + from.width / 2 - 22, top: from.top - 10, width: 44, height: 55 };
+  const handBefore = m.hand[who].slice();
+  const d = bbPlay(m, who, k); if (!d) return false;
+  const row = m.board[who][d.r]; B.hot = { who, c: row[row.length - 1] };
+  const gain = bbScore(m.board[who], v).total - before, hurt = fbefore - bbScore(m.board[foe], v).total;
+  let ko = null;
+  if (d.ko) { const el = q(`.bbrow[data-side="${foe}"][data-r="${d.r}"] .bbc[data-id="${d.ko}"]`); if (el && el.getBoundingClientRect) ko = { el: el.cloneNode(true), rect: el.getBoundingClientRect() }; }
+  if (who === "me") B.dealt = m.hand.me.filter(x => !handBefore.includes(x));
+  B.fx = { who, foe, r: d.r, d, gain, hurt, from, ko };
+  say(describe(d) + ` <span class="small muted">+${gain}${hurt ? `, them −${hurt}` : ""}</span>`);
+  buzz(10);
+  return true;
+}
+/* the play, shown: the card flies from the hand (or from the band) into its row and lands with a thud */
+function floater(el, text, cls = "") {
+  if (!el || !el.getBoundingClientRect || !el.isConnected) return;
+  const r = el.getBoundingClientRect(), f = document.createElement("span");
+  f.className = "bbfloat " + cls; f.textContent = text;
+  f.style.left = r.left + r.width / 2 + "px"; f.style.top = r.top + r.height / 2 + "px";
+  AR.appendChild(f); setTimeout(() => f.remove(), 1000);
+}
+function playFx() {
+  const f = B.fx; B.fx = null;
+  const rowEl = AR.querySelector(`.bbrow[data-side="${f.who}"][data-r="${f.r}"]`); if (!rowEl) return;
+  const land = rowEl.querySelector(".bbc.drop"), d = f.d;
+  const hit = () => {
+    if (!rowEl.isConnected) return;
+    SFX.clank(0.9); buzz(12);
+    rowEl.classList.remove("thud"); void rowEl.offsetWidth; rowEl.classList.add("thud");
+    const tot = rowEl.querySelector(".bbrt"); tot && tot.classList.add("bump");
+    if (f.gain) floater(tot, `+${f.gain}`, f.gain > bbPow(byId[d.id]) ? "big" : "");
+    const frow = AR.querySelector(`.bbrow[data-side="${f.foe}"][data-r="${f.r}"]`);
+    if (d.squeal && frow) { frow.classList.add("hurt"); frow.querySelectorAll(".bbc").forEach(c => floater(c, "−2", "neg")); later(() => SFX.pop(), 120); }
+    if (f.ko && frow) {
+      const g = f.ko.el; g.classList.add("bbko"); Object.assign(g.style, { position: "fixed", left: f.ko.rect.left + "px", top: f.ko.rect.top + "px", width: f.ko.rect.width + "px", height: f.ko.rect.height + "px", margin: 0 });
+      AR.appendChild(g); setTimeout(() => g.remove(), 700); floater(frow.querySelector(".bbrt"), "Knocked out", "neg"); later(() => SFX.pop(), 100);
+    }
+    if (d.sweep) { const t = AR.querySelector(`.bbrow[data-side="${f.who}"] .bbc[data-id="${d.sweep.id}"]`); if (t) { t.classList.add("zap"); floater(t, `+${d.sweep.add}`, "big"); } later(() => SFX.pop(), 160); }
+    if (d.echo) later(() => floater(land, "Echo", "gold"), 150);
+    if (d.tempo) floater(land, "Next +3", "gold");
+    if (d.grew) AR.querySelectorAll(`.bbrow[data-side="${f.who}"] .bbc`).forEach(c => { if (bbAb(c.dataset.id) === "grow" && c !== land) floater(c, "+1", "gold"); });
+    if (d.drew || d.back) floater(AR.querySelector(".bbhand") || land, d.back ? "Card back" : "Drew a card", "gold");
+  };
+  if (!land || RM.matches || !f.from || !land.animate) return hit();
+  const to = land.getBoundingClientRect(), g = land.cloneNode(true);
+  land.style.visibility = "hidden";
+  g.classList.remove("drop"); g.classList.add("bbfly");
+  Object.assign(g.style, { position: "fixed", left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px", margin: 0, visibility: "visible" });
+  AR.appendChild(g);
+  const dx = f.from.left + f.from.width / 2 - (to.left + to.width / 2), dy = f.from.top + f.from.height / 2 - (to.top + to.height / 2), sc = Math.max(0.6, f.from.width / Math.max(1, to.width));
+  const lift = f.who === "me" ? -40 : 40;
+  g.animate([
+    { transform: `translate(${dx}px,${dy}px) scale(${sc})`, offset: 0 },
+    { transform: `translate(${dx * 0.35}px,${dy * 0.35 + lift}px) scale(${sc * 1.45}) rotate(${f.who === "me" ? -5 : 5}deg)`, offset: 0.55 },
+    { transform: "translate(0,0) scale(1)", offset: 1 }
+  ], { duration: 420, easing: "cubic-bezier(.45,0,.2,1)" }).onfinish = () => {
+    g.remove(); land.style.visibility = "";
+    land.animate([{ transform: "scale(1.3)" }, { transform: "scale(.9)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+    hit();
+  };
+  SFX.flip();
+}
+function pass(who) {
+  const m = B.m; m.passed[who] = true;
+  say(who === "me" ? "You passed." : `${esc(m.band.n)} passed.`);
+  SFX.click();
+}
+/* after any move: whose turn is next, or the round is over */
+function step() {
+  const m = B.m;
+  if (m.passed.me && m.passed.ai) return endRound();
+  let next = bbOther(m.turn);
+  if (m.passed[next]) next = m.turn;
+  m.turn = next;
+  if (!m.hand[next].length && !m.passed[next]) { pass(next); return step(); }
+  if (next === "ai") { B.busy = true; render(); later(aiTurn, beat()); return; }
+  render();
+}
+function aiTurn() {
+  const m = B.m; if (!m || m.phase !== "play") return;
+  B.busy = false;
+  const k = bbThink(m);
+  if (k < 0) pass("ai"); else act("ai", k);
+  step();
+}
+function endRound() {
+  const m = B.m, v = m.venues[m.round], me = bbScore(m.board.me, v).total, ai = bbScore(m.board.ai, v).total;
+  const w = me > ai ? "me" : ai > me ? "ai" : "tie";
+  m.res.push(w);
+  if (w === "me" || w === "tie") m.wins.me++;
+  if (w === "ai" || w === "tie") m.wins.ai++;
+  say(`<b>Round ${m.round + 1}:</b> ${w === "me" ? "you win" : w === "ai" ? `${esc(m.band.n)} wins` : "a tie"}, ${me} to ${ai}.`);
+  if (m.wins.me >= 2 || m.wins.ai >= 2 || m.round === 2) return endMatch();
+  m.phase = "round"; B.sel = -1;
+  if (w === "me") { SFX.tier(2); buzz(15); } else SFX.click();
+  render();
+}
+function nextRound() {
+  const m = B.m, w = m.res[m.res.length - 1];
+  ["me", "ai"].forEach(w => m.used[w].push(...m.board[w].flat().map(c => c.id)));
+  m.round++; m.phase = "play"; m.board = { me: [[], [], []], ai: [[], [], []] }; m.passed = { me: false, ai: false }; m.last = { me: 0, ai: 0 }; m.next = { me: 0, ai: 0 };
+  bbDraw(m, "me", BB_DRAW[m.round]); bbDraw(m, "ai", BB_DRAW[m.round]);
+  m.turn = w === "me" ? "ai" : "me";
+  say(`<b>Round ${m.round + 1}</b> at ${esc(m.venues[m.round].n)}: ${esc(m.venues[m.round].t)}`);
+  m.turn = bbOther(m.turn);
+  roundIntro(step, bbOther(m.turn));
+}
+/* a round starts: its number, the venue and who goes first slam into the middle of the screen, then clear */
+function introHTML(first) {
+  const m = B.m, v = m.venues[m.round], last = m.round === 2;
+  const lead = m.round ? (m.wins.me > m.wins.ai ? "You're one up" : m.wins.ai > m.wins.me ? `${esc(m.band.n)} is one up` : "All square") : "";
+  return `<div class="bbintro${last ? " last" : ""}" id="bbIntro" role="status"><div class="bbib">` +
+    `<small>${last ? "Round 3 · Decider" : lead ? lead : "Best of three"}</small><b>${last ? "Final round" : `Round ${m.round + 1}`}</b>` +
+    `<span class="bbiv">${esc(v.n)}</span><span class="bbit2">${esc(v.t)}</span>` +
+    `<i>${first === "me" ? "You go first" : `${esc(m.band.n)} goes first`}</i><span class="bbiskip">Tap to skip</span></div></div>`;
+}
+function roundIntro(then, first) {
+  B.intro = { then, first }; B.busy = true; B.sel = -1;
+  SFX.deal(); later(() => B.intro && SFX.clank(0.7), 260); buzz([12, 40, 12]);
+  render();
+  later(endIntro, RM.matches ? 1200 : 1900);
+}
+function endIntro() {
+  if (!B.intro) return;
+  const t = B.intro.then, el = AR.querySelector("#bbIntro");
+  B.intro = null; B.busy = false; B.flip = true;
+  if (el && !RM.matches) { el.classList.add("out"); later(t, 230); } else t();
+}
+function endMatch() {
+  const m = B.m, b = bbState(), win = m.wins.me > m.wins.ai, draw = m.wins.me === m.wins.ai;
+  const r = { win, draw, parts: 0, up: 0 };
+  b.played++;
+  if (win) {
+    b.won++; r.parts = BB_WIN_PARTS[b.rank];
+    if (b.rank < 4) { b.w++; if (b.w >= BB_TO_RANK) { b.rank++; b.w = 0; r.up = b.rank; S.packs += 1; } }
+  } else if (draw) r.parts = 5;
+  S.parts += r.parts; m.result = r; m.phase = "over"; B.sel = -1;
+  save(); stats();
+  if (win) { SFX.tier(r.up ? 4 : 3); buzz([20, 40, 20]); if (!RM.matches) burst(r.up ? "var(--t4)" : "var(--t3)"); } else SFX.click();
+  render();
+}
+function start(band) { clear(); B.m = bbNew(band); B.sel = -1; B.busy = false; say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`); SFX.deal(); render(); scrollTo({ top: 0 }); }
+
+const onClick = e => {
+  const t = e.target;
+  if (B.intro) { endIntro(); return; } /* any tap skips the round intro */
+  if (Date.now() - (B.heldUp || 0) < 400) return;
+  if (B.big) { B.big = null; render(); return; }
+  if (t.closest("#bbResume")) { render(); return; }
+  if (t.closest("#bbHow") || t.closest("#bbHelp")) { B.guide = { p: 0, band: null }; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  if (B.guide) {
+    if (t.closest("#bbGuideX")) { closeGuide(); return; }
+    if (t.closest("#bbGuidePrev")) { B.guide.p = Math.max(0, B.guide.p - 1); SFX.click(); render(); return; }
+    if (t.closest("#bbGuideNext")) { SFX.click(); if (B.guide.p < GUIDE.length - 1) { B.guide.p++; render(); } else closeGuide(); return; }
+    return;
+  }
+  if (t.closest("#bbDeck")) { B.deck = true; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  if (t.closest("#bbBack")) { B.deck = false; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  if (t.closest("#bbAuto")) { bbState().deck = bbBest(); save(); SFX.click(); renderDeck(); return; }
+  const pk = t.closest("[data-pick]"); if (pk) { pick(pk.dataset.pick); return; }
+  const bd = t.closest("[data-band]"); if (bd) { if (!bbState().tut && !bbState().played) { B.guide = { p: 0, band: bd.dataset.band }; SFX.click(); render(); scrollTo({ top: 0 }); return; } start(BB_BANDS.find(x => x.id === bd.dataset.band)); return; }
+  const m = B.m; if (!m) return;
+  if (t.closest("#bbQuit") && m.phase !== "over" && !B.quit) { B.quit = true; SFX.click(); render(); later(() => { if (B.quit) { B.quit = false; B.m && render(); } }, 2500); return; }
+  if (t.closest("#bbQuit") || t.closest("#bbHome")) { B.quit = false; clear(); B.m = null; B.sel = -1; B.busy = false; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  if (t.closest("#bbAgain")) { start(m.band); return; }
+  if (t.closest("#bbNext")) { nextRound(); return; }
+  if (t.closest("#bbStart")) { m.phase = "play"; m.turn = "me"; B.sel = -1; SFX.click(); roundIntro(render, "me"); return; }
+  if (t.closest("#bbSwap")) {
+    if (m.phase !== "swap" || B.sel < 0 || m.swaps < 1) return;
+    const k = B.sel, id = m.hand.me.splice(k, 1)[0]; m.deck.me.push(id); m.hand.me.splice(k, 0, m.deck.me.shift()); m.swaps--; B.sel = -1;
+    SFX.flip(); if (!m.swaps) { m.phase = "play"; m.turn = "me"; roundIntro(render, "me"); return; } B.dealt = [m.hand.me[k]]; render(); return;
+  }
+  if (t.closest("#bbPlay")) {
+    if (m.phase !== "play" || m.turn !== "me" || m.passed.me || B.busy || B.sel < 0) return;
+    const k = B.sel; B.sel = -1; if (act("me", k)) step(); else render(); return;
+  }
+  if (t.closest("#bbPass")) { if (m.phase !== "play" || m.turn !== "me" || m.passed.me || B.busy) return; B.sel = -1; pass("me"); step(); return; }
+  const rw = t.closest("[data-row]");
+  if (rw && B.sel >= 0 && m.phase === "play") {
+    const p = byId[m.hand.me[B.sel]], r = +rw.dataset.row;
+    if (BB_ROW[p.f] !== r) { toast(`${sname(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`); return; }
+    if (m.turn !== "me" || m.passed.me || B.busy) return;
+    const k = B.sel; B.sel = -1; if (act("me", k)) step(); else { toast("That row is full at this venue."); render(); } return;
+  }
+  const c = t.closest("[data-card]");
+  if (c && Date.now() - (B.thumbUp || 0) < 500) return; /* already picked on touch-down */
+  if (c && (m.phase === "swap" || m.phase === "play")) { const k = +c.dataset.card; B.sel = B.sel === k ? -1 : k; SFX.click(); render(); }
+};
+BV && BV.addEventListener("click", onClick); AR.addEventListener("click", onClick);
+
+window.renderBattle = () => render();
+window.resetBattle = () => { clear(); B.m = null; B.deck = false; B.guide = null; B.big = null; B.sel = -1; B.busy = false; arena(false); };
+/* thumb through the hand: hold and slide; the card under your thumb is picked, shown large, and its row lights up */
+function peekHTML(p) {
+  const ab = bbAbOf(p);
+  return `<div class="bbpeek t${p.t}" id="bbPeek"><span class="gart">${art(p)}</span><b>${esc(sname(p))} <span class="bbselp">${bbPow(p)}</span></b><span>${TIERS[p.t]} · ${BB_ROWS[BB_ROW[p.f]]} row</span><small><b>${esc(ab.n)}:</b> ${esc(ab.t)}</small></div>`;
+}
+function pickCard(k) {
+  const m = B.m; if (!m || k === B.sel) return;
+  B.sel = k;
+  const sel = byId[m.hand.me[k]], v = m.venues[m.round], r = BB_ROW[sel.f], full = m.phase === "play" && bbCap(v, m.board.me[r]);
+  const myTurn = m.phase === "play" && m.turn === "me" && !m.passed.me && !B.busy;
+  AR.querySelectorAll(".bbh1").forEach(b => b.classList.toggle("sel", +b.dataset.card === k));
+  AR.querySelectorAll("[data-row]").forEach(rw => { rw.classList.toggle("target", m.phase === "play" && !full && +rw.dataset.row === r); rw.classList.toggle("full", m.phase === "play" && full && +rw.dataset.row === r); });
+  const inf = AR.querySelector(".bbinfo"); if (inf) inf.outerHTML = infoHTML(sel, full, myTurn, B.st.status, B.st.hint);
+  const pk = AR.querySelector("#bbPeek"); if (pk) { pk.outerHTML = peekHTML(sel); placePeek(); }
+  SFX.play("click", { gain: 0.35, vary: 0.12 }); buzz(4);
+}
+function placePeek() {
+  const pk = AR.querySelector("#bbPeek"), h = AR.querySelector(".bbhand"); if (!pk || !h) return;
+  pk.style.bottom = (AR.getBoundingClientRect().bottom - h.getBoundingClientRect().top + 14) + "px";
+}
+const TH = { on: false, moved: false, was: -1, start: -1, t: 0, peekT: 0 };
+AR.addEventListener("pointerdown", e => {
+  const c = e.target.closest(".bbh1"); if (!c || !B.m || B.big || c.disabled || !(B.m.phase === "swap" || B.m.phase === "play")) return;
+  const k = +c.dataset.card;
+  Object.assign(TH, { on: true, moved: false, was: B.sel, start: k, t: Date.now() });
+  pickCard(k);
+  clearTimeout(TH.peekT);
+  TH.peekT = setTimeout(() => { if (TH.on && B.sel >= 0 && !AR.querySelector("#bbPeek")) { AR.insertAdjacentHTML("beforeend", peekHTML(byId[B.m.hand.me[B.sel]])); placePeek(); } }, 220);
+});
+AR.addEventListener("pointermove", e => {
+  if (!TH.on) return;
+  const el = document.elementFromPoint ? document.elementFromPoint(e.clientX, e.clientY) : null, c = el && el.closest && el.closest(".bbh1");
+  if (c && +c.dataset.card !== B.sel) { TH.moved = true; pickCard(+c.dataset.card);
+    if (!AR.querySelector("#bbPeek")) { AR.insertAdjacentHTML("beforeend", peekHTML(byId[B.m.hand.me[B.sel]])); placePeek(); } }
+});
+const thumbUp = () => {
+  if (!TH.on) return; TH.on = false; clearTimeout(TH.peekT);
+  const pk = AR.querySelector("#bbPeek"); if (pk) pk.remove();
+  /* a quick tap on the card that was already picked puts it back down */
+  if (!TH.moved && TH.was === TH.start && Date.now() - TH.t < 300) { B.sel = -1; render(); }
+  B.thumbUp = Date.now();
+};
+AR.addEventListener("pointerup", thumbUp); AR.addEventListener("pointercancel", thumbUp);
+/* press and hold a card on the board to see it large */
+let holdT = 0;
+AR.addEventListener("pointerdown", e => { const el = e.target.closest(".bbc[data-id]"); if (!el || B.big) return; clearTimeout(holdT);
+  holdT = setTimeout(() => { B.big = el.dataset.id; B.pressBig = true; buzz(8); SFX.flip(); render(); }, 450); });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => AR.addEventListener(ev, () => { clearTimeout(holdT); if (B.pressBig) { B.pressBig = false; B.heldUp = Date.now(); } }));
+AR.addEventListener("contextmenu", e => { if (e.target.closest("[data-id]")) e.preventDefault(); });
+addEventListener("hashchange", () => { if (location.hash !== "#battle") arena(false); });
+if (location.hash === "#battle") render();
+}
+battleUI();
+
 /* ---------- TESTER ONLY: remove this block and the #tester panel in index.html before launch ---------- */
 $("#testBoxes").addEventListener("click", () => { S.packs += 5; save(); SFX.click(); toast("5 test boxes added."); renderPacks(); });
 // Start over: wipes this player's progress (here and in the account save). Needs a second tap within 4s.
@@ -3186,7 +4198,7 @@ $("#testReset").addEventListener("click", e => {
     return;
   }
   clearTimeout(b._t); b.classList.remove("armed"); b.textContent = "Start over as a new player";
-  S = fresh(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; practice = false; wasEmpty = null;
+  S = fresh(); window.resetGigs && window.resetGigs(); window.resetBattle && window.resetBattle(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; practice = false; wasEmpty = null;
   save(); if (saveDoc) { clearTimeout(writeTimer); flush(); }
   toast("Progress wiped. You're a new player.");
   if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
@@ -3228,7 +4240,18 @@ $("#testDay").addEventListener("click", () => {
   const back = d => { const x = parseYmd(d); x.setDate(x.getDate() - 1); return ymd(x); };
   if (S.lastDaily) S.lastDaily = back(S.lastDaily);
   if (S.dq) S.dq.d = back(S.dq.d);
+  if (S.gig && S.gig.d) S.gig.d = back(S.gig.d);
   Q = null; save(); SFX.click(); renderView(); const w = dailyWaiting(); toast(`A day has passed: ${w} daily box${w === 1 ? "" : "es"} waiting.`);
+});
+$("#testBattle").addEventListener("click", () => { S.bb = null; window.resetBattle && window.resetBattle(); save(); SFX.click(); toast("Battle ranks and deck reset."); if (location.hash === "#battle") window.renderBattle(); });
+$("#testGigs").addEventListener("click", () => {
+  if (!S.gig) S.gig = { d: "", f: {} };
+  const r = (S.gig.r || 0) + 1;
+  S.gig = { d: today(), r, best: [0, 0, 0], stars: [0, 0, 0], ch: [[], [], []], enc: 0, f: S.gig.f || {} };
+  window.resetGigs && window.resetGigs(); save(); SFX.click(); renderView(); toast("Three new gigs for testing.");
+});
+$("#testSecrets").addEventListener("click", () => {
+  if (S.gig) S.gig.f = {}; save(); SFX.click(); renderView(); toast("Gig Night secret combos hidden again.");
 });
 $("#testPity").addEventListener("click", () => {
   S.dry = PITY; if (S.packs < 1) S.packs += 1; pendingPulls = null; save(); SFX.click(); renderPacks();
