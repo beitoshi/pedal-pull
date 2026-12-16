@@ -1306,6 +1306,102 @@ function art(p, dim, worn) {
       body = `<rect x="46" y="30" width="108" height="140" rx="9"/>`;
       parts = `<rect x="58" y="40" width="84" height="34" rx="17" fill="#000" opacity=".12"/>` + row(3, 57, 72, 128, 10) + led(100, 108) + sw(100, 140, 11);
       break;
+    case "wh": {
+      // 2026-12-16: the wah family, each drawn from photos of the real pedal, seen from above with the toe at the top. a.v picks the look:
+      // cb (Dunlop-style black Cry Baby; a.small = the mini; a.side = knobs on the left side; a.boost = red switch on the right),
+      // cbc (an early Cry Baby with a chrome rocker), vx (the Vox kind: chrome rocker, grey base, raised plate in the middle of the rubber),
+      // cm (the first wah: chrome rocker, plain rubber), sw (metallic red, distortion knobs on the right), zw (chrome rocker, bullseye rubber),
+      // pw (the big chrome Morley box), bh (the switchless Morley box with a tapered treadle).
+      // Makers' names and logos, people's names and faces and signature graphics are left off on purpose (project rule).
+      const v = a.v, sm = !!a.small, sub = a.sub || "";
+      const T = (x, y, t, sz, col, more) => { if (dim || t === "") return ""; more = more || ""; let tf = "";
+        const m = more.match(/textLength="([\d.]+)"/);
+        if (m) { more = more.replace(/textLength="[\d.]+"/, ""); const k = Math.min(1, +m[1] / textW(String(t), sz, /Georgia/.test(more) ? "serif" : "sans"));
+          if (k < 1) { tf = `scale(${k.toFixed(3)} 1)`; } }
+        const rot = (more.match(/rot="(-?[\d.]+)"/) || [])[1]; more = more.replace(/rot="-?[\d.]+"/, "");
+        const tr = rot || tf ? `transform="translate(${x} ${y})${rot ? ` rotate(${rot})` : ""}${tf ? " " + tf : ""}" ` : "", X0 = rot || tf ? 0 : x, Y0 = rot || tf ? 0 : y;
+        return `<text x="${X0}" y="${Y0}" ${tr}${/text-anchor/.test(more) ? "" : 'text-anchor="middle"'} ${/font-family/.test(more) ? "" : 'font-family="Arial, Helvetica, sans-serif"'} font-size="${sz}" ${/font-weight/.test(more) ? "" : 'font-weight="700"'} fill="${col}" ${more}>${esc(String(t))}</text>`; };
+      const SER = `font-family="Georgia, 'Times New Roman', serif"`, SCR = `font-family="'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" font-style="italic" font-weight="800"`;
+      const D = x => dim ? "rgba(128,128,140,.3)" : x;
+      const chrome = D(metal), rub = dim ? "rgba(128,128,140,.38)" : "#141414";
+      if (!dim) extra = `<linearGradient id="${id}c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a9ea4"/><stop offset=".18" stop-color="#eef0f2"/><stop offset=".5" stop-color="#b9bdc2"/><stop offset=".82" stop-color="#f3f4f5"/><stop offset="1" stop-color="#8f9399"/></linearGradient>` +
+        `<pattern id="${id}t" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.4" r=".9" fill="#fff" opacity=".07"/><circle cx="3.8" cy="3.6" r=".8" fill="#000" opacity=".18"/></pattern>`;
+      const CH = dim ? chrome : `url(#${id}c)`;
+      // the rubber pad with ribs running toe to heel
+      const ribs = (x, y, w, h, op) => { if (dim) return ""; let s = ""; for (let i = x + 3.5; i < x + w - 2.5; i += 3.3) s += `<line x1="${i.toFixed(1)}" y1="${y + 3}" x2="${i.toFixed(1)}" y2="${y + h - 3}" stroke="#fff" stroke-opacity="${op || .08}" stroke-width="1.3" stroke-linecap="round"/>`; return s; };
+      const pad = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${rub}"/>` + ribs(x, y, w, h);
+      // the side tabs moulded into a Cry Baby's rubber: the name on the left, the model on the right
+      const tabs = (x, y, w, h, l, r) => dim ? "" : [[x + 1.5, l, -90], [x + w - 8.5, r, 90]].map(([tx, t, rot]) => !t ? "" :
+        `<rect x="${tx}" y="${y + h * .3}" width="7" height="${(h * .4).toFixed(1)}" rx="1.5" fill="#1b1b1b" stroke="#2c2c2c" stroke-width=".6"/>` +
+        T(tx + 3.5 + (rot < 0 ? 1.8 : -1.8), y + h * .5, t, 4.6, "#a9a9a9", `rot="${rot}" letter-spacing=".5" textLength="${(h * .36).toFixed(1)}"`)).join("");
+      const tex = (b) => dim ? "" : b.replace(/\/>$/, ` fill="url(#${id}t)"/>`);
+      const sideKnob = (x, y) => { kp.push([x, y, 5]); return `<rect x="${x - 3}" y="${y - 4}" width="6" height="8" rx="1" fill="${D("#1d1d1d")}"/><circle cx="${x}" cy="${y}" r="4.6" fill="${D(a.kc || "#0f0f0f")}"/>` + (dim ? "" : `<circle cx="${x - 1.3}" cy="${y - 1.3}" r="1.6" fill="#fff" opacity=".2"/>`); };
+      if (v === "cb" || v === "cbc") {
+        // base, rocker, rubber; the mini is the same pedal, shorter
+        const bx = sm ? 64 : 56, by = sm ? 80 : 32, bw = sm ? 72 : 88, bh = sm ? 98 : 146, tx = bx + 3, ty = sm ? 74 : 22, tw = bw - 6, th = sm ? 82 : 132;
+        const side = a.side || [], L = side.length ? 12 : 0;
+        body = `<rect x="${bx - L}" y="${by}" width="${bw + L + (a.boost ? 8 : 0)}" height="${bh}" rx="${sm ? 8 : 9}"/>`;
+        const rock = v === "cbc" ? `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${CH}"/>` : `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7" fill="${D(a.tc || "#232325")}"${dim ? "" : ' stroke="#47474b" stroke-width="1.1"'}/>` + tex(`<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7"/>`);
+        const px = tx + 5, py = ty + 6, pw = tw - 10, ph = th - 12;
+        parts = tex(body) + (dim ? "" : `<rect x="${bx - L}" y="${by + bh - 5}" width="${bw + L + (a.boost ? 8 : 0)}" height="5" rx="2.5" fill="#000" opacity=".3"/>`) +
+          side.map((t, i) => sideKnob(bx - 6, (sm ? 96 : 64) + i * (side.length > 2 ? 24 : 30))).join("") +
+          (a.boost ? `<rect x="${bx + bw}" y="96" width="6" height="11" rx="1.5" fill="${D("#c4231f")}"/>` : "") +
+          (dim ? "" : `<rect x="${tx}" y="${ty + 3}" width="${tw}" height="${th}" rx="7" fill="#000" opacity=".35"/>`) + rock + pad(px, py, pw, ph) + tabs(px, py, pw, ph, a.name || "Cry Baby", sub) +
+          (dim ? "" : `<circle cx="${bx + bw - 1}" cy="${ty + th - 30}" r="1.7" fill="#8a8d92"/>` + (L ? "" : `<circle cx="${bx + 1}" cy="${ty + th - 30}" r="1.7" fill="#8a8d92"/>`));
+        // knob names for side knobs, printed on the heel of the base in order from the toe
+        if (side.length && !dim) parts += side.map((t, i) => T(bx + bw / 2, by + bh - 16 + i * 5.2 - (side.length - 1) * 2.6, `${i + 1}. ${t}`, 3.9, "#cfcfcf", `letter-spacing=".3" textLength="${bw - 14}"`)).join("") +
+          side.map((t, i) => T(bx - 6, (sm ? 96 : 64) + i * (side.length > 2 ? 24 : 30) + 9.5, `${i + 1}`, 3.6, "#cfcfcf")).join("");
+      } else if (v === "vx" || v === "cm") {
+        // chrome rocker over a grey hammered base, black ribbed rubber; the Vox kind has a raised plate in the middle where the badge sits
+        const bx = 55, by = 34, bw = 90, bh = 144, tx = 58, ty = 22, tw = 84, th = 132, px = 64, py = 28, pw = 72, ph = 120;
+        body = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8"/>`;
+        parts = tex(body) + (dim ? "" : `<rect x="${tx}" y="${ty + 3}" width="${tw}" height="${th}" rx="6" fill="#000" opacity=".35"/>`) +
+          `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${CH}"/>` + pad(px, py, pw, ph) +
+          (v === "vx" ? `<rect x="73" y="68" width="54" height="42" rx="3" fill="${D("#0c0c0c")}"/>` + (dim ? "" : `<rect x="73" y="68" width="54" height="42" rx="3" fill="none" stroke="#3a3a3a" stroke-width=".8"/>`) +
+            T(100, 90, a.name || "Wah-Wah", 10, "#d9dadc", `${SER} font-weight="700" textLength="46"`) + T(100, 100, sub, 4.2, "#a9abae", `letter-spacing=".8" textLength="44"`) :
+            T(100, 170, a.name || "Wah-Wah", 7, "#e2e3e5", `${SER} font-weight="700" textLength="60"`));
+      } else if (v === "sw") {
+        // metallic red base and rocker, black ribbed rubber with a separate toe block, distortion knobs on the right side, two lights
+        const bx = 56, by = 32, bw = 88, bh = 146, tx = 59, ty = 22, tw = 82, th = 132, px = 64, py = 28, pw = 72, ph = 120;
+        body = `<rect x="${bx}" y="${by}" width="${bw + 10}" height="${bh}" rx="9"/>`;
+        parts = (dim ? "" : `<rect x="${bx}" y="${by}" width="${bw + 10}" height="${bh}" rx="9" fill="#fff" opacity=".06"/>`) +
+          sideKnob(bx + bw + 4, 70) + sideKnob(bx + bw + 4, 86) +
+          (dim ? "" : `<rect x="${tx}" y="${ty + 3}" width="${tw}" height="${th}" rx="7" fill="#000" opacity=".35"/>`) +
+          `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7" fill="${D(a.c)}"/>` + (dim ? "" : `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="7" fill="url(#${id})" opacity=".8"/>`) +
+          `<rect x="${px}" y="${py}" width="${pw}" height="22" rx="4" fill="${rub}"/>` + pad(px, py + 25, pw, ph - 25) + tabs(px, py + 25, pw, ph - 25, a.name || "Cry Baby", sub) +
+          (dim ? "" : `<line x1="${px + 4}" y1="${py + 23.5}" x2="${px + pw - 4}" y2="${py + 23.5}" stroke="#000" stroke-width="1.2"/>`) +
+          led(68, 168).replace(/r="7"/, 'r="4"').replace(/r="3.5"/, 'r="2"') + (dim ? "" : `<circle class="ledg" cx="77" cy="168" r="4" fill="#3b7bff" opacity=".25"/><circle class="led" cx="77" cy="168" r="2" fill="#3b7bff"/>`);
+      } else if (v === "zw") {
+        // chrome rocker on a dark grey base; the rubber has rings spreading out from the toe
+        const bx = 55, by = 34, bw = 90, bh = 144, tx = 58, ty = 22, tw = 84, th = 132, px = 64, py = 28, pw = 72, ph = 120;
+        body = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="9"/>`;
+        let rings = "";
+        if (!dim) { extra += `<clipPath id="${id}z"><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="4"/></clipPath>`;
+          for (let r = 5; r < 150; r += 7.5) rings += `<circle cx="100" cy="${py + 30}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2.2"/><circle cx="100" cy="${py + 31.5}" r="${r}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>`; }
+        parts = (dim ? "" : `<rect x="${tx}" y="${ty + 3}" width="${tw}" height="${th}" rx="6" fill="#000" opacity=".35"/>`) +
+          `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${CH}"/><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="4" fill="${rub}"/>` +
+          (dim ? "" : `<g clip-path="url(#${id}z)">${rings}</g>`) +
+          T(100, 166, (a.name || "Cry Baby").toUpperCase(), 5.4, "#d8d9db", `letter-spacing=".8" textLength="56"`) + T(100, 173, sub, 4, "#a9abae", `letter-spacing=".8"`);
+      } else if (v === "pw") {
+        // the big chrome box: a black treadle with ridges across it, the switch at the heel corner, the name printed on the chrome
+        body = `<rect x="46" y="32" width="108" height="146" rx="4"/>`;
+        let ridge = "";
+        if (!dim) for (let y = 40; y < 157; y += 4.2) ridge += `<line x1="64" y1="${y.toFixed(1)}" x2="136" y2="${y.toFixed(1)}" stroke="#fff" stroke-opacity=".1" stroke-width="1.6"/>`;
+        parts = (dim ? "" : `<rect x="46" y="32" width="108" height="146" rx="4" fill="url(#${id}c)" opacity=".85"/><rect x="46" y="32" width="108" height="146" rx="4" fill="none" stroke="#7d8187" stroke-width="1"/>`) +
+          (dim ? "" : `<rect x="60" y="39" width="80" height="124" rx="3" fill="#000" opacity=".35"/>`) + `<rect x="60" y="36" width="80" height="124" rx="3" fill="${D("#151515")}"/>` + ridge +
+          `<circle cx="141" cy="170" r="4.2" fill="${chrome}"/><circle cx="141" cy="170" r="2.4" fill="${D("#7a7e84")}"/>` +
+          T(94, 172.5, (a.name || "Power Wah").toUpperCase(), 6, "#1d1d1d", `letter-spacing=".8" textLength="60"`);
+      } else if (v === "bh") {
+        // a wide grey box with a tapered treadle (wide at the toe), ridges across it, the name in red script above it, a red light at the heel
+        body = `<rect x="44" y="24" width="112" height="154" rx="5"/>`;
+        const at = y => { const t = (y - 42) / 128; return [60 + 12 * t, 140 - 12 * t]; };
+        let ridge = "";
+        if (!dim) for (let y = 46; y < 168; y += 3.6) { const [l, r] = at(y); ridge += `<line x1="${(l + 2).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(r - 2).toFixed(1)}" y2="${y.toFixed(1)}" stroke="#fff" stroke-opacity=".13" stroke-width="1.4"/>`; }
+        parts = tex(body) + (dim ? "" : `<path d="M60 45 H140 L128 173 H72 Z" fill="#000" opacity=".35"/>`) + `<path d="M60 42 H140 L128 170 H72 Z" fill="${D("#3a3b3f")}"/>` + ridge +
+          T(100, 37, a.name || "Bad Horsie", 10.5, "#d1272c", `${SCR} textLength="56"`) + led(146, 166).replace(/r="7"/, 'r="4.5"').replace(/r="3.5"/, 'r="2.2"');
+      }
+      break;
+    }
     case "wah": {
       // a rocker pedal seen from above: rubber treadle, chrome heel plate; small = mini wah
       const k = a.small ? .78 : 1, X = v => (100 + (v - 100) * k).toFixed(1), Y = v => (176 - (176 - v) * k).toFixed(1);
