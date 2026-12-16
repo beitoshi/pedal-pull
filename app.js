@@ -212,6 +212,7 @@ function faceEdge(a) {
     case "klon": return () => [46, 154];
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
+    case "bm": return ({ mf: () => [46, 150], ram: () => [36, 164], dlx: () => [20, 180], fm3: () => [24, 176], little: () => [54, 146], bass: () => [54, 146], hoof: () => [56, 144], musket: () => [56, 144], vd1: () => [44, 156] })[a.v] || (["triri", "ramri", "oari", "grri", "nano", "bm2", "supa"].includes(a.v) ? () => [63, 137] : () => [40, 160]);
     case "round": { const r = a.small ? 56 : 72; return y => { const h = Math.sqrt(Math.max(0, r * r - (y - 102) ** 2)); return [100 - h, 100 + h]; }; }
     case "coffin": return y => y < 77 ? [lerp(y, 25, 67, 74, 44), lerp(y, 25, 133, 74, 156)] : [lerp(y, 80, 43, 172, 52), lerp(y, 80, 157, 172, 150)];
     case "wah": { const k = a.small ? .78 : 1, X = v => 100 + (v - 100) * k, Yi = v => 176 - (176 - v) * k;
@@ -831,6 +832,236 @@ function art(p, dim, worn) {
         `<path d="${hx} Z" fill="${metal}"/><circle cx="100" cy="147" r="6" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>` + (dim ? "" : `<circle cx="98.5" cy="145.3" r="2.2" fill="#fff" opacity=".3"/>`);
       break;
     }
+      }
+      break;
+    }
+    case "bm": {
+      // 2026-12-16: the Big Muff family, each drawn from photos of the real pedal. a.v picks the pedal:
+      // mf (Muff Fuzz plug-in), tri (Triangle), triri, ram (Ram's Head), ramri, v3 (V3 and the Op-Amp), oari (Op-Amp reissue),
+      // cw (Civil War), sovg (green bubble font), sovt (green tall font), sovb (black Russian), grri (green reissue), nyc,
+      // little (XO Little), bass (XO Bass), nano, dlx (Deluxe), bm2, hoof, musket, vd1, supa (Supa Tonebender), fm3.
+      // Makers' names, logos, the ram's head and the people's names on some faces are left off on purpose (project rule).
+      const v = a.v, ink = "#151515", red = "#c8242b", wh = "#f3f2ee";
+      const T = (x, y, t, sz, col, more) => { if (dim || t === "") return ""; more = more || ""; let tf = "";
+        const m = more.match(/textLength="([\d.]+)"/);
+        if (m) { more = more.replace(/textLength="[\d.]+"/, "").replace(/lengthAdjust="[^"]*"/, ""); const k = Math.min(1, +m[1] / textW(String(t).replace(/&amp;/g, "&"), sz, "sans"));
+          if (k < 1) { tf = `transform="translate(${x} ${y}) scale(${k.toFixed(3)} 1)" `; x = 0; y = 0; } }
+        return `<text x="${x}" y="${y}" ${tf}${/text-anchor/.test(more) ? "" : 'text-anchor="middle"'} ${/font-family/.test(more) ? "" : 'font-family="Arial, Helvetica, sans-serif"'} font-size="${sz}" ${/font-weight/.test(more) ? "" : 'font-weight="700"'} fill="${col}" ${more}>${t}</text>`; };
+      const BLK = `font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900"`, SER = `font-family="Georgia, 'Times New Roman', serif"`;
+      const bled = (x, y, col, r) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="${(r || 2.2) * 2}" fill="${col || "#ff3b3b"}" opacity=".22"/><circle class="led" cx="${x}" cy="${y}" r="${r || 2.2}" fill="${col || "#ff3b3b"}"/>`;
+      const scr = (x, y) => dim ? "" : `<circle cx="${x}" cy="${y}" r="1.7" fill="#9a9da2"/><line x1="${x - 1.1}" y1="${y}" x2="${x + 1.1}" y2="${y}" stroke="#55585c" stroke-width=".5"/>`;
+      const sj = (x, y) => `<rect x="${x}" y="${y - 4.5}" width="6" height="9" rx="1" fill="${metal}"/>`;
+      const tog = (x, y) => `<circle cx="${x}" cy="${y}" r="3" fill="${metal}"/>` + (dim ? "" : `<rect x="${x - .9}" y="${y - 7}" width="1.8" height="7" rx=".9" fill="#dfe1e4"/><circle cx="${x}" cy="${y - 7}" r="1.2" fill="#f2f3f4"/>`);
+      // a black knob with a ridged skirt, a chicken-head pointer, a silver knurled knob, a pale knob with a dark pointer
+      const rk = (x, y, r) => knob(x, y, r) + (dim ? "" : `<circle cx="${x}" cy="${y}" r="${(r + 1.3).toFixed(1)}" fill="none" stroke="#000" stroke-width="1.6" stroke-dasharray="1 1" opacity=".55"/>`);
+      const ch = (x, y, r) => { kp.push([x, y, r]); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/><path d="M${x - r * .38} ${y + r * .15} L${x} ${y - r * 1.4} L${x + r * .38} ${y + r * .15} Z" fill="${kc}"/>` +
+        (dim ? "" : `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".7"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * 1.25}" stroke="#fff" stroke-opacity=".8" stroke-width="1.3" stroke-linecap="round"/>`); };
+      const kn = (x, y, r) => { kp.push([x, y, r]); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${metal}"/>` + (dim ? "" : `<circle cx="${x}" cy="${y}" r="${r - .5}" fill="none" stroke="#5c6066" stroke-width="1.4" stroke-dasharray=".9 .9"/><circle cx="${x}" cy="${y}" r="${(r * .62).toFixed(1)}" fill="#e6e8ea"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .6}" stroke="#444" stroke-width="1.1" stroke-linecap="round"/>`); };
+      const pk = (x, y, r) => { kp.push([x, y, r]); return `<circle cx="${x}" cy="${y}" r="${r}" fill="${kc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .35}" fill="#fff" opacity=".4"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y - r * .8}" stroke="#222" stroke-width="1.4" stroke-linecap="round"/>`); };
+      const brushed = () => { if (dim) return ""; extra += `<pattern id="${id}b" width="41" height="3.2" patternUnits="userSpaceOnUse"><rect y=".4" width="41" height=".45" fill="#fff" opacity=".16"/><rect x="9" y="2" width="24" height=".4" fill="#000" opacity=".07"/></pattern>`; return body.replace(/\/>$/, ` fill="url(#${id}b)"/>`); };
+      const hammered = () => { if (dim) return ""; extra += `<pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" opacity=".22"/><circle cx="5.5" cy="5.5" r="1.4" fill="#000" opacity=".16"/></pattern>`; return body.replace(/\/>$/, ` fill="url(#${id}h)"/>`); };
+      // a dark lower panel with a round notch at the top that holds the π
+      const notch = (x0, y0, w, y1, col, piCol, pr, psz) => dim ? "" : `<rect x="${x0}" y="${y0}" width="${w}" height="${y1 - y0}" rx="2.5" fill="${col}"/><circle cx="100" cy="${y0}" r="${pr}" fill="${col}"/>` +
+        T(100, y0 + psz * .36, "π", psz, piCol, `${SER} font-weight="700"`);
+      // the hammered Nano box with its printed face
+      const nanoBox = (face, rim) => { body = `<rect x="58" y="22" width="84" height="154" rx="7"/>`;
+        return hammered() + (dim ? "" : `<rect x="52" y="52" width="7" height="16" rx="2" fill="#2a2a2a"/><rect x="141" y="52" width="7" height="16" rx="2" fill="#2a2a2a"/>` + (rim ? body.replace(/\/>$/, ` fill="${rim}"/>`) : "") +
+          `<rect x="63" y="27" width="74" height="144" rx="3.5" fill="${face}"/>`); };
+      const nanoKnobs = (labs, col, kf) => { kf = kf || knob; return kf(80, 52, 9) + kf(120, 52, 9) + kf(100, 76, 8.5) + T(80, 67.5, labs[0], 3.8, col) + T(120, 67.5, labs[1], 3.8, col) + T(100, 91, labs[2], 3.8, col); };
+      switch (v) {
+        case "mf": {
+          // a small plug-in box: the plug on its side goes straight into the amp
+          body = `<rect x="46" y="66" width="104" height="78" rx="6"/>`;
+          parts = brushed() + sj(40, 105) + `<rect x="150" y="97" width="11" height="16" rx="2" fill="${metal}"/><rect x="161" y="101.5" width="17" height="7" rx="3.5" fill="${metal}"/>` +
+            (dim ? "" : `<rect x="174" y="102.8" width="4" height="4.4" rx="2" fill="#8b9096"/><line x1="168" y1="101.5" x2="168" y2="108.5" stroke="#8b9096" stroke-width=".8"/>`) +
+            knob(76, 96, 11) + tog(122, 98) + T(54, 76, "INPUT", 3.6, ink, 'text-anchor="start"') + T(142, 76, "AMP", 3.6, ink, 'text-anchor="end"') +
+            T(98, 131, "MUFF FUZZ", 13, ink, `${BLK} textLength="86"`);
+          break;
+        }
+        case "tri": {
+          body = `<rect x="40" y="22" width="120" height="150" rx="5"/>`;
+          // the real Triangle has no light: the on glow sits round the OFF switch and only shows when it is switched on
+          parts = brushed() + sj(34, 40) + sj(160, 40) + tog(62, 47) + (dim ? "" : `<circle class="ledg" cx="62" cy="44" r="6" fill="#ff7a4a" opacity="0"/>`) +
+            T(48, 32, "AMPLIFIER", 3.6, ink, 'text-anchor="start"') + T(152, 32, "INPUT", 3.6, ink, 'text-anchor="end"') + T(62, 56, "OFF", 3.4, ink) +
+            knob(100, 50, 11) + knob(68, 84, 11) + knob(132, 84, 11) +
+            T(100, 68.5, "SUSTAIN", 4.2, ink) + T(68, 102.5, "VOLUME", 4.2, ink) + T(132, 102.5, "TONE", 4.2, ink) +
+            T(100, 126, "BIG MUFF", 17, ink, `${SER} font-style="italic" textLength="94"`) + T(100, 142, "π", 15, ink, `${SER} font-weight="400"`) + sw(100, 157, 9.5);
+          break;
+        }
+        case "triri": {
+          parts = nanoBox("#d6d6d0") + nanoKnobs(["VOL", "SUSTAIN", "TONE"], ink) + T(68, 35, "OUT", 3, ink) + T(132, 35, "IN", 3, ink) +
+            T(100, 102, "TRIANGLE", 4, ink, 'letter-spacing="1.3"') + T(100, 116, "BIG MUFF", 12, ink, `${SER} font-style="italic" textLength="64"`) + T(100, 130, "π", 11, ink, `${SER} font-weight="400"`) +
+            sw(100, 148, 9) + bled(119, 148);
+          break;
+        }
+        case "ram": {
+          body = `<rect x="36" y="30" width="128" height="138" rx="6"/>`;
+          const L = (x, y, t, sz, col, more) => T(x, y, t, sz, col, `${SER} font-style="italic" font-weight="400" ${more || ""}`);
+          parts = brushed() + sj(30, 50) + sj(164, 50) + scr(43, 37) + scr(157, 37) + scr(43, 161) + scr(157, 161) +
+            L(47, 45, "amplifier", 4.4, ink, 'text-anchor="start"') + L(153, 45, "input", 4.4, ink, 'text-anchor="end"') + L(100, 42, "on", 3.6, ink) +
+            rk(66, 64, 11) + rk(100, 64, 11) + rk(134, 64, 11) + L(66, 86, "volume", 5.4, ink) + L(100, 86, "tone", 5.4, ink) + L(134, 86, "sustain", 5.4, ink) +
+            T(100, 117, "BIG MUFF", 19, red, `${SER} font-weight="700" letter-spacing="1" textLength="104"`) + T(100, 139, "π", 19, red, `${SER} font-style="italic"`) + sw(100, 154, 9.5);
+          break;
+        }
+        case "ramri": {
+          const L = (x, y, t, sz, col, more) => T(x, y, t, sz, col, `${SER} font-style="italic" font-weight="400" ${more || ""}`);
+          parts = nanoBox("#d8d8d2") + knob(80, 52, 9) + knob(120, 52, 9) + knob(100, 76, 8.5) +
+            L(80, 68, "volume", 4.4, ink) + L(120, 68, "sustain", 4.4, ink) + L(100, 92, "tone", 4.4, ink) + L(68, 36, "amp", 3.4, ink) + L(132, 36, "input", 3.4, ink) +
+            T(100, 110, "BIG MUFF", 12, red, `${SER} textLength="66"`) + T(100, 126, "π", 13, red, `${SER} font-style="italic"`) + sw(100, 147, 9) + bled(119, 147);
+          break;
+        }
+        case "v3": case "nyc": {
+          // the late-1970s look, also the NYC reissue: an outlined knob box, red name between red lines, π in the black panel's notch
+          const nyc = v === "nyc";
+          body = `<rect x="40" y="22" width="120" height="150" rx="5"/>`;
+          parts = brushed() + sj(34, 40) + sj(160, 40) + (dim ? "" : `<rect x="46" y="36" width="108" height="51" rx="3" fill="none" stroke="${ink}" stroke-width=".9"/>`) +
+            T(48, 31.5, "AMPLIFIER", 3.4, ink, 'text-anchor="start"') + T(152, 31.5, "INPUT", 3.4, ink, 'text-anchor="end"') + (nyc ? "" : T(100, 31.5, "OFF ON", 3.4, ink)) +
+            knob(68, 57, 10) + knob(100, 57, 10) + knob(132, 57, 10) + (nyc ? bled(84, 57) : "") +
+            T(68, 79.5, "VOLUME", 4.2, ink) + T(100, 79.5, "TONE", 4.2, ink) + T(132, 79.5, "SUSTAIN", 4.2, ink) +
+            (dim ? "" : `<rect x="46" y="92" width="108" height="1.6" fill="${red}"/><rect x="46" y="117" width="108" height="1.6" fill="${red}"/>`) +
+            T(100, 113, "BIG MUFF", 20, "none", `${BLK} stroke="${red}" stroke-width="1" textLength="104"`) +
+            notch(40, 132, 120, 172, "#141414", red, 11, 14) + sw(100, 156, 9);
+          break;
+        }
+        case "oari": {
+          const or = "#f08a24";
+          parts = nanoBox(or, "#c9c9c4") + (dim ? "" : `<rect x="63" y="27" width="74" height="70" rx="3.5" fill="#141414"/><rect x="65.5" y="29.5" width="69" height="65" rx="2.5" fill="none" stroke="${or}" stroke-width=".8"/>`) +
+            nanoKnobs(["VOL", "SUSTAIN", "TONE"], wh) + T(77, 92, "OpAMP", 4.4, wh) + tog(122, 90) + T(128, 87, "ON", 2.6, wh, 'text-anchor="start"') + T(128, 94.5, "OFF", 2.6, wh, 'text-anchor="start"') +
+            T(100, 113, "BIG MUFF", 12, wh, `${BLK} textLength="64"`) + notch(100 - 1, 124, 2, 125, "#141414", or, 8.5, 11) + sw(100, 148, 9) + bled(119, 148);
+          break;
+        }
+        case "cw": {
+          body = `<rect x="40" y="22" width="120" height="150" rx="5"/>`;
+          parts = sj(34, 40) + sj(160, 40) + knob(100, 45, 10) + knob(66, 70, 10) + knob(134, 70, 10) + bled(100, 72, null, 2) +
+            T(100, 62, "SUSTAIN", 4, ink) + T(66, 87, "VOLUME", 4, ink) + T(134, 87, "TONE", 4, ink) +
+            (dim ? "" : `<rect x="44" y="96" width="112" height="72" rx="3" fill="#3f5d86"/>`) +
+            T(100, 121, "BIG MUFF", 17, "none", `font-family="Stencil, 'Arial Black', Arial, sans-serif" font-weight="900" stroke="#e7ebf0" stroke-width=".9" textLength="96"`) +
+            T(100, 138, "π", 14, "none", `${SER} font-weight="700" stroke="#e7ebf0" stroke-width=".9"`) + sw(100, 155, 9);
+          break;
+        }
+        case "sovg": case "sovt": {
+          const tall = v === "sovt", dk = "#1e2a1a", nm = "#2e3a48";
+          body = `<rect x="40" y="22" width="120" height="150" rx="5"/>`;
+          parts = sj(34, 40) + sj(160, 40) + knob(100, 45, 10) + knob(66, 70, 10) + knob(134, 70, 10) + bled(100, 72, null, 2) +
+            (tall ? T(100, 62, "distortion", 4.4, dk, 'font-weight="400"') + T(66, 87, "volume", 4.4, dk, 'font-weight="400"') + T(134, 87, "tone", 4.4, dk, 'font-weight="400"')
+              : T(100, 62, "DISTORTION", 4, dk) + T(66, 87, "VOLUME", 4, dk) + T(134, 87, "TONE", 4, dk)) +
+            (tall ? T(100, 132, "BIG MUFF π", 30, nm, `font-family="Impact, 'Arial Narrow', Arial, sans-serif" font-weight="400" textLength="100"`)
+              : T(100, 118, "BIG MUFF", 18, nm, `font-family="'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif" font-weight="900" textLength="100"`) + T(100, 139, "-π", 17, nm, `font-family="'Arial Rounded MT Bold', 'Arial Black', Arial, sans-serif" font-weight="900"`)) +
+            sw(100, 156, 9);
+          break;
+        }
+        case "sovb": {
+          const yl = "#f0c22e";
+          body = `<rect x="40" y="22" width="120" height="150" rx="5"/>`;
+          parts = sj(34, 40) + sj(160, 40) + T(48, 31.5, "OUTPUT", 3.4, yl, 'text-anchor="start"') + T(152, 31.5, "INPUT", 3.4, yl, 'text-anchor="end"') +
+            ch(100, 48, 9.5) + ch(66, 72, 9.5) + ch(134, 72, 9.5) + bled(100, 76, null, 2) +
+            T(100, 66, "SUSTAIN", 4, yl) + T(66, 90, "VOLUME", 4, yl) + T(134, 90, "TONE", 4, yl) +
+            T(100, 118, "BIG MUFF", 17, yl, `${BLK} textLength="98"`) + T(100, 138, "π", 16, yl, `${SER} font-weight="700"`) + sw(100, 156, 9);
+          break;
+        }
+        case "grri": {
+          parts = nanoBox(a.c) + nanoKnobs(["VOLUME", "SUSTAIN", "TONE"], ink) + T(100, 100, "ОВЕРДРАЙВ", 3.8, ink, 'letter-spacing=".8"') +
+            T(100, 113, "BIG MUFF", 12, ink, `${BLK} textLength="68"`) + T(100, 134, "π", 22, ink, `${SER} font-weight="700"`) + sw(100, 151, 8.5) + bled(119, 151);
+          break;
+        }
+        case "little": case "bass": {
+          // the small die-cast box
+          body = `<rect x="54" y="30" width="92" height="140" rx="6"/>`;
+          parts = hammered() + sj(48, 48) + sj(146, 48);
+          if (v === "little") {
+            parts += (dim ? "" : `<rect x="60" y="36" width="80" height="45" rx="3" fill="none" stroke="${ink}" stroke-width=".8"/>`) +
+              knob(74, 53, 8.5) + knob(100, 53, 8.5) + knob(126, 53, 8.5) + T(74, 72.5, "SUSTAIN", 3.5, ink) + T(100, 72.5, "TONE", 3.5, ink) + T(126, 72.5, "VOLUME", 3.5, ink) +
+              T(94, 93, "LITTLE", 6.5, red, `${BLK} textLength="30"`) + bled(118, 90.5) + T(100, 110, "BIG MUFF", 13, red, `${BLK} textLength="78"`) +
+              notch(57, 121, 86, 167, "#141414", red, 9, 12) + sw(100, 148, 9);
+          } else {
+            const lime = "#b6e23c";
+            parts += (dim ? "" : `<rect x="59" y="35" width="82" height="130" rx="3" fill="${lime}"/>`) +
+              knob(74, 52, 8.5) + knob(100, 52, 8.5) + knob(126, 52, 8.5) + T(74, 70, "VOLUME", 3.4, ink) + T(100, 70, "TONE", 3.4, ink) + T(126, 70, "SUSTAIN", 3.4, ink) +
+              tog(100, 87) + T(92, 88, "NORM", 3, ink, 'text-anchor="end"') + T(108, 88, "DRY", 3, ink, 'text-anchor="start"') + T(100, 78.5, "BASS BOOST", 2.8, ink) +
+              T(78, 105, "bass", 9, ink, 'font-weight="700"') +
+              T(89, 121, "BIG MUFF", 11, "#141414", `${BLK} textLength="54"`) + T(129, 124, "π", 24, ink, `${SER} font-weight="700"`) + sw(100, 149, 9) + bled(121, 149);
+          }
+          break;
+        }
+        case "nano": {
+          parts = nanoBox("#f1efea", "#dcd9d2") + nanoKnobs(["VOLUME", "SUSTAIN", "TONE"], ink) +
+            T(65, 56, "AMP", 3, ink, 'transform="rotate(-90 65 56)"') + T(135, 56, "INPUT", 3, ink, 'transform="rotate(90 135 56)"') +
+            T(100, 101, "Nano", 8, red, `${SER} font-style="italic"`) + T(100, 114, "BIG MUFF", 12, red, `${BLK} textLength="66"`) +
+            notch(63, 124, 74, 171, "#141414", red, 8.5, 11) + sw(100, 148, 9) + bled(119, 148);
+          break;
+        }
+        case "dlx": {
+          body = `<rect x="20" y="44" width="160" height="122" rx="6"/>`;
+          const K = [["VOLUME", 38], ["TONE", 62], ["SUSTAIN", 86], ["ATTACK", 110], ["GATE", 134]];
+          parts = sj(14, 70) + sj(180, 70) + (dim ? "" : `<rect x="25" y="49" width="150" height="112" rx="3" fill="#141414"/><rect x="27.5" y="51.5" width="145" height="107" rx="2.5" fill="none" stroke="${red}" stroke-width=".9"/>`) +
+            K.map(([t, x]) => knob(x, 69, 7.5) + T(x, 83, t, 3.3, wh)).join("") +
+            T(160, 57.5, "LEVEL", 3, wh) + knob(160, 67, 7) + knob(160, 92, 7) + T(160, 105, "FREQ", 3.2, wh) + T(160, 80.5, "MIDS", 3, red) +
+            tog(40, 103) + T(40, 94, "BASS BOOST", 2.8, wh) + T(40, 112, "NORMAL", 2.8, wh) +
+            tog(136, 103) + T(136, 94, "HIGH", 2.8, wh) + T(136, 112, "LOW", 2.8, wh) + T(144, 104, "Q", 3.4, wh) +
+            T(100, 100, "deluxe", 7, wh, 'font-weight="400"') + T(100, 117, "BIG MUFF", 13, "none", `${BLK} stroke="${red}" stroke-width=".9" textLength="58"`) + T(100, 132, "π", 12, red, `${SER} font-weight="700"`) +
+            bled(64, 128, "#f4f4f4") + bled(136, 128) + sw(64, 145, 9) + sw(136, 145, 9) + T(64, 159, "MIDS", 3, wh) + T(136, 159, "BYPASS", 3, wh);
+          break;
+        }
+        case "bm2": {
+          parts = nanoBox("#c22a2e") + (dim ? "" : `<path d="M64 100 Q76 92 70 82 M136 104 Q124 96 131 86 M64 140 Q74 126 66 116 M136 136 Q126 124 134 114 M68 166 Q84 156 100 162 Q116 168 132 158" fill="none" stroke="#141414" stroke-width=".9"/>`) +
+            nanoKnobs(["VOLUME", "SUSTAIN", "TONE"], ink, rk) + T(100, 101, "DUAL OP-AMP", 4, ink) +
+            T(100, 115, "BIG MUFF", 12.5, "none", `${BLK} stroke="#141414" stroke-width=".85" textLength="66"`) + T(100, 133, "2", 15, wh, `${BLK}`) + sw(100, 151, 8.5) + bled(119, 151, "#ffd23a");
+          break;
+        }
+        case "hoof": {
+          const dk = "#2a1d08";
+          body = `<rect x="56" y="28" width="88" height="144" rx="6"/>`;
+          parts = sj(50, 60) + sj(144, 60) + ch(78, 54, 9) + ch(122, 54, 9) + ch(100, 80, 8.5) + bled(100, 44, "#46e06a", 2) +
+            T(78, 71, "level", 4.6, dk, `${SER} font-weight="400"`) + T(122, 71, "fuzz", 4.6, dk, `${SER} font-weight="400"`) + T(100, 96, "tone", 4.6, dk, `${SER} font-weight="400"`) +
+            T(100, 121, "HOOF", 21, dk, `${SER} font-weight="700" letter-spacing="1.5" textLength="60"`) + T(100, 132, "fuzz", 7.5, dk, `${SER} font-style="italic" font-weight="400"`) + sw(100, 152, 9.5);
+          break;
+        }
+        case "musket": {
+          body = `<rect x="56" y="22" width="88" height="152" rx="10"/>`;
+          parts = sj(50, 48) + sj(144, 48) +
+            pk(72, 42, 7) + pk(100, 42, 7) + pk(128, 42, 7) + pk(72, 68, 7) + pk(100, 68, 7) + pk(128, 68, 7) +
+            T(72, 54.5, "PRE", 3.2, wh) + T(100, 54.5, "MIDS", 3.2, wh) + T(128, 54.5, "FOCUS", 3.2, wh) + T(72, 80.5, "FUZZ", 3.2, wh) + T(100, 80.5, "TONE", 3.2, wh) + T(128, 80.5, "VOL", 3.2, wh) +
+            (dim ? "" : `<path d="M61 130 V112 L73 98 L82 107 L97 88 L111 103 L121 94 L139 112 V130 Z" fill="#ecebe6"/><path d="M97 88 L101 93 L97 92 L93 95 Z M121 94 L124 98 L120 97 Z" fill="#fff"/>`) +
+            T(100, 124, "MUSKET", 15, "#141414", `${SER} font-weight="700" textLength="70"`) +
+            (dim ? "" : `<circle cx="84" cy="141" r="2.6" fill="none" stroke="#ecebe6" stroke-width=".9"/><circle cx="116" cy="141" r="2.6" fill="none" stroke="#ecebe6" stroke-width=".9"/>`) +
+            bled(84, 141, "#ff3b3b", 1.3) + bled(116, 141, "#ff3b3b", 1.3) + sw(100, 156, 9);
+          break;
+        }
+        case "vd1": {
+          const vr = "#d3322c";
+          body = `<rect x="44" y="24" width="112" height="148" rx="4"/>`;
+          parts = brushed() + sj(38, 46) + sj(156, 46) + scr(48.5, 50) + scr(151.5, 50) + scr(48.5, 150) + scr(151.5, 150) +
+            (dim ? "" : `<path d="M53 30 H84 L88 36 H112 L116 30 H147 V84 H53 Z" fill="#232427"/><rect x="62" y="128" width="76" height="40" rx="2" fill="#232427"/>`) +
+            T(70, 36, "OUTPUT", 3.2, wh) + T(130, 36, "INPUT", 3.2, wh) + knob(70, 55, 9.5) + knob(100, 55, 9.5) + knob(130, 55, 9.5) + bled(85, 65, null, 1.8) +
+            T(70, 77, "LEVEL", 4.2, wh) + T(100, 77, "TONE", 4.2, wh) + T(130, 77, "SUSTAIN", 4.2, wh) +
+            T(100, 101, "VINTAGE", 14, vr, `${BLK} textLength="64"`) + T(100, 117, "DISTORTION", 14, vr, `${BLK} textLength="100"`) + T(100, 124.5, "DISTORTION / SUSTAINER", 4.2, vr) +
+            sw(100, 142, 7.5) + T(100, 160, "MODEL VD1", 4.8, wh);
+          break;
+        }
+        case "supa": {
+          const pu = "#4c2a7c", pi = "#e2447a";
+          body = `<rect x="58" y="22" width="84" height="154" rx="16"/>`;
+          const tab = (x, y, t) => dim ? "" : `<rect x="${x - 13}" y="${y - 5}" width="26" height="7" rx="1.5" fill="${pu}"/>` + T(x, y, t, 3.6, pi);
+          parts = sj(64, 18).replace('height="9"', 'height="6"') + sj(130, 18).replace('height="9"', 'height="6"') +
+            T(78, 31, "INSTRUMENT", 3, pu) + T(122, 31, "AMPLIFIER", 3, pu) +
+            kn(78, 48, 8) + kn(122, 48, 8) + kn(100, 78, 8) + tab(78, 64, "SUSTAIN") + tab(122, 64, "VOLUME") + tab(100, 94, "TONE") +
+            T(78, 110, "SUPA", 7.5, pu, `${BLK} textLength="22"`) + T(78, 136, "TONE", 18, pi, `font-family="Impact, 'Arial Narrow', Arial, sans-serif" font-weight="400" textLength="30"`) +
+            (dim ? "" : `<text x="0" y="0" text-anchor="start" font-family="Impact, 'Arial Narrow', Arial, sans-serif" font-size="12" fill="${pi}" transform="translate(97 136) rotate(-62) scale(.9 1)">BENDER</text>`) +
+            sw(100, 156, 8);
+          break;
+        }
+        case "fm3": {
+          body = `<rect x="24" y="60" width="152" height="100" rx="5"/>`;
+          const X = [52, 76, 100, 124, 148];
+          parts = sj(176, 106) + sj(176, 128) + X.map(x => knob(x, 74, 7)).join("") +
+            ["VOLUME", "TONE", "VOLUME", "TONE", "SUSTAIN"].map((t, i) => T(X[i], 88, t, 3, wh)).join("") +
+            (dim ? "" : `<path d="M44 91.5 H84 M92 91.5 H156" stroke="${wh}" stroke-width=".5" opacity=".7"/><rect x="24" y="99" width="152" height="46" fill="#2b2c2f"/>`) +
+            T(64, 95.5, "BOOSTER", 2.8, wh) + T(124, 95.5, "FUZZ", 2.8, wh) +
+            T(60, 106, "BOOSTER/FUZZ", 3.4, wh, 'font-weight="400"') + sw(60, 119, 6.5) + T(140, 106, "NORMAL/EFFECT", 3.4, wh, 'font-weight="400"') + sw(140, 125, 6.5) +
+            T(100, 121, "FM-3", 5, wh) + T(100, 136, "FUZZ MASTER", 10, wh, `${BLK} textLength="62"`) +
+            T(172, 109, "IN PUT ▸", 3, wh, 'text-anchor="end"') + T(172, 131, "OUT PUT ▸", 3, wh, 'text-anchor="end"');
+          break;
+        }
       }
       break;
     }
