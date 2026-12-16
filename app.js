@@ -202,6 +202,11 @@ function faceEdge(a) {
     case "dmmtt": return () => [25, 175];
     case "re20": return () => [22, 178];
     case "bossc": return () => [58, 142];
+    case "tsbox": return a.v === "od808" ? () => [56, 144] : y => y < 90 ? [58, 142] : [55, 145];
+    case "ts10": return () => [54, 146];
+    case "ts5": return () => [40, 160];
+    case "ts7": return () => [56, 144];
+    case "tsmini": return () => [70, 130];
     case "dm1": case "re201": case "echorec": case "copicat": case "ep2": case "ep3": return () => [24, 176];
     case "cc": return () => [61, 139];
     case "klon": return () => [46, 154];
@@ -394,10 +399,10 @@ function art(p, dim, worn) {
       // Knobs and labels on top, the hinged pedal with the name and a black rubber pad, jacks on the sides, thumbscrew in front.
       // Maker's name and logo left off on purpose (project rule).
       const v = a.v, dd = v === "dd2" || v === "dd3", re = v === "re2", wh = "#f4f4f0";
-      const ink = dd ? "#1d58c4" : v === "dm2" ? "#141414" : wh, pad = dim ? "rgba(128,128,140,.2)" : "#1c1c1d";
+      const ink = dd ? "#1d58c4" : v === "dm2" || v === "sd1" ? "#141414" : wh, pad = dim ? "rgba(128,128,140,.2)" : "#1c1c1d";
       body = `<rect x="55" y="24" width="90" height="148" rx="6"/>`;
       const sj = (x, y) => `<rect x="${x}" y="${y - 4.5}" width="6" height="9" rx="1" fill="${metal}"/>`;
-      parts = sj(49, 52) + sj(145, 52) + (v === "dm2" ? "" : sj(49, 76)) + (re ? sj(145, 76) : "");
+      parts = sj(49, 52) + sj(145, 52) + (v === "dm2" || v === "sd1" ? "" : sj(49, 76)) + (re ? sj(145, 76) : "");
       if (!dim) {
         if (dd) parts += `<rect x="58.5" y="27.5" width="83" height="68" rx="3" fill="#121213"/>`;
         if (re) parts += `<rect x="58.5" y="27.5" width="83" height="68" rx="3" fill="#2e5d3c"/>`;
@@ -431,6 +436,14 @@ function art(p, dim, worn) {
           T(82, 83, "MODE", 3, wh) + T(124, 89.5, "CHECK", 2.4, wh) +
           T(100, 113, "Space Echo", 9.5, wh, 'font-style="italic" textLength="62" lengthAdjust="spacingAndGlyphs"') + T(100, 125, "RE-2", 8, wh, 'font-weight="900"') +
           T(100, 131, "SET TEMPO: HOLD", 2.5, "#bfc2c5");
+      } else if (v === "sd1") {
+        // the SD-1: Level and Drive either side of the small Tone knob, the check light above, the name in dark ink
+        parts += knob(73, 52, 10.5) + knob(127, 52, 10.5) + knob(100, 66, 6.5) +
+          cap(73, 52, 6, "#d3d6da") + cap(127, 52, 6, "#d3d6da") + cap(100, 66, 3.8, "#d3d6da") + led2(100, 35) +
+          T(73, 38.5, "LEVEL", 3.4, ink) + T(127, 38.5, "DRIVE", 3.4, ink) + T(100, 56.5, "TONE", 3, ink) + T(100, 43.5, "CHECK", 2.4, ink) +
+          T(100, 109, "SUPER", 6.5, ink, 'font-weight="900" letter-spacing=".6"') + T(100, 120, "OverDrive", 11, ink, 'font-style="italic" font-weight="900" textLength="56" lengthAdjust="spacingAndGlyphs"') +
+          T(100, 130.5, "SD-1", 7.5, ink, 'font-weight="900"') +
+          T(53, 52, "OUTPUT", 2.4, "#555", `transform="rotate(-90 53 52)"`) + T(147, 52, "INPUT", 2.4, "#555", `transform="rotate(90 147 52)"`);
       } else {
         // two big knobs either side of the small echo knob, the check light above
         const capc = v === "dm2w" ? "#d3d6da" : v === "dm3" ? wh : null;
@@ -620,6 +633,204 @@ function art(p, dim, worn) {
           `<circle cx="100" cy="110" r="5.5" fill="#ff3b3b" opacity=".22"/><circle cx="100" cy="110" r="2.6" fill="#ff3b3b"/>` +
           `<text x="100" y="156" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="${wh}" textLength="60" lengthAdjust="spacingAndGlyphs">carbon copy</text>` +
           T(100, 163, "analog delay", 4.2, 'font-weight="400" letter-spacing=".3"');
+      }
+      break;
+    }
+    case "tsbox": case "ts10": case "ts5": case "ts7": case "tsmini": {
+      const led2ts = (x, y) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="4" fill="#ff3b3b" opacity=".22"/><circle class="led" cx="${x}" cy="${y}" r="2" fill="#ff3b3b"/>`;
+      // printed words for these faces; a textLength squeezes the word with a horizontal scale, so it fits in every viewer
+      const tsT = (x, y, t, sz, col, more) => { if (dim || t === "") return ""; more = more || ""; let tf = "";
+        const m = more.match(/textLength="([\d.]+)"/);
+        if (m) { more = more.replace(/textLength="[\d.]+"/, "").replace(/lengthAdjust="[^"]*"/, ""); const k = Math.min(1, +m[1] / textW(String(t).replace(/&amp;/g, "&"), sz, "sans"));
+          if (k < 1) { tf = `transform="translate(${x} ${y}) scale(${k.toFixed(3)} 1)" `; x = 0; y = 0; } }
+        return `<text x="${x}" y="${y}" ${tf}${/text-anchor/.test(more) ? "" : 'text-anchor="middle"'} ${/font-family/.test(more) ? "" : 'font-family="Arial, Helvetica, sans-serif"'} font-size="${sz}" ${/font-weight/.test(more) ? "" : 'font-weight="700"'} fill="${col}" ${more}>${t}</text>`; };
+      switch (a.s) {
+    case "tsbox": {
+      // 2026-12-16: the Tube Screamer box, drawn from photos of real ones. a.v picks the face:
+      // 808 / 808ri (TS-808 and its reissue), hw (TS808HW), od855 (Overdrive II), od808 (the maker's own OD808),
+      // nts (Nu Tube Screamer), ts9 (TS9, its reissue and the Keeley mod), dx (TS9DX), b (TS9B), st9 (ST9).
+      // Knobs on the upper step, the hinged pedal below with the name; maker's name and logo left off on purpose (project rule).
+      const v = a.v, nine = ["ts9", "dx", "b", "st9"].includes(v), flat = v === "od808";
+      const lt = v === "st9" ? "#123b33" : v === "nts" ? "#1f6b45" : "#f1ead2", wh = "#f4f4ee";
+      body = flat ? `<rect x="56" y="24" width="88" height="148" rx="6"/>` :
+        `<path d="M66 22 H134 Q142 22 142 30 V94 H58 V30 Q58 22 66 22 Z M62 88 H138 Q145 88 145 95 V165 Q145 172 138 172 H62 Q55 172 55 165 V95 Q55 88 62 88 Z"/>`;
+      const T = tsT;
+      const sj = (x, y) => `<rect x="${x}" y="${y - 4.5}" width="6" height="9" rx="1" fill="${metal}"/>`;
+      // a ring of small dots or ticks round a knob, open at the bottom
+      const scale = (x, y, R, col, tick) => { if (dim) return ""; let s = "";
+        for (let i = 0; i <= 10; i++) { const d = (135 + i * 27) * Math.PI / 180, c1 = Math.cos(d), s1 = Math.sin(d);
+          s += tick ? `<line x1="${(x + R * c1).toFixed(1)}" y1="${(y + R * s1).toFixed(1)}" x2="${(x + (R + (i % 5 ? 1.8 : 2.8)) * c1).toFixed(1)}" y2="${(y + (R + (i % 5 ? 1.8 : 2.8)) * s1).toFixed(1)}" stroke="${col}" stroke-width=".7"/>`
+            : `<circle cx="${(x + R * c1).toFixed(1)}" cy="${(y + R * s1).toFixed(1)}" r=".75" fill="${col}"/>`; }
+        return s; };
+      // ridged black knob (808 style), or a black skirt with a chrome cap (9 series)
+      const ridge = (x, y, r) => dim ? "" : `<circle cx="${x}" cy="${y}" r="${r - .6}" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="1.1 1.1" opacity=".55"/>`;
+      const cap = (x, y, r) => dim ? "" : `<circle cx="${x}" cy="${y}" r="${(r * .56).toFixed(2)}" fill="#cfd2d6"/><circle cx="${(x - r * .15).toFixed(1)}" cy="${(y - r * .18).toFixed(1)}" r="${(r * .22).toFixed(2)}" fill="#fff" opacity=".5"/><line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * .9).toFixed(1)}" stroke="#1b1b1b" stroke-width="1.2" stroke-linecap="round"/>`;
+      const led2 = (x, y) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="4" fill="#ff3b3b" opacity=".22"/><circle class="led" cx="${x}" cy="${y}" r="2" fill="#ff3b3b"/>`;
+      const sqsw = (y) => `<rect x="87" y="${y}" width="26" height="19" rx="1.5" fill="${metal}"/>` + (dim ? "" : `<rect x="90" y="${y + 3}" width="20" height="13" rx="1" fill="#a9adb3"/><rect x="90" y="${y + 3}" width="20" height="5" rx="1" fill="#fff" opacity=".25"/>`);
+      const hexsw = (x, y) => { let d = ""; for (let i = 0; i < 6; i++) { const t = (i * 60 + 30) * Math.PI / 180; d += (i ? " L" : "M") + (x + 10 * Math.cos(t)).toFixed(1) + " " + (y + 10 * Math.sin(t)).toFixed(1); }
+        return `<path d="${d} Z" fill="${metal}"/><circle cx="${x}" cy="${y}" r="6.3" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>` + (dim ? "" : `<circle cx="${x - 1.5}" cy="${y - 1.8}" r="2.4" fill="#fff" opacity=".3"/>`); };
+      // the pedal's seam and the jacks on the sides
+      parts = (flat ? sj(50, 70) + sj(144, 70) : sj(49, 104) + sj(145, 104)) +
+        (dim || flat ? "" : `<path d="M56 88.6 H144" stroke="#000" stroke-opacity=".4" stroke-width="1"/><path d="M56 89.7 H144" stroke="#fff" stroke-opacity=".2" stroke-width=".6"/>`);
+      if (v === "b" && !dim) {
+        extra = `<pattern id="${id}sp" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".5" fill="#fff" opacity=".3"/><circle cx="4.4" cy="4" r=".4" fill="#fff" opacity=".2"/><circle cx="4" cy="1" r=".35" fill="#000" opacity=".2"/></pattern>`;
+        parts += body.replace(/\/>$/, ` fill="url(#${id}sp)"/>`);
+      }
+      if (v === "hw" && !dim) {
+        extra = `<pattern id="${id}sp" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.5" r=".45" fill="#fff" opacity=".16"/><circle cx="3.7" cy="3.6" r=".4" fill="#fff" opacity=".1"/></pattern>`;
+        parts += body.replace(/\/>$/, ` fill="url(#${id}sp)"/>`);
+      }
+      const vert = (x, y, t, col, dn) => T(x, y, t, 3.4, col, `transform="rotate(${dn ? 90 : -90} ${x} ${y})"`);
+      // a thin frame round the pedal, broken where OUTPUT and INPUT run down the sides
+      const frame = (col, bottom, y0) => dim ? "" : `<path d="M62 103 V${y0} H138 V103 M62 125 V${bottom ? 165 : 160} ${bottom ? "H138" : "M138"} ${bottom ? "" : 160} V125" fill="none" stroke="${col}" stroke-width=".8"/>` +
+        vert(63.2, 114, "OUTPUT", col) + vert(136.8, 114, "INPUT", col, 1);
+      if (["808", "808ri", "hw", "od855"].includes(v)) {
+        const k = v === "od855" ? ["DISTORTION", "LEVEL"] : ["OVERDRIVE", "LEVEL"];
+        parts += scale(77, 44, 13.2, lt) + scale(123, 44, 13.2, lt) + scale(100, 62, 12.2, lt) +
+          knob(77, 44, 10.5) + ridge(77, 44, 10.5) + knob(123, 44, 10.5) + ridge(123, 44, 10.5) + knob(100, 62, 9.5) + ridge(100, 62, 9.5) +
+          (dim ? "" : `<circle cx="100" cy="31" r="2.9" fill="#9a9ea3"/>`) + led2(100, 31) +
+          T(v === "od855" ? 75 : 77, 63.5, k[0], v === "od855" ? 3.7 : 4, lt) + T(124, 63.5, k[1], 4, lt) + (v === "hw" ? T(100, 49.5, "TONE", 3.4, lt) : "");
+        if (v === "hw") {
+          parts += vert(62, 114, "OUTPUT", lt) + vert(138, 114, "INPUT", lt, 1) +
+            T(100, 116, "TUBE SCREAMER", 12, lt, 'textLength="66" lengthAdjust="spacingAndGlyphs" font-family="\'Arial Narrow\', Arial, sans-serif"') +
+            T(100, 126, "TS808HW", 6, lt, 'font-weight="900"') + hexsw(100, 147);
+        } else if (v === "od855") {
+          parts += frame(lt, 1, 97) +
+            T(69, 117, "OVERDRIVE", 11, lt, 'font-weight="900" text-anchor="start" textLength="50"') +
+            T(127, 121, "II", 17, lt, `font-family="Georgia, 'Times New Roman', serif" textLength="10"`) +
+            T(80, 125.5, "OD-855", 4.6, lt) + sqsw(135);
+        } else {
+          parts += frame(lt, 0, 97) +
+            T(100, 116, "TUBE SCREAMER", 12, lt, 'textLength="66" lengthAdjust="spacingAndGlyphs" font-family="\'Arial Narrow\', Arial, sans-serif"') +
+            T(84, 125, "Overdrive Pro", 4.8, lt, 'font-style="italic" font-weight="400"') + T(120, 125, v === "808" ? "TS-808" : "TS808", 5, lt, 'font-weight="900"') + sqsw(135);
+        }
+      } else if (v === "od808") {
+        parts += knob(78, 48, 10) + knob(122, 48, 10) + knob(100, 67, 7) + led2(100, 34) +
+          T(78, 65, "OVERDRIVE", 3.9, lt) + T(122, 65, "BALANCE", 3.9, lt) + T(100, 80, "TONE", 3.6, lt) +
+          (dim ? "" : `<path d="M61 88 V166 M139 88 V166" stroke="${lt}" stroke-width=".8"/>`) +
+          T(100, 100, "OD 808", 9, lt, 'font-weight="900"') +
+          T(100, 117, "OVERDRIVE", 13, "none", `font-weight="900" stroke="${lt}" stroke-width=".75" textLength="70"`) +
+          sw(100, 146, 8.5);
+      } else if (v === "nts") {
+        const gr = "#2f8a52";
+        parts += knob(79, 43, 9.5) + knob(123, 43, 9.5) + knob(101, 62, 9) + knob(66, 66, 4.6) + led2(101, 30) +
+          T(82, 60.5, "DRIVE", 3.8, gr) + T(123, 60.5, "LEVEL", 3.8, gr) + T(101, 77.5, "TONE", 3.8, gr) + T(66, 76, "MIX", 3, gr) + T(62, 58.5, "CL", 2.5, gr) + T(70.5, 58.5, "OD", 2.5, gr) +
+          frame(gr, 0, 96) +
+          T(100, 108, "TUBE SCREAMER", 10.5, gr, 'textLength="60" lengthAdjust="spacingAndGlyphs" font-family="\'Arial Narrow\', Arial, sans-serif"') +
+          (dim ? "" : `<rect x="80" y="113" width="40" height="14" rx="4" fill="#121212"/>` +
+            [93, 107].map(x => `<rect x="${x - 5}" y="117.5" width="10" height="5" rx="2.5" fill="#3fe0c8" opacity=".3"/><rect x="${x - 3.5}" y="119" width="7" height="2" rx="1" fill="#7ff5e2"/>`).join("")) +
+          T(100, 133, "NTS", 4.2, gr, 'font-weight="900"') + sqsw(138);
+      } else if (nine) {
+        // the 9-series pedal: a black frame, the brushed nameplate on top, the ridged chrome foot pad below
+        const ring = v === "ts9" ? "#d4f0c2" : v === "st9" ? "#123b33" : wh;
+        const K = v === "ts9" ? [[77, 44, 10], [123, 44, 10], [100, 64, 7]] :
+          v === "b" ? [[76, 43, 7.5], [124, 43, 7.5], [100, 58, 7], [78, 73, 7.5], [122, 73, 7.5]] :
+          [[78, 42, 8.5], [122, 42, 8.5], [78, 70, 8.5], [122, 70, 8.5]];
+        parts += K.map(([x, y, r]) => scale(x, y, r + 2.4, ring, 1)).join("") + K.map(([x, y, r]) => knob(x, y, r) + cap(x, y, r)).join("") + led2(100, v === "b" ? 31 : 30.5);
+        const ink = v === "st9" ? "#123b33" : wh;
+        if (v === "ts9") parts += T(77, 62, "DRIVE", 4, ink) + T(123, 62, "LEVEL", 4, ink) + T(100, 52.5, "TONE", 3.2, ink);
+        if (v === "dx") parts += T(78, 55.5, "DRIVE", 3.6, ink) + T(122, 55.5, "LEVEL", 3.6, ink) + T(78, 83.5, "MODE", 3.6, ink) + T(122, 83.5, "TONE", 3.6, ink) +
+          T(66.5, 78.5, "TS9", 2.2, ink) + T(66.5, 62.5, "+", 3, ink) + T(90, 62.5, "HOT", 2.2, ink) + T(91, 78.5, "TURBO", 2.2, ink);
+        if (v === "b") parts += T(76, 33.5, "DRIVE", 3.6, ink) + T(124, 33.5, "LEVEL", 3.6, ink) + T(100, 69.5, "MIX", 3.4, ink) + T(78, 85, "BASS", 3.5, ink) + T(122, 85, "TREBLE", 3.5, ink);
+        if (v === "st9") parts += T(78, 55.5, "DRIVE", 3.6, ink) + T(122, 55.5, "LEVEL", 3.6, ink) + T(78, 83.5, "MID BOOST", 3.4, ink) + T(122, 83.5, "TONE", 3.6, ink);
+        if (!dim) {
+          extra += `<linearGradient id="${id}np" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef0"/><stop offset=".55" stop-color="#b8bcc1"/><stop offset="1" stop-color="#dadcdf"/></linearGradient>`;
+          let ridges = ""; for (let y = 131; y < 162; y += 3.2) ridges += `<line x1="66" y1="${y.toFixed(1)}" x2="134" y2="${y.toFixed(1)}" stroke="#7f8389" stroke-width=".9"/><line x1="66" y1="${(y + 1).toFixed(1)}" x2="134" y2="${(y + 1).toFixed(1)}" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>`;
+          const name = { ts9: ["TS9", "Tube Screamer"], dx: ["TS9DX", "Turbo Tube Screamer"], b: ["TS9B", "Bass Tube Screamer"], st9: ["ST9", "Super Tube Screamer"] }[v];
+          const short = name[0].length <= 3;
+          parts += `<rect x="60" y="95" width="80" height="71" rx="3" fill="#141414"/><rect x="63" y="98" width="74" height="27" rx="1.5" fill="url(#${id}np)"/>` +
+            `<rect x="63" y="128" width="74" height="35" rx="1.5" fill="#c4c7cb"/>${ridges}` +
+            T(70, 102.8, "◂OUT", 2.6, "#2a2a2a") + T(130, 102.8, "IN◂", 2.6, "#2a2a2a") +
+            T(66, 117.5, name[0], short ? 12 : 8, "#151515", `font-weight="900" font-style="italic" text-anchor="start" textLength="${short ? 24 : 22}"`) +
+            `<line x1="${short ? 93 : 91}" y1="110.5" x2="134" y2="110.5" stroke="#151515" stroke-width=".5"/><line x1="${short ? 93 : 91}" y1="120.5" x2="134" y2="120.5" stroke="#151515" stroke-width=".5"/>` +
+            T(short ? 113.5 : 112.5, 118, name[1], short ? 6.5 : 5.8, "none", `font-style="italic" stroke="#151515" stroke-width=".42" textLength="${short ? 39 : 42}"`);
+        }
+      }
+      break;
+    }
+    case "ts10": {
+      // 2026-12-16: the TS10 in the Power Series box, from photos of a real one: light green case, three striped green knobs,
+      // a dark banner with the name, the battery door on the left and the black rubber pedal on the right. No maker's name (project rule).
+      const ink = "#163a16", wh = "#f2f2ee";
+      body = `<rect x="54" y="24" width="92" height="148" rx="6"/>`;
+      const T = tsT;
+      const nums = (x, y, R) => { if (dim) return ""; let s = ""; for (let i = 0; i <= 10; i += 2) { const d = (135 + i * 27) * Math.PI / 180; s += `<text x="${(x + R * Math.cos(d)).toFixed(1)}" y="${(y + R * Math.sin(d) + .9).toFixed(1)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="2.2" font-weight="700" fill="${ink}">${i}</text>`; } return s; };
+      const gk = x => { kp.push([x, 54, 8.5]); return `<circle cx="${x}" cy="54" r="8.5" fill="${dim ? kc : "#57b04d"}"/>` + (dim ? "" : `<g opacity=".55">${[-4, 0, 4].map(o => `<line x1="${x - 6 + o}" y1="60" x2="${x + 6 + o}" y2="48" stroke="#d9f0c4" stroke-width="1.1"/>`).join("")}</g><circle cx="${x}" cy="54" r="8.5" fill="none" stroke="#1d4a1d" stroke-width=".8"/><line x1="${x}" y1="54" x2="${x}" y2="46.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`); };
+      parts = `<rect x="48" y="58" width="6" height="9" rx="1" fill="${metal}"/><rect x="146" y="58" width="6" height="9" rx="1" fill="${metal}"/>` +
+        T(68, 30.5, "▲OUT", 2.8, ink) + T(100, 30.5, "▼DC", 2.8, ink) + T(132, 30.5, "▼IN", 2.8, ink) + led2ts(100, 38) +
+        [74, 100, 126].map(x => nums(x, 54, 12.5) + gk(x)).join("");
+      parts += T(74, 72.5, "DRIVE", 3.6, ink) + T(100, 72.5, "TONE", 3.6, ink) + T(126, 72.5, "LEVEL", 3.6, ink);
+      if (!dim) {
+        let chev = ""; for (let y = 102; y < 164; y += 5) chev += `<path d="M99 ${y + 3} L119 ${y} L139 ${y + 3}" fill="none" stroke="#3a3a3d" stroke-width="1.1"/>`;
+        parts += `<rect x="57" y="80" width="86" height="11" rx="1" fill="#3b3e42"/>` + T(100, 87.6, "TUBE SCREAMER CLASSIC", 4.6, wh, 'textLength="76" lengthAdjust="spacingAndGlyphs"') +
+          `<rect x="57" y="95" width="36" height="72" rx="2" fill="#9ea3a8"/>` + T(75, 110, "TS10", 8, "#1c1c1c", 'font-weight="900"') +
+          [118, 123, 128, 133].map(y => `<line x1="61" y1="${y}" x2="89" y2="${y}" stroke="#55595e" stroke-width=".6"/>`).join("") + T(75, 160, "◂OPEN", 3, "#1c1c1c") +
+          `<rect x="96" y="95" width="46" height="74" rx="3" fill="#1c1c1d"/>${chev}`;
+      }
+      break;
+    }
+    case "ts5": {
+      // 2026-12-16: the Soundtank TS5, from photos of a real one: wide black plastic body, three small knobs at the back,
+      // the green label strip and the big rounded rubber pedal with round bumps. No maker's name (project rule).
+      const wh = "#ececec";
+      body = `<path d="M52 30 H148 Q160 30 160 42 V148 Q160 174 134 174 H66 Q40 174 40 148 V42 Q40 30 52 30 Z"/>`;
+      const T = tsT;
+      parts = [74, 100, 126].map(x => (dim ? "" : `<circle cx="${x}" cy="47" r="8" fill="#3a3a3d"/>`) + knob(x, 47, 6.3)).join("") +
+        T(74, 38, "LEVEL", 3.4, wh) + T(100, 38, "TONE", 3.4, wh) + T(126, 38, "DIST.", 3.4, wh) +
+        `<rect x="34" y="70" width="6" height="10" rx="1" fill="${metal}"/><rect x="160" y="70" width="6" height="10" rx="1" fill="${metal}"/>`;
+      if (!dim) {
+        const pd = "#2c2c2f";
+        parts += `<rect x="46" y="60" width="108" height="22" rx="2" fill="#5fc046"/>` +
+          T(91, 72, "TUBESCREAMER", 8.5, "#101010", 'font-weight="900" textLength="66" lengthAdjust="spacingAndGlyphs"') +
+          T(91, 79, "SOUNDTANK", 3.6, "#101010", 'letter-spacing=".8"') + T(140, 76.5, "TS5", 9, "#101010", 'font-weight="900" font-style="italic"') +
+          `<rect x="52" y="88" width="96" height="78" rx="16" fill="${pd}" stroke="#141414" stroke-width="1"/>` +
+          [[76, 112], [100, 112], [124, 112], [76, 140], [100, 140], [124, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#3c3c40"/><circle cx="${x - 1.8}" cy="${y - 2}" r="2.6" fill="#fff" opacity=".1"/>`).join("");
+      }
+      break;
+    }
+    case "ts7": {
+      // 2026-12-16: the Tone-Lok TS7, from photos of a real one: silver aluminium case, three recessed silver knobs, the TS9/HOT
+      // mode switch, the green TS7 badge and the embossed pedal plate. No maker's name (project rule).
+      const ink = "#2a2c2f";
+      body = `<rect x="56" y="26" width="88" height="146" rx="6"/>`;
+      const T = tsT;
+      if (!dim) extra = `<pattern id="${id}br" width="40" height="2.4" patternUnits="userSpaceOnUse"><rect y=".4" width="40" height=".4" fill="#fff" opacity=".22"/><rect x="9" y="1.6" width="20" height=".3" fill="#000" opacity=".08"/></pattern>`;
+      parts = `<rect x="50" y="60" width="6" height="9" rx="1" fill="${metal}"/><rect x="144" y="60" width="6" height="9" rx="1" fill="${metal}"/>` +
+        (dim ? "" : `<rect x="56" y="26" width="88" height="146" rx="6" fill="url(#${id}br)"/>`) +
+        [74, 100, 126].map(x => (dim ? "" : `<circle cx="${x}" cy="52" r="10.5" fill="#55585d"/><circle cx="${x}" cy="52" r="10.5" fill="none" stroke="#e8eaec" stroke-width=".6"/>`) + knob(x, 52, 8) +
+          (dim ? "" : `<circle cx="${x}" cy="52" r="8" fill="#d2d5d9"/><circle cx="${x}" cy="52" r="5.5" fill="none" stroke="#9a9ea4" stroke-width=".6"/><line x1="${x}" y1="52" x2="${x}" y2="45" stroke="#1b1b1b" stroke-width="1.3" stroke-linecap="round"/>`)).join("") +
+        T(100, 31.5, "DC9V", 2.6, ink) + T(74, 39, "DRIVE", 3.5, ink) + T(100, 39, "TONE", 3.5, ink) + T(126, 39, "LEVEL", 3.5, ink) +
+        T(100, 70, "MODE", 3, ink) + T(86, 77.5, "TS9", 2.8, ink) + T(115, 77.5, "HOT", 2.8, ink) +
+        (dim ? "" : `<rect x="92" y="72.5" width="16" height="6" rx="1" fill="#3a3c40"/><rect x="93.5" y="73.5" width="5.5" height="4" rx=".8" fill="#d9dbde"/>`) + led2ts(130, 75);
+      if (!dim) {
+        parts += `<path d="M57 85.5 H143" stroke="#000" stroke-opacity=".3" stroke-width="1"/>` +
+          `<rect x="62" y="92" width="22" height="22" rx="1.5" fill="#8cd23c"/>` + T(73, 106.5, "TS7", 9, "#141414", 'font-weight="900"') +
+          T(113, 106, "TUBESCREAMER", 7, ink, 'font-weight="900" textLength="50" lengthAdjust="spacingAndGlyphs"') +
+          T(71, 123, "◂OUT", 3, ink) + T(129, 123, "IN◂", 3, ink) +
+          `<rect x="64" y="128" width="72" height="38" rx="3" fill="#b5b8bc" stroke="#8a8e93" stroke-width=".8"/><rect x="68" y="132" width="64" height="30" rx="2" fill="none" stroke="#e6e8ea" stroke-width=".6"/>` +
+          [[68, 132], [132, 132], [68, 162], [132, 162]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#7d8186"/>`).join("");
+      }
+      break;
+    }
+    case "tsmini": {
+      // 2026-12-16: the TS Mini, from photos of a real one: tall narrow green box, small Tone and Level knobs with the light between,
+      // the big scalloped Overdrive knob, and the framed pedal with a round stomp switch. No maker's name (project rule).
+      const lt = "#f1ead2";
+      body = `<rect x="70" y="28" width="60" height="144" rx="5"/>`;
+      const T = tsT;
+      let fl = ""; for (let i = 0; i < 10; i++) { const t = i * 36 * Math.PI / 180; fl += `<circle cx="${(100 + 11 * Math.cos(t)).toFixed(1)}" cy="${(74 + 11 * Math.sin(t)).toFixed(1)}" r="3.6" fill="${kc}"/>`; }
+      let hx = ""; for (let i = 0; i < 6; i++) { const t = (i * 60 + 30) * Math.PI / 180; hx += (i ? " L" : "M") + (100 + 9.5 * Math.cos(t)).toFixed(1) + " " + (147 + 9.5 * Math.sin(t)).toFixed(1); }
+      parts = `<rect x="64" y="62" width="6" height="9" rx="1" fill="${metal}"/><rect x="130" y="62" width="6" height="9" rx="1" fill="${metal}"/>` +
+        T(100, 33.5, "DC IN", 2.6, lt) + knob(84, 46, 5.5) + knob(116, 46, 5.5) + led2ts(100, 45) + T(84, 57, "TONE", 3, lt) + T(116, 57, "LEVEL", 3, lt) +
+        fl + knob(100, 74, 11) + (dim ? "" : `<circle cx="100" cy="74" r="7" fill="#000" opacity=".25"/>`) + T(100, 93.5, "OVERDRIVE", 3.4, lt) +
+        (dim ? "" : `<path d="M71 98.6 H129" stroke="#000" stroke-opacity=".4" stroke-width="1"/><path d="M71 99.7 H129" stroke="#fff" stroke-opacity=".2" stroke-width=".6"/>` +
+          `<path d="M76 111 V104 H124 V111 M76 128 V165 H124 V128" fill="none" stroke="${lt}" stroke-width=".7"/>`) +
+        T(76.8, 119.5, "OUTPUT", 2.6, lt, 'transform="rotate(-90 76.8 119.5)"') + T(123.2, 119.5, "INPUT", 2.6, lt, 'transform="rotate(90 123.2 119.5)"') +
+        T(100, 117, "TUBE SCREAMER", 7.5, lt, 'textLength="40" lengthAdjust="spacingAndGlyphs" font-family="\'Arial Narrow\', Arial, sans-serif"') +
+        (dim ? "" : `<line x1="82" y1="122.5" x2="92" y2="122.5" stroke="${lt}" stroke-width=".6"/><line x1="108" y1="122.5" x2="118" y2="122.5" stroke="${lt}" stroke-width=".6"/>`) + T(100, 124.2, "MINI", 4.2, lt, 'font-weight="900"') +
+        `<path d="${hx} Z" fill="${metal}"/><circle cx="100" cy="147" r="6" fill="${dim ? "rgba(128,128,140,.4)" : "#8b9096"}"/>` + (dim ? "" : `<circle cx="98.5" cy="145.3" r="2.2" fill="#fff" opacity=".3"/>`);
+      break;
+    }
       }
       break;
     }
