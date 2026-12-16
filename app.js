@@ -210,6 +210,7 @@ function faceEdge(a) {
     case "dm1": case "re201": case "echorec": case "copicat": case "ep2": case "ep3": return () => [24, 176];
     case "cc": return () => [61, 139];
     case "klon": return () => [46, 154];
+    case "kl": return ({ centaur: () => [28, 172], ktr: () => [30, 170], zen: () => [28, 172], sf: () => [63, 137], archer: () => [60, 140], ct: () => [58, 142], bm: () => [56, 144] })[a.v] || (() => [69, 131]);
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
     case "bm": return ({ mf: () => [46, 150], ram: () => [36, 164], dlx: () => [20, 180], fm3: () => [24, 176], little: () => [54, 146], bass: () => [54, 146], hoof: () => [56, 144], musket: () => [56, 144], vd1: () => [44, 156] })[a.v] || (["triri", "ramri", "oari", "grri", "nano", "bm2", "supa"].includes(a.v) ? () => [63, 137] : () => [40, 160]);
@@ -1168,6 +1169,137 @@ function art(p, dim, worn) {
       const r = a.small ? 56 : 72, s = r / 72;
       body = `<circle cx="100" cy="102" r="${r}"/>`;
       parts = knob(100 - 22 * s, 78, 10 * s + 2) + knob(100 + 22 * s, 78, 10 * s + 2) + sw(100, 102 + 26 * s, 9 * s + 3);
+      break;
+    }
+    case "kl": {
+      // 2026-12-16: the Klon family, each drawn from photos of the real pedal. a.v picks the pedal:
+      // centaur (gold and silver), ktr, sf (Soul Food), archer, tumnus, ct (Conspiracy Theory), horse (Horseman), zen (Zentara), bm (Bad Monkey).
+      // Makers' names and logos, the centaur, archer and horseman figures and people's names are left off on purpose (project rule).
+      const v = a.v, ink = dim ? "" : (a.ink || "#151515");
+      const T = (x, y, t, sz, col, more) => { if (dim || t === "") return ""; more = more || ""; let tf = "";
+        const m = more.match(/textLength="([\d.]+)"/);
+        if (m) { more = more.replace(/textLength="[\d.]+"/, ""); const k = Math.min(1, +m[1] / textW(String(t), sz, /Georgia/.test(more) ? "serif" : "sans"));
+          if (k < 1) { tf = `transform="translate(${x} ${y}) scale(${k.toFixed(3)} 1)" `; x = 0; y = 0; } }
+        return `<text x="${x}" y="${y}" ${tf}${/text-anchor/.test(more) ? "" : 'text-anchor="middle"'} ${/font-family/.test(more) ? "" : 'font-family="Arial, Helvetica, sans-serif"'} font-size="${sz}" ${/font-weight/.test(more) ? "" : 'font-weight="700"'} fill="${col}" ${more}>${esc(String(t))}</text>`; };
+      const BLK = `font-family="'Arial Black', Arial, Helvetica, sans-serif" font-weight="900"`, SER = `font-family="Georgia, 'Times New Roman', serif"`, MONO = `font-family="'Courier New', Courier, monospace"`;
+      const bled = (x, y, col, r) => dim ? "" : `<circle class="ledg" cx="${x}" cy="${y}" r="${(r || 2.2) * 2}" fill="${col || "#ff3b3b"}" opacity=".22"/><circle class="led" cx="${x}" cy="${y}" r="${r || 2.2}" fill="${col || "#ff3b3b"}"/>`;
+      const jack = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${dim ? "rgba(128,128,140,.32)" : "#2a2a2a"}"/>`;
+      // a knob with a pointer skirt (the Klon kind): top, a skirt a little wider, and a pointer tab on the skirt
+      const ks = (x, y, r, top, ptr) => { kp.push([x, y, r + 2]); const tc = dim ? kc : (top || kc), g = -40 * Math.PI / 180;
+        const px = x + Math.sin(g) * (r + 3.2), py = y - Math.cos(g) * (r + 3.2);
+        return `<circle cx="${x}" cy="${y}" r="${r + 1.8}" fill="${tc}"/>` + (dim ? "" : `<circle cx="${x}" cy="${y}" r="${r + 1.8}" fill="#000" opacity=".22"/>`) +
+          `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2" fill="${tc}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${tc}"/>` +
+          (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .36}" fill="#fff" opacity="${top && /^#[ef]/i.test(top) ? .5 : .17}"/>` +
+            `<line x1="${x}" y1="${y}" x2="${(x + Math.sin(g) * r * .8).toFixed(1)}" y2="${(y - Math.cos(g) * r * .8).toFixed(1)}" stroke="${ptr || "#f2efe6"}" stroke-width="1.4" stroke-linecap="round"/>`); };
+      // a plain knob with a white pointer line, optionally fluted
+      const kn = (x, y, r, top, flute) => { kp.push([x, y, r]); const tc = dim ? kc : (top || kc); let f = "";
+        if (flute && !dim) for (let i = 0; i < 12; i++) { const g = i * Math.PI / 6; f += `<circle cx="${(x + Math.cos(g) * r).toFixed(1)}" cy="${(y + Math.sin(g) * r).toFixed(1)}" r="1.1" fill="${tc}"/>`; }
+        return f + `<circle cx="${x}" cy="${y}" r="${r}" fill="${tc}"/>` + (dim ? "" : `<circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .34}" fill="#fff" opacity=".16"/><line x1="${x}" y1="${y}" x2="${(x - r * .5).toFixed(1)}" y2="${(y - r * .62).toFixed(1)}" stroke="#f2f2ee" stroke-width="1.3" stroke-linecap="round"/>`); };
+      const brushed = (x0, x1, y0, y1, op) => { if (dim) return ""; let s = ""; for (let y = y0 + 2; y < y1; y += 2.6) s += `<line x1="${x0}" y1="${y.toFixed(1)}" x2="${x1}" y2="${y.toFixed(1)}" stroke="#fff" stroke-opacity="${((Math.round(y * 7) % 3 ? .05 : .1) * (op || 1)).toFixed(3)}" stroke-width=".7"/>`; return s; };
+      if (v === "centaur") {
+        // the cast case, wider than tall: three oxblood knobs across the top with the light beside Gain, engraved labels under them,
+        // the switch low on the right with the name beside it (the centaur figure on the lower left is left off)
+        body = `<rect x="28" y="56" width="144" height="114" rx="13"/>`;
+        parts = (dim ? "" : `<rect x="31" y="59" width="138" height="108" rx="11" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2"/>` +
+            `<rect x="28" y="56" width="144" height="114" rx="13" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>`) +
+          jack(62, 51, 10, 6) + jack(128, 51, 10, 6) + jack(95, 51, 10, 6) +
+          bled(42, 84, "#e8322c", 2.2) + ks(64, 84, 11, "#5b1d1f") + ks(100, 84, 11, "#5b1d1f") + ks(136, 84, 11, "#5b1d1f") +
+          T(64, 110, "GAIN", 5.4, ink, SER) + T(100, 110, "TREBLE", 5.4, ink, SER) + T(136, 110, "OUTPUT", 5.4, ink, SER) +
+          sw(112, 144, 8.5) + T(147, 147, "CENTAUR", 7, ink, `${SER} textLength="34"`);
+      } else if (v === "ktr") {
+        // the red folded box as it is usually shown: three cream knobs down the right edge, the switch top left,
+        // the printed quote in the middle, a small light near the bottom
+        const wh = "#f4f1ea";
+        body = `<rect x="30" y="54" width="140" height="116" rx="8"/>`;
+        parts = (dim ? "" : `<rect x="30" y="54" width="140" height="116" rx="8" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>`) +
+          jack(172, 76, 5, 10) + jack(172, 136, 5, 10) +
+          sw(58, 80, 8.5) + ks(146, 76, 9.5, "#ece9e2", "#555") + ks(146, 112, 9.5, "#ece9e2", "#555") + ks(146, 148, 9.5, "#ece9e2", "#555") +
+          T(128, 78, "GAIN", 3.6, wh, `${MONO} text-anchor="end"`) + T(128, 114, "TREBLE", 3.6, wh, `${MONO} text-anchor="end"`) + T(128, 150, "OUTPUT", 3.6, wh, `${MONO} text-anchor="end"`) +
+          ["Kindly remember:", "the ridiculous hype", "that offends so many", "is not of my making."].map((t, i) => T(44, 112 + i * 9, t, 5.2, wh, `${MONO} text-anchor="start" textLength="70"`)).join("") +
+          bled(110, 156, "#ff3b3b", 1.8);
+      } else if (v === "sf") {
+        // the cast silver Nano box with a cream face: Vol and Drive up top, Treble between them lower down, the red script name
+        // over a black circle, the switch with the light beside it, Amp and Input along the sides
+        const face = dim ? "rgba(128,128,140,.16)" : "#ece4cf", red = "#d0262b";
+        body = `<rect x="58" y="22" width="84" height="154" rx="7"/>`;
+        if (!dim) extra += `<pattern id="${id}h" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" opacity=".22"/><circle cx="5.5" cy="5.5" r="1.4" fill="#000" opacity=".16"/></pattern>`;
+        parts = (dim ? "" : `<rect x="58" y="22" width="84" height="154" rx="7" fill="url(#${id}h)"/>`) + jack(52, 88, 7, 16) + jack(141, 88, 7, 16) +
+          `<rect x="63" y="27" width="74" height="144" rx="3.5" fill="${face}"/>` +
+          (dim ? "" : `<rect x="66" y="30" width="68" height="138" rx="1.5" fill="none" stroke="#1b1b1b" stroke-width=".8"/>` +
+            `<circle cx="100" cy="118" r="21" fill="none" stroke="#1b1b1b" stroke-width="1.3"/>`) +
+          T(100, 37, "9V", 4.4, "#1b1b1b") + kn(81, 52, 9.5) + kn(119, 52, 9.5) + kn(100, 77, 9) +
+          T(81, 70, "VOL", 4.4, "#1b1b1b") + T(119, 70, "DRIVE", 4.4, "#1b1b1b") + T(100, 94, "TREBLE", 4.2, "#1b1b1b") +
+          T(70, 115, "AMP", 3.6, "#1b1b1b", `transform="rotate(-90 70 115)"`) + T(130, 115, "INPUT", 3.6, "#1b1b1b", `transform="rotate(90 130 115)"`) +
+          // the real logo is a red retro script with a darker red edge: plain red letters with a thin dark red outline behind them
+          [["Soul", 94, 113], ["Food", 106, 128]].map(([w, x, y]) => {
+            const f = `font-family="'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" font-style="italic" font-weight="800" stroke-linejoin="round"`;
+            return T(x, y, w, 18, red, `${f} stroke="#7a161b" stroke-width="2" paint-order="stroke"`); }).join("") +
+          sw(100, 145, 8.5) + bled(116, 146, "#ff3b3b", 2.2);
+      } else if (v === "archer") {
+        // the brushed steel box: three oxblood knobs in a triangle (Output, Treble, Gain), the light between them, the name by the switch
+        // (the archer figure is left off)
+        body = `<rect x="60" y="26" width="80" height="148" rx="5"/>`;
+        parts = brushed(60, 140, 26, 174) + (dim ? "" : `<rect x="60" y="26" width="80" height="148" rx="5" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1"/>`) +
+          jack(68, 21, 9, 6) + jack(123, 21, 9, 6) +
+          ks(80, 50, 9, "#5b1d1f") + ks(121, 62, 9, "#5b1d1f") + ks(98, 84, 9, "#5b1d1f") + bled(111, 73, "#ff3b3b", 1.8) +
+          T(77, 69, "OUTPUT", 4.2, ink, SER) + T(102, 68, "GAIN", 4.2, ink, SER) + T(122, 82, "TREBLE", 4.2, ink, SER) +
+          T(112, 124, "ARCHER", 9, ink, `${SER} textLength="40"`) + (dim ? "" : `<circle cx="84" cy="144" r="10.5" fill="#151515"/>`) + sw(84, 144, 8);
+      } else if (v === "tumnus" || v === "horse") {
+        // the mini boxes: two knobs up top and one between them lower down, the name in the middle, the light, then the switch
+        const tum = v === "tumnus";
+        body = `<rect x="69" y="28" width="62" height="146" rx="6"/>`;
+        if (tum && !dim) extra += `<pattern id="${id}g" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".6" fill="#fff" opacity=".18"/><circle cx="4.5" cy="4" r=".5" fill="#000" opacity=".08"/></pattern>`;
+        parts = (tum && !dim ? `<rect x="69" y="28" width="62" height="146" rx="6" fill="url(#${id}g)"/>` : "") +
+          (dim ? "" : `<rect x="69" y="28" width="62" height="146" rx="6" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1"/>`) +
+          jack(64, 120, 6, 14) + jack(130, 120, 6, 14);
+        if (tum) parts += (dim ? "" : `<rect x="73" y="40" width="54" height="120" fill="none" stroke="${ink}" stroke-width=".6"/>`) +
+          kn(84, 50, 7.5, "", 1) + kn(116, 56, 7.5, "", 1) + kn(100, 72, 7.5, "", 1) +
+          T(84, 64, "GAIN", 3.8, ink) + T(117, 70, "TREBLE", 3.8, ink) + T(100, 86, "VOLUME", 3.8, ink) +
+          (dim ? "" : `<rect x="77" y="93" width="46" height="15" fill="none" stroke="${ink}" stroke-width=".9"/>`) + T(100, 104, "TUMNUS", 7.6, ink, `${SER} textLength="38"`) +
+          bled(100, 120, "#3aa8ff", 2.6) + sw(100, 146, 8.5);
+        else parts += kn(84, 48, 8, "", 1) + kn(116, 56, 8, "", 1) + kn(100, 72, 8, "", 1) +
+          T(84, 63, "TREBLE", 3.8, ink) + T(117, 71, "OUTPUT", 3.8, ink) + T(100, 87, "GAIN", 3.8, ink) +
+          (dim ? "" : `<circle cx="100" cy="37" r="1.2" fill="#2a2a2a"/>`) + T(100, 43, "SILVER", 2.8, ink) +
+          bled(100, 100, "#ff3b3b", 2.4) + T(102, 118, "HORSEMAN", 7, ink, `font-family="Papyrus, 'Trebuchet MS', Arial, sans-serif" font-weight="600" textLength="44"`) + sw(100, 146, 8.5);
+      } else if (v === "ct") {
+        // the brushed orange-gold box: red knobs with dark red skirts (Output and Gain up top, Treble between), a blue light,
+        // the stencil name across the middle over the switch
+        const red = dim ? "" : "#7d1d22";
+        const rk = (x, y) => (dim ? "" : `<circle cx="${x + 1.5}" cy="${y + 1.8}" r="11" fill="#7d1d22"/>`) + kn(x, y, 9, "#b3232e");
+        body = `<rect x="58" y="28" width="84" height="146" rx="5"/>`;
+        parts = brushed(58, 142, 28, 174, 1.3) + (dim ? "" : `<rect x="58" y="28" width="84" height="146" rx="5" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1"/>`) +
+          jack(68, 23, 9, 6) + jack(123, 23, 9, 6) + T(100, 40, "+9VDC", 3.4, red) +
+          rk(78, 52) + rk(122, 60) + rk(100, 80) + bled(100, 52, "#3ab8ff", 2.2) +
+          T(77, 70, "OUTPUT", 3.8, red) + T(104, 66, "TREBLE", 3.8, red) + T(124, 78, "GAIN", 3.8, red) +
+          T(100, 107, "CONSPIRACY", 9.5, red, `${BLK} textLength="70"`) + T(110, 118, "THEORY", 9.5, red, `${BLK} textLength="44"`) +
+          T(80, 127, "PROFESSIONAL", 3.6, red, `${SER} font-weight="400"`) + T(122, 131, "OVERDRIVE", 3.6, red, `${SER} font-weight="400"`) + sw(98, 148, 8.5);
+      } else if (v === "zen") {
+        // the boxy cast case, wider than tall, with a raised lip along the front: three dark brown knobs stepping down to the right,
+        // the light beside Gain, engraved labels, the name over the switch on the right (the centaur figure and logo are left off)
+        body = `<rect x="28" y="50" width="144" height="120" rx="7"/>`;
+        parts = (dim ? "" : `<rect x="28" y="50" width="144" height="120" rx="7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>` +
+            `<rect x="28" y="150" width="144" height="20" rx="4" fill="#000" opacity=".12"/><line x1="31" y1="150.5" x2="169" y2="150.5" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>`) +
+          jack(62, 45, 10, 6) + jack(128, 45, 10, 6) +
+          ks(64, 72, 10.5, "#4a2418") + ks(102, 78, 10.5, "#4a2418") + ks(140, 84, 10.5, "#4a2418") + bled(42, 92, "#ff3b3b", 2) +
+          T(64, 97, "GAIN", 5, ink, SER) + T(102, 103, "TREBLE", 5, ink, SER) + T(140, 109, "OUTPUT", 5, ink, SER) +
+          T(124, 125, "ZENTARA", 8.5, ink, `${SER} textLength="42"`) + T(124, 132, "OVERDRIVE", 4, ink, SER) + sw(138, 141, 6.5);
+      } else if (v === "bm") {
+        // the green stomp box with a rocker pad: four knobs in a row over their names, the light, the cartoon name on a black band
+        const org = "#f2a24e";
+        body = `<rect x="56" y="22" width="88" height="154" rx="6"/>`;
+        const tick = (x, y, r) => { if (dim) return ""; let s = ""; for (let i = 0; i < 11; i++) { const g = (-135 + i * 27) * Math.PI / 180;
+          s += `<line x1="${(x + Math.sin(g) * (r + 1)).toFixed(1)}" y1="${(y - Math.cos(g) * (r + 1)).toFixed(1)}" x2="${(x + Math.sin(g) * (r + 2.6)).toFixed(1)}" y2="${(y - Math.cos(g) * (r + 2.6)).toFixed(1)}" stroke="#0d2a08" stroke-width=".6"/>`; } return s; };
+        const X = [69, 89.5, 110.5, 131];
+        parts = (dim ? "" : `<rect x="56" y="22" width="88" height="154" rx="6" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="1"/>` +
+            `<line x1="57" y1="94" x2="143" y2="94" stroke="#000" stroke-opacity=".2" stroke-width="1"/>`) +
+          jack(51, 62, 6, 12) + jack(51, 98, 6, 12) + jack(143, 80, 6, 12) +
+          X.map(x => tick(x, 48, 7.2) + kn(x, 48, 7.2)).join("") + ["LEVEL", "LOW", "HIGH", "GAIN"].map((t, i) => T(X[i], 64, t, 4, "#0d2a08", `textLength="17"`)).join("") +
+          bled(100, 80, "#ff3b3b", 2.4) +
+          (dim ? "" : `<rect x="61" y="108" width="78" height="7" fill="#151515"/>`) +
+          T(100, 108, "BAD MONKEY", 11, org, `${BLK} textLength="76" stroke="#151515" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"`) +
+          T(100, 113.6, "TUBE OVERDRIVE", 4, org, `textLength="40"`) +
+          `<rect x="62" y="122" width="76" height="48" rx="3" fill="${dim ? "rgba(128,128,140,.3)" : "#3a3d42"}"/>` + (dim ? "" : `<rect x="62" y="122" width="76" height="48" rx="3" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="1"/>`);
+      }
       break;
     }
     case "klon":
