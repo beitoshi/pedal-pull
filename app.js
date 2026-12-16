@@ -200,6 +200,10 @@ function faceEdge(a) {
     case "dmm": return () => [22, 178];
     case "mmo": return () => [24, 176];
     case "dmmtt": return () => [25, 175];
+    case "re20": return () => [22, 178];
+    case "bossc": return () => [58, 142];
+    case "dm1": case "re201": case "echorec": case "copicat": case "ep2": case "ep3": return () => [24, 176];
+    case "cc": return () => [61, 139];
     case "klon": return () => [46, 154];
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
@@ -264,7 +268,7 @@ function art(p, dim, worn) {
         return t; };
       const K = [[119, 70], [157, 70], [158, 104], [158, 140], [120, 140]];
       if (!dim) extra = `<pattern id="${id}b" width="37" height="3.4" patternUnits="userSpaceOnUse"><rect y=".5" width="37" height=".45" fill="#fff" opacity=".13"/><rect x="8" y="2.2" width="22" height=".4" fill="#000" opacity=".06"/></pattern>`;
-      const L = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col}" ${more || ""}>${t}</text>`;
+      const L = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="700"'} fill="${col}" ${more || ""}>${t}</text>`;
       parts = hw + (dim ? "" : `<rect x="22" y="40" width="156" height="123" rx="5" fill="url(#${id}b)"/>` +
           [[40, 43.5], [60, 43.5], [146, 43.5], [168, 43.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8e9196"/>`).join("") +
           `<path d="M28 56 Q28 51 32.5 53.6 L138 134 V154 Q138 158 134 158 H32 Q28 158 28 154 Z" fill="#141414"/>`) +
@@ -335,6 +339,288 @@ function art(p, dim, worn) {
           led(152, 128) + L(152, 120.5, "STATUS", 3.2) + L(48, 161.5, "TAP TEMPO", 3.3) + L(152, 161.5, "BYPASS", 3.3);
       }
       parts += sw(48, 147, 8.5) + sw(152, 147, 8.5);
+      break;
+    }
+    case "re20": {
+      // 2026-12-16: the twin-pedal RE-20, drawn from the user's photo of a real one: black textured box, a steel-framed
+      // panel across the top with the model strip, olive-green knob panels (six knobs, then the big mode selector),
+      // a black panel with the peak light and input knob, two big rubber pedals and the narrow strip between them.
+      // Maker's names and the "COSM" mark left off on purpose (project rule).
+      const steel = dim ? "rgba(128,128,140,.3)" : "#bfc2c5", olive = "#55653d", wh = "#f1f1ec", pad = dim ? "rgba(128,128,140,.2)" : "#262628";
+      body = `<rect x="20" y="34" width="160" height="140" rx="5"/>`;
+      const jack = (x, w) => `<rect x="${x - w / 2}" y="28.5" width="${w}" height="6" rx="1.5" fill="${metal}"/>` + (dim ? "" : `<rect x="${x - w / 2 + 2}" y="29.8" width="${w - 4}" height="3" rx="1" fill="#4a4d52"/>`);
+      parts = jack(40, 7) + jack(68, 10) + jack(84, 10) + jack(100, 10) + jack(143, 10) + jack(157, 10);
+      if (!dim) extra = `<pattern id="${id}t" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.4" r=".55" fill="#fff" opacity=".07"/><circle cx="3.6" cy="3.7" r=".5" fill="#000" opacity=".25"/></pattern>` +
+        `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e6e8"/><stop offset=".5" stop-color="#b9bcc0"/><stop offset="1" stop-color="#d6d8db"/></linearGradient>`;
+      // the steel frame and its panels
+      parts += (dim ? "" : `<rect x="20" y="34" width="160" height="140" rx="5" fill="url(#${id}t)"/>`) +
+        `<rect x="23" y="36" width="154" height="62" rx="2.5" fill="${dim ? steel : `url(#${id}s)`}"/>`;
+      if (!dim) parts += `<rect x="28" y="38" width="144" height="8.5" rx="1" fill="#e9eaec" stroke="#8d9095" stroke-width=".4"/>` +
+        `<rect x="28" y="49" width="77" height="45" rx="2" fill="${olive}"/><rect x="107" y="49" width="40" height="45" rx="2" fill="${olive}"/><rect x="149" y="49" width="23" height="45" rx="2" fill="#141414"/>` +
+        [[25.5, 40], [174.5, 40], [25.5, 93], [174.5, 93]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#7d8186"/><line x1="${x - 1}" y1="${y}" x2="${x + 1}" y2="${y}" stroke="#3a3c40" stroke-width=".45"/>`).join("");
+      // the two big rubber pedals with their ridges, and the strip between them
+      const padd = x => `<rect x="${x}" y="102" width="62" height="70" rx="3" fill="${pad}"/>` + (dim ? "" :
+        `<rect x="${x + 1.5}" y="104" width="59" height="66" rx="2" fill="#2e2e31" stroke="#1a1a1b" stroke-width=".6"/>` +
+        [126, 148].map(y => `<line x1="${x + 2}" y1="${y}" x2="${x + 60}" y2="${y}" stroke="#151516" stroke-width=".9"/><line x1="${x + 2}" y1="${y + 1}" x2="${x + 60}" y2="${y + 1}" stroke="#48484c" stroke-width=".5"/>`).join(""));
+      parts += padd(24) + padd(114);
+      if (!dim) parts += `<rect x="88.5" y="102" width="23" height="56" rx="1.5" fill="#1c1c1e" stroke="#55575b" stroke-width=".7"/>` +
+        `<path d="M93 145 Q100 141 107 145" fill="none" stroke="#6a6c70" stroke-width="1"/>` +
+        `<circle cx="100" cy="111.5" r="1.3" fill="#3d5a3a"/>` +
+        [[94, 122], [106, 122]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#ff3b3b" opacity=".22"/><circle cx="${x}" cy="${y}" r="1.4" fill="#ff3b3b"/>`).join("");
+      // knobs: black skirts with steel caps
+      const K = [[42, 64.5], [66, 64.5], [90, 64.5], [42, 85], [66, 85], [90, 85]];
+      const cap = (x, y, r) => dim ? "" : `<circle cx="${x}" cy="${y}" r="${(r * .58).toFixed(2)}" fill="#cfd2d6"/><circle cx="${x - r * .15}" cy="${y - r * .18}" r="${(r * .25).toFixed(2)}" fill="#fff" opacity=".45"/><line x1="${x}" y1="${y - r * .6}" x2="${x}" y2="${y - r * .95}" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`;
+      parts += K.map(([x, y]) => knob(x, y, 5.5) + cap(x, y, 5.5)).join("") + knob(127, 72.5, 7.5) + cap(127, 72.5, 7.5) + knob(160.5, 84.5, 5.5) + cap(160.5, 84.5, 5.5);
+      if (!dim) {
+        // the mode selector's scale: twelve marks round the big knob
+        let sc = "";
+        for (let i = 0; i < 12; i++) { const d = (130 + i * 25) * Math.PI / 180, c1 = Math.cos(d), s1 = Math.sin(d);
+          sc += `<line x1="${(127 + 10.5 * c1).toFixed(1)}" y1="${(72.5 + 10.5 * s1).toFixed(1)}" x2="${(127 + (i % 3 ? 12 : 13.2) * c1).toFixed(1)}" y2="${(72.5 + (i % 3 ? 12 : 13.2) * s1).toFixed(1)}" stroke="${wh}" stroke-width=".6"/>`; }
+        parts += sc + `<circle cx="160.5" cy="62" r="5" fill="#ff3b3b" opacity=".22"/><circle cx="160.5" cy="62" r="2.2" fill="#ff3b3b"/>`;
+        const L = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col || wh}" ${more || ""}>${t}</text>`;
+        parts += `<text x="31" y="44.6" font-family="Arial, Helvetica, sans-serif" font-size="6.6" font-weight="900" font-style="italic" fill="#141414">RE-20</text>` +
+          `<text x="169" y="45" text-anchor="end" font-family="Georgia, 'Times New Roman', serif" font-size="7" font-weight="700" font-style="italic" fill="#141414" textLength="50" lengthAdjust="spacingAndGlyphs">SPACE ECHO</text>` +
+          L(42, 56, "BASS", 3.2) + L(66, 56, "TREBLE", 3.2) + L(90, 56, "REVERB VOLUME", 3, wh, 'textLength="23" lengthAdjust="spacingAndGlyphs"') +
+          L(42, 76.5, "REPEAT RATE", 3, wh, 'textLength="20" lengthAdjust="spacingAndGlyphs"') + L(66, 76.5, "INTENSITY", 3.2) + L(90, 76.5, "ECHO VOLUME", 3, wh, 'textLength="21" lengthAdjust="spacingAndGlyphs"') +
+          L(127, 55, "MODE SELECTOR", 3.2, wh, 'textLength="34" lengthAdjust="spacingAndGlyphs"') + L(127, 91.5, "REVERB ONLY", 2.8) +
+          L(116, 64, "REPEAT", 2.3, wh, 'transform="rotate(-62 116 64)"') + L(139.5, 63.5, "REVERB ECHO", 2.3, wh, 'transform="rotate(60 139.5 63.5)"') +
+          L(160.5, 55, "PEAK LEVEL", 2.9, wh, 'textLength="19" lengthAdjust="spacingAndGlyphs"') + L(160.5, 71.5, "INPUT", 3) + L(160.5, 75.3, "VOLUME", 3) +
+          L(100, 108, "POWER", 2.9) + L(100, 115.5, "RE-20", 2.5, "#b9bcc0") + L(94, 128, "EFFECT", 2.3) + L(94, 131, "ON/OFF", 2.3) + L(106, 128, "TAP", 2.6);
+      }
+      break;
+    }
+    case "bossc": {
+      // 2026-12-16: Boss compact delays drawn from photos of real ones; a.v picks the face (dm2, dm3, dm2w, dd2, dd3, re2).
+      // Knobs and labels on top, the hinged pedal with the name and a black rubber pad, jacks on the sides, thumbscrew in front.
+      // Maker's name and logo left off on purpose (project rule).
+      const v = a.v, dd = v === "dd2" || v === "dd3", re = v === "re2", wh = "#f4f4f0";
+      const ink = dd ? "#1d58c4" : v === "dm2" ? "#141414" : wh, pad = dim ? "rgba(128,128,140,.2)" : "#1c1c1d";
+      body = `<rect x="55" y="24" width="90" height="148" rx="6"/>`;
+      const sj = (x, y) => `<rect x="${x}" y="${y - 4.5}" width="6" height="9" rx="1" fill="${metal}"/>`;
+      parts = sj(49, 52) + sj(145, 52) + (v === "dm2" ? "" : sj(49, 76)) + (re ? sj(145, 76) : "");
+      if (!dim) {
+        if (dd) parts += `<rect x="58.5" y="27.5" width="83" height="68" rx="3" fill="#121213"/>`;
+        if (re) parts += `<rect x="58.5" y="27.5" width="83" height="68" rx="3" fill="#2e5d3c"/>`;
+        // the pedal's seam, its black rubber pad with ridges, and the thumbscrew
+        parts += `<path d="M57 98.5 H143" stroke="#000" stroke-opacity=".45" stroke-width="1"/><path d="M57 99.6 H143" stroke="#fff" stroke-opacity=".18" stroke-width=".6"/>` +
+          `<rect x="60" y="134" width="80" height="32" rx="3" fill="${pad}"/>` +
+          [140, 145, 150, 155, 160].map(y => `<line x1="63" y1="${y}" x2="137" y2="${y}" stroke="#000" stroke-width="1"/><line x1="63" y1="${y + 1}" x2="137" y2="${y + 1}" stroke="#3a3a3d" stroke-width=".5"/>`).join("") +
+          `<rect x="93" y="168" width="14" height="5.5" rx="1.5" fill="${metal}"/><line x1="96" y1="169.5" x2="96" y2="172" stroke="#6d7177" stroke-width=".6"/><line x1="100" y1="169.5" x2="100" y2="172" stroke="#6d7177" stroke-width=".6"/><line x1="104" y1="169.5" x2="104" y2="172" stroke="#6d7177" stroke-width=".6"/>`;
+      }
+      const cap = (x, y, r, col) => dim ? "" : `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * .85).toFixed(1)}" stroke="${col === wh || col === "#d3d6da" ? "#222" : "#fff"}" stroke-width="1.3" stroke-linecap="round"/>`;
+      const led2 = (x, y) => dim ? "" : `<circle cx="${x}" cy="${y}" r="4" fill="#ff3b3b" opacity=".22"/><circle cx="${x}" cy="${y}" r="2" fill="#ff3b3b"/>`;
+      const T = (x, y, t, sz, col, more) => dim ? "" : `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="700"'} fill="${col}" ${more || ""}>${t}</text>`;
+      if (dd) {
+        // four knobs with blue caps on a black panel, and the delay range chart under them
+        parts += [67, 89, 111, 133].map(x => knob(x, 54, 8) + cap(x, 54, 4.3, "#2f6fd6")).join("") + led2(100, 33.5) +
+          T(67, 42.5, "E.LEVEL", 3.2, wh) + T(89, 42.5, "F.BACK", 3.2, wh) + T(111, 42.5, "D.TIME", 3.2, wh) + T(133, 42.5, "MODE", 3.2, wh) +
+          T(63.5, 66.5, "MIN", 2.3, wh) + T(71, 66.5, "MAX", 2.3, wh) + T(133, 66.5, "HOLD", 2.4, wh);
+        if (!dim) parts += `<rect x="64" y="71" width="72" height="19" rx="1" fill="none" stroke="${wh}" stroke-width=".45"/>` +
+          [77, 81.5].map(y => `<line x1="64" y1="${y}" x2="136" y2="${y}" stroke="${wh}" stroke-width=".35"/>`).join("") +
+          `<line x1="82" y1="71" x2="82" y2="90" stroke="${wh}" stroke-width=".35"/>` +
+          T(73, 75.6, "MODE", 2.3, wh) + T(73, 80.4, "S", 2.3, wh) + T(73, 85.6, "M", 2.3, wh) + T(73, 89.3, "L", 2.3, wh) +
+          T(109, 75.6, "DELAY TIME", 2.3, wh) + T(109, 80.4, "12.5 - 50ms", 2.3, wh) + T(109, 85.6, "50 - 200ms", 2.3, wh) + T(109, 89.3, "200 - 800ms", 2.3, wh) +
+          T(100, 113, "Digital Delay", 7, ink, 'font-style="italic" textLength="58" lengthAdjust="spacingAndGlyphs"') + T(100, 126, v === "dd2" ? "DD-2" : "DD-3", 10, ink, 'font-weight="900"') +
+          T(53, 64, "OUTPUT", 2.4, "#555", `transform="rotate(-90 53 64)"`) + T(147, 64, "INPUT", 2.4, "#555", `transform="rotate(90 147 64)"`);
+      } else if (re) {
+        // three double knobs (echo and reverb, intensity and tone, repeat rate and wow & flutter), then the mode knob
+        parts += [71, 100, 129].map(x => knob(x, 52, 9.5) + (dim ? "" : `<circle cx="${x}" cy="52" r="5.6" fill="#3b3c3f"/><line x1="${x}" y1="52" x2="${x}" y2="47" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`)).join("") +
+          knob(100, 82, 7) + led2(124, 82) +
+          T(71, 39.5, "ECHO", 3.1, wh) + T(100, 39.5, "INTENSITY", 3.1, wh) + T(129, 39.5, "REPEAT RATE", 2.9, wh, 'textLength="21" lengthAdjust="spacingAndGlyphs"') +
+          T(71, 66.5, "REVERB", 2.6, wh) + T(100, 66.5, "TONE", 2.6, wh) + T(129, 66.5, "WOW &amp; FLUTTER", 2.5, wh, 'textLength="23" lengthAdjust="spacingAndGlyphs"') +
+          T(82, 83, "MODE", 3, wh) + T(124, 89.5, "CHECK", 2.4, wh) +
+          T(100, 113, "Space Echo", 9.5, wh, 'font-style="italic" textLength="62" lengthAdjust="spacingAndGlyphs"') + T(100, 125, "RE-2", 8, wh, 'font-weight="900"') +
+          T(100, 131, "SET TEMPO: HOLD", 2.5, "#bfc2c5");
+      } else {
+        // two big knobs either side of the small echo knob, the check light above
+        const capc = v === "dm2w" ? "#d3d6da" : v === "dm3" ? wh : null;
+        parts += knob(73, 52, 10.5) + knob(127, 52, 10.5) + knob(100, 66, 6.5) +
+          (capc ? cap(73, 52, 6, capc) + cap(127, 52, 6, capc) + cap(100, 66, 3.8, capc) : "") + led2(100, 35) +
+          T(73, 38.5, "REPEAT RATE", 3.1, ink, 'textLength="23" lengthAdjust="spacingAndGlyphs"') + T(127, 38.5, "INTENSITY", 3.1, ink) + T(100, 56.5, "ECHO", 3, ink) + T(100, 43.5, "CHECK", 2.4, ink) +
+          T(100, 117, "Delay", 15, ink, 'font-style="italic" font-weight="900"') + T(100, 129.5, v === "dm2w" ? "DM-2w" : v === "dm3" ? "DM-3" : "DM-2", 8, ink, 'font-weight="900"') +
+          T(53, 52, "OUTPUT", 2.4, "#555", `transform="rotate(-90 53 52)"`) + T(147, 52, "INPUT", 2.4, "#555", `transform="rotate(90 147 52)"`);
+      }
+      break;
+    }
+    case "dm1": {
+      // 2026-12-16: the DM-1 Delay Machine, from photos of a real one: long black textured box, a cream control strip with the
+      // input-level switch, three knobs with notched skirts and the power switch, two lamps, and the big rubber pad with one switch.
+      const cream = dim ? "rgba(128,128,140,.25)" : "#e9e4d4", red = "#cf2a1f", ink = "#1b1b1b";
+      body = `<rect x="20" y="42" width="160" height="126" rx="5"/>`;
+      const jack = x => `<rect x="${x - 5}" y="36.5" width="10" height="6" rx="1.5" fill="${metal}"/>` + (dim ? "" : `<rect x="${x - 3}" y="37.8" width="6" height="3" rx="1" fill="#4a4d52"/>`);
+      parts = jack(46) + jack(66) + jack(86) + jack(152);
+      if (!dim) extra = `<pattern id="${id}t" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.2" cy="1.4" r=".55" fill="#fff" opacity=".07"/><circle cx="3.6" cy="3.7" r=".5" fill="#000" opacity=".25"/></pattern>`;
+      parts += (dim ? "" : `<rect x="20" y="42" width="160" height="126" rx="5" fill="url(#${id}t)"/>`) + `<rect x="24" y="47" width="152" height="56" rx="2.5" fill="${cream}"/>`;
+      const notch = (x, y) => dim ? "" : `<circle cx="${x}" cy="${y}" r="10.2" fill="none" stroke="#111" stroke-width="2.6" stroke-dasharray="1.7 1.5"/>`;
+      parts += notch(78, 75) + knob(78, 75, 8.5) + notch(110, 75) + knob(110, 75, 8.5) + notch(142, 75) + knob(142, 75, 8.5);
+      if (!dim) {
+        const T = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col || ink}" ${more || ""}>${t}</text>`;
+        const tog = (x, y) => `<circle cx="${x}" cy="${y}" r="4.2" fill="${metal}"/><circle cx="${x}" cy="${y}" r="2.3" fill="#8b9096"/><rect x="${x - 1.2}" y="${y - 9}" width="2.4" height="9" rx="1.1" fill="#d8dadd" stroke="#6b6f75" stroke-width=".4"/>`;
+        let sc = "";
+        [78, 110, 142].forEach(x => { for (let i = 0; i < 11; i++) { const d = (135 + i * 27) * Math.PI / 180; sc += `<line x1="${(x + 12 * Math.cos(d)).toFixed(1)}" y1="${(75 + 12 * Math.sin(d)).toFixed(1)}" x2="${(x + 13.6 * Math.cos(d)).toFixed(1)}" y2="${(75 + 13.6 * Math.sin(d)).toFixed(1)}" stroke="${ink}" stroke-width=".5"/>`; } });
+        parts += sc + tog(40, 79) + tog(164, 79) +
+          T(46, 51.5, "DIRECT", 2.4) + T(66, 51.5, "OUTPUT", 2.4) + T(86, 51.5, "D+E", 2.4) + T(152, 51.5, "INPUT", 2.4) +
+          T(40, 60, "INPUT LEVEL", 2.8, ink, 'textLength="20" lengthAdjust="spacingAndGlyphs"') + T(33, 72, "0", 2.4) + T(33, 80.5, "-15", 2.4) + T(33, 89, "-35", 2.4) +
+          T(78, 60, "DELAY TIME", 3, ink, 'textLength="20" lengthAdjust="spacingAndGlyphs"') + T(110, 60, "INTENSITY", 3) + T(142, 60, "BALANCE", 3) +
+          T(134, 91, "DIRECT", 2.2) + T(151, 91, "DELAY", 2.2) + T(142, 63.5, "MIX", 2.2) + T(164, 60, "POWER", 2.8) +
+          `<text x="30" y="99" font-family="Arial, Helvetica, sans-serif" font-size="8.5" font-weight="900" font-style="italic" fill="${red}">DM-1</text>` +
+          `<rect x="58" y="92" width="44" height="8.5" rx="1" fill="none" stroke="${red}" stroke-width=".8"/>` + T(80, 98.5, "Delay Machine", 5, red, 'textLength="38" lengthAdjust="spacingAndGlyphs"') +
+          [152, 164].map(x => `<circle cx="${x}" cy="110" r="4.5" fill="#ff3b3b" opacity=".22"/><circle cx="${x}" cy="110" r="2.2" fill="#ff3b3b"/>`).join("") +
+          `<rect x="26" y="117" width="148" height="47" rx="3" fill="#121213" stroke="#2c2c2e" stroke-width=".6"/>` +
+          [124, 130, 152, 158].map(y => `<line x1="30" y1="${y}" x2="170" y2="${y}" stroke="#2a2a2c" stroke-width=".6"/>`).join("") +
+          T(76, 142.5, "EFFECT", 3.4, "#e6e6e2") + T(124, 142.5, "NORMAL", 3.4, "#e6e6e2");
+      }
+      parts += sw(100, 141, 10);
+      break;
+    }
+    case "ep2": {
+      // 2026-12-16: the tube Echoplex EP-2, from photos of real ones: dark wood frame round a brushed steel plate, the clear tape
+      // cartridge in the middle with the heads above it, the long delay slider on the right and the controls along the bottom.
+      const ink = "#1c1c1c";
+      body = `<rect x="24" y="26" width="152" height="148" rx="7"/>`;
+      if (!dim) extra = `<pattern id="${id}b" width="200" height="2" patternUnits="userSpaceOnUse"><rect width="200" height="1" fill="#fff" opacity=".12"/></pattern>` +
+        `<linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dcdf"/><stop offset=".55" stop-color="#b4b8bd"/><stop offset="1" stop-color="#cfd2d6"/></linearGradient>`;
+      parts = `<rect x="32" y="34" width="136" height="132" rx="2" fill="${dim ? "rgba(128,128,140,.25)" : `url(#${id}p)`}"/>`;
+      const ch = (x, y) => (kp.push([x, y, 7]), "") + (dim ? `<circle cx="${x}" cy="${y}" r="6.5" fill="${kc}"/>` : `<circle cx="${x}" cy="${y}" r="6.5" fill="#151515"/><path d="M${x} ${y - 10} L${x + 3.6} ${y - 1} L${x - 3.6} ${y - 1} Z" fill="#151515"/><line x1="${x}" y1="${y - 1}" x2="${x}" y2="${y - 8}" stroke="#e8e8e8" stroke-width=".9"/>`);
+      if (!dim) {
+        const T = (x, y, t, sz, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${ink}" ${more || ""}>${t}</text>`;
+        parts += `<rect x="32" y="34" width="136" height="132" rx="2" fill="url(#${id}b)"/>` +
+          [[36, 38], [164, 38], [36, 162], [164, 162]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#7d8186"/>`).join("") +
+          // heads and tape posts above the cartridge
+          [66, 84, 102].map(x => `<rect x="${x - 4.5}" y="42" width="9" height="8" rx="1.5" fill="#55595f"/><rect x="${x - 2.5}" y="49" width="5" height="2.5" fill="#2a2a2a"/>`).join("") +
+          `<circle cx="52" cy="47" r="3" fill="#8b9096"/><circle cx="118" cy="47" r="3" fill="#8b9096"/>` +
+          // the clear cartridge with its loop of brown tape
+          `<rect x="44" y="56" width="84" height="56" rx="26" fill="#eef3f6" fill-opacity=".38" stroke="#7b8187" stroke-width="1"/>` +
+          `<ellipse cx="86" cy="84" rx="32" ry="17" fill="none" stroke="#5a3b22" stroke-width="4.5" opacity=".85"/><ellipse cx="86" cy="84" rx="25" ry="11" fill="none" stroke="#6b4729" stroke-width="2" opacity=".7"/>` +
+          `<path d="M54 84 L52 52 M118 84 L118 52" stroke="#5a3b22" stroke-width="1.6" opacity=".8"/>` +
+          // the delay slider down the right side
+          `<rect x="144" y="44" width="8" height="84" rx="4" fill="#222"/><rect x="138" y="76" width="20" height="8" rx="2" fill="#111"/><circle cx="158" cy="80" r="3.2" fill="#111"/>` +
+          T(157, 92, "DELAY", 2.8, 'transform="rotate(90 157 92)"') +
+          `<text x="86" y="124" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" font-weight="700" fill="${ink}">Echoplex</text>` +
+          T(122, 124, "EP-2", 4) +
+          `<line x1="36" y1="132" x2="164" y2="132" stroke="#777b80" stroke-width=".6"/>` +
+          [44, 58].map(x => `<circle cx="${x}" cy="149" r="4" fill="#2a2a2a"/><circle cx="${x}" cy="149" r="1.8" fill="#777"/>`).join("") +
+          T(44, 140, "PLAYBACK", 2.2) + T(58, 158, "FOOT SW", 2.2) + T(80, 139, "ECHO REPEATS", 2.4) + T(122, 139, "VOLUME", 2.4) + T(101, 158, "RECORDING", 2.2) +
+          `<circle cx="101" cy="149" r="5" fill="#ff3b3b" opacity=".25"/><circle cx="101" cy="149" r="2.8" fill="#e32a2a"/>` +
+          `<circle cx="150" cy="150" r="3.8" fill="${metal}"/><rect x="148.8" y="141" width="2.4" height="9" rx="1.1" fill="#d8dadd" stroke="#6b6f75" stroke-width=".4"/>`;
+      }
+      parts += ch(80, 150) + ch(122, 150);
+      break;
+    }
+    case "ep3": {
+      // 2026-12-16: the solid-state Echoplex EP-3, from photos of real ones: black covered case with its lid edge and catches,
+      // the black top with the round cartridge cover and the delay slider, and the burgundy front panel with the controls.
+      body = `<rect x="24" y="34" width="152" height="136" rx="8"/>`;
+      if (!dim) extra = `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff" opacity=".08"/><circle cx="3" cy="3" r=".5" fill="#000" opacity=".3"/></pattern>`;
+      parts = "";
+      if (!dim) parts += `<rect x="24" y="34" width="152" height="136" rx="8" fill="url(#${id}t)"/><rect x="24" y="34" width="152" height="9" rx="4" fill="#000" opacity=".4"/>` +
+        [52, 148].map(x => `<rect x="${x - 6}" y="38" width="12" height="7" rx="1.5" fill="${metal}"/><rect x="${x - 3}" y="40" width="6" height="3" rx="1" fill="#6b6f75"/>`).join("") +
+        `<rect x="32" y="50" width="136" height="72" rx="3" fill="#0d0d0e" stroke="#2b2b2e" stroke-width=".7"/>` +
+        [27, 20, 12].map((r, i) => `<circle cx="84" cy="86" r="${r}" fill="${i === 2 ? "#18181a" : "none"}" stroke="#3a3a3e" stroke-width="${i ? 1 : 1.6}"/>`).join("") +
+        `<circle cx="84" cy="86" r="3" fill="#55585d"/>` +
+        `<rect x="134" y="58" width="8" height="56" rx="4" fill="#000" stroke="#333" stroke-width=".6"/><rect x="127" y="80" width="22" height="8" rx="2" fill="#2a2a2c"/><rect x="127" y="80" width="22" height="2" rx="1" fill="#55585d"/>` +
+        `<text x="84" y="119" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="5.5" font-style="italic" font-weight="700" fill="#8f9297">Echoplex</text>` +
+        `<rect x="32" y="128" width="136" height="36" rx="2.5" fill="#5c1e25"/><rect x="32" y="128" width="136" height="2" fill="#fff" opacity=".12"/>` +
+        `<circle cx="46" cy="146" r="3.6" fill="${metal}"/><rect x="44.8" y="137" width="2.4" height="9" rx="1.1" fill="#d8dadd" stroke="#6b6f75" stroke-width=".4"/>` +
+        [124, 140].map(x => `<circle cx="${x}" cy="146" r="4" fill="${metal}"/><circle cx="${x}" cy="146" r="1.8" fill="#2a2a2a"/>`).join("") +
+        `<circle cx="157" cy="146" r="5.5" fill="#ff3b3b" opacity=".25"/><circle cx="157" cy="146" r="3.6" fill="#d42626"/><circle cx="156" cy="145" r="1.2" fill="#fff" opacity=".4"/>`;
+      parts += knob(72, 146, 7) + knob(98, 146, 7);
+      break;
+    }
+    case "re201": {
+      // 2026-12-16: the RE-201 Space Echo, from photos of real ones: black covered head with a steel name strip, the meter and mic
+      // knobs on the left, the green mode-selector panel, the green tone and echo panel, and the steel jack strip along the bottom.
+      // Maker's name and logo left off on purpose (project rule).
+      const green = "#3f6b45", wh = "#f1f1ec";
+      body = `<rect x="18" y="48" width="164" height="118" rx="6"/>`;
+      if (!dim) extra = `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="#fff" opacity=".08"/><circle cx="3" cy="3" r=".5" fill="#000" opacity=".3"/></pattern>` +
+        `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e6e8"/><stop offset=".5" stop-color="#b9bcc0"/><stop offset="1" stop-color="#d6d8db"/></linearGradient>`;
+      parts = "";
+      if (!dim) {
+        const T = (x, y, t, sz, col, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" font-weight="700" fill="${col || wh}" ${more || ""}>${t}</text>`;
+        let dial = "";
+        for (let i = 0; i < 12; i++) { const d = (130 + i * 25) * Math.PI / 180; dial += `<line x1="${(92 + 12 * Math.cos(d)).toFixed(1)}" y1="${(101 + 12 * Math.sin(d)).toFixed(1)}" x2="${(92 + (i % 3 ? 13.5 : 14.8) * Math.cos(d)).toFixed(1)}" y2="${(101 + (i % 3 ? 13.5 : 14.8) * Math.sin(d)).toFixed(1)}" stroke="${wh}" stroke-width=".6"/>`; }
+        parts += `<rect x="18" y="48" width="164" height="118" rx="6" fill="url(#${id}t)"/>` +
+          `<rect x="22" y="52" width="156" height="12" rx="1.5" fill="url(#${id}s)"/>` +
+          `<text x="100" y="60.6" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="6.5" font-weight="700" font-style="italic" fill="#151515" textLength="62" lengthAdjust="spacingAndGlyphs">SPACE ECHO  RE-201</text>` +
+          `<rect x="22" y="67" width="50" height="68" rx="2" fill="#151516"/><rect x="74" y="67" width="36" height="68" rx="2" fill="${green}"/><rect x="112" y="67" width="66" height="68" rx="2" fill="${green}"/>` +
+          // the meter and the peak lamp
+          `<rect x="27" y="74" width="26" height="17" rx="1.5" fill="#efe6c6" stroke="#777" stroke-width=".6"/><path d="M31 87 Q40 78 49 87" fill="none" stroke="#1b1b1b" stroke-width=".5"/><path d="M45 85 L40 89" stroke="#c0221b" stroke-width=".9"/><circle cx="40" cy="89" r="1" fill="#111"/>` +
+          `<circle cx="63" cy="80" r="4.5" fill="#ff3b3b" opacity=".25"/><circle cx="63" cy="80" r="2.5" fill="#e32a2a"/>` + T(63, 73.5, "PEAK", 2.4) +
+          T(34, 106, "MIC", 2.4) + T(48, 106, "MIC", 2.4) + T(62, 106, "INST", 2.4) + T(48, 129, "VOLUME", 2.6) +
+          dial + T(92, 74, "MODE SELECTOR", 2.8, wh, 'textLength="30" lengthAdjust="spacingAndGlyphs"') + T(92, 124, "REVERB ONLY", 2.4) +
+          T(124, 74, "BASS", 2.5) + T(142, 74, "TREBLE", 2.5) + T(160, 74, "REVERB", 2.5) +
+          T(124, 103, "REPEAT RATE", 2.3, wh, 'textLength="15" lengthAdjust="spacingAndGlyphs"') + T(142, 103, "INTENSITY", 2.3, wh, 'textLength="15" lengthAdjust="spacingAndGlyphs"') + T(160, 103, "ECHO VOL", 2.3, wh, 'textLength="14" lengthAdjust="spacingAndGlyphs"') +
+          `<circle cx="172" cy="125" r="3" fill="#ff3b3b" opacity=".25"/><circle cx="172" cy="125" r="1.6" fill="#e32a2a"/>` + T(160, 127, "POWER", 2.3) +
+          // the jack strip
+          `<rect x="22" y="138" width="156" height="23" rx="1.5" fill="url(#${id}s)"/>` +
+          [32, 46, 60, 148].map(x => `<circle cx="${x}" cy="151" r="3.6" fill="#2a2a2a"/><circle cx="${x}" cy="151" r="1.5" fill="#777"/>`).join("") +
+          `<circle cx="148" cy="151" r="5" fill="none" stroke="#d42626" stroke-width="1.2"/>` +
+          `<rect x="70" y="149" width="22" height="4" rx="2" fill="#2a2a2a"/><rect x="77" y="146.5" width="5" height="9" rx="1" fill="#111"/>` +
+          `<rect x="100" y="146" width="14" height="10" rx="1.5" fill="#2a2a2a"/><rect x="103" y="148" width="4" height="6" rx=".8" fill="#ccc"/>` +
+          `<circle cx="126" cy="151" r="3.6" fill="#2a2a2a"/><circle cx="126" cy="151" r="1.5" fill="#777"/><circle cx="166" cy="151" r="3.6" fill="#2a2a2a"/><circle cx="166" cy="151" r="1.5" fill="#777"/>` +
+          [[32, "MIC"], [46, "MIC"], [60, "INST"], [81, "LEVEL"], [107, "H M L"], [126, "P.A."], [148, "OUTPUT"], [166, "FOOT SW"]].map(([x, t]) => `<text x="${x}" y="143.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="2.3" font-weight="700" fill="#1b1b1b">${t}</text>`).join("");
+      }
+      parts += knob(34, 116, 5) + knob(48, 116, 5) + knob(62, 116, 5) + knob(92, 101, 9.5) +
+        knob(124, 85, 5.5) + knob(142, 85, 5.5) + knob(160, 85, 5.5) + knob(124, 114, 5.5) + knob(142, 114, 5.5) + knob(160, 114, 5.5);
+      break;
+    }
+    case "echorec": {
+      // 2026-12-16: the Echorec, from photos of real ones: gold hammertone box with a vented lid, and the black front with the
+      // name in spaced letters, the row of white push buttons and the knobs. The maker's name is left off on purpose (project rule).
+      const wh = "#f1ece0";
+      body = `<rect x="22" y="40" width="156" height="128" rx="6"/>`;
+      if (!dim) extra = `<pattern id="${id}h" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.3" fill="#fff" opacity=".16"/><circle cx="4.6" cy="4.4" r="1.2" fill="#000" opacity=".14"/></pattern>`;
+      parts = "";
+      if (!dim) parts += `<rect x="22" y="40" width="156" height="128" rx="6" fill="url(#${id}h)"/>` +
+        `<rect x="30" y="47" width="140" height="44" rx="4" fill="#000" opacity=".1"/>` +
+        [56, 62, 68, 74, 80].map(y => `<rect x="62" y="${y}" width="76" height="2.4" rx="1.2" fill="#000" opacity=".35"/>`).join("") +
+        `<rect x="26" y="98" width="148" height="66" rx="3" fill="#121212"/>` +
+        `<text x="100" y="114" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="6.5" font-weight="700" letter-spacing="3" fill="${wh}">ECHOREC</text>` +
+        [0, 1, 2, 3, 4, 5].map(i => `<rect x="${70 + i * 10.5}" y="101.5" width="8" height="5" rx="1" fill="#f3f3ef"/>`).join("");
+      parts += row(6, 136, 44, 156, 7);
+      break;
+    }
+    case "copicat": {
+      // 2026-12-16: the valve Copicat, from photos of real ones: black case, silver top with the red tape loop running from
+      // the roller over the heads to the post, a red-lined control strip with knobs, head buttons and input jacks, and the red name.
+      const red = "#c8242b";
+      body = `<rect x="22" y="38" width="156" height="132" rx="7"/>`;
+      parts = `<rect x="29" y="45" width="142" height="118" rx="3" fill="${dim ? "rgba(128,128,140,.25)" : "#cfd2d5"}"/>`;
+      if (!dim) parts += [[33, 49], [167, 49], [33, 159], [167, 159]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#7d8186"/>`).join("") +
+        // the roller, the heads and the post, with the tape loop round them
+        `<path d="M48 60 L148 60 Q156 60 156 68 Q156 76 148 76 L48 78" fill="none" stroke="${red}" stroke-width="2.2"/>` +
+        `<circle cx="47" cy="69" r="10" fill="#2a2a2a"/><circle cx="47" cy="69" r="4" fill="#8b9096"/><circle cx="148" cy="68" r="4" fill="#8b9096"/>` +
+        [74, 90, 106, 122].map(x => `<rect x="${x - 4}" y="56.5" width="8" height="7" rx="1.2" fill="#3b3e42"/>`).join("") +
+        `<text x="100" y="90" text-anchor="middle" font-family="'Brush Script MT', 'Segoe Script', 'Snell Roundhand', cursive" font-size="13" font-style="italic" font-weight="700" fill="${red}">Copicat</text>` +
+        `<rect x="35" y="95" width="130" height="62" rx="3" fill="none" stroke="${red}" stroke-width="1.1"/>` +
+        [118, 127, 136, 145].map(x => `<rect x="${x - 3.2}" y="104" width="6.4" height="6.4" rx="1" fill="#1b1b1b"/><rect x="${x - 2}" y="105" width="4" height="2" fill="#fff" opacity=".25"/>`).join("") +
+        [52, 72, 92, 112].map(x => `<circle cx="${x}" cy="148" r="3.6" fill="#2a2a2a"/><circle cx="${x}" cy="148" r="1.5" fill="#777"/>`).join("") +
+        `<rect x="150" y="140" width="10" height="13" rx="1.5" fill="${red}"/><rect x="151.5" y="141.5" width="7" height="5" rx="1" fill="#fff" opacity=".25"/>`;
+      parts += knob(48, 110, 6.5) + knob(66, 110, 6.5) + knob(84, 110, 6.5) + knob(102, 110, 6.5) + knob(130, 130, 6.5) + knob(150, 124, 6.5);
+      break;
+    }
+    case "cc": {
+      // 2026-12-16: the Carbon Copy, from photos of real ones: sparkly dark green box, three black knobs with white pointer lines,
+      // the small mod button and light, the status light and the footswitch, the name in lowercase near the bottom.
+      // The maker's badge is left off on purpose (project rule).
+      const wh = "#f1f1ec";
+      body = `<rect x="58" y="28" width="84" height="144" rx="8"/>`;
+      if (!dim) extra = `<pattern id="${id}g" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.7" r=".5" fill="#fff" opacity=".35"/><circle cx="4.2" cy="4.6" r=".45" fill="#bdf5d2" opacity=".3"/><circle cx="4.8" cy="1.2" r=".35" fill="#fff" opacity=".2"/></pattern>`;
+      const pk = (x, y, r) => knob(x, y, r) + (dim ? "" : `<line x1="${x}" y1="${y}" x2="${x}" y2="${y - r}" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>`);
+      parts = (dim ? "" : `<rect x="58" y="28" width="84" height="144" rx="8" fill="url(#${id}g)"/>` +
+          `<rect x="52" y="54" width="7" height="14" rx="2" fill="#2a2a2a"/><rect x="141" y="54" width="7" height="14" rx="2" fill="#2a2a2a"/>`) +
+        pk(78, 66, 10) + pk(100, 50, 10) + pk(122, 66, 10) + sw(100, 132, 10.5);
+      if (!dim) {
+        const T = (x, y, t, sz, more) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="700"'} fill="${wh}" ${more || ""}>${t}</text>`;
+        parts += `<circle cx="70" cy="40" r="3.2" fill="#1a1a1a" stroke="#888" stroke-width=".5"/>` + T(70, 47.5, "MOD", 3) +
+          `<circle cx="70" cy="34" r="1.4" fill="#4cff7a" opacity=".9"/>` +
+          T(78, 82.5, "REGEN", 3.6) + T(100, 66.5, "MIX", 3.6) + T(122, 82.5, "DELAY", 3.6) +
+          T(63.5, 61, "OUTPUT", 2.6, 'transform="rotate(-90 63.5 61)"') + T(136.5, 61, "INPUT", 2.6, 'transform="rotate(90 136.5 61)"') +
+          `<circle cx="100" cy="110" r="5.5" fill="#ff3b3b" opacity=".22"/><circle cx="100" cy="110" r="2.6" fill="#ff3b3b"/>` +
+          `<text x="100" y="156" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="${wh}" textLength="60" lengthAdjust="spacingAndGlyphs">carbon copy</text>` +
+          T(100, 163, "analog delay", 4.2, 'font-weight="400" letter-spacing=".3"');
+      }
       break;
     }
     case "coffin": {
