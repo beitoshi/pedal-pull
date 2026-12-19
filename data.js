@@ -1338,3 +1338,15 @@ P.pedals.push(
     a: { s: "rat", v: "fat", c: "#161616", k: 3 } }
 );
 })();
+
+/* ---------- Mixed seasons (2026-12-19) ----------
+   Every season now holds at least one family for each Battle of the Bands row (Drive, Fuzz, Effects),
+   so a one-season tin still gives a playable deck and a real pedalboard. This replaces the season numbers above.
+   Season 1: Tube Screamer, Fuzz Face, Wah, Delay. Season 2: Klon, RAT, Big Muff, Reverb.
+   Rule for every new season: at least one family for each Battle row.
+   Collections are saved by pedal, not by season, so moving a family between seasons loses nothing. */
+(function () {
+const P = window.PP, SEASON_OF = { ts: 1, ff: 1, wah: 1, dly: 1, kl: 2, rat: 2, bm: 2, rv: 2 };
+for (const f of P.families) f.season = SEASON_OF[f.id] || f.season || 1;
+P.season = "Season 2";
+})();

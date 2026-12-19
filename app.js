@@ -1,4 +1,4 @@
-/* Pedal Pull app, seasons 1 to 3. Data lives in data.js (window.PP). */
+/* Pedal Pull app, seasons 1 and 2. Data lives in data.js (window.PP). */
 {
 const P = window.PP;
 const TIERS = P.tiers;
@@ -1880,7 +1880,8 @@ function priceLine(id) {
 
 /* ---------- packs ---------- */
 function pickTier(w) { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0; }
-/* Season tins (2026-12-17): 0 opens both seasons, 1 or 2 opens only that season's pedals. The odds stay the same. */
+/* Season tins (2026-12-17): 0 opens every season, a number opens only that season's pedals. The odds stay the same.
+   Mixed seasons (2026-12-19): each season has a family for every Battle row, so any tin gives a playable deck. */
 const seasonNum = p => famById[p.f]?.season || 1;
 const inTin = p => !S.season || seasonNum(p) === S.season;
 /* Missing first (2026-12-17): half the time, card 5 picks from the pedals of its rarity you don't own yet.
@@ -1900,7 +1901,8 @@ function rollPack() {
   const allFoil = testAllFoil; testAllFoil = false;
   return tiers.map((t, i) => ({ id: pickPedal(t, i === 4).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
-const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // 2026-12-19: three seasons now
+const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // 2026-12-19: two mixed seasons
+if ((S.season || 0) > SEASONS) S.season = 0; // a tin saved as a season that no longer exists opens every season (saved with the next save)
 const seasonCounts = {}; for (let n = 1; n <= SEASONS; n++) seasonCounts[n] = P.pedals.filter(p => seasonNum(p) === n).length;
 const famList = n => P.families.filter(f => (f.season || 1) === n).map(f => f.n).join(", ");
 const tinName = () => S.season ? "Season " + S.season : "All seasons";
@@ -3943,6 +3945,8 @@ window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = 
 const BB_POW = [2, 4, 6, 8, 10];                       // power by rarity: Common to Legendary
 const BB_ROW = { ts: 0, kl: 0, rat: 0, bm: 1, ff: 1, wah: 2, dly: 2, rv: 2 };
 const BB_ROWS = ["Drive", "Fuzz", "Effects"];
+/* the families in one row, as words: "Tube Screamer, Klon and RAT" */
+const bbRowFams = r => { const n = Object.keys(BB_ROW).filter(f => BB_ROW[f] === r).map(f => esc(famById[f].n)); return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n.join(""); };
 const BB_DECK = 15, BB_HAND = 8, BB_DRAW = [0, 2, 1], BB_SWAP = 2, BB_LEG = 2, BB_KIN = 2, BB_TO_RANK = 3;
 const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
 const BB_WIN_PARTS = [10, 15, 20, 25, 30];
@@ -4204,7 +4208,7 @@ function render() {
 }
 function rules() {
   return `<details class="grules bbrules"><summary><b>All the rules</b><span class="small muted">${b0()}</span></summary>` +
-    `<p>You and the band take turns playing one card. Each card goes in its family's row: <b>Drive</b> for Tube Screamer and Klon, <b>Fuzz</b> for Big Muff and Fuzz Face, <b>Effects</b> for Wah and Delay.</p>` +
+    `<p>You and the band take turns playing one card. Each card goes in its family's row: ${BB_ROWS.map((r, i) => `<b>${r}</b> for ${bbRowFams(i)}`).join(", ")}.</p>` +
     `<p>Power comes from rarity: Common 2, Uncommon 4, Rare 6, Epic 8, Legendary 10. A parent and child on your side both get +${BB_KIN}. Each round's venue bends one rule, but legendaries keep their own power.</p>` +
     `<p>When you pass, you're out of that round and the band can keep playing. Win two rounds to win. You draw ${BB_DRAW[1]} more cards after round 1 and ${BB_DRAW[2]} after round 2, so cards you save count later.</p><ul>` +
     Object.entries(BB_POOL).map(([f, pl]) => `<li><b>${esc(famName(f))}:</b> ${[...new Set(pl.flat())].map(k => `<b>${esc(BB_ABS[k].n)}</b> ${esc(BB_ABS[k].t)}`).join(" ")}</li>`).join("") + `</ul></details>`;
