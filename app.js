@@ -16,6 +16,10 @@ const DUP_PARTS = [5, 10, 25, 60, 150];
 const CRAFT_COST = [40, 80, 200, 500, 1200];
 const FOIL_CHANCE = 1 / 12;
 const FAMILY_BONUS = 3;
+/* Foil sets (2026-12-19): every family has a second set to finish in foil. Foils still come from boxes (1 in 12 cards),
+   and a pedal you own can be made foil for half what it costs to make. A finished foil family pays FOIL_BONUS boxes. */
+const FOIL_MAKE = CRAFT_COST.map(c => c / 2);
+const FOIL_BONUS = 3;
 const PITY = 19;            // boxes in a row with no legendary; card 5 of the next box is then legendary
 const DAILY_BANK = 2;       // daily boxes that wait for you if you miss days
 const BONUS_EVERY = 3;      // every third daily box claimed brings a bonus box
@@ -38,7 +42,7 @@ const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "
 const parseYmd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 
 /* ---------- state ---------- */
-const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0, dry: 0, wish: "", clean: {}, dq: null, gig: null, bb: null, season: 0, dc: null, wc: null });
+const fresh = () => ({ v: 1, packs: 3, parts: 0, owned: {}, read: {}, opened: 0, lastDaily: "", streak: 0, claimed: {}, quiz: 0, famDone: {}, mute: false, show: [], welcomed: false, savedAt: 0, dry: 0, wish: "", clean: {}, dq: null, gig: null, bb: null, season: 0, dc: null, wc: null, foilDone: {}, board: [] });
 let S = fresh();
 try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } catch (e) {}
 
@@ -1705,14 +1709,22 @@ function openPack() {
   return true;
 }
 function checkFamilies() {
+  S.foilDone = S.foilDone || {};
   for (const f of P.families) {
-    if (S.famDone[f.id]) continue;
-    if (P.pedals.filter(p => p.f === f.id).every(p => S.owned[p.id])) {
+    const all = P.pedals.filter(p => p.f === f.id);
+    if (!S.famDone[f.id] && all.every(p => S.owned[p.id])) {
       S.famDone[f.id] = 1; S.packs += FAMILY_BONUS;
       famQueue.push(f.id); // celebrated once the cards are out (see celebrate)
     }
+    // the foil set: every pedal of the family owned in foil
+    if (!S.foilDone[f.id] && all.every(p => S.owned[p.id]?.foil)) {
+      S.foilDone[f.id] = 1; S.packs += FOIL_BONUS;
+      famQueue.push("foil:" + f.id);
+    }
   }
 }
+const famFoil = fid => { const all = P.pedals.filter(p => p.f === fid); return { got: all.filter(p => S.owned[p.id]?.foil).length, all: all.length }; };
+const allFoils = () => P.pedals.filter(p => S.owned[p.id]?.foil).length;
 
 /* Family complete (2026-12-15): finishing a family gets its own moment once the box's cards are out:
    the whole family fans out, then the bonus boxes drop in. It waits while a pedal sheet is open or a box is mid-reveal. */
@@ -1722,23 +1734,23 @@ function celebrateSoon(ms) { clearTimeout(famTimer); famTimer = setTimeout(celeb
 function celebrate() {
   if (!famQueue.length || !FD.hidden) return;
   if ($("#entry").open || tearing || (!RW.hidden && !RW.classList.contains("summary"))) return; // tried again later
-  const f = famById[famQueue.shift()]; if (!f) return;
-  const list = P.pedals.filter(p => p.f === f.id), n = list.length;
+  const q = famQueue.shift(), isFoil = q.startsWith("foil:"), f = famById[isFoil ? q.slice(5) : q]; if (!f) return;
+  const list = P.pedals.filter(p => p.f === f.id), n = list.length, bonus = isFoil ? FOIL_BONUS : FAMILY_BONUS;
   const spread = Math.min(76, (n - 1) * 12), step = n > 1 ? spread / (n - 1) : 0;
-  const fanEnd = 250 + n * 45 + 500, tinsAt = fanEnd + 50, doneAt = tinsAt + FAMILY_BONUS * 150 + 450;
+  const fanEnd = 250 + n * 45 + 500, tinsAt = fanEnd + 50, doneAt = tinsAt + bonus * 150 + 450;
   const sec = ms => (RM.matches ? 0 : ms / 1000).toFixed(2) + "s";
-  FD.innerHTML = `<p class="eyebrow">Family complete</p><h2 id="fdTitle">${esc(f.n)}</h2>` +
-    `<div class="ffan" aria-hidden="true">${list.map((p, i) => `<div class="fcard" style="--i:${i};--r:${(-spread / 2 + i * step).toFixed(1)}deg;--g:var(--t${p.t})">${art(p)}</div>`).join("")}</div>` +
-    `<p class="fstory" style="--sd:${sec(fanEnd - 200)}">You found all ${n} pedals, so the family's full story is unlocked.</p>` +
-    `<div class="ftins" aria-hidden="true" style="--td:${sec(tinsAt)}">${Array.from({ length: FAMILY_BONUS }, (_, i) => `<span class="ftin" style="--i:${i}"></span>`).join("")}</div>` +
-    `<p class="fplus" style="--pd:${sec(doneAt - 250)}">+${FAMILY_BONUS} boxes</p>` +
-    `<div class="row" style="--pd:${sec(doneAt - 250)}"><button class="btn" id="fdRead">Read the story</button><button class="btn ghost" id="fdOk">Keep going</button></div>`;
+  FD.innerHTML = `<p class="eyebrow">${isFoil ? "Foil set complete" : "Family complete"}</p><h2 id="fdTitle">${esc(f.n)}</h2>` +
+    `<div class="ffan" aria-hidden="true">${list.map((p, i) => `<div class="fcard${isFoil ? " foil" : ""}" style="--i:${i};--r:${(-spread / 2 + i * step).toFixed(1)}deg;--g:var(--t${p.t})">${art(p)}</div>`).join("")}</div>` +
+    `<p class="fstory" style="--sd:${sec(fanEnd - 200)}">${isFoil ? `All ${n} ${esc(f.n)} pedals are foil now, so the family gets a gold foil badge.` : `You found all ${n} pedals, so the family's full story is unlocked.`}</p>` +
+    `<div class="ftins" aria-hidden="true" style="--td:${sec(tinsAt)}">${Array.from({ length: bonus }, (_, i) => `<span class="ftin" style="--i:${i}"></span>`).join("")}</div>` +
+    `<p class="fplus" style="--pd:${sec(doneAt - 250)}">+${bonus} boxes</p>` +
+    `<div class="row" style="--pd:${sec(doneAt - 250)}"><button class="btn" id="fdRead">${isFoil ? "See the family" : "Read the story"}</button><button class="btn ghost" id="fdOk">Keep going</button></div>`;
   FD.classList.remove("leaving"); FD.hidden = false; FD.dataset.f = f.id;
   document.documentElement.classList.add("locked");
   SFX.tier(3); buzz([20, 40, 30]);
   if (!RM.matches) {
     setTimeout(() => { if (!FD.hidden) { SFX.fan(); burst("var(--gold)"); } }, 300);
-    for (let i = 0; i < FAMILY_BONUS; i++) setTimeout(() => { if (!FD.hidden) { SFX.clank(0.55); buzz(10); } }, tinsAt + i * 150 + 340);
+    for (let i = 0; i < bonus; i++) setTimeout(() => { if (!FD.hidden) { SFX.clank(0.55); buzz(10); } }, tinsAt + i * 150 + 340);
   }
   stats();
   try { $("#fdOk").focus({ preventScroll: true }); } catch (e) {}
@@ -2327,9 +2339,9 @@ function openOdds() {
     `<div><h3>Card 5 looks for what you're missing</h3><p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. The other half it picks from all of them. Cards 1 to 4 are always fully random. Once you own every pedal of a rarity, card 5 picks from all of them.</p></div>` +
     `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: both seasons, only Season 1 (${seasonCounts[1]} pedals: ${famList(1)}) or only Season 2 (${seasonCounts[2]} pedals: ${famList(2)}). The odds for each rarity stay the same whichever you pick, and the legendary guarantee carries across all of them. You're opening ${S.season ? "Season " + S.season : "both seasons"} right now.</p></div>` +
     `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox} holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1} boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
-    `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look.</p></div>` +
+    `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look, but every family has a foil set to finish as well. A pedal you own can be made foil for half its making cost (${FOIL_MAKE.map((c, i) => `${c.toLocaleString()} for ${TIERS[i].toLowerCase()}`).join(", ")}), and each finished foil family adds ${FOIL_BONUS} boxes. You have ${allFoils()} of ${P.pedals.length} in foil.</p></div>` +
     `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
-    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>${FAMILY_BONUS} boxes for each family you finish, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS} parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
+    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>${FAMILY_BONUS} boxes for each family you finish, ${FOIL_BONUS} more for each family you finish in foil, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS} parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
     `<p class="small muted" style="margin:0">Pedal Pull is free. Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
   if (!OD.open) { try { OD.showModal(); } catch (e) { OD.setAttribute("open", ""); } }
   OD.scrollTop = 0;
@@ -2363,12 +2375,13 @@ $("#ft").innerHTML = `<option value="">All tiers</option>` + TIERS.map((t, i) =>
 const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 function renderCollection(cascade) {
   const q = $("#fq").value.trim().toLowerCase(), f = $("#ff").value, t = $("#ft").value, o = $("#fo").value, s = $("#fs").value;
-  let list = P.pedals.filter(p => (!f || p.f === f) && (t === "" || p.t === +t) && (o === "all" || (o === "own") === !!S.owned[p.id]) && (!q || (p.n + " " + p.m).toLowerCase().includes(q)));
+  let list = P.pedals.filter(p => (!f || p.f === f) && (t === "" || p.t === +t) && (o === "all" || (o === "foil" ? !!S.owned[p.id]?.foil : o === "nofoil" ? !!S.owned[p.id] && !S.owned[p.id].foil : (o === "own") === !!S.owned[p.id])) && (!q || (p.n + " " + p.m).toLowerCase().includes(q)));
   const yr = p => p.y || 9999;
   const sorters = { fam: (a, b) => famOrder[a.f] - famOrder[b.f] || yr(a) - yr(b), year: (a, b) => yr(a) - yr(b), tier: (a, b) => b.t - a.t || yr(a) - yr(b), name: (a, b) => a.n.localeCompare(b.n) };
   list.sort(sorters[s]);
   const own = Object.keys(S.owned).length;
-  $("#colSum").textContent = `${own} of ${P.pedals.length} pedals collected`;
+  const fo = allFoils();
+  $("#colSum").textContent = `${own} of ${P.pedals.length} pedals collected${fo ? ` · ${fo} in foil` : ""}`;
   $("#colBar").style.width = (own / P.pedals.length * 100) + "%";
   renderShelf();
   const G = $("#grid"), casc = cascade === true && !RM.matches;
@@ -2393,9 +2406,11 @@ function renderShelf() {
       : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`) +
     (askTilt ? `<div class="tiltask"><p class="muted small" style="margin:0">On iPhone, foil cards can catch the light as you tilt your phone.</p>${askTilt}</div>` : "");
   $("#sets").innerHTML = P.families.map(f => {
-    const all = P.pedals.filter(p => p.f === f.id), got = all.filter(p => S.owned[p.id]).length, done = got === all.length;
-    return `<button class="set${done ? " done" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}">` +
-      `<span class="setnm">${esc(f.n)}</span><span class="setn">${got} of ${all.length}</span><i style="width:${got / all.length * 100}%"></i></button>`;
+    const all = P.pedals.filter(p => p.f === f.id), got = all.filter(p => S.owned[p.id]).length, done = got === all.length, fl = famFoil(f.id), fdone = fl.got === fl.all;
+    return `<button class="set${done ? " done" : ""}${fdone ? " fdone" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}">` +
+      `<span class="setnm">${esc(f.n)}</span><span class="setn">${got} of ${all.length}</span>` +
+      (done ? `<span class="setf">${fdone ? "Foil set done" : `Foil ${fl.got} of ${fl.all}`}</span><b class="setfb" style="width:${fl.got / fl.all * 100}%"></b>` : "") +
+      `<i style="width:${got / all.length * 100}%"></i></button>`;
   }).join("");
 }
 $("#shelf").addEventListener("click", e => {
@@ -2649,15 +2664,17 @@ $("#iShare").addEventListener("click", () => { if (insp.id) openShare(insp.id, f
 let curFam = P.families[0].id;
 function renderFamilies() {
   if (!$("#v-families").hidden) { bump("tree", 1, curFam); save(); }
-  $("#fams").innerHTML = P.families.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === curFam}">${esc(f.n)}</button>`).join("");
-  const f = famById[curFam], all = P.pedals.filter(p => p.f === f.id), have = all.filter(p => S.owned[p.id]).length, done = have === all.length;
+  $("#fams").innerHTML = P.families.map(f => `<button data-f="${f.id}" aria-pressed="${f.id === curFam}"${S.foilDone?.[f.id] ? ` class="fdone" aria-label="${esc(f.n)}, foil set complete"` : ""}>${esc(f.n)}</button>`).join("");
+  const f = famById[curFam], all = P.pedals.filter(p => p.f === f.id), have = all.filter(p => S.owned[p.id]).length, done = have === all.length, fl = famFoil(f.id);
   $("#famHead").innerHTML = `<div class="sechead" style="margin-top:8px"><div><h2>${esc(f.n)}</h2><p class="muted" style="margin:6px 0 0">${esc(f.place)}. ${esc(f.blurb)}</p></div><p><b>${have}</b> of ${all.length} found</p></div>` +
     `<div class="progress" style="margin-top:10px"><i style="width:${have / all.length * 100}%"></i></div>` +
+    `<div class="foilrow${fl.got === fl.all ? " done" : ""}"><span><b>Foil set</b> ${fl.got === fl.all ? "complete" : `${fl.got} of ${fl.all}`}</span><span class="small muted">${fl.got === fl.all ? "Every pedal here is foil." : `Finish it in foil for ${FOIL_BONUS} more boxes.`}</span><div class="progress foilbar"><i style="width:${fl.got / fl.all * 100}%"></i></div></div>` +
     (done ? `<div class="story"><h3 style="margin-bottom:8px">The full story</h3><p style="margin:0">${esc(f.story)}</p></div>`
           : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${FAMILY_BONUS} boxes.</span></div>`);
   const node = id => {
     const p = byId[id], own = !!S.owned[id], ch = (kids[id] || []).slice().sort((a, b) => (byId[a].y || 9999) - (byId[b].y || 9999));
-    return `<li><button class="node t${p.t}${own ? "" : " miss"}" data-id="${id}">${art(p, !own)}<span><b>${esc(p.n)}</b><br><span class="rel">${esc(p.yr)}${p.r ? " · " + esc(p.r) : ""} · ${TIERS[p.t]}</span></span></button>` +
+    const fo = own && S.owned[id].foil;
+    return `<li><button class="node t${p.t}${own ? "" : " miss"}${fo ? " foiled" : ""}" data-id="${id}">${art(p, !own)}<span><b>${esc(p.n)}</b>${fo ? ` <span class="ftag">Foil</span>` : ""}<br><span class="rel">${esc(p.yr)}${p.r ? " · " + esc(p.r) : ""} · ${TIERS[p.t]}</span></span></button>` +
       (ch.length ? `<ul>${ch.map(node).join("")}</ul>` : "") + `</li>`;
   };
   $("#tree").innerHTML = node(f.root);
@@ -2971,7 +2988,9 @@ function openEntry(id, fromEl) {
     `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
     `<div><small>Tier, ${esc(seasonOf(p))}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div>${SHOW_PRICES ? `<div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` : ""}` +
     (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div>` +
-    (own ? `<button class="btn ghost small" id="showBtn" style="margin-top:14px">${shown().includes(id) ? "Remove from showcase" : "Add to showcase"}</button>` : "") + `</div></div>`;
+    (own ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" id="showBtn">${shown().includes(id) ? "Remove from showcase" : "Add to showcase"}</button>` +
+      (S.owned[id].foil ? "" : `<button class="btn ghost small" id="foilBtn" ${S.parts >= FOIL_MAKE[p.t] ? "" : "disabled"}>Make it foil for ${FOIL_MAKE[p.t].toLocaleString()} parts</button>`) + `</div>` +
+      (S.owned[id].foil ? "" : `<p class="small muted" style="margin:8px 0 0">You have ${S.parts.toLocaleString()} parts. ${esc(f.n)} foil set: ${famFoil(f.id).got} of ${famFoil(f.id).all}.</p>`) : "") + `</div></div>`;
   let body;
   if (own) {
     body = `<div><h3>History</h3><p style="margin:0">${esc(p.h)}</p></div>` +
@@ -3083,6 +3102,12 @@ dlg.addEventListener("click", async e => {
     const id = entryId; S.clean = S.clean || {};
     if (S.clean[id]) delete S.clean[id]; else S.clean[id] = 1;
     save(); SFX.click(); openEntry(id); return;
+  }
+  if (e.target.closest("#foilBtn")) {
+    const p = byId[entryId], o = S.owned[p.id], cost = FOIL_MAKE[p.t];
+    if (!o || o.foil || S.parts < cost) return;
+    S.parts -= cost; o.foil = true; checkFamilies(); save(); stats();
+    SFX.tier(Math.max(2, p.t)); burst("#b3ecff"); toast(`Your ${p.n} is foil now.`); openEntry(p.id); return;
   }
   if (e.target.closest("#craft")) {
     const p = byId[entryId], cost = CRAFT_COST[p.t];
@@ -3226,7 +3251,7 @@ function stats() {
   const m = $("#mute"); m.textContent = S.mute ? "Sound off" : "Sound on"; m.setAttribute("aria-pressed", String(S.mute));
 }
 $("#mute").addEventListener("click", () => { S.mute = !S.mute; save(); if (!S.mute) SFX.click(); });
-const VIEWS = ["packs", "collection", "families", "battle", "gigs", "challenges"];
+const VIEWS = ["packs", "collection", "families", "board", "battle", "gigs", "challenges"];
 const seg = $(".seg"), lens = $(".lens");
 function moveLens() {
   const a = seg.querySelector("[aria-current=page]"); if (!a) return;
@@ -3251,6 +3276,7 @@ function renderView() {
   if (v === "challenges") renderChallenges();
   if (v === "gigs" && window.renderGigs) window.renderGigs();
   if (v === "battle" && window.renderBattle) window.renderBattle();
+  if (v === "board" && window.renderBoard) window.renderBoard();
   stats(); rotDot(); renderSeason();
 }
 window.addEventListener("hashchange", renderView);
@@ -4326,6 +4352,201 @@ if (location.hash === "#battle") render();
 }
 battleUI();
 
+/* ---------- Pedalboard builder (2026-12-19) ----------
+   Put up to five of your own pedals in a signal chain, guitar to amp, and read what each order does.
+   Notes are written at the family level first (what a wah, a fuzz or a delay does where it sits), because most
+   players know what a wah is before they know which wah. Every cable between two pedals can be tapped for its note.
+   One board is kept in the save (S.board). Nothing here scores or pays; it's for learning and trying orders. */
+function boardUI() {
+const BV = $("#board"); if (!BV) return;
+const PB_MAX = 5;
+const PB_KIND = { ts: "overdrive", kl: "Klon-style drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay" };
+const PB_DIRT = { ts: 1, kl: 1, bm: 1, ff: 1 };
+const PB_RANK = { ff: 0, wah: 1, kl: 2, ts: 3, bm: 4, dly: 5 }; // the usual order: Fuzz Face first, wah, drives, Big Muff, delay last
+/* Every note says only what its sources say (checked 2026-12-19). Sources open from the note. */
+const PB_SRC = {
+  gp: ["Guitar Player: a guide to guitar pedal order", "https://www.guitarplayer.com/gear/guide-to-guitar-pedal-order"],
+  rv: ["Reverb: Signal Chain 101", "https://reverb.com/news/signal-chain-101-going-back-to-school-on-pedal-order"],
+  mrff: ["MusicRadar: Fuzz Faces explained", "https://www.musicradar.com/news/guitars/fuzz-faces-explained-567750"],
+  mrord: ["MusicRadar: effects pedal order", "https://www.musicradar.com/guitarist/gear-tips-advice-effects-pedal-order-271818"],
+  mrgs: ["MusicRadar: pedal gain stacking", "https://www.musicradar.com/how-to/pedal-gain-stacking-everything-you-need-to-know"],
+  mrtwo: ["MusicRadar: owning two of the same pedal", "https://musicradar.com/news/effects-pedal-stacking"],
+  boss: ["BOSS: the complete guide to delay pedals", "https://articles.boss.info/the-complete-guide-to-delay-pedals/"],
+  jg: ["JustinGuitar: effect pedal order", "https://justinguitar.com/guitar-lessons/effect-pedal-order-fx-151"],
+  fender: ["Fender: how to build an effects chain", "https://www.fender.com/articles/parts-and-accessories/mass-effects-how-to-compose-an-effective-effects-chain"],
+  pgecho: ["Premier Guitar: ode to the Echoplex", "https://www.premierguitar.com/pro-advice/outside-notes/ode-to-the-echoplex"],
+  wkl: ["Wikipedia: Klon Centaur", "https://en.wikipedia.org/wiki/Klon_Centaur"],
+  wbm: ["Wikipedia: Big Muff", "https://en.wikipedia.org/wiki/Big_Muff"],
+  wwah: ["Wikipedia: Wah-wah pedal", "https://en.wikipedia.org/wiki/Wah-wah_pedal"]
+};
+const PB_ROLE = {
+  ts: { t: "An overdrive known for pushing the middle of the sound, around 1kHz, which helps a guitar stand out.", s: ["gp"] },
+  kl: { t: "A \"transparent\" overdrive, made to add sustain and volume to an amp's own drive with little colouring of its own.", s: ["wkl"] },
+  bm: { t: "A heavily saturated fuzz with long sustain. With its tone knob in the middle, it dips the middle of the sound.", s: ["wbm", "gp"] },
+  ff: { t: "An early fuzz with a very low input impedance, which is part of why it cleans up when you roll the guitar's volume down.", s: ["mrff"] },
+  wah: { t: "A rocking foot pedal that sweeps a filter up and down, so the guitar seems to say \"wah\".", s: ["wwah"] },
+  dly: { t: "Repeats what you play. It usually sits at the end of the chain, so it repeats everything before it.", s: ["boss"] }
+};
+const VERDICT = { good: "Usual", choice: "A choice", odd: "Unusual" };
+const sn = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
+const kind = p => PB_KIND[p.f];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* kl's kind starts with a capital already; everything else is a plain word */
+const nameOf = p => p.f === "ff" ? "Fuzz Face" : p.f === "bm" ? "Big Muff" : kind(p);
+
+/* what one pedal straight into the next does, by family */
+function link(a, b) {
+  const A = a.f, Bf = b.f, ka = kind(a), kb = kind(b);
+  if (A === "wah" && Bf === "wah") return { v: "choice", h: "Two wahs", t: "Two wahs in a row is rare, but it can be done: JustinGuitar's example board runs one wah straight into another. Most boards have one.", s: ["jg"] };
+  if (A === "wah" && Bf === "ff") return { v: "choice", h: "Wah into Fuzz Face", t: "A Fuzz Face doesn't cope well with pedals in front of it, and MusicRadar names a wah as the clearest example. Hendrix still put his wah before his fuzz, so it's a choice, not a mistake.", s: ["mrff", "fender", "jg"] };
+  if (A === "wah" && Bf === "bm") return { v: "good", h: "Wah before the fuzz", t: "Most guides put the wah before the fuzz. Placed there, Guitar Player says, the wah works like a vocal filter on the fuzz.", s: ["gp", "mrord"] };
+  if (A === "wah" && PB_DIRT[Bf]) return { v: "good", h: `Wah before the ${kb}`, t: `Most guides put the wah first and the ${kb} after it, and Hendrix ran his wah before his distortion.`, s: ["gp", "mrord", "jg"] };
+  if (Bf === "wah" && A === "ff") return { v: "good", h: "Fuzz Face, then wah", t: "The Fuzz Face hears the guitar first, which is where MusicRadar says it belongs. A wah after a fuzz is a sound Guitar Player links to psychedelic rock: \"tuned white noise\".", s: ["mrff", "gp"] };
+  if (Bf === "wah" && PB_DIRT[A]) return { v: "choice", h: `Wah after the ${ka}`, t: `With the wah after the ${ka}, the sweep stands out more. MusicRadar calls this the wilder wah setup, and JustinGuitar says many modern rock players use it.`, s: ["mrord", "jg"] };
+  if (A === "dly" && Bf === "dly") return { v: "choice", h: "Two delays", t: "Stacking delays is far from uncommon, says MusicRadar: a short delay into a longer one is the classic use. BOSS warns that delays in a row can get washy.", s: ["mrtwo", "boss"] };
+  if (Bf === "dly") return A === "wah"
+    ? { v: "good", h: "Wah before the delay", t: "Delay usually goes at the end of the chain, so it repeats the wah sweep along with everything else.", s: ["boss"] }
+    : { v: "good", h: `${cap(nameOf(a))} before the delay`, t: `Most guides put delay after the drive, at the end of the chain, so each echo repeats your whole driven sound.`, s: ["boss", "gp"] };
+  if (A === "dly" && Bf === "wah") return { v: "choice", h: "Delay into wah", t: "Most guides put delay at the end. With the wah after it, the wah sweeps the echoes as well as your notes, which is an unusual order.", s: ["boss"] };
+  if (A === "dly") return { v: "odd", h: `Delay before the ${nameOf(b)}`, t: `BOSS says delay before distortion makes each repeat distorted, and Guitar Player says delay comes after the drive in 99% of cases. Some players do it on purpose for wild, runaway sounds.${Bf === "ff" ? " A Fuzz Face also doesn't cope well with pedals in front of it." : ""}`, s: Bf === "ff" ? ["boss", "gp", "mrff"] : ["boss", "gp"] };
+  if (Bf === "ff") return A === "ff"
+    ? { v: "odd", h: "Two Fuzz Faces", t: "Only the first Fuzz Face hears the guitar. MusicRadar says a Fuzz Face doesn't cope well with pedals in front of it, and that includes another fuzz.", s: ["mrff"] }
+    : { v: "odd", h: `${cap(nameOf(a))} before the Fuzz Face`, t: `MusicRadar says to put a Fuzz Face first. Its low input impedance is part of why it cleans up when you roll the guitar's volume down, and it doesn't cope well with pedals in front of it.`, s: ["mrff", "gp"] };
+  if (A === "ff") return Bf === "bm"
+    ? { v: "choice", h: "Two fuzzes stacked", t: "The Fuzz Face sits first, where MusicRadar says it belongs, and the Big Muff adds its own fuzz on top. The guides say little about stacking two fuzzes, so this one is for your ears to judge.", s: ["mrff"] }
+    : { v: "good", h: `Fuzz Face, then ${kb}`, t: `The Fuzz Face hears the guitar first, where it belongs. Guitar Player calls a fuzz into an overdrive a common trick, and the overdrive's tone controls help shape the fuzz.`, s: ["mrff", "gp"] };
+  if (A === "bm" && Bf === "bm") return { v: "choice", h: "Two Big Muffs", t: "The guides say little about stacking two Big Muffs. Expect a lot more gain, and judge it by ear.", s: ["wbm"] };
+  if (A === "bm") return Bf === "ts"
+    ? { v: "good", h: "Big Muff into Tube Screamer", t: "A Big Muff dips the middle of the sound and a Tube Screamer pushes it, so Guitar Player calls this pairing a common trick. MusicRadar found the Muff got louder and sustained longer.", s: ["gp", "mrgs"] }
+    : { v: "choice", h: `Big Muff into ${kb}`, t: "Guitar Player says running a fuzz into an overdrive is a common trick, and an overdrive's tone controls help shape the fuzz.", s: ["gp"] };
+  if (Bf === "bm") return A === "ts"
+    ? { v: "good", h: "Tube Screamer into Big Muff", t: "Guitar Player says overdrives often go before a fuzz. With a Tube Screamer in front, MusicRadar found the Big Muff got much punchier, and its bass stopped sounding woofy.", s: ["gp", "mrgs"] }
+    : { v: "good", h: `${cap(ka)} into Big Muff`, t: "Guitar Player says overdrives often go before a fuzz, and a transparent overdrive in front can work as a boost that pushes the fuzz harder.", s: ["gp"] };
+  if (A === "kl" && Bf === "ts") return { v: "good", h: "Klon-style into Tube Screamer", t: "The Klon-style pedal was made to add sustain and volume with little colouring, so here it pushes the Tube Screamer harder. Which drive goes first is a matter of taste, says Reverb.", s: ["wkl", "rv"] };
+  if (A === "ts" && Bf === "kl") return { v: "good", h: "Tube Screamer into Klon-style", t: "The Tube Screamer goes first and the Klon-style pedal adds sustain and volume on top, which is what the original Klon was made for. Which drive goes first is a matter of taste, says Reverb.", s: ["wkl", "rv"] };
+  return { v: "good", h: `Two ${A === "kl" ? "Klon-style drives" : "overdrives"} stacked`, t: "Guitar Player says stacked drives tend to sound richer than one alone. Some players run the lower-gain one first and others the reverse, says Reverb.", s: ["gp", "rv"] };
+}
+/* notes that aren't about one cable: the first pedal, and pedals further down the chain */
+function extras(ps) {
+  const out = [];
+  const f = ps[0];
+  if (f && f.f === "ff") out.push({ at: "start", v: "good", h: "Fuzz Face first", t: "MusicRadar says to put a Fuzz Face first. Its very low input impedance is part of why it cleans up so well when you roll the guitar's volume down.", s: ["mrff"] });
+  else if (f && f.f === "dly" && /Echoplex|Copicat|Echorec/.test(f.n)) out.push({ at: "start", v: "choice", h: "Old echo first", t: "JustinGuitar puts old valve tape delays first in the chain, and the Echoplex's built-in preamp is loved for fattening a guitar's tone. Most other delays go last.", s: ["jg", "pgecho"] });
+  const d = ps.findIndex(p => p.f === "dly");
+  if (d >= 0) { const j = ps.findIndex((p, i) => i > d + 1 && PB_DIRT[p.f]); if (j > 0) out.push({ at: "far", v: "odd", h: `Delay ahead of the ${nameOf(ps[j])}`, t: `The ${nameOf(ps[j])} sits after your delay, even with a pedal between them. BOSS says delay before distortion makes each repeat distorted.`, s: ["boss"] }); }
+  const ff = ps.findIndex(p => p.f === "ff");
+  if (ff > 1) out.push({ at: "far", v: "odd", h: "Fuzz Face late in the chain", t: `${ff} pedals come before the Fuzz Face. MusicRadar says it belongs first and doesn't cope well with pedals in front of it.`, s: ["mrff"] });
+  return out;
+}
+const srcLine = s => s && s.length ? `<p class="pbsrc">Sources: ${s.map(k => `<a href="${PB_SRC[k][1]}" target="_blank" rel="noopener">${esc(PB_SRC[k][0])}</a>`).join(", ")}</p>` : "";
+
+const UI = { sel: null, fam: "all" }; // sel: { k: "p" | "l" | "x", i }
+const chainNow = () => (S.board = (Array.isArray(S.board) ? S.board : []).filter(id => S.owned[id] && byId[id]).slice(0, PB_MAX));
+
+function summary(ps, links, ex) {
+  if (!ps.length) return { h: "Build a board", t: "Tap your pedals below to put them on the board, guitar first. Then tap a cable between two pedals to read what that order does." };
+  if (ps.length === 1) return { h: sn(ps[0]), t: `${PB_ROLE[ps[0].f].t} Add another pedal to see what the order does.`, s: PB_ROLE[ps[0].f].s };
+  const all = links.concat(ex), odd = all.filter(x => x.v === "odd").length, ch = all.filter(x => x.v === "choice").length;
+  if (odd) return { h: "Worth a second look", t: `${odd} ${odd === 1 ? "part goes" : "parts go"} against the usual advice. Tap a cable to see why, or tap Usual order to see how most players would set these up.`, v: "odd" };
+  if (ch) return { h: "A player's choice", t: `Nothing here fights the usual advice, and ${ch === 1 ? "one part is a choice" : ch + " parts are choices"} players make on purpose. Tap a cable to read about it.`, v: "choice" };
+  return { h: "The usual order", t: "This is how most players would set these pedals up. Tap a cable to read what each part does.", v: "good" };
+}
+
+function render() {
+  const ids = chainNow(), ps = ids.map(id => byId[id]), links = ps.slice(1).map((b, i) => link(ps[i], b)), ex = extras(ps);
+  const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => famOrder[a.f] - famOrder[b.f] || (a.y || 9999) - (b.y || 9999));
+  const fams = P.families.filter(f => own.some(p => p.f === f.id));
+  if (UI.fam !== "all" && !fams.some(f => f.id === UI.fam)) UI.fam = "all";
+  if (UI.sel && ((UI.sel.k === "p" && !ps[UI.sel.i]) || (UI.sel.k === "l" && !links[UI.sel.i]) || (UI.sel.k === "x" && !ex[UI.sel.i]))) UI.sel = null;
+  const list = own.filter(p => UI.fam === "all" || p.f === UI.fam);
+  const startNote = ex.find(x => x.at === "start");
+  const slots = Array.from({ length: PB_MAX }, (_, k) => {
+    const p = ps[k], selP = UI.sel && UI.sel.k === "p" && UI.sel.i === k;
+    const slot = `<button class="pbslot${p ? " full t" + p.t : ""}${selP ? " sel" : ""}" data-slot="${k}" aria-label="${p ? `Spot ${k + 1}: ${esc(p.n)}` : `Spot ${k + 1}, empty`}"${p ? "" : " disabled"}>` +
+      (p ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span>` : `<span class="gnum">${k + 1}</span>`) + `</button>`;
+    const l = k < PB_MAX - 1 ? links[k] : null, selL = UI.sel && UI.sel.k === "l" && UI.sel.i === k;
+    const cable = k < PB_MAX - 1 ? (l ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}" data-link="${k}" aria-label="${esc(l.h)}: ${VERDICT[l.v]}"><i></i></button>` : `<span class="pbcab none" aria-hidden="true"><i></i></span>`) : "";
+    return slot + cable;
+  }).join("");
+  let info;
+  const s = UI.sel;
+  if (s && s.k === "p") {
+    const p = ps[s.i];
+    info = `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)} family</span></div><p>${esc(PB_ROLE[p.f].t)}</p>${srcLine(PB_ROLE[p.f].s)}` +
+      `<div class="row pbacts"><button class="btn ghost small" data-act="left" ${s.i ? "" : "disabled"} aria-label="Move left">&larr; Move</button><button class="btn ghost small" data-act="right" ${s.i < ps.length - 1 ? "" : "disabled"} aria-label="Move right">Move &rarr;</button><button class="btn ghost small" data-act="off">Take off</button><button class="btn ghost small" data-act="page">Pedal page</button></div>`;
+  } else if (s && (s.k === "l" || s.k === "x")) {
+    const l = s.k === "l" ? links[s.i] : ex[s.i];
+    const names = s.k === "l" ? `${esc(sn(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(sn(ps[s.i + 1]))}` : esc(l.h);
+    info = `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span></div>${s.k === "l" ? `<p class="pbsub">${esc(l.h)}</p>` : ""}<p>${esc(l.t)}</p>${srcLine(l.s)}` +
+      `<div class="row pbacts"><button class="btn ghost small" data-act="whole">Whole board</button></div>`;
+  } else {
+    const sm = summary(ps, links, ex), notes = ex.map((x, i) => ({ x, i }));
+    info = `<div class="pbih"><b>${esc(sm.h)}</b>${sm.v ? `<span class="pbtag ${sm.v}">${VERDICT[sm.v]}</span>` : ""}</div><p>${esc(sm.t)}</p>${srcLine(sm.s)}` +
+      (notes.length ? `<div class="pbnotes">${notes.map(({ x, i }) => `<button class="pbnote ${x.v}" data-x="${i}"><i></i>${esc(x.h)}</button>`).join("")}</div>` : "");
+  }
+  BV.innerHTML = `<div class="pb" id="pbFit">` +
+    `<div class="pbhead"><div><p class="eyebrow">Signal chain</p><h2>Pedalboard</h2></div><div class="row"><button class="btn ghost small" id="pbSort" ${ps.length > 1 ? "" : "disabled"}>Usual order</button><button class="btn ghost small" id="pbClear" ${ps.length ? "" : "disabled"}>Clear</button></div></div>` +
+    `<div class="pbboard"><span class="pbend">Guitar${startNote ? ` <button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}"></button>` : ""}</span><span class="pbend r">Amp</span><div class="pbslots">${slots}</div></div>` +
+    `<div class="pbinfo" aria-live="polite">${info}</div>` +
+    `<div class="pbtray">` + (own.length
+      ? `<div class="gfams">${fams.length > 1 ? `<button data-fam="all" class="${UI.fam === "all" ? "on" : ""}">All</button>` + fams.map(f => `<button data-fam="${f.id}" class="${UI.fam === f.id ? "on" : ""}">${esc(f.n)}</button>`).join("") : `<span class="small muted">Your pedals</span>`}</div>` +
+        `<div class="pbtiles">${list.map(p => `<button class="pbtile t${p.t}${ids.includes(p.id) ? " used" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}${ids.includes(p.id) ? ", on the board" : ""}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span></button>`).join("")}</div>`
+      : `<div class="gempty"><p>You need pedals to build a board. Open a box and come back with your first pulls.</p><a class="btn" href="#packs">Open a box</a></div>`) +
+    `</div></div>`;
+  fit();
+}
+/* the builder fills the space between the header and the tab bar, so the board, the note and your pedals are all in view */
+function fit() {
+  const el = $("#pbFit"); if (!el || $("#v-board").hidden) return;
+  const nav = document.querySelector(".top nav"), bottomNav = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().height : 0;
+  const top = el.getBoundingClientRect().top + scrollY, h = innerHeight - top - bottomNav - 10;
+  if (h >= 440 && h <= 900) { el.style.height = h + "px"; el.classList.add("fit"); } else { el.style.height = ""; el.classList.remove("fit"); }
+}
+addEventListener("resize", () => { if (location.hash === "#board") fit(); });
+
+function add(id) {
+  const ch = chainNow();
+  if (ch.includes(id)) { ch.splice(ch.indexOf(id), 1); UI.sel = null; SFX.click(); save(); render(); return; }
+  if (ch.length >= PB_MAX) { toast(`The board holds ${PB_MAX} pedals. Tap one on the board to take it off.`); return; }
+  ch.push(id); UI.sel = ch.length > 1 ? { k: "l", i: ch.length - 2 } : { k: "p", i: 0 };
+  SFX.play("deal", { gain: 0.5, vary: 0.05 }); buzz(6); save(); render();
+}
+function move(i, d) {
+  const ch = chainNow(), j = i + d; if (j < 0 || j >= ch.length) return;
+  [ch[i], ch[j]] = [ch[j], ch[i]]; UI.sel = { k: "p", i: j };
+  SFX.play("flip", { gain: 0.5, vary: 0.05 }); save(); render();
+}
+BV.addEventListener("click", e => {
+  const t = e.target;
+  const f = t.closest("[data-fam]"); if (f) { UI.fam = f.dataset.fam; SFX.click(); render(); return; }
+  const tile = t.closest(".pbtile"); if (tile) { add(tile.dataset.id); return; }
+  const sl = t.closest(".pbslot.full"); if (sl) { const k = +sl.dataset.slot; UI.sel = UI.sel && UI.sel.k === "p" && UI.sel.i === k ? null : { k: "p", i: k }; SFX.click(); render(); return; }
+  const cb = t.closest("[data-link]"); if (cb) { const k = +cb.dataset.link; UI.sel = UI.sel && UI.sel.k === "l" && UI.sel.i === k ? null : { k: "l", i: k }; SFX.click(); render(); return; }
+  const x = t.closest("[data-x]"); if (x) { UI.sel = { k: "x", i: +x.dataset.x }; SFX.click(); render(); return; }
+  const a = t.closest("[data-act]");
+  if (a) {
+    const act = a.dataset.act, i = UI.sel && UI.sel.i;
+    if (act === "whole") { UI.sel = null; SFX.click(); render(); return; }
+    if (act === "left") return move(i, -1);
+    if (act === "right") return move(i, 1);
+    if (act === "off") { chainNow().splice(i, 1); UI.sel = null; SFX.click(); save(); render(); return; }
+    if (act === "page") { const id = chainNow()[i]; if (id) openEntry(id); return; }
+  }
+  if (t.closest("#pbSort")) {
+    const ch = chainNow(), before = ch.join();
+    S.board = ch.map((id, i) => ({ id, i })).sort((a, b) => PB_RANK[byId[a.id].f] - PB_RANK[byId[b.id].f] || a.i - b.i).map(x => x.id);
+    UI.sel = null; save(); SFX.play("flip", { gain: 0.5, vary: 0.05 });
+    toast(S.board.join() === before ? "These are already in the usual order." : "Moved into the order most players use.");
+    render(); return;
+  }
+  if (t.closest("#pbClear")) { S.board = []; UI.sel = null; SFX.click(); save(); render(); return; }
+});
+window.renderBoard = () => render();
+window.resetBoard = () => { UI.sel = null; UI.fam = "all"; };
+window.boardLink = link; // used by the tester page check
+}
+boardUI();
+
 /* ---------- TESTER ONLY: remove this block and the #tester panel in index.html before launch ---------- */
 $("#testBoxes").addEventListener("click", () => { S.packs += 5; save(); SFX.click(); toast("5 test boxes added."); renderPacks(); });
 // Start over: wipes this player's progress (here and in the account save). Needs a second tap within 4s.
@@ -4337,7 +4558,7 @@ $("#testReset").addEventListener("click", e => {
     return;
   }
   clearTimeout(b._t); b.classList.remove("armed"); b.textContent = "Start over as a new player";
-  S = fresh(); window.resetGigs && window.resetGigs(); window.resetBattle && window.resetBattle(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; practice = false; wasEmpty = null;
+  S = fresh(); window.resetGigs && window.resetGigs(); window.resetBattle && window.resetBattle(); window.resetBoard && window.resetBoard(); testEveryTier = false; testAllFoil = false; pendingPulls = null; famQueue.length = 0; Q = null; practice = false; wasEmpty = null;
   save(); if (saveDoc) { clearTimeout(writeTimer); flush(); }
   toast("Progress wiped. You're a new player.");
   if (location.hash && location.hash !== "#packs") location.hash = "#packs"; else renderView();
@@ -4362,6 +4583,23 @@ $("#testAll").addEventListener("click", e => {
   if (S.wish && S.owned[S.wish]) S.wish = "";
   pendingPulls = null; Q = null; save(); stats(); SFX.click();
   toast(`${missing.length} pedals added. Start over to go back to a new player.`);
+  renderView();
+});
+$("#testParts").addEventListener("click", () => { S.parts += 1000; save(); stats(); SFX.click(); toast(`1,000 parts added. You have ${S.parts.toLocaleString()}.`); renderView(); });
+// Foils, all but one per family: owns every pedal, makes all foil except one common in each unfinished foil family,
+// so one foil pull or one Make it foil finishes that family. Families already done in foil stay done. No boxes are paid out here.
+$("#testFoilSets").addEventListener("click", () => {
+  const now = Date.now(); S.foilDone = S.foilDone || {};
+  P.pedals.forEach((p, i) => { if (!S.owned[p.id]) S.owned[p.id] = { n: 1, foil: false, at: now - i }; });
+  for (const f of P.families) {
+    if (P.pedals.filter(p => p.f === f.id).every(p => S.owned[p.id])) S.famDone[f.id] = 1;
+    if (S.foilDone[f.id]) continue;
+    const all = P.pedals.filter(p => p.f === f.id), left = all.filter(p => p.t === 0).pop() || all[all.length - 1];
+    all.forEach(p => { S.owned[p.id].foil = p.id !== left.id; });
+  }
+  if (S.wish && S.owned[S.wish]) S.wish = "";
+  pendingPulls = null; Q = null; save(); stats(); SFX.click();
+  toast("Every foil set is one card short. Make the last one foil from its pedal page, or pull it in foil.");
   renderView();
 });
 $("#testRarity").addEventListener("click", () => {

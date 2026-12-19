@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedal Pull</title>
-<meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees and a link to each pedal on Reverb. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
+<meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees, foil sets to finish, a pedalboard builder that explains signal chain order, and a link to each pedal on Reverb. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
 <link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/clank.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/takeout.mp3" as="fetch" crossorigin><link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -701,7 +701,7 @@ html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!impo
 header{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .top nav{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;justify-self:stretch;align-self:auto;margin:0;z-index:30;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--navglass);
 -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-top:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--navrim),0 -10px 24px -18px rgba(0,0,0,.35)}
-.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}
+.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}
 .seg a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font-size:var(--fs-label);letter-spacing:.01em;border-radius:14px;text-align:center}
 .seg .ti{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lens{top:0;bottom:0;border-radius:14px}
@@ -1316,6 +1316,79 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .otable thead th{font:600 var(--fs-label) var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);background:var(--surf2);white-space:normal;vertical-align:bottom}
 .otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
 .otable tbody th{font-weight:800}
+/* ---------- foil sets (2026-12-19) ---------- */
+.set .setf{font:600 var(--fs-caption) var(--mono);color:var(--mute);white-space:nowrap}
+.set.fdone .setf{color:var(--ink)}
+.set .setfb{position:absolute;left:0;bottom:4px;height:3px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)}
+.set.fdone{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px #e9c46a,0 3px 0 var(--lip)}
+.foilrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px;margin-top:14px}
+.foilrow .foilbar{grid-column:1/-1;margin-top:2px;height:6px}
+.foilbar i{background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)!important}
+.foilrow.done b{color:var(--ink)}
+.fams button.fdone::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;vertical-align:1px;background:linear-gradient(135deg,#ffb3e6,#b3ecff,#fff2a8);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.node .ftag{font:700 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#17181a;padding:2px 6px;border-radius:999px;background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);vertical-align:2px}
+.fcard.foil{overflow:hidden}
+#famDone .fcard.foil::after{animation:foilsweep 1.6s ease-in-out infinite alternate}
+/* ---------- pedalboard builder (2026-12-19): one screen, the board on top, a steady note box, your pedals at the bottom ---------- */
+.pb{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pbhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pbhead h2{margin:0}
+.pbhead .eyebrow{margin:0 0 2px}
+.pbhead .row{gap:6px}
+.pbboard{position:relative;flex:none;border-radius:var(--r);padding:26px 10px 12px;background:repeating-linear-gradient(180deg,#2b2824 0 3px,#24211e 3px 18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.4),var(--shadow);color:#e9e3d8}
+.pbend{position:absolute;top:6px;left:14px;display:flex;align-items:center;gap:6px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(233,227,216,.55)}
+.pbend::after{content:"\2192"}
+.pbend.r{left:auto;right:14px}.pbend.r::after{content:none}.pbend.r::before{content:"\2192"}
+.pbdot{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid rgba(233,227,216,.6);background:var(--pbc,#999);cursor:pointer}
+.pbslots{display:flex;align-items:center}
+.pbslot{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;aspect-ratio:4/5;max-height:118px;padding:4px 2px 6px;border-radius:14px;border:1.5px dashed rgba(233,227,216,.22);background:rgba(0,0,0,.18);color:inherit;transition:transform var(--dur-2) var(--spring),box-shadow var(--dur-2)}
+.pbslot.full{border-style:solid;border-color:rgba(233,227,216,.12);background:rgba(255,255,255,.04);cursor:pointer}
+.pbslot:disabled{opacity:1;cursor:default}
+.pbslot .gart{width:100%;flex:1;display:grid;place-items:center;min-height:0}
+.pbslot .gart svg{width:100%;height:auto;max-height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.pbslot .gnm{font-size:10.5px;line-height:1.15;text-align:center;font-weight:700;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:rgba(233,227,216,.85)}
+.pbslot .gnum{margin:auto;font:600 13px var(--mono);color:rgba(233,227,216,.3)}
+.pbslot.sel{box-shadow:0 0 0 2px var(--gold);transform:translateY(-4px)}
+.pbcab{flex:none;position:relative;width:20px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.pbcab::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:#111;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.pbcab i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--pbc,transparent);box-shadow:0 0 0 2px #111}
+.pbcab.none i{background:none;box-shadow:none}
+.pbcab.sel i{transform:scale(1.35);box-shadow:0 0 0 2px #111,0 0 0 4px var(--pbc)}
+.pbcab.good,.pbdot.good,.pbnote.good,.pbtag.good{--pbc:#3cc2ad}
+.pbcab.choice,.pbdot.choice,.pbnote.choice,.pbtag.choice{--pbc:#6aa0ff}
+.pbcab.odd,.pbdot.odd,.pbnote.odd,.pbtag.odd{--pbc:#f5a524}
+.pbinfo{flex:1 1 auto;min-height:118px;overflow-y:auto;border-radius:var(--r);padding:12px 14px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
+.pbinfo p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
+.pbinfo .pbsub{font-weight:700;margin-top:4px}
+.pbih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbih b{font-size:var(--fs-body)}
+.pbtag{font:600 10px var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--mute);background:var(--surf2)}
+.pbtag.good,.pbtag.choice,.pbtag.odd{color:var(--ink);background:color-mix(in srgb,var(--pbc) 22%,var(--surf2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbc) 55%,transparent)}
+.pbacts{margin-top:10px;gap:6px;flex-wrap:wrap}
+.pbnotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pbnote{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;color:var(--ink);background:var(--surf2);border:1px solid var(--edge)}
+.pbnote i{width:9px;height:9px;border-radius:50%;background:var(--pbc)}
+.pbtray{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pbtiles{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.pbtiles::-webkit-scrollbar{display:none}
+.pbtile{position:relative;flex:none;width:84px;display:flex;flex-direction:column;gap:3px;padding:6px;border-radius:14px;color:var(--ink);background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 35%,transparent),0 2px 0 var(--lip);scroll-snap-align:start;transition:transform var(--dur-2) var(--spring),opacity var(--dur-2)}
+.pbtile:active{transform:scale(.95);transition-duration:var(--dur-press)}
+.pbtile .gart{display:grid;place-items:center;aspect-ratio:1/1;border-radius:10px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 20%,transparent),transparent 70%)}
+.pbtile .gart svg{width:92%;height:auto}
+.pbtile .gnm{font-size:11px;line-height:1.2;font-weight:700;min-height:2.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:left}
+.pbtile.used{opacity:.42}
+.pbtile.used::after{content:"On board";position:absolute;top:8px;left:50%;transform:translateX(-50%);font:700 9px var(--mono);text-transform:uppercase;white-space:nowrap;padding:2px 6px;border-radius:999px;background:var(--pri);color:var(--priInk)}
+/* season switch and its caption (fix 2026-12-19): stacked in one column, so a caption that wraps to two lines on a phone pushes nothing onto the switch */
+.boxstage{padding-bottom:98px}
+.boxstage .hint{bottom:102px}
+.boxstage .sbar{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px}
+.boxstage .sbar .seasons{position:static;transform:none}
+.boxstage .sbar .snote{position:static;padding:0;max-width:46ch}
+.pb.fit .pbinfo{min-height:0}
+.pbsrc{margin:8px 0 0!important;font-size:var(--fs-caption)!important;color:var(--mute)}
+.pbsrc a{color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+@media(max-width:600px){.pbboard{padding:24px 6px 10px}.pbcab{width:14px}.pbcab i{width:10px;height:10px}.pbhead h2{font-size:var(--fs-heading)}}
+@media(max-height:700px){.pbhead .eyebrow{display:none}.pbslot{max-height:96px}.pbtile{width:74px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1327,6 +1400,7 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
       <a href="#packs"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg><span class="full">Open boxes</span><span class="short">Boxes</span></a>
       <a href="#collection"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="7" height="10" rx="1.5"/><rect x="13.5" y="5" width="7" height="10" rx="1.5"/><path d="M6 19h12"/></svg>Collection</a>
       <a href="#families"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7.5v4M6 16.5v-2.5h12v2.5M12 11.5v2.5"/></svg><span class="full">Family trees</span><span class="short">Families</span></a>
+      <a href="#board"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="10" rx="2"/><rect x="6" y="9.5" width="4" height="5" rx="1"/><rect x="14" y="9.5" width="4" height="5" rx="1"/><path d="M10 12h4"/></svg><span class="full">Pedalboard</span><span class="short">Board</span></a>
       <a href="#battle"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="9" height="13" rx="1.6" transform="rotate(-10 8 12.5)"/><rect x="11.5" y="5" width="9" height="13" rx="1.6" transform="rotate(10 16 11.5)"/></svg><span class="full">Battle of the Bands</span><span class="short">Battle</span></a>
       <a href="#challenges"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3M8.5 20h7M10 16h4v4h-4z"/></svg>Challenges</a>
     </div></nav>
@@ -1359,10 +1433,12 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
           <span class="badge" id="packCount">0</span>
         </button>
         <span class="hint" id="packHint">Tap the box to open it</span>
+        <div class="sbar">
         <div class="seasons" id="seasons" role="radiogroup" aria-label="Which season's pedals the tin holds">
           <button type="button" role="radio" data-season="0" aria-checked="true">Both</button><button type="button" role="radio" data-season="1" aria-checked="false">Season 1</button><button type="button" role="radio" data-season="2" aria-checked="false">Season 2</button>
         </div>
         <span class="snote small muted" id="seasonNote" aria-live="polite"></span>
+        </div>
       </div>
       <div class="side">
         <p class="eyebrow" id="packEyebrow">Seasons 1 + 2 · Box opening</p>
@@ -1377,7 +1453,7 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
         <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testAll">Add every pedal</button><button class="btn ghost" id="testRot">New daily and weekly challenges</button><button class="btn ghost" id="testBattle">Battle: reset ranks</button><button class="btn ghost" id="testGigs">Gig Night: new gigs</button><button class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
+          <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testAll">Add every pedal</button><button class="btn ghost" id="testParts">Add 1,000 parts</button><button class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button class="btn ghost" id="testRot">New daily and weekly challenges</button><button class="btn ghost" id="testBattle">Battle: reset ranks</button><button class="btn ghost" id="testGigs">Gig Night: new gigs</button><button class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
         </div>
       </div>
     </div>
@@ -1408,7 +1484,7 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
       <input id="fq" type="search" placeholder="Search pedals or makers" aria-label="Search">
       <select id="ff" aria-label="Family"></select>
       <select id="ft" aria-label="Tier"></select>
-      <select id="fo" aria-label="Show"><option value="all">All cards</option><option value="own">Owned</option><option value="miss">Missing</option></select>
+      <select id="fo" aria-label="Show"><option value="all">All cards</option><option value="own">Owned</option><option value="miss">Missing</option><option value="foil">Foil</option><option value="nofoil">Not foil yet</option></select>
       <select id="fs" aria-label="Sort"><option value="fam">Sort by family</option><option value="year">Sort by year</option><option value="tier">Sort by tier</option><option value="name">Sort by name</option></select>
     </div>
     <div class="grid" id="grid"></div>
@@ -1421,6 +1497,7 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
     <ul class="tree" id="tree"></ul>
   </section>
 
+  <section id="v-board" hidden><div id="board"></div></section>
   <section id="v-battle" hidden><div id="battle"></div></section>
   <section id="v-gigs" hidden><div id="gigs"></div></section>
 
