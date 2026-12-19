@@ -4688,28 +4688,62 @@ function link(a, b) {
   if (A === "ts" && Bf === "kl") return { v: "good", h: "Tube Screamer into Klon-style", t: "The Tube Screamer goes first and the Klon-style pedal adds sustain and volume on top, which is what the original Klon was made for. Which drive goes first is a matter of taste, says Reverb.", s: ["wkl", "rv"] };
   return { v: "good", h: A === "rat" || Bf === "rat" ? (A === Bf ? "Two distortions stacked" : `${cap(nameOf(a))} into ${nameOf(b)}`) : `Two ${A === "kl" ? "Klon-style drives" : "overdrives"} stacked`, t: "Guitar Player says stacked drives tend to sound richer than one alone. Some players run the lower-gain one first and others the reverse, says Reverb.", s: ["gp", "rv"] };
 }
+/* Notes on specific pedals (2026-12-19). Only where a source covers that pedal or its maker's design; everything else keeps its family note. */
+PB_SRC.bossbuf = ["BOSS: why buffers are important for great tone", "https://articles.boss.info/why-buffers-are-important-for-great-tone/"];
+PB_SRC.pgbuf = ["Premier Guitar: buffered bypass vs true bypass", "https://www.premierguitar.com/pro-advice/state-of-the-stomp/buffered-bypass-vs-true-bypass"];
+PB_SRC.am = ["Analogman: buffers", "https://analogman.com/buffer.htm"];
+const PB_BUF = {
+  boss: { t: "BOSS says all of its pedals include buffer circuits, and a compact BOSS pedal keeps its buffer working even when it's switched off.", s: ["bossbuf"] },
+  klon: { t: "Premier Guitar says the Klon Centaur uses buffered bypass, so its buffer keeps working even when the pedal is switched off.", s: ["pgbuf"] },
+  ibz: { t: "Analogman says Ibanez Tube Screamers have buffers.", s: ["am"] }
+};
+/* bypass groups from the first round of research; a model's own researched bypass (board-notes.js) wins over these */
+const PB_BUFIDS = {
+  boss: ["boss-sd1", "dly-dm2", "dly-dd2", "dly-dm3", "dly-dd3", "dly-dm2w", "dly-re20", "dly-re2", "rv-rv2", "rv-rv3", "rv-rv5", "rv-rv6"],
+  klon: ["klon-gold", "klon-silver"],
+  ibz: ["ts808", "ts9", "st9", "ts10", "ts9-ri", "ts9dx", "ts808-ri"]
+};
+/* notes on each pedal (2026-12-19): window.PP_BOARD in board-notes.js, one or two sourced notes per model */
+const PB_N = window.PP_BOARD || {};
+const pedalNotes = p => (PB_N[p.id] && PB_N[p.id].notes) || [];
+function bypassOf(p) {
+  const n = PB_N[p.id];
+  if (n && n.bp) return { bp: n.bp, s: [n.bs] };
+  for (const k in PB_BUFIDS) if (PB_BUFIDS[k].includes(p.id)) return { bp: "buffered", s: PB_BUF[k].s };
+  return null;
+}
+const noteHTML = (x, lead) => `<p class="pbsub">${lead ? esc(lead) + ": " : ""}${esc(x.h)}</p><p>${esc(x.t)}</p>${srcLine(x.s)}`;
 /* notes that aren't about one cable: the first pedal, and pedals further down the chain */
 function extras(ps) {
   const out = [];
   const f = ps[0];
   if (f && f.f === "ff") out.push({ at: "start", v: "good", h: "Fuzz Face first", t: "MusicRadar says to put a Fuzz Face first. Its very low input impedance is part of why it cleans up so well when you roll the guitar's volume down.", s: ["mrff"] });
-  else if (f && f.f === "dly" && /Echoplex|Copicat|Echorec/.test(f.n)) out.push({ at: "start", v: "choice", h: "Old echo first", t: "JustinGuitar puts old valve tape delays first in the chain, and the Echoplex's built-in preamp is loved for fattening a guitar's tone. Most other delays go last.", s: ["jg", "pgecho"] });
+  else if (f && f.f === "dly" && /Echoplex \(tube\)|Copicat/.test(f.n)) out.push({ at: "start", v: "choice", h: "Old echo first", t: "JustinGuitar puts old valve tape delays like this one first in the chain. Most other delays go last.", s: ["jg"] });
   const d = ps.findIndex(p => p.f === "dly");
   if (d >= 0) { const j = ps.findIndex((p, i) => i > d + 1 && PB_DIRT[p.f]); if (j > 0) out.push({ at: "far", v: "odd", h: `Delay ahead of the ${nameOf(ps[j])}`, t: `The ${nameOf(ps[j])} sits after your delay, even with a pedal between them. BOSS says delay before distortion makes each repeat distorted.`, s: ["boss"] }); }
   const r = ps.findIndex(p => p.f === "rv");
   if (r >= 0) { const j = ps.findIndex((p, i) => i > r + 1 && PB_DIRT[p.f]); if (j > 0) out.push({ at: "far", v: "odd", h: `Reverb ahead of the ${nameOf(ps[j])}`, t: `The ${nameOf(ps[j])} sits after your reverb, even with a pedal between them. Guitar Player says reverb usually comes at the end of the chain.`, s: ["gp"] }); }
   const ff = ps.findIndex(p => p.f === "ff");
+  // a buffered pedal anywhere before a Fuzz Face, or a pedal whose buffer can be switched
+  if (ff > 0) {
+    const bi = ps.findIndex((p, i) => i < ff && bypassOf(p) && (bypassOf(p).bp === "buffered" || bypassOf(p).bp === "selectable"));
+    if (bi >= 0) { const b = ps[bi], x = bypassOf(b);
+      out.push(x.bp === "buffered"
+        ? { at: "pair", i: bi, j: ff, v: "odd", h: `${sn(b)}'s buffer before the Fuzz Face`, t: `${sn(b)} has buffered bypass, so its buffer stays in your signal even when it's switched off. Analogman says vintage circuits like the Fuzz Face don't work well with a buffered pedal before them, and suggests putting buffered pedals after them.`, s: x.s.concat("am") }
+        : { at: "pair", i: bi, j: ff, v: "choice", h: `${sn(b)} before the Fuzz Face`, t: `${sn(b)} lets you choose buffered or true bypass. With a Fuzz Face after it, Analogman's advice points to true bypass, since vintage fuzz circuits don't work well with a buffer before them.`, s: x.s.concat("am") }); }
+  }
   if (ff > 1) out.push({ at: "far", v: "odd", h: "Fuzz Face late in the chain", t: `${ff} pedals come before the Fuzz Face. MusicRadar says it belongs first and doesn't cope well with pedals in front of it.`, s: ["mrff"] });
   return out;
 }
-const srcLine = s => s && s.length ? `<p class="pbsrc">Sources: ${s.map(k => `<a href="${PB_SRC[k][1]}" target="_blank" rel="noopener">${esc(PB_SRC[k][0])}</a>`).join(", ")}</p>` : "";
+const srcOf = k => typeof k === "string" ? PB_SRC[k] : [k.n, k.u];
+const srcLine = s => s && s.length ? `<p class="pbsrc">Sources: ${s.map(srcOf).filter(Boolean).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(", ")}</p>` : "";
 
 const UI = { sel: null, fam: "all" }; // sel: { k: "p" | "l" | "x", i }
 const chainNow = () => (S.board = (Array.isArray(S.board) ? S.board : []).filter(id => S.owned[id] && byId[id]).slice(0, PB_MAX));
 
 function summary(ps, links, ex) {
   if (!ps.length) return { h: "Build a board", t: "Tap your pedals below to put them on the board, guitar first. Then tap a cable between two pedals to read what that order does." };
-  if (ps.length === 1) return { h: sn(ps[0]), t: `${PB_ROLE[ps[0].f].t} Add another pedal to see what the order does.`, s: PB_ROLE[ps[0].f].s };
+  if (ps.length === 1) return { h: sn(ps[0]), t: `${PB_ROLE[ps[0].f].t} Add another pedal to see what the order does.`, s: PB_ROLE[ps[0].f].s, one: ps[0] };
   const all = links.concat(ex), odd = all.filter(x => x.v === "odd").length, ch = all.filter(x => x.v === "choice").length;
   if (odd) return { h: "Worth a second look", t: `${odd} ${odd === 1 ? "part goes" : "parts go"} against the usual advice. Tap a cable to see why, or tap Usual order to see how most players would set these up.`, v: "odd" };
   if (ch) return { h: "A player's choice", t: `Nothing here fights the usual advice, and ${ch === 1 ? "one part is a choice" : ch + " parts are choices"} players make on purpose. Tap a cable to read about it.`, v: "choice" };
@@ -4720,9 +4754,10 @@ function render() {
   const ids = chainNow(), ps = ids.map(id => byId[id]), links = ps.slice(1).map((b, i) => link(ps[i], b)), ex = extras(ps);
   const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => famOrder[a.f] - famOrder[b.f] || (a.y || 9999) - (b.y || 9999));
   const fams = P.families.filter(f => own.some(p => p.f === f.id));
-  if (UI.fam !== "all" && !fams.some(f => f.id === UI.fam)) UI.fam = "all";
+  // one family at a time, all of its pedals in view at once (2026-12-19: no sideways scrolling)
+  if (!fams.some(f => f.id === UI.fam)) UI.fam = fams.length ? fams[0].id : "";
   if (UI.sel && ((UI.sel.k === "p" && !ps[UI.sel.i]) || (UI.sel.k === "l" && !links[UI.sel.i]) || (UI.sel.k === "x" && !ex[UI.sel.i]))) UI.sel = null;
-  const list = own.filter(p => UI.fam === "all" || p.f === UI.fam);
+  const list = own.filter(p => p.f === UI.fam);
   const startNote = ex.find(x => x.at === "start");
   const slots = Array.from({ length: PB_MAX }, (_, k) => {
     const p = ps[k], selP = UI.sel && UI.sel.k === "p" && UI.sel.i === k;
@@ -4736,16 +4771,16 @@ function render() {
   const s = UI.sel;
   if (s && s.k === "p") {
     const p = ps[s.i];
-    info = `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)} family</span></div><p>${esc(PB_ROLE[p.f].t)}</p>${srcLine(PB_ROLE[p.f].s)}` +
+    info = `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)} family</span></div><p>${esc(PB_ROLE[p.f].t)}</p>${srcLine(PB_ROLE[p.f].s)}` + pedalNotes(p).map(x => noteHTML(x, "This pedal")).join("") +
       `<div class="row pbacts"><button class="btn ghost small" data-act="left" ${s.i ? "" : "disabled"} aria-label="Move left">&larr; Move</button><button class="btn ghost small" data-act="right" ${s.i < ps.length - 1 ? "" : "disabled"} aria-label="Move right">Move &rarr;</button><button class="btn ghost small" data-act="off">Take off</button><button class="btn ghost small" data-act="page">Pedal page</button></div>`;
   } else if (s && (s.k === "l" || s.k === "x")) {
     const l = s.k === "l" ? links[s.i] : ex[s.i];
     const names = s.k === "l" ? `${esc(sn(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(sn(ps[s.i + 1]))}` : esc(l.h);
-    info = `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span></div>${s.k === "l" ? `<p class="pbsub">${esc(l.h)}</p>` : ""}<p>${esc(l.t)}</p>${srcLine(l.s)}` +
+    info = `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span></div>${s.k === "l" ? `<p class="pbsub">${esc(l.h)}</p>` : ""}<p>${esc(l.t)}</p>${srcLine(l.s)}` + (s.k === "l" ? ex.filter(x => x.at === "pair" && x.i === s.i && x.j === s.i + 1).map(x => noteHTML(x)).join("") + [ps[s.i], ps[s.i + 1]].map(q => pedalNotes(q)[0] ? noteHTML(pedalNotes(q)[0], sn(q)) : "").join("") : "") +
       `<div class="row pbacts"><button class="btn ghost small" data-act="whole">Whole board</button></div>`;
   } else {
     const sm = summary(ps, links, ex), notes = ex.map((x, i) => ({ x, i }));
-    info = `<div class="pbih"><b>${esc(sm.h)}</b>${sm.v ? `<span class="pbtag ${sm.v}">${VERDICT[sm.v]}</span>` : ""}</div><p>${esc(sm.t)}</p>${srcLine(sm.s)}` +
+    info = `<div class="pbih"><b>${esc(sm.h)}</b>${sm.v ? `<span class="pbtag ${sm.v}">${VERDICT[sm.v]}</span>` : ""}</div><p>${esc(sm.t)}</p>${srcLine(sm.s)}` + (sm.one ? pedalNotes(sm.one).map(x => noteHTML(x, "This pedal")).join("") : "") +
       (notes.length ? `<div class="pbnotes">${notes.map(({ x, i }) => `<button class="pbnote ${x.v}" data-x="${i}"><i></i>${esc(x.h)}</button>`).join("")}</div>` : "");
   }
   BV.innerHTML = `<div class="pb" id="pbFit">` +
@@ -4753,8 +4788,9 @@ function render() {
     `<div class="pbboard"><span class="pbend">Guitar${startNote ? ` <button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}"></button>` : ""}</span><span class="pbend r">Amp</span><div class="pbslots">${slots}</div></div>` +
     `<div class="pbinfo" aria-live="polite">${info}</div>` +
     `<div class="pbtray">` + (own.length
-      ? `<div class="gfams">${fams.length > 1 ? `<button data-fam="all" class="${UI.fam === "all" ? "on" : ""}">All</button>` + fams.map(f => `<button data-fam="${f.id}" class="${UI.fam === f.id ? "on" : ""}">${esc(f.n)}</button>`).join("") : `<span class="small muted">Your pedals</span>`}</div>` +
-        `<div class="pbtiles">${list.map(p => `<button class="pbtile t${p.t}${ids.includes(p.id) ? " used" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}${ids.includes(p.id) ? ", on the board" : ""}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span></button>`).join("")}</div>`
+      ? `<div class="pbfams" role="group" aria-label="Pedal family">${fams.map(f => { const n = own.filter(p => p.f === f.id).length, on = ids.some(id => byId[id].f === f.id);
+          return `<button data-fam="${f.id}" class="${UI.fam === f.id ? "on" : ""}${on ? " used" : ""}" aria-pressed="${UI.fam === f.id}">${esc(f.n)}<small>${n}</small></button>`; }).join("")}</div>` +
+        `<div class="pbgrid" id="pbGrid">${list.map(p => `<button class="pbtile t${p.t}${ids.includes(p.id) ? " used" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}${ids.includes(p.id) ? ", on the board" : ""}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span></button>`).join("")}</div>`
       : `<div class="gempty"><p>You need pedals to build a board. Open a box and come back with your first pulls.</p><a class="btn" href="#packs">Open a box</a></div>`) +
     `</div></div>`;
   fit();
@@ -4764,9 +4800,15 @@ function fit() {
   const el = $("#pbFit"); if (!el || $("#v-board").hidden) return;
   const nav = document.querySelector(".top nav"), bottomNav = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().height : 0;
   const top = el.getBoundingClientRect().top + scrollY, h = innerHeight - top - bottomNav - 10;
-  if (h >= 440 && h <= 900) { el.style.height = h + "px"; el.classList.add("fit"); } else { el.style.height = ""; el.classList.remove("fit"); }
+  // 2026-12-19: the Board screen is locked to one screen (no page scrolling, no footer); only the pedal picker scrolls inside
+  document.documentElement.classList.add("pbon");
+  if (scrollY) scrollTo(0, 0);
+  el.style.height = Math.max(360, h) + "px"; el.classList.add("fit");
+  // a family too big for the space left scrolls up and down inside the picker; the tiles never shrink below a readable size
+  const g = $("#pbGrid"); if (g) g.classList.toggle("scrolls", g.scrollHeight > g.clientHeight + 2);
 }
 addEventListener("resize", () => { if (location.hash === "#board") fit(); });
+addEventListener("hashchange", () => { if (location.hash !== "#board") document.documentElement.classList.remove("pbon"); });
 
 function add(id) {
   const ch = chainNow();
