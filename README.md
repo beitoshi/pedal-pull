@@ -24,7 +24,28 @@ Swipe the seal to open a box, throw each card away with your thumb to see the ne
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
-## How to play
+## Foil sets
+
+Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge.
+
+## The Board
+
+The Board tab is a pedalboard builder. Put up to 5 of your pedals in a chain, guitar first, then tap a pedal or the cable between two pedals to read what that order does. The pedal picker shows a whole family at once, and the Board fits on one screen.
+
+Each of the 137 pedals has its own notes about where it sits in a chain, such as where it usually goes and, for many, whether it is true bypass or buffered. The cable between two pedals also shows a general note for that pair of pedal types. Every note links to the guides and makers' pages it comes from, and each one was checked against those pages. The pedal notes are in `board-notes.js`.
+
+## Battle of the Bands
+
+Battle of the Bands is a card game against a made-up band, best of three rounds. You build a deck of 15 cards from your pedals and play them into three rows: Drive (Tube Screamer, Klon, RAT), Fuzz (Big Muff, Fuzz Face) and Effects (Wah, Delay, Reverb).
+
+- **Power:** a card's number comes from its rarity, from 2 for a Common to 10 for a Legendary.
+- **Abilities:** every card also has one ability, like adding 1 to the cards in its row, drawing a card, or knocking out one of the band's cards.
+- **Passing:** you take turns until both sides pass, and the bigger total wins the round. You only get 3 new cards for the rest of the battle, so winning a round by a little and keeping cards pays off.
+- **Extras:** a pedal and its parent or child on your side both get +2, and each round's venue changes one rule.
+
+Winning battles moves you up the ranks, from Open mic to Headliner. A five-page How to play guide in the Battle tab explains the rules.
+
+## Running it
 
 Play online at https://beitoshi.github.io/pedal-pull/, or run it yourself: open `index.html` in a browser, or serve the folder with any static web server, for example:
 
