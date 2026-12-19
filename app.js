@@ -1,4 +1,4 @@
-/* Pedal Pull app, seasons 1 and 2. Data lives in data.js (window.PP). */
+/* Pedal Pull app, seasons 1 to 3. Data lives in data.js (window.PP). */
 {
 const P = window.PP;
 const TIERS = P.tiers;
@@ -184,6 +184,10 @@ document.addEventListener("selectstart", e => { if (document.documentElement.cla
 
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
+// 2026-12-19: typefaces for the Season 3 card faces, all loaded by the page: knob names in the app's sans, heavy logos in Archivo,
+// and a serif, an engraved capital and a script for the vintage and boutique logos (each with a system fallback).
+const F_LAB = "'Plus Jakarta Sans', Arial, sans-serif", F_HEAVY = "Archivo, 'Arial Black', Arial, sans-serif", F_SERIF = "'DM Serif Display', Georgia, serif",
+  F_CAPS = "Cinzel, Georgia, serif", F_SCRIPT = "Pacifico, 'Brush Script MT', cursive", F_MONO = "'JetBrains Mono', 'Courier New', monospace";
 /* 2026-12-14: rough printed width of a word, so names and knob labels can be fitted to the pedal they sit on.
    Widths are per character, in ems, a little generous for the bold sans so a fit never runs short. */
 function textW(t, sz, kind, ls) {
@@ -219,6 +223,10 @@ function faceEdge(a) {
     case "kl": return ({ centaur: () => [28, 172], ktr: () => [30, 170], zen: () => [28, 172], sf: () => [63, 137], archer: () => [60, 140], ct: () => [58, 142], bm: () => [56, 144] })[a.v] || (() => [69, 131]);
     case "nano": return () => [63, 137];
     case "wedge": return () => [38, 162];
+    case "rvbox": return a.v === "grampian" ? () => [14, 186] : a.v === "premier" ? () => [16, 184] : () => [20, 180];
+    case "rvx": return ({ fx45: () => [52, 148], spking: () => [26, 174], hg: () => [48, 152], bluesky: () => [30, 170], bigsky: () => [14, 186], rv500: () => [16, 184] })[a.v] || (() => [20, 180]);
+    case "plastic": return () => [52, 148];
+    case "rat": return ["bud", "fringe", "metal", "filter"].includes(a.v) ? () => [36, 164] : a.v === "jug" || a.v === "deuce" ? () => [20, 180] : a.v === "lil" ? () => [62, 138] : () => [56, 144];
     case "bm": return ({ mf: () => [46, 150], ram: () => [36, 164], dlx: () => [20, 180], fm3: () => [24, 176], little: () => [54, 146], bass: () => [54, 146], hoof: () => [56, 144], musket: () => [56, 144], vd1: () => [44, 156] })[a.v] || (["triri", "ramri", "oari", "grri", "nano", "bm2", "supa"].includes(a.v) ? () => [63, 137] : () => [40, 160]);
     case "ff": if (a.v === "m173") return () => [54, 146]; if (a.v === "sun") return () => [62, 138]; if (a.v === "f69") return () => [60, 140];
       { const r = /^ffm/.test(a.v) ? 56 : 72; return y => { const h = Math.sqrt(Math.max(0, r * r - (y - 102) ** 2)); return [100 - h, 100 + h]; }; }
@@ -264,7 +272,9 @@ function art(p, dim, worn) {
     case "wide": {
       // a long, low box: big delays and the Deluxe Big Muff; fs = how many footswitches
       body = `<rect x="20" y="50" width="160" height="114" rx="8"/>`;
-      parts = row(a.k, 78, 42, 158, a.k > 6 ? 6.5 : a.k > 4 ? 8 : 10) + (a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
+      parts = row(a.k, 78, 42, 158, a.k > 6 ? 6.5 : a.k > 4 ? 8 : 10) + (a.pad ? `<rect x="40" y="114" width="120" height="40" rx="5" fill="${dim ? "rgba(128,128,140,.3)" : "#1e1e1f"}"/>` + (dim ? "" : [122, 130, 138, 146].map(y => `<line x1="46" y1="${y}" x2="154" y2="${y}" stroke="#3a3a3d" stroke-width="1.2"/>`).join("")) + led(166, 66)
+        : a.fs === 3 ? sw(52, 140, 9.5) + sw(100, 140, 9.5) + sw(148, 140, 9.5) + led(166, 112)
+        : a.fs === 2 ? sw(64, 140, 10) + sw(136, 140, 10) + led(100, 140) : sw(100, 140, 11) + led(150, 140));
       break;
     }
     case "dmm": {
@@ -436,6 +446,18 @@ function art(p, dim, worn) {
           T(73, 75.6, "MODE", 2.3, wh) + T(73, 80.4, "S", 2.3, wh) + T(73, 85.6, "M", 2.3, wh) + T(73, 89.3, "L", 2.3, wh) +
           T(109, 75.6, "DELAY TIME", 2.3, wh) + T(109, 80.4, "12.5 - 50ms", 2.3, wh) + T(109, 85.6, "50 - 200ms", 2.3, wh) + T(109, 89.3, "200 - 800ms", 2.3, wh) +
           T(100, 113, "Digital Delay", 7, ink, 'font-style="italic" textLength="58" lengthAdjust="spacingAndGlyphs"') + T(100, 126, v === "dd2" ? "DD-2" : "DD-3", 10, ink, 'font-weight="900"') +
+          T(53, 64, "OUTPUT", 2.4, "#555", `transform="rotate(-90 53 64)"`) + T(147, 64, "INPUT", 2.4, "#555", `transform="rotate(90 147 64)"`);
+      } else if (/^rv/.test(v)) {
+        // 2026-12-19: Boss compact reverbs drawn from photos of real ones: the RV-2 dark grey with cream knobs on a black panel,
+        // the RV-3 metallic grey with black knobs, the RV-5 dark grey, the RV-6 black with a silver panel. Check light, name on the pedal.
+        const top = v === "rv6" ? "#c4c7ca" : "#121213", ti = v === "rv6" ? "#141414" : wh, cr = v === "rv2" ? 6.6 : 4.3,
+          cc = v === "rv2" ? "#e9e2c8" : "#2a2b2e", lab = { rv2: ["E.LEVEL", "PRE EQ", "TIME", "MODE"], rv3: ["BALANCE", "TONE", "R.TIME", "MODE"] }[v] || ["E.LEVEL", "TONE", "TIME", "MODE"],
+          nm = { rv2: ["Digital Reverb", "RV-2"], rv3: ["Digital Reverb", "/ Delay"], rv5: ["Digital Reverb", "RV-5"], rv6: ["Reverb", "RV-6"] }[v];
+        if (!dim) parts += `<rect x="58.5" y="27.5" width="83" height="68" rx="3" fill="${top}"/>`;
+        parts += [67, 89, 111, 133].map(x => knob(x, 54, 8) + cap(x, 54, cr, cc)).join("") + led2(100, 36) + T(100, 31.2, "CHECK", 2.3, ti) +
+          lab.map((t, i) => T(67 + 22 * i, 43.2, t, t.length > 6 ? 2.8 : 3.2, ti)).join("") +
+          (v === "rv3" ? T(100, 108, nm[0], 7.4, wh, 'textLength="60" lengthAdjust="spacingAndGlyphs"') + T(84, 118, nm[1], 7.4, wh) + T(124, 119, "RV-3", 6.4, wh)
+            : T(100, nm[0].length > 10 ? 112 : 114, nm[0], nm[0].length > 10 ? 8 : 9.5, wh, nm[0].length > 10 ? 'textLength="64" lengthAdjust="spacingAndGlyphs"' : "") + T(124, 124, nm[1], 6.4, wh)) +
           T(53, 64, "OUTPUT", 2.4, "#555", `transform="rotate(-90 53 64)"`) + T(147, 64, "INPUT", 2.4, "#555", `transform="rotate(90 147 64)"`);
       } else if (re) {
         // three double knobs (echo and reverb, intensity and tone, repeat rate and wow & flutter), then the mode knob
@@ -1441,13 +1463,233 @@ function art(p, dim, worn) {
         knob(80, 56, 9.5) + knob(120, 56, 9.5) + knob(100, 80, 8.5) + sw(100, 136, 9.5) + led(115, 147);
       break;
     }
+    case "rvbox": {
+      // 2026-12-19: tabletop spring reverb boxes, drawn from photos of real ones. a.v picks the box:
+      // fender: the 6G15 (brown, wheat grille, white knobs) and the '63 reissue (black, silver grille), controls along the top;
+      // silver: the 1970s silver-panel box; vox: fawn cover, diamond grille, four cream knobs on top;
+      // grampian: a long low box, white panel over a black strip, three white knobs and an overload lamp;
+      // premier: a long low two-tone box with a tan band, a footswitch puck and a little brass control plate.
+      // Makers' names and badges left off on purpose (project rule).
+      const v = a.v, D = s => dim ? "" : s;
+      const T = (x, y, t, sz, col, more, fam) => dim ? "" : `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam || (/font-weight="900"/.test(more || "") ? F_HEAVY : F_LAB)}" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="800"'} fill="${col}" ${more || ""}>${t}</text>`;
+      const handle = (y, w, col) => `<path d="M${100 - w} ${y} V${y - 5} Q${100 - w} ${y - 9} ${100 - w + 4} ${y - 9} H${100 + w - 4} Q${100 + w} ${y - 9} ${100 + w} ${y - 5} V${y}" fill="none" stroke="${dim ? "rgba(128,128,140,.35)" : col}" stroke-width="3.2" stroke-linecap="round"/>`;
+      const cup = (x, y, r, col) => dim ? knob(x, y, r) : (kp.push([x, y, r]), `<circle cx="${x}" cy="${y}" r="${r}" fill="${col || "#efe9dc"}"/><circle cx="${x}" cy="${y}" r="${(r * .62).toFixed(2)}" fill="#fff" opacity=".45"/><line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * .8).toFixed(2)}" stroke="#333" stroke-width="1.2" stroke-linecap="round"/>`);
+      if (v === "fender" || v === "silver") {
+        body = `<rect x="20" y="52" width="160" height="116" rx="7"/>`;
+        const strip = v === "silver" ? "#c3c7cc" : "#1b1b1c", g = a.g || "#cbb98a";
+        if (!dim) extra += `<pattern id="${id}gc" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="${g}"/><path d="M0 1 H4 M0 3 H4" stroke="#000" stroke-opacity="${v === "silver" ? .14 : .22}" stroke-width=".8"/><path d="M1 0 V4" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/></pattern>`;
+        parts = handle(52, 22, "#151515") + `<rect x="28" y="60" width="144" height="28" rx="3" fill="${dim ? "rgba(128,128,140,.2)" : strip}"/>` +
+          D(v === "silver" ? `<path d="M30 85.5 H170" stroke="#2f6fd6" stroke-width=".8"/>` : "") +
+          `<rect x="28" y="94" width="144" height="66" rx="3" fill="${dim ? "rgba(128,128,140,.25)" : `url(#${id}gc)`}"/>` + D(`<rect x="28" y="94" width="144" height="66" rx="3" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>`);
+        const xs = [58, 100, 142], ink = v === "silver" ? "#1b1b1b" : "#e8e4da";
+        parts += xs.map(x => v === "silver" ? knob(x, 74, 8.5) + D(`<circle cx="${x}" cy="74" r="3.4" fill="#c9ccd1"/>`) : cup(x, 74, 8.5)).join("") +
+          ["DWELL", "MIXER", "TONE"].map((t, i) => T(xs[i] + 18, 76, t, 3.6, ink)).join("") + D(`<circle cx="164" cy="67" r="2.6" fill="#ff3b3b" opacity=".85"/>`);
+      } else if (v === "vox") {
+        body = `<rect x="18" y="54" width="164" height="114" rx="9"/>`;
+        if (!dim) extra += `<pattern id="${id}fw" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${a.c}"/><rect width="1.4" height="1" fill="#7d6a4f" opacity=".5"/><rect x="1.6" y="1.8" width="1" height="1" fill="#f1e5cc" opacity=".6"/></pattern>` +
+          `<pattern id="${id}dm" width="12" height="9" patternUnits="userSpaceOnUse"><rect width="12" height="9" fill="#5b1f1b"/><path d="M0 0 L6 9 L12 0 M0 9 L6 0 L12 9" fill="none" stroke="#d6b46a" stroke-width=".6"/><path d="M0 1 L6 10 M12 1 L6 10" fill="none" stroke="#b2302a" stroke-width=".35"/></pattern>`;
+        parts = D(`<rect x="18" y="54" width="164" height="114" rx="9" fill="url(#${id}fw)"/>`) +
+          `<rect x="38" y="57" width="124" height="11" rx="1.5" fill="${dim ? "rgba(128,128,140,.3)" : "#232324"}"/>` +
+          D(`<circle cx="48" cy="62.5" r="2.2" fill="#111"/><circle cx="57" cy="62.5" r="2.2" fill="#c0262b"/><path d="M28 76 H82 M118 76 H172" stroke="#c9a24a" stroke-width="1.6"/>`) +
+          [122, 132, 142, 152].map(x => cup(x, 62.5, 3.6)).join("") + handle(60, 13, "#1a1a1a") +
+          `<rect x="26" y="98" width="148" height="62" rx="4" fill="${dim ? "rgba(128,128,140,.25)" : `url(#${id}dm)`}"/>` +
+          D(`<rect x="26" y="98" width="148" height="62" rx="4" fill="none" stroke="#efe3c6" stroke-width="1.6"/><rect x="27" y="95" width="146" height="2.6" fill="#d9b85e"/>`);
+      } else if (v === "grampian") {
+        body = `<rect x="14" y="76" width="172" height="78" rx="5"/>`;
+        parts = handle(76, 26, "#b9bcc0") +
+          `<rect x="22" y="84" width="156" height="40" rx="2" fill="${dim ? "rgba(128,128,140,.3)" : "#eceee8"}"/>` + `<rect x="22" y="124" width="156" height="22" rx="2" fill="${dim ? "rgba(128,128,140,.15)" : "#16171a"}"/>` +
+          D(`<path d="M30 88 V120 H174" fill="none" stroke="#333" stroke-width=".5"/><path d="M84 88 V120" stroke="#333" stroke-width=".5"/>`) +
+          D(`<circle cx="40" cy="106" r="3" fill="#8b9096"/><rect x="39" y="99.5" width="2" height="6.5" rx=".6" fill="#c9ccd1"/>`) + T(40, 96, "POWER", 2.6, "#222") +
+          [100, 140, 164].map(x => cup(x, 107, 6, "#f3f3ef")).join("") +
+          D(`<circle cx="120" cy="107" r="3.6" fill="#3a3326"/><circle cx="120" cy="107" r="2" fill="#e9b04a" opacity=".8"/>`) + T(120, 116.5, "OVERLOAD", 2.3, "#222") +
+          T(100, 96, "REVERBERATE", 2.8, "#222") + T(140, 96, "AUX.", 2.8, "#222") + T(164, 96, "MIC.", 2.8, "#222") +
+          T(57, 118, "REVERBERATION UNIT", 2.6, "#222");
+      } else {
+        // premier
+        body = `<rect x="16" y="80" width="168" height="74" rx="6"/>`;
+        parts = handle(80, 24, "#3a2618") +
+          `<rect x="16" y="98" width="168" height="34" fill="${dim ? "rgba(128,128,140,.2)" : "#b59a55"}"/>` + D(`<path d="M16 98 H184 M16 132 H184" stroke="#000" stroke-opacity=".3" stroke-width="1"/>`) +
+          `<ellipse cx="44" cy="85" rx="14" ry="5.5" fill="${dim ? "rgba(128,128,140,.35)" : "#a85f37"}"/>` + D(`<ellipse cx="44" cy="83.6" rx="10.5" ry="3.6" fill="#d08a5a"/>`) +
+          `<rect x="144" y="83" width="28" height="12" rx="1.5" fill="${dim ? "rgba(128,128,140,.35)" : "#b8a05a"}"/>` +
+          (dim ? "" : `<circle cx="152" cy="89" r="3.6" fill="#f1ede2"/><path d="M149 89 A3 3 0 0 1 155 89 Z" fill="#c4262b"/><circle cx="162" cy="89" r="1.6" fill="#2a2a2a"/><circle cx="167" cy="89" r="1.6" fill="#2a2a2a"/>`) +
+          T(118, 120, "REVERBERATION", 7, "#b3262e", 'letter-spacing=".8" textLength="96" lengthAdjust="spacingAndGlyphs"', F_HEAVY);
+      }
+      break;
+    }
+    case "rvx": {
+      // 2026-12-19: reverb pedals drawn from photos of real ones. a.v picks the pedal:
+      // fx45: red box, three white knobs, black rubber treadle; spking: pale yellow box, three brown knobs and the round kick pad
+      // you hit to crash the springs; hg: brushed steel box, one knob, a three-way slide switch, a blue halo over the name;
+      // bluesky, bigsky: teal boxes, the big one with a display and a ring of lights round its type knob;
+      // rv500: dark grey box with a screen, buttons and three footswitches. Makers' names and logos left off (project rule).
+      const v = a.v, wh = "#f4f4f0", D = s => dim ? "" : s, pad = dim ? "rgba(128,128,140,.2)" : "#1c1c1d";
+      const T = (x, y, t, sz, col, more, fam) => dim ? "" : `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam || (/font-weight="900"/.test(more || "") ? F_HEAVY : F_LAB)}" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="800"'} fill="${col}" ${more || ""}>${t}</text>`;
+      const wk = (x, y, r, col) => dim ? knob(x, y, r) : (kp.push([x, y, r]), `<circle cx="${x}" cy="${y}" r="${r}" fill="${col || "#f1f1ec"}"/><circle cx="${x}" cy="${y}" r="${(r * .6).toFixed(2)}" fill="#fff" opacity=".5"/><line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * .8).toFixed(2)}" stroke="#222" stroke-width="1.3" stroke-linecap="round"/>`);
+      const jack = (x, y) => `<rect x="${x - 6}" y="${y}" width="12" height="7" rx="2" fill="${metal}"/>`;
+      const ridges = (x0, x1, ys) => D(ys.map(y => `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="#000" stroke-width="1"/><line x1="${x0}" y1="${y + 1}" x2="${x1}" y2="${y + 1}" stroke="#3a3a3d" stroke-width=".5"/>`).join(""));
+      if (v === "fx45") {
+        body = `<rect x="52" y="24" width="96" height="148" rx="5"/>`;
+        parts = [72, 100, 128].map(x => wk(x, 48, 9)).join("") + led(136, 70) +
+          T(80, 92, "45", 17, wh, 'font-weight="900" font-style="italic"') + T(116, 85, "STEREO", 6, wh) + T(116, 93, "REVERB", 6, wh) +
+          `<rect x="56" y="104" width="88" height="62" rx="4" fill="${pad}"/>` + ridges(60, 140, [112, 118, 124, 130, 136, 142, 148, 154, 160]);
+      } else if (v === "spking") {
+        body = `<rect x="26" y="40" width="148" height="128" rx="6"/>`;
+        parts = D(`<path d="M28 102 H172" stroke="#000" stroke-opacity=".16" stroke-width="1.2"/><path d="M28 103.4 H172" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`) +
+          [52, 80, 108].map(x => D(`<path d="M${x - 11} ${68} A11 11 0 1 1 ${x + 11} 68" fill="none" stroke="#3a2418" stroke-width=".7" stroke-dasharray="2 1.4"/>`) + knob(x, 64, 7.5)).join("") +
+          ["Volume", "Tone", "Reverb"].map((t, i) => T(52 + 28 * i, 82, t, 4.4, "#3a2418", 'font-weight="400"', F_SERIF)).join("") + led(150, 52) +
+          T(146, 72, "Spring", 11, "#3a2418", 'font-weight="400"', F_SERIF) + T(153, 84, "King", 11, "#3a2418", 'font-weight="400"', F_SERIF) + T(150, 91, "SPRING REVERB", 3.2, "#3a2418") +
+          `<ellipse cx="74" cy="136" rx="26" ry="17" fill="${dim ? "rgba(128,128,140,.35)" : "#3a1a12"}"/>` + T(74, 161, "Kick Pad", 4, "#3a2418", 'font-weight="400"', F_SERIF) +
+          sw(144, 134, 8);
+      } else if (v === "hg") {
+        body = `<rect x="48" y="26" width="104" height="148" rx="5"/>`;
+        if (!dim) extra = `<pattern id="${id}br" width="40" height="2" patternUnits="userSpaceOnUse"><rect y=".4" width="40" height=".4" fill="#fff" opacity=".28"/><rect x="10" y="1.3" width="24" height=".35" fill="#000" opacity=".08"/></pattern>`;
+        parts = D(`<rect x="48" y="26" width="104" height="148" rx="5" fill="url(#${id}br)"/><rect x="52.5" y="30.5" width="95" height="139" rx="3" fill="none" stroke="#3aa6dc" stroke-width=".9"/>`) +
+          knob(100, 58, 11) + D(`<rect x="63" y="51" width="6" height="14" rx="1" fill="#1a1a1a"/><rect x="63.8" y="52" width="4.4" height="5" rx=".6" fill="#9a9ea4"/>`) +
+          T(77, 53.5, "spring", 2.7, "#1b1b1b") + T(77, 58.8, "hall", 2.7, "#1b1b1b") + T(77, 64.1, "flerb", 2.7, "#1b1b1b") +
+          T(100, 76, "reverb", 3.6, "#1b1b1b") + led(132, 58) + T(132, 67, "status", 2.7, "#1b1b1b") +
+          D(`<ellipse cx="100" cy="86" rx="38" ry="3.6" fill="none" stroke="#3aa6dc" stroke-width="1.6"/>`) +
+          T(100, 104, "HOLY GRAIL", 14, "#4fb4e6", 'font-weight="900" textLength="84" lengthAdjust="spacingAndGlyphs" stroke="#12324a" stroke-width=".5"') +
+          D(`<rect x="64" y="110" width="72" height="18" rx="2" fill="#161616"/>`) + T(100, 123.2, "reverb", 9.5, "#e9e9e6", 'font-weight="400" letter-spacing="1"') +
+          sw(100, 148, 9);
+      } else if (v === "bluesky") {
+        body = `<rect x="30" y="30" width="140" height="142" rx="7"/>`;
+        const tg = (x, y) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${metal}"/>` + D(`<rect x="${x - 1}" y="${y - 7}" width="2" height="7" rx="1" fill="#e2e4e7"/>`);
+        parts = [58, 86, 114, 142].map(x => jack(x, 24)).join("") +
+          knob(56, 62, 13) + knob(144, 62, 13) + knob(72, 100, 9.5) + knob(100, 92, 9.5) + knob(128, 100, 9.5) + tg(88, 66) + tg(112, 66) +
+          T(56, 82.5, "DECAY", 3.6, wh) + T(144, 82.5, "MIX", 3.6, wh) + T(88, 54, "MODE", 3.2, wh) + T(112, 54, "TYPE", 3.2, wh) +
+          T(72, 116, "LOW DAMP", 3.1, wh) + T(100, 108.5, "PRE-DELAY", 3.1, wh) + T(128, 116, "HIGH DAMP", 3.1, wh) +
+          led(60, 134) + led(140, 134) + T(60, 127, "FAVORITE", 3, wh) + T(140, 127, "BYPASS", 3, wh) +
+          T(100, 138, "blueSky", 12, wh, 'font-weight="400"', F_SCRIPT) + T(100, 143, "reverberator", 3.4, wh) +
+          sw(62, 157, 8.5) + sw(138, 157, 8.5);
+      } else if (v === "bigsky") {
+        body = `<rect x="14" y="40" width="172" height="128" rx="7"/>`;
+        const ring = dim ? "" : [...Array(12)].map((_, i) => { const r = (i * 27 + 125) * Math.PI / 180; return `<circle cx="${(46 + Math.cos(r) * 16).toFixed(1)}" cy="${(92 + Math.sin(r) * 16).toFixed(1)}" r="1.5" fill="${i === 4 ? "#9be36a" : "#1d5a4a"}"/>`; }).join("");
+        parts = [112, 128, 144, 160, 176].map(x => jack(x, 34)).join("") +
+          `<rect x="22" y="48" width="58" height="16" rx="1.5" fill="${dim ? "rgba(128,128,140,.35)" : "#0f1a14"}"/>` + T(51, 60, "HALL 1", 9, "#7fdc5a", 'font-weight="400" letter-spacing="1"', F_MONO) +
+          [104, 126, 148, 170].map(x => knob(x, 56, 7.5)).join("") + [108, 130, 152, 174].map(x => knob(x, 84, 7.5)).join("") + ring + knob(46, 92, 10) +
+          ["VALUE", "DECAY", "PRE-DELAY", "MIX"].map((t, i) => T(104 + 22 * i, 68.5, t, 3, wh)).join("") +
+          ["TONE", "PARAM 1", "PARAM 2", "MOD"].map((t, i) => T(108 + 22 * i, 96.5, t, 3, wh)).join("") + T(46, 116, "TYPE", 3.6, wh) +
+          T(126, 126, "BigSky", 14, wh, 'font-weight="400"', F_SCRIPT) +
+          [44, 100, 156].map((x, i) => sw(x, 152, 8.5) + D(`<circle cx="${x - 9}" cy="136" r="1.6" fill="${i === 1 ? "#9be36a" : "#5f7f86"}"/>`) + T(x + 3, 138, "ABC"[i], 4.6, wh)).join("") +
+          D(`<path d="M57 152 H87 M113 152 H143" stroke="#e8f4f6" stroke-width=".5" stroke-opacity=".7"/>`);
+      } else {
+        // rv500
+        body = `<rect x="16" y="34" width="168" height="136" rx="5"/>`;
+        parts = [128, 142, 156, 170].map(x => jack(x, 28)).join("") +
+          D(`<path d="M17 114 H183" stroke="#000" stroke-opacity=".5" stroke-width="1"/><path d="M17 115.2 H183" stroke="#fff" stroke-opacity=".12" stroke-width=".6"/>`) +
+          T(152, 46.5, "REVERB RV-500", 7.5, wh, 'font-style="italic" font-weight="400" textLength="54" lengthAdjust="spacingAndGlyphs"', F_SERIF) +
+          knob(40, 82, 11) + T(40, 65, "MODE", 3.6, wh) +
+          `<rect x="58" y="60" width="48" height="36" rx="2" fill="${dim ? "rgba(128,128,140,.35)" : "#0d1218"}"/>` + D(`<rect x="61" y="63" width="42" height="30" fill="#1d2a38"/>`) + T(82, 82, "RV-500", 9, "#79b6e0", 'textLength="34" lengthAdjust="spacingAndGlyphs"') +
+          D([[113, 70], [125, 70], [113, 86], [125, 86]].map(([x, y]) => `<rect x="${x - 3.5}" y="${y - 3.5}" width="7" height="7" rx="1" fill="#111"/>`).join("")) + T(119, 97, "WRITE", 2.6, wh) +
+          knob(141, 64, 7.5) + knob(160, 64, 7) + knob(176, 64, 6.5) + knob(160, 92, 7) + knob(176, 92, 6.5) +
+          T(141, 53.5, "TIME", 2.6, wh) + T(160, 53.5, "PRE-DLY", 2.4, wh) + T(176, 53.5, "E.LEVEL", 2.4, wh) + T(160, 82, "LOW", 2.6, wh) + T(176, 82, "HIGH", 2.6, wh) +
+          [46, 100, 154].map((x, i) => sw(x, 152, 9) + D(i === 1 ? `<rect x="${x - 1.4}" y="128" width="2.8" height="8" rx="1.4" fill="#0f0f10"/>` : `<rect x="${x - 1.4}" y="128" width="2.8" height="8" rx="1.4" fill="#2f7bff"/><rect x="${x - 3}" y="126.5" width="6" height="11" rx="3" fill="#2f7bff" opacity=".25"/>`) + T(x, 124, ["A", "B", "TAP/CTL"][i], 4.4, wh)).join("") +
+          D(`<path d="M60 152 H86 M114 152 H140" stroke="${wh}" stroke-width=".5" stroke-opacity=".7"/>`);
+      }
+      break;
+    }
+    case "plastic": {
+      // 2026-12-19: the black plastic pedal case of the Arion SRV-1 and the Roadkill, drawn from photos of real ones:
+      // knobs along the top, a band with the name, the ribbed rubber pad below. srv1: red band, slide switch, four knobs;
+      // roadkill: silver label, three knobs. Makers' names left off on purpose (project rule).
+      const srv = a.v === "srv1", wh = "#f4f4f0", D = s => dim ? "" : s, pad = dim ? "rgba(128,128,140,.2)" : "#151516";
+      const T = (x, y, t, sz, col, more, fam) => dim ? "" : `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam || (/font-weight="900"/.test(more || "") ? F_HEAVY : F_LAB)}" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="800"'} fill="${col}" ${more || ""}>${t}</text>`;
+      body = `<path d="M60 22 H140 Q148 22 148 30 V166 Q148 174 140 174 H60 Q52 174 52 166 V30 Q52 22 60 22 Z"/>`;
+      parts = D(`<path d="M54 74 H146" stroke="#000" stroke-opacity=".5" stroke-width="1"/><path d="M54 75.2 H146" stroke="#fff" stroke-opacity=".1" stroke-width=".6"/>`) +
+        (srv ? [70, 90, 110, 130].map(x => knob(x, 52, 7.5)).join("") + `<rect x="94" y="27" width="12" height="5.5" rx="1" fill="${metal}"/>` + D(`<rect x="95.5" y="28" width="4" height="3.5" fill="#222"/>`) +
+            ["LEVEL", "COLOR", "F.BACK", "D.TIME"].map((t, i) => T(70 + 20 * i, 41.5, t, 2.9, wh)).join("") +
+            `<rect x="55" y="80" width="90" height="18" fill="${dim ? "rgba(128,128,140,.3)" : "#c4262b"}"/>` + T(100, 88, "STEREO REVERB", 5.2, wh, 'textLength="62" lengthAdjust="spacingAndGlyphs"') + T(100, 95.5, "SRV-1", 5, wh)
+          : [72, 100, 128].map(x => knob(x, 52, 8.5)).join("") + ["LEVEL", "TONE", "DIST."].map((t, i) => T(72 + 28 * i, 39.5, t, 3.4, wh)).join("") +
+            `<rect x="62" y="80" width="76" height="17" rx="2" fill="${dim ? "rgba(128,128,140,.3)" : "#c9ccd1"}"/>` + T(100, 92.5, "RoadKill", 10, "#151515", 'font-weight="900" font-style="italic" textLength="58" lengthAdjust="spacingAndGlyphs"')) +
+        `<rect x="58" y="104" width="84" height="62" rx="5" fill="${pad}"/>` +
+        D([111, 117, 123, 129, 135, 141, 147, 153, 159].map(y => `<line x1="62" y1="${y}" x2="138" y2="${y}" stroke="#000" stroke-width="1"/><line x1="62" y1="${y + 1}" x2="138" y2="${y + 1}" stroke="#3a3a3d" stroke-width=".5"/>`).join(""));
+      break;
+    }
+    case "rat": {
+      // 2026-12-19: every RAT drawn from photos of real ones; a.v picks the pedal.
+      // bud: the hand-built prototype, a black box with orange ends and silver knobs; fringe, metal, filter: the big wrap-around box
+      // with "The RAT" in an outlined box; jug: the long Juggernaut, five knobs and two switches; deuce: the two-channel Deucetone;
+      // wf: the small box with the white name plate; black, rat2, rat2s: the black face (rat2 adds the light, rat2s the sloped box);
+      // turbo, ydr: red-skirted knobs; fat: two toggles and a light; brat: the pink box; lil: the mini.
+      // Makers' names, badges and the cartoon rat left off on purpose (project rule).
+      const v = a.v || "black", wh = "#f2f2ee", red = "#d3272b", D = s => dim ? "" : s;
+      const T = (x, y, t, sz, col, more, fam) => dim ? "" : `<text x="${x}" y="${y}" text-anchor="middle" font-family="${fam || (/font-weight="900"/.test(more || "") ? F_HEAVY : F_LAB)}" font-size="${sz}" ${/font-weight/.test(more || "") ? "" : 'font-weight="800"'} fill="${col}" ${more || ""}>${t}</text>`;
+      const silver = (x, y, r) => dim ? knob(x, y, r) : (kp.push([x, y, r]), `<circle cx="${x}" cy="${y}" r="${r}" fill="#b9bdc2"/><circle cx="${x}" cy="${y}" r="${(r * .72).toFixed(2)}" fill="#e1e3e6"/><circle cx="${(x - r * .25).toFixed(2)}" cy="${(y - r * .25).toFixed(2)}" r="${(r * .22).toFixed(2)}" fill="#fff" opacity=".7"/><line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * .8).toFixed(2)}" stroke="#333" stroke-width="1.3" stroke-linecap="round"/>`);
+      const chrome = (x, y, r) => knob(x, y, r) + D(`<circle cx="${x}" cy="${y}" r="${(r * .58).toFixed(2)}" fill="#d9dcdf"/><circle cx="${(x - r * .15).toFixed(2)}" cy="${(y - r * .15).toFixed(2)}" r="${(r * .2).toFixed(2)}" fill="#fff" opacity=".7"/>`);
+      const ribbed = (x, y, r) => knob(x, y, r) + D(`<circle cx="${x}" cy="${y}" r="${(r - .8).toFixed(2)}" fill="none" stroke="#3c3c3e" stroke-width="1.4" stroke-dasharray="1 1.1"/>`);
+      const skirt = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r + 1.8}" fill="${dim ? "rgba(128,128,140,.32)" : red}"/>` + knob(x, y, r) +
+        D([...Array(9)].map((_, i) => { const d = (135 + i * 33.75) * Math.PI / 180, R = r + 3.2; return `<line x1="${(x + Math.cos(d) * R).toFixed(1)}" y1="${(y + Math.sin(d) * R).toFixed(1)}" x2="${(x + Math.cos(d) * (R + 1.6)).toFixed(1)}" y2="${(y + Math.sin(d) * (R + 1.6)).toFixed(1)}" stroke="${red}" stroke-width=".6"/>`; }).join(""));
+      // the RAT name: black letters on a white plate, or white letters in a white-edged black box
+      const plate = (cx, cy, w, h, white, txt) => D(`<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" fill="${white ? wh : "#0e0e0e"}" stroke="${wh}" stroke-width="${white ? 0 : 1}"/>`) +
+        T(cx, (cy + h * .3).toFixed(1), txt || "RAT", Math.min(h * .74, w * .8 / (.86 * (txt || "RAT").length)).toFixed(1), white ? "#111" : wh, 'font-weight="900" font-stretch="expanded"');
+      // the knob names in a white-edged strip of three cells
+      const strip = (x0, x1, y, labs, cw) => { if (dim) return ""; let s = `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="8" fill="none" stroke="${wh}" stroke-width=".6"/>`, x = x0;
+        labs.forEach((t, i) => { const w = (x1 - x0) * cw[i]; if (i) s += `<line x1="${x.toFixed(1)}" y1="${y}" x2="${x.toFixed(1)}" y2="${y + 8}" stroke="${wh}" stroke-width=".6"/>`;
+          s += T((x + w / 2).toFixed(1), y + 5.6, t, 3.5, wh, textW(t, 3.5, "sans", .2) > w - 2 ? `textLength="${(w - 2.4).toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : ""); x += w; });
+        return s; };
+      const DFV = ["DISTORTION", "FILTER", "VOLUME"], CW = [.42, .25, .33];
+      if (["bud", "fringe", "metal", "filter"].includes(v)) {
+        body = `<rect x="36" y="28" width="128" height="146" rx="${v === "bud" ? 7 : 5}"/>`;
+        if (v === "bud") {
+          const org = dim ? "rgba(128,128,140,.3)" : "#e8742a";
+          parts = `<path d="M43 28 H157 Q164 28 164 35 V46 H36 V35 Q36 28 43 28 Z" fill="${org}"/><path d="M36 156 H164 V167 Q164 174 157 174 H43 Q36 174 36 167 Z" fill="${org}"/>` +
+            D([[42, 33], [158, 33], [42, 169], [158, 169]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.7" fill="#7a3b12"/>`).join("")) +
+            T(64, 40.5, "&#8592; AMP", 5, "#141414") + T(136, 40.5, "AXE &#8592;", 5, "#141414") +
+            [64, 100, 136].map(x => silver(x, 72, 10)).join("") + ["DIST.", "TONE", "VOL."].map((t, i) => T(64 + 36 * i, 57.5, t, 5, "#e8742a")).join("") +
+            T(100, 114, "THE RAT", 16, "#e8742a", 'font-weight="900" font-stretch="expanded" textLength="84" lengthAdjust="spacingAndGlyphs"') + sw(100, 138, 10.5);
+        } else {
+          const kn = v === "metal" ? silver : v === "fringe" ? chrome : ribbed;
+          parts = D(`<path d="M36 34 H164" stroke="#fff" stroke-opacity=".14" stroke-width="1"/>`) +
+            [62, 100, 138].map(x => kn(x, 66, 10.5)).join("") + ["DISTORTION", v === "filter" ? "FILTER" : "TONE", "VOLUME"].map((t, i) => T(62 + 38 * i, 50, t, 4.4, wh)).join("") +
+            D(`<rect x="62" y="88" width="76" height="34" rx="6" fill="none" stroke="${wh}" stroke-width="1.4"/>`) + T(73, 100.5, "The", 8, wh, 'font-weight="400" font-style="italic"', F_SERIF) +
+            T(106, 116, "RAT", 20, wh, 'font-weight="900" font-stretch="expanded"') + sw(100, 148, 11);
+        }
+      } else if (v === "jug" || v === "deuce") {
+        body = `<rect x="20" y="50" width="160" height="114" rx="4"/>`;
+        if (v === "jug") {
+          parts = [40, 68, 96, 130, 160].map(x => chrome(x, 78, 8.5)).join("") +
+            D(`<path d="M40 65 V61.5 H56 M80 61.5 H96 V65" fill="none" stroke="${wh}" stroke-width=".6"/>`) + T(68, 63, "DISTORTION", 4, wh) + T(130, 66, "MIX", 4, wh) + T(160, 66, "MASTER", 3.6, wh) +
+            T(72, 102, "The", 9, wh, 'font-weight="500"', F_CAPS) + T(100, 119, "JUGGERNAUT", 13, wh, 'font-weight="500" letter-spacing="1.2" textLength="118" lengthAdjust="spacingAndGlyphs"', F_CAPS) +
+            D(`<path d="M110 122.5 Q126 134 146 126.5" fill="none" stroke="${wh}" stroke-width=".9"/>`) +
+            sw(60, 140, 8.5) + sw(140, 140, 8.5) + T(60, 156, "DISTORTION", 3.6, wh) + T(140, 156, "EFFECT", 3.6, wh);
+        } else {
+          parts = [36, 56, 76, 124, 144, 164].map(x => knob(x, 72, 7.5)).join("") +
+            ["DIST", "FILTER", "VOL"].map((t, i) => T(36 + 20 * i, 61, t, 3, wh) + T(124 + 20 * i, 61, t, 3, wh)).join("") +
+            T(100, 100, "DEUCETONE", 9, red, 'font-weight="900" textLength="68" lengthAdjust="spacingAndGlyphs"') + T(100, 119, "RAT", 17, wh, 'font-weight="900" font-stretch="expanded"') +
+            led(56, 122) + led(144, 122) + sw(56, 144, 9) + sw(144, 144, 9);
+        }
+      } else if (v === "lil") {
+        body = `<rect x="62" y="28" width="76" height="144" rx="5"/>`;
+        parts = `<rect x="78" y="22" width="12" height="7" rx="2" fill="${metal}"/><rect x="110" y="22" width="12" height="7" rx="2" fill="${metal}"/>` +
+          strip(66, 134, 35, DFV, CW) + knob(84, 59, 5.5) + knob(116, 59, 5.5) + knob(100, 77, 5.5) +
+          T(76, 92, "LIL'", 5, wh, 'font-weight="400" font-style="italic"') + plate(100, 104, 54, 20, false) + sw(100, 140, 9.5);
+      } else {
+        body = `<rect x="56" y="24" width="88" height="148" rx="6"/>`;
+        const slope = ["turbo", "rat2s", "fat", "ydr"].includes(v), xs = [74, 100, 126];
+        parts = (slope ? D(`<path d="M56 30 H144 V46 H56 Z" fill="#000" opacity=".22"/><path d="M58 46.5 H142" stroke="#fff" stroke-opacity=".18" stroke-width=".7"/>`) : "") +
+          (v === "brat" ? `<rect x="50" y="52" width="6" height="9" rx="1" fill="${metal}"/><rect x="144" y="52" width="6" height="9" rx="1" fill="${metal}"/>` : "");
+        if (v === "brat") parts += xs.map(x => knob(x, 60, 8.5)).join("") + ["VOLUME", "TONE", "DISTORTION"].map((t, i) => T(xs[i], 46, t, 3.6, "#1b1b1b", t.length > 8 ? 'textLength="21" lengthAdjust="spacingAndGlyphs"' : "")).join("") +
+          T(100, 100, "BRAT", 22, "#f5a623", 'font-weight="900" stroke="#3a1020" stroke-width="1" paint-order="stroke" textLength="62" lengthAdjust="spacingAndGlyphs"');
+        else if (v === "turbo" || v === "ydr") parts += strip(60, 140, 33, DFV, CW) + xs.map(x => skirt(x, 62, 7.5)).join("") +
+          (v === "turbo" ? T(84, 92, "Turbo", 13, red, 'font-weight="900" font-style="italic"') + T(112, 110, "RAT", 18, wh, 'font-weight="900" font-stretch="expanded"')
+            : T(100, 92, "You Dirty", 11, wh, 'font-weight="900" font-style="italic" textLength="64" lengthAdjust="spacingAndGlyphs"') + T(100, 113, "RAT", 20, wh, 'font-weight="900" font-stretch="expanded"'));
+        else if (v === "fat") parts += strip(60, 140, 33, DFV, CW) + xs.map(x => knob(x, 58, 8)).join("") +
+          [84, 116].map(x => `<circle cx="${x}" cy="80" r="3.2" fill="${metal}"/>` + D(`<rect x="${x - .9}" y="73.5" width="1.8" height="6.5" rx=".9" fill="#e2e4e7"/>`)).join("") + led(100, 80) +
+          plate(100, 103, 62, 18, true, "FATRAT");
+        else parts += strip(60, 140, 33, DFV, CW) + (v === "wf" ? D(xs.map(x => `<path d="M${x - 10.5} 66 A11 11 0 1 1 ${x + 10.5} 66" fill="none" stroke="${wh}" stroke-width=".5"/>`).join("")) : "") +
+          xs.map(x => knob(x, 60, 8.5)).join("") + plate(100, 96, 66, 24, v === "wf", v === "rat2" || v === "rat2s" ? "RAT2" : "RAT");
+        if (["rat2", "rat2s", "turbo", "ydr"].includes(v)) parts += led(100, 124);
+        parts += sw(100, 148, 10.5);
+      }
+      break;
+    }
     case "wedge":
       body = `<path d="M38 72 L162 48 L166 162 L34 162 Z"/>`;
       parts = row(a.k, 82, 68, 132, 10) + sw(100, 132, 11);
       break;
     default:
       body = `<rect x="58" y="30" width="84" height="140" rx="8"/>`;
-      parts = (a.k === 2 ? knob(80, 58, 10) + knob(120, 58, 10) : a.k === 3 ? knob(78, 56, 10) + knob(122, 56, 10) + knob(100, 82, 8) : knob(80, 52, 9) + knob(120, 52, 9) + knob(80, 82, 9) + knob(120, 82, 9)) + led(100, 112) + sw(100, 140, 11);
+      parts = (a.k === 1 ? knob(100, 62, 12) : a.k === 2 ? knob(80, 58, 10) + knob(120, 58, 10) : a.k === 3 ? knob(78, 56, 10) + knob(122, 56, 10) + knob(100, 82, 8) : knob(80, 52, 9) + knob(120, 52, 9) + knob(80, 82, 9) + knob(120, 82, 9)) + led(100, 112) + sw(100, 140, 11);
   }
   if (a.d && a.d.worn && !dim) extra += `<pattern id="${id}w" width="11" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.3" fill="#000" opacity=".14"/><circle cx="8" cy="7" r=".9" fill="#fff" opacity=".2"/><rect x="5" y="1" width="3" height=".8" fill="#000" opacity=".1"/></pattern>`;
   const shade = body.replace(/\/>$/, ` fill="url(#${id})"/>`);
@@ -1658,9 +1900,10 @@ function rollPack() {
   const allFoil = testAllFoil; testAllFoil = false;
   return tiers.map((t, i) => ({ id: pickPedal(t, i === 4).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
-const seasonCounts = { 1: P.pedals.filter(p => seasonNum(p) === 1).length, 2: P.pedals.filter(p => seasonNum(p) === 2).length };
+const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // 2026-12-19: three seasons now
+const seasonCounts = {}; for (let n = 1; n <= SEASONS; n++) seasonCounts[n] = P.pedals.filter(p => seasonNum(p) === n).length;
 const famList = n => P.families.filter(f => (f.season || 1) === n).map(f => f.n).join(", ");
-const tinName = () => S.season ? "Season " + S.season : "Seasons 1 + 2";
+const tinName = () => S.season ? "Season " + S.season : "All seasons";
 function renderSeason() {
   const el = $("#seasons"); if (!el) return;
   const owned = n => P.pedals.filter(p => (!n || seasonNum(p) === n) && S.owned[p.id]).length;
@@ -1669,7 +1912,7 @@ function renderSeason() {
     b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; b.disabled = tearing;
   });
   const n = S.season || 0, all = n ? seasonCounts[n] : P.pedals.length;
-  $("#seasonNote").textContent = `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from both seasons."} You have ${owned(n)} of ${all}.`;
+  $("#seasonNote").textContent = `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
   document.querySelectorAll(".lid .pname small").forEach(x => x.textContent = tinName());
   const eb = $("#packEyebrow"); if (eb) eb.textContent = tinName() + " · Box opening";
 }
@@ -1680,7 +1923,7 @@ function setSeason(n) {
 $("#seasons").addEventListener("click", e => { const b = e.target.closest("[data-season]"); if (b) setSeason(+b.dataset.season); });
 $("#seasons").addEventListener("keydown", e => {
   const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!k) return;
-  e.preventDefault(); const n = ((S.season || 0) + k + 3) % 3; setSeason(n);
+  e.preventDefault(); const n = ((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1); setSeason(n);
   $(`#seasons [data-season="${n}"]`)?.focus();
 });
 let current = [], before = null;
@@ -2337,7 +2580,7 @@ function openOdds() {
     `<p style="margin:0">Every box holds five cards. Cards 1 to 4 roll on the main odds, and card 5 is always rare or better. Within a rarity, every pedal in the tin you picked is equally likely, apart from the card 5 rule below.</p></div>` +
     `<div class="otable" role="region" aria-label="Odds table" tabindex="0"><table><thead><tr><th scope="col">Rarity</th><th scope="col">Pedals</th><th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th><th scope="col">Parts per duplicate</th><th scope="col">Parts to make</th></tr></thead><tbody>${rows}</tbody></table></div>` +
     `<div><h3>Card 5 looks for what you're missing</h3><p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. The other half it picks from all of them. Cards 1 to 4 are always fully random. Once you own every pedal of a rarity, card 5 picks from all of them.</p></div>` +
-    `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: both seasons, only Season 1 (${seasonCounts[1]} pedals: ${famList(1)}) or only Season 2 (${seasonCounts[2]} pedals: ${famList(2)}). The odds for each rarity stay the same whichever you pick, and the legendary guarantee carries across all of them. You're opening ${S.season ? "Season " + S.season : "both seasons"} right now.</p></div>` +
+    `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: all seasons, or only one season: ${Object.keys(seasonCounts).map(n => `Season ${n} (${seasonCounts[n]} pedals: ${famList(+n)})`).join(", ")}. The odds for each rarity stay the same whichever you pick, and the legendary guarantee carries across all of them. You're opening ${S.season ? "Season " + S.season : "all seasons"} right now.</p></div>` +
     `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox} holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1} boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
     `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look, but every family has a foil set to finish as well. A pedal you own can be made foil for half its making cost (${FOIL_MAKE.map((c, i) => `${c.toLocaleString()} for ${TIERS[i].toLowerCase()}`).join(", ")}), and each finished foil family adds ${FOIL_BONUS} boxes. You have ${allFoils()} of ${P.pedals.length} in foil.</p></div>` +
     `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
@@ -3351,7 +3594,7 @@ if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
    Everything is worked out from facts already in data.js: family, first year, country, rarity and lineage parent.
    Uses the helpers above (S, byId, famById, art, SFX, save, toast). */
 
-const GIG_KIND = { ts: "drive", kl: "drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay" };
+const GIG_KIND = { ts: "drive", kl: "drive", rat: "drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay", rv: "reverb" };
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20];   // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
 const GIG_STAR_AT = [0.15, 0.4, 0.65];   // stars at these shares of the best chain anyone could build from all 102 pedals
@@ -3506,7 +3749,7 @@ const ownedPedals = () => P.pedals.filter(p => S.owned[p.id]);
 const famOrd = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 const starRow = n => `<span class="gstars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
 const wantText = g => g.w.map((f, i) => (i ? "also " : "") + famById[f].n).join(", ");
-const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
+const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Fender|Strymon|Danelectro|DOD|Arion|Grampian|Premier|Pro Co|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
 function clearTimers() { G.t.forEach(clearTimeout); G.t = []; }
 const later = (fn, ms) => G.t.push(setTimeout(fn, ms));
 
@@ -3698,7 +3941,7 @@ window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = 
    Power comes from rarity, each family has one power, a parent and child on the same side both get a bonus,
    and each round's venue bends one rule. Bands and their names are made up. */
 const BB_POW = [2, 4, 6, 8, 10];                       // power by rarity: Common to Legendary
-const BB_ROW = { ts: 0, kl: 0, bm: 1, ff: 1, wah: 2, dly: 2 };
+const BB_ROW = { ts: 0, kl: 0, rat: 0, bm: 1, ff: 1, wah: 2, dly: 2, rv: 2 };
 const BB_ROWS = ["Drive", "Fuzz", "Effects"];
 const BB_DECK = 15, BB_HAND = 8, BB_DRAW = [0, 2, 1], BB_SWAP = 2, BB_LEG = 2, BB_KIN = 2, BB_TO_RANK = 3;
 const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
@@ -3727,7 +3970,9 @@ const BB_POOL = {
   bm:  [["wall", "stack"], ["wall", "squeal", "stack", "blowout"], ["blowout"]],
   ff:  [["first", "grow"], ["first", "squeal", "grow", "blowout"], ["squeal"]],
   wah: [["sweep", "grow"], ["sweep", "tempo", "grow"], ["sweep"]],
-  dly: [["echo", "tempo"], ["echo", "tempo", "reissue"], ["reissue"]]
+  dly: [["echo", "tempo"], ["echo", "tempo", "reissue"], ["reissue"]],
+  rat: [["boost", "wall"], ["wall", "squeal", "boost", "blowout"], ["blowout"]],
+  rv:  [["grow", "clean"], ["grow", "clean", "echo"], ["grow"]]
 };
 const BB_AB = {};
 P.pedals.forEach(p => {
@@ -3758,7 +4003,9 @@ const BB_BANDS = [
   { id: "lanterns", n: "Paper Lanterns", lean: ["kl", "bm"], say: "Clean boosts into a wall of fuzz." },
   { id: "riot", n: "Brick Lane Riot", lean: ["ff", "bm"], say: "Loud, early and very fuzzy." },
   { id: "strut", n: "The Sunday Strut", lean: ["wah", "ts"], say: "Funky wah over a light drive." },
-  { id: "ghosts", n: "The Tape Ghosts", lean: ["dly", "ff"], say: "Old fuzz through old tape echoes." }
+  { id: "ghosts", n: "The Tape Ghosts", lean: ["dly", "ff"], say: "Old fuzz through old tape echoes." },
+  { id: "tide", n: "The Spring Tide", lean: ["rv", "dly"], say: "Spring reverb on everything, and echoes behind it." },
+  { id: "rats", n: "Basement Rats", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." }
 ];
 const bbPow = p => BB_POW[p.t];
 const bbKin = (id, ids) => { const p = byId[id]; return ids.some(o => o !== id && (o === p.p || byId[o].p === id)); };
@@ -4360,9 +4607,9 @@ battleUI();
 function boardUI() {
 const BV = $("#board"); if (!BV) return;
 const PB_MAX = 5;
-const PB_KIND = { ts: "overdrive", kl: "Klon-style drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay" };
-const PB_DIRT = { ts: 1, kl: 1, bm: 1, ff: 1 };
-const PB_RANK = { ff: 0, wah: 1, kl: 2, ts: 3, bm: 4, dly: 5 }; // the usual order: Fuzz Face first, wah, drives, Big Muff, delay last
+const PB_KIND = { ts: "overdrive", kl: "Klon-style drive", rat: "distortion", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay", rv: "reverb" };
+const PB_DIRT = { ts: 1, kl: 1, rat: 1, bm: 1, ff: 1 };
+const PB_RANK = { ff: 0, wah: 1, kl: 2, ts: 3, rat: 3.5, bm: 4, dly: 5, rv: 6 }; // the usual order: Fuzz Face first, wah, drives, Big Muff, delay, reverb last
 /* Every note says only what its sources say (checked 2026-12-19). Sources open from the note. */
 const PB_SRC = {
   gp: ["Guitar Player: a guide to guitar pedal order", "https://www.guitarplayer.com/gear/guide-to-guitar-pedal-order"],
@@ -4385,24 +4632,34 @@ const PB_ROLE = {
   bm: { t: "A heavily saturated fuzz with long sustain. With its tone knob in the middle, it dips the middle of the sound.", s: ["wbm", "gp"] },
   ff: { t: "An early fuzz with a very low input impedance, which is part of why it cleans up when you roll the guitar's volume down.", s: ["mrff"] },
   wah: { t: "A rocking foot pedal that sweeps a filter up and down, so the guitar seems to say \"wah\".", s: ["wwah"] },
-  dly: { t: "Repeats what you play. It usually sits at the end of the chain, so it repeats everything before it.", s: ["boss"] }
+  dly: { t: "Repeats what you play. It usually sits at the end of the chain, so it repeats everything before it.", s: ["boss"] },
+  rat: { t: "A distortion. Like overdrives, distortions usually go early in the chain, and Guitar Player says they often have better EQ than a fuzz.", s: ["gp", "fender"] },
+  rv: { t: "Puts a room or a spring around your sound. It usually goes last, because it copies a natural space.", s: ["jg", "gp", "fender"] }
 };
 const VERDICT = { good: "Usual", choice: "A choice", odd: "Unusual" };
 const sn = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
 const kind = p => PB_KIND[p.f];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 /* kl's kind starts with a capital already; everything else is a plain word */
-const nameOf = p => p.f === "ff" ? "Fuzz Face" : p.f === "bm" ? "Big Muff" : kind(p);
+const nameOf = p => p.f === "ff" ? "Fuzz Face" : p.f === "bm" ? "Big Muff" : p.f === "rat" ? "RAT" : kind(p);
 
 /* what one pedal straight into the next does, by family */
 function link(a, b) {
   const A = a.f, Bf = b.f, ka = kind(a), kb = kind(b);
+  // 2026-12-19: reverb (Season 3). Checked against Guitar Player, JustinGuitar and Fender.
+  if (A === "rv" && Bf === "rv") return { v: "choice", h: "Two reverbs", t: "The guides say little about two reverbs in a row. Guitar Player says effect-style reverbs can sit at several points in a chain, so judge it by ear.", s: ["gp"] };
+  if (Bf === "rv") return A === "dly"
+    ? { v: "good", h: "Delay, then reverb", t: "Fender puts time-based effects like delay before reverb, and reverb last, because it copies a natural space.", s: ["fender", "jg"] }
+    : { v: "good", h: `${cap(nameOf(a))} before the reverb`, t: "Guitar Player says reverb usually comes at the end of the chain, and JustinGuitar puts it last because it copies a natural space.", s: ["gp", "jg"] };
+  if (A === "rv" && Bf === "dly") return { v: "choice", h: "Reverb into delay", t: "Most guides put delay before reverb, but Guitar Player says a reverse reverb can sound great in front of a delay.", s: ["fender", "gp"] };
+  if (A === "rv" && PB_DIRT[Bf]) return { v: "odd", h: `Reverb before the ${nameOf(b)}`, t: `Reverb usually goes last. Guitar Player names Steven Wilson as a player who puts his reverb before his drives and fuzzes, so it can be done on purpose.${Bf === "ff" ? " A Fuzz Face also doesn't cope well with pedals in front of it." : ""}`, s: Bf === "ff" ? ["gp", "mrff"] : ["gp"] };
+  if (A === "rv") return { v: "odd", h: `Reverb before the ${nameOf(b)}`, t: "Fender places reverb last in the chain, after everything else. Guitar Player says effect-style reverbs can go earlier, so it's unusual but not wrong.", s: ["fender", "gp"] };
   if (A === "wah" && Bf === "wah") return { v: "choice", h: "Two wahs", t: "Two wahs in a row is rare, but it can be done: JustinGuitar's example board runs one wah straight into another. Most boards have one.", s: ["jg"] };
   if (A === "wah" && Bf === "ff") return { v: "choice", h: "Wah into Fuzz Face", t: "A Fuzz Face doesn't cope well with pedals in front of it, and MusicRadar names a wah as the clearest example. Hendrix still put his wah before his fuzz, so it's a choice, not a mistake.", s: ["mrff", "fender", "jg"] };
   if (A === "wah" && Bf === "bm") return { v: "good", h: "Wah before the fuzz", t: "Most guides put the wah before the fuzz. Placed there, Guitar Player says, the wah works like a vocal filter on the fuzz.", s: ["gp", "mrord"] };
-  if (A === "wah" && PB_DIRT[Bf]) return { v: "good", h: `Wah before the ${kb}`, t: `Most guides put the wah first and the ${kb} after it, and Hendrix ran his wah before his distortion.`, s: ["gp", "mrord", "jg"] };
+  if (A === "wah" && PB_DIRT[Bf]) return { v: "good", h: `Wah before the ${nameOf(b)}`, t: `Most guides put the wah first and the ${nameOf(b)} after it, and Hendrix ran his wah before his distortion.`, s: ["gp", "mrord", "jg"] };
   if (Bf === "wah" && A === "ff") return { v: "good", h: "Fuzz Face, then wah", t: "The Fuzz Face hears the guitar first, which is where MusicRadar says it belongs. A wah after a fuzz is a sound Guitar Player links to psychedelic rock: \"tuned white noise\".", s: ["mrff", "gp"] };
-  if (Bf === "wah" && PB_DIRT[A]) return { v: "choice", h: `Wah after the ${ka}`, t: `With the wah after the ${ka}, the sweep stands out more. MusicRadar calls this the wilder wah setup, and JustinGuitar says many modern rock players use it.`, s: ["mrord", "jg"] };
+  if (Bf === "wah" && PB_DIRT[A]) return { v: "choice", h: `Wah after the ${nameOf(a)}`, t: `With the wah after the ${nameOf(a)}, the sweep stands out more. MusicRadar calls this the wilder wah setup, and JustinGuitar says many modern rock players use it.`, s: ["mrord", "jg"] };
   if (A === "dly" && Bf === "dly") return { v: "choice", h: "Two delays", t: "Stacking delays is far from uncommon, says MusicRadar: a short delay into a longer one is the classic use. BOSS warns that delays in a row can get washy.", s: ["mrtwo", "boss"] };
   if (Bf === "dly") return A === "wah"
     ? { v: "good", h: "Wah before the delay", t: "Delay usually goes at the end of the chain, so it repeats the wah sweep along with everything else.", s: ["boss"] }
@@ -4414,17 +4671,18 @@ function link(a, b) {
     : { v: "odd", h: `${cap(nameOf(a))} before the Fuzz Face`, t: `MusicRadar says to put a Fuzz Face first. Its low input impedance is part of why it cleans up when you roll the guitar's volume down, and it doesn't cope well with pedals in front of it.`, s: ["mrff", "gp"] };
   if (A === "ff") return Bf === "bm"
     ? { v: "choice", h: "Two fuzzes stacked", t: "The Fuzz Face sits first, where MusicRadar says it belongs, and the Big Muff adds its own fuzz on top. The guides say little about stacking two fuzzes, so this one is for your ears to judge.", s: ["mrff"] }
-    : { v: "good", h: `Fuzz Face, then ${kb}`, t: `The Fuzz Face hears the guitar first, where it belongs. Guitar Player calls a fuzz into an overdrive a common trick, and the overdrive's tone controls help shape the fuzz.`, s: ["mrff", "gp"] };
+    : { v: "good", h: `Fuzz Face, then ${nameOf(b)}`, t: `The Fuzz Face hears the guitar first, where it belongs. Guitar Player calls a fuzz into a drive a common trick, and the drive's tone controls help shape the fuzz.`, s: ["mrff", "gp"] };
   if (A === "bm" && Bf === "bm") return { v: "choice", h: "Two Big Muffs", t: "The guides say little about stacking two Big Muffs. Expect a lot more gain, and judge it by ear.", s: ["wbm"] };
   if (A === "bm") return Bf === "ts"
     ? { v: "good", h: "Big Muff into Tube Screamer", t: "A Big Muff dips the middle of the sound and a Tube Screamer pushes it, so Guitar Player calls this pairing a common trick. MusicRadar found the Muff got louder and sustained longer.", s: ["gp", "mrgs"] }
-    : { v: "choice", h: `Big Muff into ${kb}`, t: "Guitar Player says running a fuzz into an overdrive is a common trick, and an overdrive's tone controls help shape the fuzz.", s: ["gp"] };
+    : { v: "choice", h: `Big Muff into ${nameOf(b)}`, t: "Guitar Player says running a fuzz into an overdrive is a common trick, and an overdrive's tone controls help shape the fuzz.", s: ["gp"] };
+  if (Bf === "bm" && A === "rat") return { v: "good", h: "RAT into Big Muff", t: "Guitar Player says you often see fuzzes placed after boosts and drives, so the RAT goes first and the Big Muff fuzzes up its sound.", s: ["gp"] };
   if (Bf === "bm") return A === "ts"
     ? { v: "good", h: "Tube Screamer into Big Muff", t: "Guitar Player says overdrives often go before a fuzz. With a Tube Screamer in front, MusicRadar found the Big Muff got much punchier, and its bass stopped sounding woofy.", s: ["gp", "mrgs"] }
-    : { v: "good", h: `${cap(ka)} into Big Muff`, t: "Guitar Player says overdrives often go before a fuzz, and a transparent overdrive in front can work as a boost that pushes the fuzz harder.", s: ["gp"] };
+    : { v: "good", h: `${cap(nameOf(a))} into Big Muff`, t: "Guitar Player says overdrives often go before a fuzz, and a transparent overdrive in front can work as a boost that pushes the fuzz harder.", s: ["gp"] };
   if (A === "kl" && Bf === "ts") return { v: "good", h: "Klon-style into Tube Screamer", t: "The Klon-style pedal was made to add sustain and volume with little colouring, so here it pushes the Tube Screamer harder. Which drive goes first is a matter of taste, says Reverb.", s: ["wkl", "rv"] };
   if (A === "ts" && Bf === "kl") return { v: "good", h: "Tube Screamer into Klon-style", t: "The Tube Screamer goes first and the Klon-style pedal adds sustain and volume on top, which is what the original Klon was made for. Which drive goes first is a matter of taste, says Reverb.", s: ["wkl", "rv"] };
-  return { v: "good", h: `Two ${A === "kl" ? "Klon-style drives" : "overdrives"} stacked`, t: "Guitar Player says stacked drives tend to sound richer than one alone. Some players run the lower-gain one first and others the reverse, says Reverb.", s: ["gp", "rv"] };
+  return { v: "good", h: A === "rat" || Bf === "rat" ? (A === Bf ? "Two distortions stacked" : `${cap(nameOf(a))} into ${nameOf(b)}`) : `Two ${A === "kl" ? "Klon-style drives" : "overdrives"} stacked`, t: "Guitar Player says stacked drives tend to sound richer than one alone. Some players run the lower-gain one first and others the reverse, says Reverb.", s: ["gp", "rv"] };
 }
 /* notes that aren't about one cable: the first pedal, and pedals further down the chain */
 function extras(ps) {
@@ -4434,6 +4692,8 @@ function extras(ps) {
   else if (f && f.f === "dly" && /Echoplex|Copicat|Echorec/.test(f.n)) out.push({ at: "start", v: "choice", h: "Old echo first", t: "JustinGuitar puts old valve tape delays first in the chain, and the Echoplex's built-in preamp is loved for fattening a guitar's tone. Most other delays go last.", s: ["jg", "pgecho"] });
   const d = ps.findIndex(p => p.f === "dly");
   if (d >= 0) { const j = ps.findIndex((p, i) => i > d + 1 && PB_DIRT[p.f]); if (j > 0) out.push({ at: "far", v: "odd", h: `Delay ahead of the ${nameOf(ps[j])}`, t: `The ${nameOf(ps[j])} sits after your delay, even with a pedal between them. BOSS says delay before distortion makes each repeat distorted.`, s: ["boss"] }); }
+  const r = ps.findIndex(p => p.f === "rv");
+  if (r >= 0) { const j = ps.findIndex((p, i) => i > r + 1 && PB_DIRT[p.f]); if (j > 0) out.push({ at: "far", v: "odd", h: `Reverb ahead of the ${nameOf(ps[j])}`, t: `The ${nameOf(ps[j])} sits after your reverb, even with a pedal between them. Guitar Player says reverb usually comes at the end of the chain.`, s: ["gp"] }); }
   const ff = ps.findIndex(p => p.f === "ff");
   if (ff > 1) out.push({ at: "far", v: "odd", h: "Fuzz Face late in the chain", t: `${ff} pedals come before the Fuzz Face. MusicRadar says it belongs first and doesn't cope well with pedals in front of it.`, s: ["mrff"] });
   return out;
