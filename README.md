@@ -13,14 +13,22 @@ Pedal Pull is a web game where you open tins of guitar pedal cards and learn eac
 There are 137 pedals in two seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, and Season 2 has Klon, RAT, Big Muff and Reverb, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
 
 <p align="center">
-  <img src="docs/screenshots/box.jpg" alt="The Pedal Pull box, ready to open by swiping across its seal" width="30%">
+  <img src="docs/screenshots/box.jpg" alt="The pedal-shaped tin, ready to open by pushing the lid up" width="30%">
   &nbsp;
-  <img src="docs/screenshots/legendary.jpg" alt="A legendary pull: the Big Muff Pi Triangle card in gold, with light rays behind it" width="30%">
+  <img src="docs/screenshots/legendary.jpg" alt="A legendary pull: the Arbiter Fuzz Face card in gold, with light rays behind it" width="30%">
   &nbsp;
-  <img src="docs/screenshots/collection.jpg" alt="The collection screen, with a showcase shelf and progress for each pedal family" width="30%">
+  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Memory Man with a rainbow foil finish" width="30%">
 </p>
 
-Swipe the seal to open a box, throw each card away with your thumb to see the next, and save the best pull for last. Legendary cards come in full gold art.
+<p align="center">
+  <img src="docs/screenshots/collection.jpg" alt="The collection screen, with epic and legendary cards from both seasons" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a Tube Screamer and a delay in a chain, with the sourced note for the cable between them" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: a round under way, with cards in the rows and the hand at the bottom" width="30%">
+</p>
+
+Push the tin's lid up with your thumb, or tap it, to open a box of five cards. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art.
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
