@@ -1108,6 +1108,49 @@ body.bbon{overflow:hidden}
 @media(max-height:700px){#bbArena .bbvenue{padding:7px 10px}.bbri{width:18px;height:13px}#bbArena .bbrt{font-size:13px;padding:2px 4px}}
 @media(max-height:600px){#bbArena .bbrl .bbri{display:none}}
 @media(prefers-reduced-motion:reduce){#bbArena .bbrow.target{animation:none}}
+/* ---------- Battle of the Bands: landing and result animations (2026-12-20) ----------
+   Stomp: the landed card squashes like a footswitch, its LED flickers on, a flat ring spreads along the floor.
+   Each row answers in its own way: Drive glows warm, Fuzz's grille buzzes, Effects sends three fading echo rings.
+   Results: the banner is a marquee sign; its bulbs chase on a win and flicker out on a loss, and the lamp you just won pops. */
+:root{--bulboff:rgba(92,66,34,.2);--bulbglow2:rgba(201,154,46,0)}
+@media(prefers-color-scheme:dark){:root{--bulboff:rgba(255,255,255,.1);--bulbglow2:rgba(255,200,90,.85)}}
+.bbfx{--fx:var(--rc);position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+@media(prefers-color-scheme:dark){.bbfx{--fx:var(--led)}}
+.bbfx i{position:absolute;display:block;left:var(--x);top:var(--y)}
+.bbshock{width:14px;height:6px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--fx);opacity:.85;animation:bbshock .55s ease-out forwards}
+@keyframes bbshock{to{width:200px;height:60px;opacity:0;border-width:1px}}
+.bbfx .bbwarm,.bbfx .bbbuzz{left:0;top:0;right:0;bottom:0}
+.bbwarm{background:radial-gradient(ellipse 45% 110% at var(--x) 50%,color-mix(in srgb,var(--fx) 60%,transparent),color-mix(in srgb,var(--fx) 18%,transparent) 55%,transparent 80%);opacity:0;animation:bbwarm 1s ease-out forwards}
+@keyframes bbwarm{25%{opacity:1}55%{opacity:.75}100%{opacity:0}}
+.bbbuzz{background:radial-gradient(circle,var(--fx) 0 1.4px,transparent 2px) 0 0/6px 6px;
+  -webkit-mask:radial-gradient(ellipse 55% 140% at var(--x) 50%,#000 25%,transparent 75%);mask:radial-gradient(ellipse 55% 140% at var(--x) 50%,#000 25%,transparent 75%);animation:bbbuzz .7s steps(1) forwards}
+@keyframes bbbuzz{0%{opacity:1;transform:translate(1px,0)}10%{opacity:.25;transform:translate(-1px,1px)}20%{opacity:1;transform:translate(1px,-1px)}30%{opacity:.45;transform:translate(0,1px)}42%{opacity:.95;transform:translate(-1px,0)}56%{opacity:.3;transform:none}70%{opacity:.6}84%{opacity:.2}100%{opacity:0}}
+.bbring{width:10px;height:10px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--fx);opacity:0;animation:bbring 1s ease-out forwards}
+.bbring:nth-child(3){--o:.6;animation-delay:.2s}.bbring:nth-child(4){--o:.32;animation-delay:.4s}
+@keyframes bbring{0%{width:10px;height:10px;opacity:var(--o,.95)}100%{width:230px;height:230px;opacity:0;border-width:1px}}
+#bbArena .bbc.stomp .led,#bbArena .bbc.stomp .ledg{animation:bbled .55s steps(1) backwards}
+@keyframes bbled{0%{opacity:.05}18%{opacity:1}30%{opacity:.1}46%{opacity:1}}
+/* the lamp a round just lit */
+#bbArena .bblights i.pop{animation:bblamp .9s var(--spring) both}
+@keyframes bblamp{0%{transform:scale(.4);background:#3d0f0c;box-shadow:none}40%{transform:scale(1.7);box-shadow:0 0 0 6px rgba(255,59,47,.3),0 0 24px #ff3b2f}100%{transform:none}}
+/* result banner as a marquee sign */
+.bbbanner.mq{padding-top:26px;padding-bottom:24px;background:radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px 6px/14px 9px repeat-x,radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px calc(100% - 6px)/14px 9px repeat-x,var(--bpanel)}
+.bbbanner.mq::before,.bbbanner.mq::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle,var(--bulb) 0 2.4px,transparent 3px) var(--bx) 6px/28px 9px repeat-x,radial-gradient(circle,var(--bulb) 0 2.4px,transparent 3px) var(--bx) calc(100% - 6px)/28px 9px repeat-x;filter:drop-shadow(0 0 3px var(--bulbglow2))}
+.bbbanner.mq::before{--bx:7px}.bbbanner.mq::after{--bx:21px}
+.bbbanner.mq.win::before,.bbbanner.mq.win::after{animation:bbchase .44s steps(1) infinite}
+.bbbanner.mq.win::after{animation-delay:-.22s}
+@keyframes bbchase{0%{opacity:1}50%{opacity:.1}}
+.bbbanner.mq.lose::before,.bbbanner.mq.lose::after{opacity:0}
+.bbbanner.mq.lose.fresh::before,.bbbanner.mq.lose.fresh::after{animation:bbout 1.3s linear}
+.bbbanner.mq.lose.fresh::after{animation-delay:.06s}
+@keyframes bbout{0%{opacity:1}12%{opacity:.2}22%{opacity:.9}34%{opacity:.1}48%{opacity:.7}60%{opacity:0}72%{opacity:.35}84%,100%{opacity:0}}
+.bbbanner.lose > b{color:rgb(var(--bink) / .75)}
+/* the venue sign behind the banner follows it: bulbs pulse on a win, go dark on a loss */
+#bbArena .bbvenue.lost{--bulb:var(--bulboff);--bulbglow:transparent}
+#bbArena .bbvenue.won{animation:bbvwon .44s steps(1) infinite}
+@keyframes bbvwon{50%{filter:brightness(1.35)}}
+@media(prefers-reduced-motion:reduce){.bbbanner.mq::before,.bbbanner.mq::after,#bbArena .bbvenue.won,#bbArena .bblights i.pop{animation:none!important}}
 /* battle feel: a played card flies in and lands, effects float up, and you can slide a thumb along the hand */
 #bbArena .bbhand{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bbfly{z-index:60;pointer-events:none;box-shadow:0 14px 28px -8px rgba(0,0,0,.7)}

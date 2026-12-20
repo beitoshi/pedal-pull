@@ -4247,7 +4247,7 @@ const later = (fn, ms) => B.t.push(setTimeout(fn, ms));
 const clear = () => { B.t.forEach(clearTimeout); B.t = []; B.intro = null; };
 const beat = () => RM.matches ? 300 : 850;
 const sname = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
-const lights = n => `<span class="bblights" aria-label="${n} of 2 rounds won">${[0, 1].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
+const lights = (n, pop = -1) => `<span class="bblights" aria-label="${n} of 2 rounds won">${[0, 1].map(i => `<i class="${i < n ? "on" : ""}${i === pop ? " pop" : ""}"></i>`).join("")}</span>`;
 const famName = f => famById[f].n;
 
 const AR = document.createElement("div"); AR.id = "bbArena"; AR.hidden = true; AR.setAttribute("role", "region"); AR.setAttribute("aria-label", "Battle");
@@ -4364,14 +4364,18 @@ function renderMatch() {
   const over = m.phase === "round" || m.phase === "over";
   const passWins = myTurn && m.passed.ai && me.total > ai.total;
   const topBtn = m.phase === "swap" ? `<button class="btn small" id="bbStart">Start</button>` : over ? "" : `<button class="btn small ghost${myTurn ? " myturn" : ""}${passWins ? " wins" : ""}" id="bbPass" ${myTurn ? "" : "disabled"}${passWins ? ` aria-label="Pass: you win this round"` : ""}>Pass</button>`;
-  const side = (who, name, count) => `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who])}</div>`;
+  /* 2026-12-20: the lamp a round just lit pops once, and the result banner's bulbs chase or go out once (B.fresh keeps a re-render from replaying it) */
+  const lastR = over ? m.res[m.res.length - 1] : null, fresh = over && B.fresh !== m.phase + m.res.length;
+  if (fresh) B.fresh = m.phase + m.res.length;
+  const pop = who => fresh && (lastR === who || lastR === "tie") ? m.wins[who] - 1 : -1;
+  const side = (who, name, count) => `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who], pop(who))}</div>`;
   AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
     `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
     `<div class="bbm${over ? " done" : ""}">` + side("ai", esc(m.band.n), m.hand.ai.length) +
     [2, 1, 0].map(r => rowHTML("ai", r, ai.rows[r], v)).join("") +
-    `<div class="bbvenue${B.flip ? " bbvflip" : ""}"><span><small>${esc(v.n)}</small>${esc(v.t)}</span><span class="bbtot"><small>Them</small><b>${ai.total}</b><i>·</i><small>You</small><b class="me">${me.total}</b></span></div>` +
+    `<div class="bbvenue${B.flip ? " bbvflip" : ""}${lastR === "me" ? " won" : lastR === "ai" ? " lost" : ""}"><span><small>${esc(v.n)}</small>${esc(v.t)}</span><span class="bbtot"><small>Them</small><b>${ai.total}</b><i>·</i><small>You</small><b class="me">${me.total}</b></span></div>` +
     [0, 1, 2].map(r => rowHTML("me", r, me.rows[r], v, r === selRow && m.phase === "play" ? (full ? " full" : " target") : "")).join("") +
-    side("me", "You", m.hand.me.length) + (over ? resultHTML(me.total, ai.total) : "") + `</div>` +
+    side("me", "You", m.hand.me.length) + (over ? resultHTML(me.total, ai.total, fresh) : "") + `</div>` +
     `<div class="bbhand" style="--n:${Math.max(m.hand.me.length, 6)}">${m.hand.me.map((id, k) => { const p = byId[id], nofit = m.phase === "play" && bbCap(v, m.board.me[BB_ROW[p.f]]);
       return `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}${B.dealt && B.dealt.includes(id) ? " dealt" : ""}" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]} row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}>` +
         `<span class="gart">${art(p)}</span><b class="bbrp r${BB_ROW[p.f]}">${BB_ROWS[BB_ROW[p.f]][0]}</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
@@ -4400,12 +4404,12 @@ function bigHTML(p) {
     `<span>${TIERS[p.t]} · ${esc(famName(p.f))} · ${p.y || ""}</span><span class="bbbp">Power ${bbPow(p)} · ${BB_ROWS[BB_ROW[p.f]]} row</span>` +
     `<small><b>${esc(bbAbOf(p).n)}:</b> ${esc(bbAbOf(p).t)}</small><span class="small muted">Tap anywhere to close</span></div></div>`;
 }
-function resultHTML(mt, at) {
-  const m = B.m, last = m.res[m.res.length - 1];
-  if (m.phase === "round") return `<div class="bbbanner${last === "me" ? " win" : ""}"><b>${last === "me" ? "Round won" : last === "ai" ? "Round lost" : "Round tied"}</b>` +
+function resultHTML(mt, at, fresh) {
+  const m = B.m, last = m.res[m.res.length - 1], mq = ` mq${fresh ? " fresh" : ""}`;
+  if (m.phase === "round") return `<div class="bbbanner${mq}${last === "me" ? " win" : last === "ai" ? " lose" : ""}"><b>${last === "me" ? "Round won" : last === "ai" ? "Round lost" : "Round tied"}</b>` +
     `<span>${mt} to ${at}. ${last === "tie" ? "You both get a round. " : ""}You both draw ${BB_DRAW[m.round + 1]} more. Next venue: ${esc(m.venues[m.round + 1].n)}.</span><button class="btn" id="bbNext">Next round</button></div>`;
   const r = m.result;
-  return `<div class="bbbanner${r.win ? " win" : ""}"><b>${r.win ? "You win the battle" : r.draw ? "The battle is a draw" : `${esc(m.band.n)} won`}</b>` +
+  return `<div class="bbbanner${mq}${r.win ? " win" : r.draw ? "" : " lose"}"><b>${r.win ? "You win the battle" : r.draw ? "The battle is a draw" : `${esc(m.band.n)} won`}</b>` +
     `<span>Rounds ${m.wins.me} to ${m.wins.ai}.${r.parts ? ` +${r.parts} parts.` : ""}${r.up ? ` You're now at ${BB_RANKS[r.up]}, and that earned you a box.` : ""}${!r.win && !r.draw ? " Nothing lost. Try passing earlier to save cards." : ""}</span>` +
     `<div class="row"><button class="btn" id="bbAgain">Play again</button><button class="btn ghost" id="bbHome">All bands</button></div></div>`;
 }
@@ -4448,6 +4452,19 @@ function floater(el, text, cls = "") {
   f.style.left = r.left + r.width / 2 + "px"; f.style.top = r.top + r.height / 2 + "px";
   AR.appendChild(f); setTimeout(() => f.remove(), 1000);
 }
+/* 2026-12-20: when a card lands, its row answers in its own way: Drive's tweed glows warm, Fuzz's grille buzzes,
+   Effects sends out fading echo rings; every landing also sends a flat ring along the stage floor */
+function rowReact(rowEl, land) {
+  if (RM.matches || !rowEl || !rowEl.isConnected) return;
+  const r = +rowEl.dataset.r, fx = document.createElement("div"), rr = rowEl.getBoundingClientRect();
+  const lr = land && land.isConnected ? land.getBoundingClientRect() : null;
+  fx.className = "bbfx"; fx.setAttribute("aria-hidden", "true");
+  fx.style.setProperty("--x", (lr ? lr.left + lr.width / 2 - rr.left : rr.width / 2) + "px");
+  fx.style.setProperty("--y", (lr ? lr.top + lr.height / 2 - rr.top : rr.height / 2) + "px");
+  fx.innerHTML = `<i class="bbshock"></i>` + (r === 0 ? `<i class="bbwarm"></i>` : r === 1 ? `<i class="bbbuzz"></i>` : `<i class="bbring"></i><i class="bbring"></i><i class="bbring"></i>`);
+  rowEl.appendChild(fx);
+  setTimeout(() => fx.remove(), 1500);
+}
 function playFx() {
   const f = B.fx; B.fx = null;
   const rowEl = AR.querySelector(`.bbrow[data-side="${f.who}"][data-r="${f.r}"]`); if (!rowEl) return;
@@ -4456,6 +4473,7 @@ function playFx() {
     if (!rowEl.isConnected) return;
     SFX.clank(0.9); buzz(12);
     rowEl.classList.remove("thud"); void rowEl.offsetWidth; rowEl.classList.add("thud");
+    rowReact(rowEl, land); if (land && !RM.matches) land.classList.add("stomp");
     const tot = rowEl.querySelector(".bbrt"); tot && tot.classList.add("bump");
     if (f.gain) floater(tot, `+${f.gain}`, f.gain > bbPow(byId[d.id]) ? "big" : "");
     const frow = AR.querySelector(`.bbrow[data-side="${f.foe}"][data-r="${f.r}"]`);
@@ -4484,7 +4502,8 @@ function playFx() {
     { transform: "translate(0,0) scale(1)", offset: 1 }
   ], { duration: 420, easing: "cubic-bezier(.45,0,.2,1)" }).onfinish = () => {
     g.remove(); land.style.visibility = "";
-    land.animate([{ transform: "scale(1.3)" }, { transform: "scale(.9)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+    /* the stomp: the card presses down like a footswitch, then springs back */
+    land.animate([{ transform: "translateY(-5px) scale(1.14)" }, { transform: "translateY(2px) scale(1.07,.84)", offset: .35 }, { transform: "scale(.97,1.04)", offset: .7 }, { transform: "none" }], { duration: 280, easing: "ease-out" });
     hit();
   };
   SFX.flip();
@@ -4568,7 +4587,7 @@ function endMatch() {
   if (win) { SFX.tier(r.up ? 4 : 3); buzz([20, 40, 20]); if (!RM.matches) burst(r.up ? "var(--t4)" : "var(--t3)"); } else SFX.click();
   render();
 }
-function start(band) { clear(); B.m = bbNew(band); B.sel = -1; B.busy = false; say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`); SFX.deal(); render(); scrollTo({ top: 0 }); }
+function start(band) { clear(); B.m = bbNew(band); B.sel = -1; B.busy = false; B.fresh = null; say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`); SFX.deal(); render(); scrollTo({ top: 0 }); }
 
 const onClick = e => {
   const t = e.target;
