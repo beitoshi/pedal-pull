@@ -4252,7 +4252,7 @@ const famName = f => famById[f].n;
 
 const AR = document.createElement("div"); AR.id = "bbArena"; AR.hidden = true; AR.setAttribute("role", "region"); AR.setAttribute("aria-label", "Battle");
 document.body.appendChild(AR);
-function arena(on) { AR.hidden = !on; document.body.classList.toggle("bbon", on); }
+function arena(on) { AR.hidden = !on; document.body.classList.toggle("bbon", on); if (!on) AR.classList.remove("dim"); }
 function render() {
   if (!BV) return;
   arena(!!B.m && !B.guide && !B.deck && location.hash === "#battle");
@@ -4369,6 +4369,7 @@ function renderMatch() {
   if (fresh) B.fresh = m.phase + m.res.length;
   const pop = who => fresh && (lastR === who || lastR === "tie") ? m.wins[who] - 1 : -1;
   const side = (who, name, count) => `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who], pop(who))}</div>`;
+  AR.dataset.spot = m.phase === "play" && !(m.passed.me && m.passed.ai) ? (m.turn === "me" && !m.passed.me ? "me" : "ai") : "";
   AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
     `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
     `<div class="bbm${over ? " done" : ""}">` + side("ai", esc(m.band.n), m.hand.ai.length) +
@@ -4394,10 +4395,13 @@ function infoHTML(sel, full, myTurn, status, hint) {
   const last = m.log.length ? m.log[m.log.length - 1] : "";
   return `<div class="bbinfo"><div class="bbit"><b class="bbst" aria-live="polite">${status}</b>${hint ? `<small class="bbtip">${hint}</small>` : last && m.phase === "play" ? `<small>${last}</small>` : ""}</div></div>`;
 }
+/* 2026-12-20: a small five-step level meter beside each row's LED total */
+const bbLvl = t => t <= 0 ? 0 : t < 8 ? 1 : t < 16 ? 2 : t < 24 ? 3 : t < 32 ? 4 : 5;
+const bbVu = t => `<span class="bbvu" aria-hidden="true">${[4, 3, 2, 1, 0].map(i => `<i class="${i < bbLvl(t) ? "on" : ""}"></i>`).join("")}</span>`;
 function rowHTML(who, r, tot, v, glow = "") {
   const row = B.m.board[who][r], tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : ""].filter(Boolean).join(" ");
   return `<div class="bbrow r${r}${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}><span class="bbrl">${bbRicon(r)}<span>${BB_ROWS[r]}</span>${tag ? `<em>${tag}</em>` : ""}</span><div class="bbcs">` +
-    row.map(c => cardHTML(c, who, B.hot && B.hot.who === who && B.hot.c === c)).join("") + `</div><b class="bbrt">${tot}</b></div>`;
+    row.map(c => cardHTML(c, who, B.hot && B.hot.who === who && B.hot.c === c)).join("") + `</div><span class="bbrtw">${bbVu(tot)}<b class="bbrt">${tot}</b></span></div>`;
 }
 function bigHTML(p) {
   return `<div class="bbbig" id="bbBig"><div class="bbbc t${p.t}"><span class="gart">${art(p)}</span><b>${esc(p.n)}</b>` +
@@ -4433,13 +4437,14 @@ function act(who, k) {
   let from = srcEl && srcEl.getBoundingClientRect ? srcEl.getBoundingClientRect() : null;
   if (from && who === "ai") from = { left: from.left + from.width / 2 - 22, top: from.top - 10, width: 44, height: 55 };
   const handBefore = m.hand[who].slice();
+  const was = { me: bbScore(m.board.me, v), ai: bbScore(m.board.ai, v) };
   const d = bbPlay(m, who, k); if (!d) return false;
   const row = m.board[who][d.r]; B.hot = { who, c: row[row.length - 1] };
   const gain = bbScore(m.board[who], v).total - before, hurt = fbefore - bbScore(m.board[foe], v).total;
   let ko = null;
   if (d.ko) { const el = q(`.bbrow[data-side="${foe}"][data-r="${d.r}"] .bbc[data-id="${d.ko}"]`); if (el && el.getBoundingClientRect) ko = { el: el.cloneNode(true), rect: el.getBoundingClientRect() }; }
   if (who === "me") B.dealt = m.hand.me.filter(x => !handBefore.includes(x));
-  B.fx = { who, foe, r: d.r, d, gain, hurt, from, ko };
+  B.fx = { who, foe, r: d.r, d, gain, hurt, from, ko, was };
   say(describe(d) + ` <span class="small muted">+${gain}${hurt ? `, them −${hurt}` : ""}</span>`);
   buzz(10);
   return true;
@@ -4465,15 +4470,44 @@ function rowReact(rowEl, land) {
   rowEl.appendChild(fx);
   setTimeout(() => fx.remove(), 1500);
 }
+/* 2026-12-20: LED totals hold their old number while the card flies, then count to the new one on the landing,
+   and the row's meter jumps to the top and settles at its level */
+function holdTotals(before) {
+  if (!before || RM.matches) return [];
+  const out = [], add = (el, from) => { if (!el) return; const to = +el.textContent; if (isNaN(to) || to === from) return; el.textContent = from; setVu(el, from); out.push({ el, from, to }); };
+  ["me", "ai"].forEach(w => before[w].rows.forEach((old, r) => add(AR.querySelector(`.bbrow[data-side="${w}"][data-r="${r}"] .bbrt`), old)));
+  const tb = AR.querySelectorAll(".bbtot b"); add(tb[0], before.ai.total); add(tb[1], before.me.total);
+  return out;
+}
+function setVu(el, t) {
+  const vu = el.parentNode && el.parentNode.querySelector(".bbvu"); if (!vu) return;
+  const n = bbLvl(t); [...vu.children].forEach((s, i) => s.classList.toggle("on", 4 - i < n));
+}
+function tickTotals(list) {
+  list.forEach(({ el, from, to }) => {
+    if (!el.isConnected) return;
+    const t0 = performance.now(), dur = 380, vu = el.parentNode.querySelector(".bbvu");
+    el.classList.add("ticking"); if (vu && to > from) { vu.classList.remove("peak"); void vu.offsetWidth; vu.classList.add("peak"); }
+    const go = now => {
+      if (!el.isConnected) return;
+      const k = Math.min(1, (now - t0) / dur), v = Math.round(from + (to - from) * k);
+      el.textContent = v; setVu(el, v);
+      if (k < 1) requestAnimationFrame(go); else el.classList.remove("ticking");
+    };
+    requestAnimationFrame(go);
+  });
+}
 function playFx() {
   const f = B.fx; B.fx = null;
   const rowEl = AR.querySelector(`.bbrow[data-side="${f.who}"][data-r="${f.r}"]`); if (!rowEl) return;
+  const held = holdTotals(f.was);
   const land = rowEl.querySelector(".bbc.drop"), d = f.d;
   const hit = () => {
     if (!rowEl.isConnected) return;
     SFX.clank(0.9); buzz(12);
     rowEl.classList.remove("thud"); void rowEl.offsetWidth; rowEl.classList.add("thud");
     rowReact(rowEl, land); if (land && !RM.matches) land.classList.add("stomp");
+    tickTotals(held);
     const tot = rowEl.querySelector(".bbrt"); tot && tot.classList.add("bump");
     if (f.gain) floater(tot, `+${f.gain}`, f.gain > bbPow(byId[d.id]) ? "big" : "");
     const frow = AR.querySelector(`.bbrow[data-side="${f.foe}"][data-r="${f.r}"]`);
@@ -4584,10 +4618,24 @@ function endMatch() {
   } else if (draw) r.parts = b.pd.n < BB_FULL_WINS ? 5 : 1;
   S.parts += r.parts; m.result = r; m.phase = "over"; B.sel = -1;
   save(); stats();
-  if (win) { SFX.tier(r.up ? 4 : 3); buzz([20, 40, 20]); if (!RM.matches) burst(r.up ? "var(--t4)" : "var(--t3)"); } else SFX.click();
+  if (win) { SFX.tier(r.up ? 4 : 3); buzz([20, 40, 20]); if (!RM.matches && r.up) burst("var(--t4)"); } else SFX.click();
   render();
+  finale(win ? "win" : draw ? "" : "lose");
 }
-function start(band) { clear(); B.m = bbNew(band); B.sel = -1; B.busy = false; B.fresh = null; say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`); SFX.deal(); render(); scrollTo({ top: 0 }); }
+/* 2026-12-20 stage finale: gold guitar picks rain down on a battle win; on a loss the stage lights dim */
+const BB_PICK = "M12 1C6 1 1 3.5 1 8c0 5 6 12 11 15 5-3 11-10 11-15 0-4.5-5-7-11-7z";
+function finale(kind) {
+  AR.classList.remove("dim");
+  if (kind === "lose") { AR.classList.add("dim"); return; }
+  if (kind !== "win" || RM.matches) return;
+  const box = document.createElement("div"); box.className = "bbpicks"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = Array.from({ length: 26 }, (_, i) => {
+    const x = Math.round(Math.random() * 100), del = (Math.random() * .9).toFixed(2), dur = (1.6 + Math.random() * 1.1).toFixed(2), rot = Math.round((Math.random() - .5) * 720), sz = 14 + Math.round(Math.random() * 12), tone = ["#f0c14b", "#d9a521", "#ffe08a", "#efe8dc"][i % 4];
+    return `<i style="left:${x}%;width:${sz}px;height:${sz}px;--r:${rot}deg;--sw:${Math.round((Math.random() - .5) * 80)}px;animation-delay:${del}s;animation-duration:${dur}s"><svg viewBox="0 0 24 24"><path d="${BB_PICK}" fill="${tone}" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg></i>`;
+  }).join("");
+  AR.appendChild(box); setTimeout(() => box.remove(), 3400);
+}
+function start(band) { clear(); AR.classList.remove("dim"); B.m = bbNew(band); B.sel = -1; B.busy = false; B.fresh = null; say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`); SFX.deal(); render(); scrollTo({ top: 0 }); }
 
 const onClick = e => {
   const t = e.target;
