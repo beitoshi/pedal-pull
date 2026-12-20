@@ -2691,7 +2691,9 @@ function inspect(id, fromEl) {
   ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
   $("#iName").textContent = `${p.n} · ${TIERS[p.t]}`;
   $("#iHint").textContent = p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
-  IN.hidden = false; document.documentElement.classList.add("locked");
+  // 2026-12-20: the card view no longer locks the page's scrolling (html.locked). On iPhone that lock laid the page out
+  // differently under the view, so closing it showed a jumbled page and flew the card to the wrong place. The view stops scrolling itself.
+  IN.hidden = false;
   SFX.play("takeout", { gain: 0.4 }); buzz(5);
   const r0 = fromEl && fromEl.getBoundingClientRect(), r1 = ISTAGE.getBoundingClientRect();
   if (r0 && r0.width && r1.width && !RM.matches && ISTAGE.animate) {
@@ -2765,7 +2767,6 @@ function closeInspect(toEntry) {
   if (IN.hidden || IN.classList.contains("leaving")) return;
   const from = insp.from, done = () => {
     IN.hidden = true; IN.classList.remove("leaving"); holdCancel(); setOn(false); if (from) from.style.visibility = "";
-    if (RW.hidden) document.documentElement.classList.remove("locked");
     if (toEntry) openEntry(insp.id);
   };
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) { done(); return; }
@@ -2784,6 +2785,9 @@ function closeInspect(toEntry) {
     .onfinish = e => { done(); try { e.target.cancel(); under.cancel(); } catch (err) {} if (btn) requestAnimationFrame(() => btn.classList.remove("homing")); };
 }
 $("#iClose").addEventListener("click", () => closeInspect(false));
+// the card view stops the page behind it from scrolling, without touching the page's own layout
+IN.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+IN.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 $("#iRead").addEventListener("click", () => closeInspect(true));
 IN.querySelector(".ibg").addEventListener("click", () => closeInspect(false));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !IN.hidden && SH.hidden) closeInspect(false); });
@@ -2894,7 +2898,7 @@ const TOUCH = matchMedia("(hover:none)").matches;
 function closeShare() {
   if (SH.hidden) return;
   SH.hidden = true; sh.file = null; sh.url = "";
-  if (RW.hidden && IN.hidden) document.documentElement.classList.remove("locked");
+  if (RW.hidden && FD.hidden) document.documentElement.classList.remove("locked"); // the card view under it doesn't need the lock
 }
 $("#shGo").addEventListener("click", async () => {
   try { await navigator.share(sh.canFiles ? { files: [sh.file], text: sh.text } : { text: sh.text }); }

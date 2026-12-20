@@ -621,7 +621,7 @@ background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48
 .boxbtn.flung .hinge{transition:transform var(--lid-fling) var(--lid-fling-ease)}
 .boxbtn.dropping .hinge{transition:transform var(--lid-drop) var(--lid-drop-ease)}
 /* big card view */
-#inspect{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:none}
+#inspect{position:fixed;inset:0;z-index:46;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overscroll-behavior:none}
 #inspect[hidden]{display:none}
 #inspect .ibg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(58,52,44,.94),rgba(13,12,11,.97));animation:rfade .35s var(--ease)}
 #inspect > :not(.ibg){position:relative}
