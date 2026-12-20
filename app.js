@@ -4631,7 +4631,7 @@ function pickCard(k) {
   const sel = byId[m.hand.me[k]], v = m.venues[m.round], r = BB_ROW[sel.f], full = m.phase === "play" && bbCap(v, m.board.me[r]);
   const myTurn = m.phase === "play" && m.turn === "me" && !m.passed.me && !B.busy;
   AR.querySelectorAll(".bbh1").forEach(b => b.classList.toggle("sel", +b.dataset.card === k));
-  AR.querySelectorAll("[data-row]").forEach(rw => { rw.classList.toggle("target", m.phase === "play" && !full && +rw.dataset.row === r); rw.classList.toggle("full", m.phase === "play" && full && +rw.dataset.row === r); });
+  AR.querySelectorAll("[data-row]").forEach(rw => { rw.classList.toggle("target", m.phase === "play" && !full && +rw.dataset.row === r); rw.classList.toggle("full", !!(m.phase === "play" && full && +rw.dataset.row === r)); });
   const inf = AR.querySelector(".bbinfo"); if (inf) inf.outerHTML = infoHTML(sel, full, myTurn, B.st.status, B.st.hint);
   const pk = AR.querySelector("#bbPeek"); if (pk) { pk.outerHTML = peekHTML(sel); placePeek(); }
   SFX.play("tick", { gain: 0.35, vary: 0.12 }); buzz(4);
