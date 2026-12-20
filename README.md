@@ -53,6 +53,16 @@ Battle of the Bands is a card game against a made-up band, best of three rounds.
 
 Winning battles moves you up the ranks, from Open mic to Headliner. A five-page How to play guide in the Battle tab explains the rules.
 
+## Gig Night
+
+Gig Night is a daily puzzle, found at the top of the Challenges tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, or a delay and a reverb. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
+
+- **Tone:** each pedal adds points, more if it's the kind of pedal the band wants and more for rarer pedals. The pedals the band wants glow green, and each one shows the points it would add.
+- **Crowd:** the order changes a multiplier, with plain rules like a fuzz first or a delay or reverb last, plus three secret combos to find. Your score is Tone times Crowd, and it updates as you build.
+- **Stars:** each gig gives up to 3 stars, which pay parts, and all 9 stars in one night earn a box. Each venue changes one rule, like room for five pedals or only three. New gigs come at midnight.
+
+The whole gig fits on one screen, and only your pedals scroll.
+
 ## Running it
 
 Play online at https://beitoshi.github.io/pedal-pull/, or run it yourself: open `index.html` in a browser, or serve the folder with any static web server, for example:

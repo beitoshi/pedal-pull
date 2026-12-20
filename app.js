@@ -2938,6 +2938,8 @@ const CHALLENGES = [
 ];
 function renderChallenges() {
   renderRot(); rotDot();
+  const gs = window.gigSummary && window.gigSummary(), cta = $("#gigCta");
+  if (cta && gs) { cta.hidden = false; cta.innerHTML = `<span><b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound. ${gs.stars} of 9 stars so far.</small></span><span class="btn small">Play</span>`; }
   $("#chals").innerHTML = CHALLENGES.map(c => {
     const v = Math.min(c.cur(), c.goal), got = S.claimed[c.id], ready = v >= c.goal && !got;
     return `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p><div class="progress"><i style="width:${v / c.goal * 100}%"></i></div>` +
@@ -3610,119 +3612,107 @@ function start(data) {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
 
-/* ---------- Gig Night (first playable, 2026-12-16) ----------
-   A band asks for a sound. You chain up to four of your own pedals and tap Play. Each pedal fires in turn,
-   left to right, and adds Tone (points) and Crowd (a multiplier). Score = Tone x Crowd.
-   Tone comes from how well a pedal fits the brief: its family, its first year and where it was made.
-   Crowd comes from pedal order, using real signal-chain advice (fuzz first, wah before drive, delay last),
-   plus four secret combos to discover. Venues bend one rule each.
-   Everything is worked out from facts already in data.js: family, first year, country, rarity and lineage parent.
-   Uses the helpers above (S, byId, famById, art, SFX, save, toast). */
+/* ---------- Gig Night, simpler (2026-12-20) ----------
+   A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a delay or a reverb. No years, countries or
+   model names to know. You put up to four of your pedals on the board, first to last, and the score shows as you build:
+   each pedal adds Tone, and the order changes the Crowd. Score = Tone x Crowd. Play runs the set and banks your stars.
+   The whole gig fits on one screen; only your pedals scroll. Uses the helpers above (S, byId, famById, art, SFX, save, toast). */
 
 const GIG_KIND = { ts: "drive", kl: "drive", rat: "drive", bm: "fuzz", ff: "fuzz", wah: "wah", dly: "delay", rv: "reverb" };
+const GIG_KINDS = ["drive", "fuzz", "wah", "delay", "reverb"];
+const GIG_KN = { drive: "Drive", fuzz: "Fuzz", wah: "Wah", delay: "Delay", reverb: "Reverb" };
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20];   // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
-const GIG_STAR_AT = [0.15, 0.4, 0.65];   // stars at these shares of the best chain anyone could build from all 102 pedals
-const GIG_TONE = { base: 10, main: 30, also: 15, era: 10, place: 10, tier: 3 };
+const GIG_STAR_AT = [0.2, 0.45, 0.7];    // stars at these shares of the best board anyone could build from every pedal
+const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
 
-/* Band briefs. Bands and their names are made up. w: families the sound wants, main first.
-   era: first years that suit the sound. c: where the pedals that suit it were made. */
+/* Band briefs. Bands and their names are made up. w: the kinds of pedal the sound wants, main first. */
 const GIGS = [
-  { id: "festfuzz", band: "The Velvet Static", sound: "1969 festival fuzz", say: "Big, woolly fuzz like the summer festivals of the late 60s.", w: ["ff", "wah"], era: [1966, 1972], c: "UK" },
-  { id: "shoegaze", band: "Lowlight Choir", sound: "90s shoegaze wall", say: "A wall of fuzz you can lie down in, with echoes trailing off it.", w: ["bm", "dly"], era: [1990, 1999], c: "Russia" },
-  { id: "bluesdrive", band: "Desert Kings", sound: "Texas blues drive", say: "A warm, mid-heavy overdrive that sings on every bent note.", w: ["ts", "wah"], era: [1979, 1989], c: "Japan" },
-  { id: "dub", band: "Glass Harbor", sound: "Dub echo night", say: "Long, warbly echoes that feed back on themselves between the beats.", w: ["dly"], era: [1970, 1985], c: "Japan" },
-  { id: "boutique", band: "The Copper Pennies", sound: "Boutique clean boost", say: "Push the amp harder without changing its voice.", w: ["kl", "ts"], era: [1994, 2025], c: "USA" },
-  { id: "arena", band: "Neon Lagoon", sound: "80s arena lead", say: "A singing lead with a clean digital echo behind every note.", w: ["dly", "ts"], era: [1980, 1989], c: "Japan" },
-  { id: "psychwah", band: "Mothwing", sound: "Psych wah freakout", say: "Vocal wah sweeps over a fuzz that's about to fall apart.", w: ["wah", "ff"], era: [1966, 1975] },
-  { id: "doom", band: "Static Bloom", sound: "70s stoner doom", say: "Slow riffs, huge sustain, and as much low end as the room can take.", w: ["bm", "ff"], era: [1969, 1979], c: "USA" },
-  { id: "ambient", band: "Harbour Lights", sound: "Ambient swells", say: "Soft swells and long repeats that fill the room without getting loud.", w: ["dly", "kl"], era: [2000, 2025] },
-  { id: "indie", band: "Paper Lanterns", sound: "Modern indie crunch", say: "Crunchy chords that stay clear, from pedals made this century.", w: ["kl", "bm"], era: [2005, 2025] },
-  { id: "slapback", band: "The Tape Ghosts", sound: "Early tape echo", say: "The first echo machines, from before pedals were small.", w: ["dly"], era: [1958, 1969] },
-  { id: "garage", band: "Brick Lane Riot", sound: "British garage fuzz", say: "Raw, splatty fuzz from London's first fuzz boxes.", w: ["ff", "bm"], era: [1966, 1973], c: "UK" },
-  { id: "funk", band: "The Sunday Strut", sound: "Funky wah rhythm", say: "Choppy rhythm guitar with a wah that talks on every strum.", w: ["wah", "ts"], era: [1967, 1985], c: "USA" },
-  { id: "klone", band: "Second Opinion", sound: "Klones on a budget", say: "That famous transparent drive, from the pedals that copied it.", w: ["kl"], era: [2010, 2025] }
+  { id: "festfuzz", band: "The Velvet Static", sound: "festival fuzz", say: "Big, woolly fuzz with a wah on top, like the summer festivals of the late 60s.", w: ["fuzz", "wah"] },
+  { id: "shoegaze", band: "Lowlight Choir", sound: "a shoegaze wall", say: "A wall of fuzz you can lie down in, washed in reverb.", w: ["fuzz", "reverb"] },
+  { id: "bluesdrive", band: "Desert Kings", sound: "Texas blues", say: "A warm overdrive that sings on every bent note, with a wah for the solos.", w: ["drive", "wah"] },
+  { id: "dub", band: "Glass Harbor", sound: "dub echoes", say: "Long echoes that feed back on themselves between the beats.", w: ["delay", "reverb"] },
+  { id: "boutique", band: "The Copper Pennies", sound: "a clean boost", say: "Push the amp harder without changing its voice. Drive pedals only.", w: ["drive"] },
+  { id: "arena", band: "Neon Lagoon", sound: "an 80s arena lead", say: "A singing lead with an echo behind every note.", w: ["drive", "delay"] },
+  { id: "psychwah", band: "Mothwing", sound: "a psych wah freakout", say: "Vocal wah sweeps over a fuzz that's about to fall apart.", w: ["wah", "fuzz"] },
+  { id: "doom", band: "Static Bloom", sound: "stoner doom", say: "Slow riffs and huge sustain. Fuzz first, then more dirt.", w: ["fuzz", "drive"] },
+  { id: "ambient", band: "Harbour Lights", sound: "ambient swells", say: "Soft swells that fill the room without getting loud.", w: ["reverb", "delay"] },
+  { id: "indie", band: "Paper Lanterns", sound: "indie crunch", say: "Crunchy chords that stay clear, with a bit of room around them.", w: ["drive", "reverb"] },
+  { id: "surf", band: "The Riptides", sound: "surf twang", say: "Splashy reverb on every note, the wetter the better.", w: ["reverb"] },
+  { id: "garage", band: "Brick Lane Riot", sound: "garage fuzz", say: "Raw, splatty fuzz and nothing polite.", w: ["fuzz"] },
+  { id: "funk", band: "The Sunday Strut", sound: "a funky wah", say: "Choppy rhythm guitar with a wah that talks on every strum.", w: ["wah", "drive"] },
+  { id: "echo", band: "The Tape Ghosts", sound: "slapback echo", say: "Quick echoes that make one guitar sound like two.", w: ["delay"] }
 ];
 
 /* Venues each bend one rule. */
 const VENUES = [
   { id: "club", n: "Small club", rule: "Three pedals at most.", max: 3 },
-  { id: "fest", n: "Festival main stage", rule: "Delay pedals add double Tone.", dbl: p => GIG_KIND[p.f] === "delay" },
+  { id: "fest", n: "Festival stage", rule: "Delays and reverbs add double Tone.", dbl: p => GIG_KIND[p.f] === "delay" || GIG_KIND[p.f] === "reverb" },
   { id: "pub", n: "Pub back room", rule: "Common and uncommon pedals add double Tone.", dbl: p => p.t <= 1 },
-  { id: "basement", n: "Basement show", rule: "Fuzz first is worth double Crowd." , fuzzx: 2 },
+  { id: "basement", n: "Basement show", rule: "Fuzz first is worth double.", fuzzx: 2 },
   { id: "studio", n: "Studio session", rule: "No Crowd is lost for an awkward order.", soft: true },
-  { id: "vintage", n: "Vintage night", rule: "Pedals first made before 1980 add +0.5 Crowd.", old: 0.5 },
   { id: "stadium", n: "Stadium", rule: "Room for five pedals.", max: 5 }
 ];
 
-/* Order rules. Each one counts once per chain (Family line counts once for each pedal that has kin before it),
-   so a chain can't win by repeating the same pair. Secret rules stay hidden in the list until a chain sets them off. */
+/* Order rules, in plain words. Each counts once per board. Secret ones stay hidden in the list until a board sets them off. */
 const GIG_RULES = [
-  { id: "fuzzfirst", n: "Fuzz first", secret: false, t: "A fuzz first in the chain. A vintage Fuzz Face wants to hear the guitar's pickup directly: +1 Crowd, or +0.5 for a Big Muff." },
-  { id: "ffcleanup", n: "Fuzz Face after another pedal", secret: false, t: "With a pedal before it, a Fuzz Face stops cleaning up when the guitar's volume is rolled back: -0.5 Crowd." },
-  { id: "wahdrive", n: "Wah before drive", secret: false, t: "A wah with drive or fuzz after it, so the dirt picks up the vocal sweep: +1 Crowd." },
-  { id: "delaylast", n: "Delay last", secret: false, t: "A delay at the end repeats the whole sound: +1 Crowd." },
-  { id: "mud", n: "Dirt after delay", secret: false, t: "Drive or fuzz after a delay distorts the repeats into a blur: -0.5 Crowd." },
-  { id: "wahfuzz", n: "Wah after fuzz", secret: true, t: "Some players put the wah straight after the fuzz for a wilder, more cutting sweep: +1.5 Crowd." },
-  { id: "wahff", n: "Wah into Fuzz Face", secret: true, t: "Hendrix ran his wah straight into his Fuzz Face, so the Fuzz Face keeps its clean-up: +1 Crowd." },
-  { id: "stack", n: "Stacked drive", secret: true, t: "A Tube Screamer or Klon straight before another drive or a Big Muff pushes and tightens it: +0.5 Crowd." },
-  { id: "line", n: "Family line", secret: true, t: "A pedal and the one it came from, both in the chain: +1 Crowd." }
+  { id: "fuzzfirst", n: "Fuzz first", v: 1, t: "A fuzz first on the board, straight after the guitar." },
+  { id: "wahdrive", n: "Wah before dirt", v: 1, t: "A wah with a drive or fuzz somewhere after it." },
+  { id: "delaylast", n: "Echoes last", v: 1, t: "A delay or reverb at the end, nearest the amp." },
+  { id: "mud", n: "Muddy echoes", v: -0.5, t: "A drive or fuzz after a delay or reverb blurs the echoes." },
+  { id: "stack", n: "Stacked dirt", v: 0.5, secret: true, t: "A drive straight before another drive or a fuzz." },
+  { id: "trail", n: "Echo into room", v: 0.5, secret: true, t: "A delay straight before a reverb." },
+  { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." }
 ];
 const gigRule = Object.fromEntries(GIG_RULES.map(r => [r.id, r]));
-
 const gigMax = v => v.max || 4;
-const madeIn = (p, c) => !!c && !!p.c && p.c.split(/,| and /).map(s => s.trim()).some(s => s === c || s.startsWith(c + " "));
-const inEra = (p, g) => !!g.era && !!p.y && p.y >= g.era[0] && p.y <= g.era[1];
+const gigKind = p => GIG_KIND[p.f];
+const gigWants = g => g.w.map(k => GIG_KN[k]);
 
-/* Score one chain. ids: pedal ids in order. Returns each pedal's steps, so the screen can play them back. */
+/* What one pedal adds to the Tone on this gig, before the order counts. */
+function pedalTone(p, g, v) {
+  const t = [{ v: GIG_TONE.base, why: "Stomp" }];
+  const wi = g.w.indexOf(gigKind(p));
+  if (wi === 0) t.push({ v: GIG_TONE.main, why: "The sound they want" });
+  else if (wi > 0) t.push({ v: GIG_TONE.also, why: "Also wanted" });
+  if (p.t) t.push({ v: GIG_TONE.tier * p.t, why: TIERS[p.t] });
+  let n = t.reduce((s, x) => s + x.v, 0);
+  if (v.dbl && v.dbl(p)) { t.push({ v: n, why: v.n }); n *= 2; }
+  return { n, t };
+}
+
+/* Score one board. ids: pedal ids in order. Returns each pedal's steps, so the screen can play them back. */
 function scoreChain(ids, g, v) {
   const ch = ids.map(id => byId[id]).filter(Boolean);
-  const kind = p => GIG_KIND[p.f];
-  const dirt = p => kind(p) === "drive" || kind(p) === "fuzz";
+  const dirt = p => gigKind(p) === "drive" || gigKind(p) === "fuzz";
+  const space = p => gigKind(p) === "delay" || gigKind(p) === "reverb";
   let tone = 0, crowd = 1;
   const steps = [], fired = [];
   ch.forEach((p, i) => {
-    const t = [], c = [];
-    const prev = ch[i - 1], after = ch.slice(i + 1);
-    // tone: how well this pedal fits the brief
-    let pt = GIG_TONE.base; t.push({ v: GIG_TONE.base, why: "Stomp" });
-    const wi = g.w.indexOf(p.f);
-    if (wi === 0) { pt += GIG_TONE.main; t.push({ v: GIG_TONE.main, why: "Right sound" }); }
-    else if (wi > 0) { pt += GIG_TONE.also; t.push({ v: GIG_TONE.also, why: "Fits the sound" }); }
-    if (inEra(p, g)) { pt += GIG_TONE.era; t.push({ v: GIG_TONE.era, why: "Right era" }); }
-    if (madeIn(p, g.c)) { pt += GIG_TONE.place; t.push({ v: GIG_TONE.place, why: "Right place" }); }
-    if (p.t) { pt += GIG_TONE.tier * p.t; t.push({ v: GIG_TONE.tier * p.t, why: TIERS[p.t] }); }
-    if (v.dbl && v.dbl(p)) { t.push({ v: pt, why: v.n }); pt *= 2; }
-    // crowd: order rules
-    const add = (rule, x) => { if (x < 0 && v.soft) return; if (rule !== "line" && fired.includes(rule)) return; c.push({ v: x, rule }); fired.push(rule); };
-    if (i === 0 && kind(p) === "fuzz" && ch.length > 1) add("fuzzfirst", (p.f === "ff" ? 1 : 0.5) * (v.fuzzx || 1));
-    if (p.f === "ff" && i > 0) { if (kind(prev) === "wah") add("wahff", 1); else add("ffcleanup", -0.5); }
-    if (kind(p) === "wah") {
-      if (after.some(dirt)) add("wahdrive", 1);
-      if (prev && kind(prev) === "fuzz") add("wahfuzz", 1.5);
-    }
-    if (kind(p) === "delay") {
-      if (i === ch.length - 1 && ch.length > 1) add("delaylast", 1);
-      if (after.some(dirt)) add("mud", -0.5);
-    }
-    if (kind(p) === "drive" && ch[i + 1] && (kind(ch[i + 1]) === "drive" || ch[i + 1].f === "bm")) add("stack", 0.5);
-    const kin = ch.slice(0, i).filter(q => q.p === p.id || p.p === q.id);
-    if (kin.length) add("line", 1);
-    if (v.old && p.y && p.y < 1980) c.push({ v: v.old, rule: "venue", why: v.n });
-    tone += pt;
+    const c = [], next = ch[i + 1], after = ch.slice(i + 1);
+    const pt = pedalTone(p, g, v);
+    const add = (id, x) => { if (x < 0 && v.soft) return; if (fired.includes(id)) return; c.push({ v: x, rule: id }); fired.push(id); };
+    if (i === 0 && gigKind(p) === "fuzz" && ch.length > 1) add("fuzzfirst", 1 * (v.fuzzx || 1));
+    if (gigKind(p) === "wah" && after.some(dirt)) add("wahdrive", 1);
+    if (space(p) && i === ch.length - 1 && ch.length > 1) add("delaylast", 1);
+    if (space(p) && after.some(dirt)) add("mud", -0.5);
+    if (gigKind(p) === "drive" && next && dirt(next)) add("stack", 0.5);
+    if (gigKind(p) === "delay" && next && gigKind(next) === "reverb") add("trail", 0.5);
+    if (ch.some(q => q !== p && (q.p === p.id || p.p === q.id))) add("line", 1);
+    tone += pt.n;
     crowd = Math.max(0.5, crowd + c.reduce((s, x) => s + x.v, 0));
-    steps.push({ id: p.id, tone: pt, tparts: t, crowd: c, toneSoFar: tone, crowdSoFar: crowd });
+    steps.push({ id: p.id, tone: pt.n, tparts: pt.t, crowd: c, toneSoFar: tone, crowdSoFar: crowd });
   });
-  return { steps, tone, crowd, score: Math.round(tone * crowd), fired: [...new Set(fired)] };
+  return { steps, tone, crowd, score: Math.round(tone * crowd), fired };
 }
 
-/* The best score any chain of all 102 pedals could reach, by a beam search over ordered chains.
+/* The best score any board of every pedal could reach, by a beam search over ordered boards.
    It sets the star lines, so the stars mean the same for every player. */
 const gigPar = {};
-function bestPossible(g, v, pool) {
-  const key = g.id + ":" + v.id + (pool ? ":" + pool.length : "");
-  if (!pool && gigPar[key]) return gigPar[key];
-  const ids = (pool || P.pedals).map(p => p.id || p), max = Math.min(gigMax(v), ids.length);
+function bestPossible(g, v) {
+  const key = g.id + ":" + v.id + ":" + P.pedals.length;
+  if (gigPar[key]) return gigPar[key];
+  const ids = P.pedals.map(p => p.id), max = Math.min(gigMax(v), ids.length);
   let beam = [[]], best = { score: 0, ids: [] };
   for (let d = 0; d < max; d++) {
     const next = [];
@@ -3733,17 +3723,16 @@ function bestPossible(g, v, pool) {
       if (r.score > best.score) best = { score: r.score, ids: c };
     }
     next.sort((a, b) => b.s - a.s);
-    beam = next.slice(0, 40).map(x => x.c);
+    beam = next.slice(0, 30).map(x => x.c);
   }
-  if (!pool) gigPar[key] = best;
-  return best;
+  return gigPar[key] = best;
 }
-const starLines = (g, v) => { const b = bestPossible(g, v).score; return GIG_STAR_AT.map(f => Math.round(b * f / 5) * 5); };
+const starLines = (g, v) => { const b = bestPossible(g, v).score; return GIG_STAR_AT.map(f => Math.max(5, Math.round(b * f / 5) * 5)); };
 const starsFor = (score, lines) => lines.filter(x => score >= x).length;
 
 /* Today's three gigs, the same for the whole day, each at a different venue. */
 function todaysGigs(day) {
-  const r = rng(seedOf("gig:" + day));
+  const r = rng(seedOf("gig2:" + day));
   const gs = [...GIGS], vs = [...VENUES], out = [];
   for (let i = 0; i < GIG_DAILY; i++) {
     const g = gs.splice(Math.floor(r() * gs.length), 1)[0];
@@ -3755,10 +3744,13 @@ function todaysGigs(day) {
 
 gigUI();
 
-/* ---------- the Gig Night screen ---------- */
+/* ---------- the Gig Night screens ---------- */
 function gigUI() {
 const GV = $("#gigs");
-const G = { open: -1, pick: -1, playing: false, result: null, fam: "all", t: [] };
+const GA = document.createElement("div"); GA.id = "gigArena"; GA.hidden = true; GA.setAttribute("role", "region"); GA.setAttribute("aria-label", "Gig");
+document.body.appendChild(GA);
+const G = { open: -1, pick: -1, playing: false, res: null, help: false, fam: "", t: [] };
+function arena(on) { GA.hidden = !on; document.body.classList.toggle("gigon", on); }
 
 // today's state; a new day brings new gigs and clears stars, but secrets found stay found
 function gigDay() {
@@ -3771,126 +3763,125 @@ function gigDay() {
 }
 const dayGigs = () => { const d = gigDay(); return todaysGigs(d.d + (d.r ? ":" + d.r : "")); }; // r: tester re-rolls only
 const ownedPedals = () => P.pedals.filter(p => S.owned[p.id]);
-const famOrd = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 const starRow = n => `<span class="gstars" aria-label="${n} of 3 stars">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
-const wantText = g => g.w.map((f, i) => (i ? "also " : "") + famById[f].n).join(", ");
+const wantChips = (g, cls = "") => g.w.map((k, i) => `<span class="gwk${i ? "" : " main"} ${cls}">${GIG_KN[k]}</span>`).join("");
+const wantWords = g => { const a = g.w.map(k => "a " + GIG_KN[k].toLowerCase()); return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0]; };
 const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(/^(Electro-Harmonix|Ibanez|Dunlop|Boss|Vox|Maestro|Roland|Klon|Sovtek|Arbiter|Dallas-Arbiter|Thomas Organ|Morley|Fender|Strymon|Danelectro|DOD|Arion|Grampian|Premier|Pro Co|Watkins|Binson|MXR|Wampler|Behringer|NUX|DigiTech|J\. Rockett|Way Huge|Analogman|Fulltone|Colorsound|Ace Tone|Sola Sound|Maxon|EarthQuaker Devices|Blackout Effectors|Jen)\s+/, "");
 function clearTimers() { G.t.forEach(clearTimeout); G.t = []; }
 const later = (fn, ms) => G.t.push(setTimeout(fn, ms));
+const crowdFmt = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
 
+/* the list of tonight's three gigs: one short screen */
 function render() {
   if (!GV) return;
   gigDay();
   if (G.open >= 0) return renderGig();
-  clearTimers(); G.playing = false; G.result = null; G.pick = -1;
+  arena(false); clearTimers(); G.playing = false; G.res = null; G.pick = -1;
   const day = dayGigs(), st = S.gig.stars, total = st.reduce((a, b) => a + b, 0), earned = st.reduce((a, n) => a + GIG_STAR_PARTS[n], 0);
   const have = ownedPedals().length;
-  GV.innerHTML = `<p class="eyebrow">Tonight's gigs</p><div class="sechead"><h2>Gig Night</h2><p class="muted">A band asks for a sound. Chain up to four of your pedals, put them in order and play. Order matters, just like on a real board.</p></div>` +
+  GV.innerHTML = `<a class="gback small" href="#challenges">‹ Challenges</a><p class="eyebrow">Tonight's gigs</p><div class="sechead"><h2>Gig Night</h2><p class="muted">Each band asks for a kind of sound, like a fuzz or a delay. Put up to four of your pedals on the board and play the set.</p></div>` +
     (have ? "" : `<div class="gempty"><p>You need pedals to play a gig. Open a box and come back with your first pulls.</p><a class="btn" href="#packs">Open a box</a></div>`) +
     `<div class="gtix">` + day.map(({ g, v }, i) => `<button class="gticket" data-gig="${i}" ${have ? "" : "disabled"}>` +
       `<span class="gvenue">${esc(v.n)}<small>${esc(v.rule)}</small></span>` +
-      `<span class="gband">${esc(g.band)}</span><span class="gsound">wants <b>${esc(g.sound)}</b></span>` +
+      `<span class="gband">${esc(g.band)}</span><span class="gsound">wants ${esc(g.sound)}</span>` +
+      `<span class="gwants">${wantChips(g)}</span>` +
       `<span class="gfoot">${starRow(st[i])}<span class="small muted">${S.gig.best[i] ? "Best " + S.gig.best[i].toLocaleString() : "Not played yet"}</span></span></button>`).join("") + `</div>` +
-    `<div class="gday"><div class="row" style="justify-content:space-between"><span><b>${total} of 9 stars</b> today · ${earned} parts earned</span><span class="small muted">${S.gig.enc ? "Encore box earned" : "All 9 stars brings an encore box"}</span></div><div class="progress"><i style="width:${total / 9 * 100}%"></i></div><p class="small muted" style="margin:8px 0 0">Each star pays parts: 5 for one star, 10 for two, 20 for three. Replay as often as you like; only your best counts. New gigs at midnight.</p></div>` +
-    rulesBox();
-}
-function rulesBox() {
-  const f = S.gig.f, secrets = GIG_RULES.filter(r => r.secret), found = secrets.filter(r => f[r.id]).length;
-  return `<details class="grules"><summary><b>How scoring works</b><span class="small muted">${found} of ${secrets.length} secret combos found</span></summary>` +
-    `<p>Each pedal adds <b>Tone</b> when it fires: 10 for a stomp, 30 if it's the sound the band wants (15 for the second sound), 10 for the right era, 10 for the right country, and 3 for each step of rarity.</p>` +
-    `<p>Pedal order changes the <b>Crowd</b>, which starts at 1. Your score is Tone times Crowd. Each rule counts once per chain.</p><ul>` +
-    GIG_RULES.map(r => r.secret && !f[r.id] ? `<li class="gsecret"><b>Secret combo</b> Not found yet. Try orders real players use.</li>` : `<li><b>${esc(r.n)}${r.secret ? " · secret" : ""}</b> ${esc(r.t)}</li>`).join("") + `</ul></details>`;
+    `<div class="gday"><div class="row" style="justify-content:space-between"><span><b>${total} of 9 stars</b> today · ${earned} parts earned</span><span class="small muted">${S.gig.enc ? "Encore box earned" : "9 stars brings a box"}</span></div><div class="progress"><i style="width:${total / 9 * 100}%"></i></div><p class="small muted" style="margin:8px 0 0">Stars pay parts: 5 for one, 10 for two, 20 for three. Only your best counts. New gigs at midnight.</p></div>`;
 }
 
+/* one gig, on one screen: the brief, the score, the board, then your pedals (the only part that scrolls) */
 function renderGig() {
   const { g, v } = dayGigs()[G.open], i = G.open, ch = S.gig.ch[i] = (S.gig.ch[i] || []).filter(id => S.owned[id]).slice(0, gigMax(v));
-  const lines = starLines(g, v), top = lines[2] * 1.12;
-  const chips = [`Wants ${wantText(g)}`, g.era ? `First made ${g.era[0]} to ${g.era[1]}` : "", g.c ? `Made in ${inCountry(g.c)}` : ""].filter(Boolean);
-  const own = ownedPedals().sort((a, b) => famOrd[a.f] - famOrd[b.f] || (a.y || 9999) - (b.y || 9999));
-  const fams = P.families.filter(f => own.some(p => p.f === f.id));
-  if (G.fam !== "all" && !fams.some(f => f.id === G.fam)) G.fam = "all";
-  const list = own.filter(p => G.fam === "all" || p.f === G.fam);
-  GV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="gBack">All gigs</button><span class="small muted">Gig ${i + 1} of ${GIG_DAILY} · best ${S.gig.best[i].toLocaleString()} ${starRow(S.gig.stars[i])}</span></div>` +
-    `<div class="gbrief"><p class="eyebrow">${esc(v.n)} · ${esc(v.rule)}</p><h2>${esc(g.band)}</h2><p class="gwant">wants <b>${esc(g.sound)}</b></p><p class="muted">${esc(g.say)}</p>` +
-    `<div class="gchips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div></div>` +
-    `<div class="gscore" aria-live="polite"><div class="gnums"><span><small>Tone</small><b id="gTone">0</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">1</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">0</b></span></div>` +
-    `<div class="gtrack"><i id="gFill"></i>${lines.map((x, k) => `<span class="gmark" style="left:${x / top * 100}%"><em><u>${"★".repeat(k + 1)}</u> ${x.toLocaleString()}</em></span>`).join("")}</div></div>` +
-    `<div class="gboard" style="--n:${gigMax(v)}"><span class="gend">Guitar</span><div class="gslots">` +
+  arena(true);
+  const lines = starLines(g, v), top = lines[2] * 1.15, r = scoreChain(ch, g, v), live = !G.playing && !G.res;
+  const own = ownedPedals().map(p => ({ p, n: pedalTone(p, g, v).n, wi: g.w.indexOf(gigKind(p)) }));
+  const kinds = GIG_KINDS.filter(k => own.some(o => gigKind(o.p) === k));
+  const wanted = own.filter(o => o.wi >= 0);
+  if (!G.fam || (G.fam === "want" && !wanted.length) || (G.fam !== "want" && G.fam !== "all" && !kinds.includes(G.fam))) G.fam = wanted.length ? "want" : "all";
+  const list = own.filter(o => G.fam === "all" || (G.fam === "want" ? o.wi >= 0 : gigKind(o.p) === G.fam))
+    .sort((a, b) => ((a.wi < 0) - (b.wi < 0)) || (a.wi - b.wi) || (b.n - a.n) || a.p.n.localeCompare(b.p.n));
+  const tot = live ? r.score : 0, tone = live ? r.tone : 0, crowd = live ? r.crowd : 1;
+  const got = starsFor(tot, lines);
+  const chips = live && ch.length ? r.steps.flatMap(s => s.crowd).map(c => {
+    const rl = gigRule[c.rule], hid = rl.secret && !S.gig.f[c.rule];
+    return `<span class="grc${c.v < 0 ? " neg" : ""}${hid ? " sec" : ""}">${hid ? "Secret combo" : esc(rl.n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}</span>`; }).join("") : "";
+  const tip = !ch.length ? "Tap your pedals below to put them on the board, guitar first. Green ones are what the band wants." :
+    G.pick >= 0 ? "Tap another slot to swap, or the same one to take it off." : chips ? "" : "Order changes the Crowd. Try a fuzz first, or a delay or reverb last.";
+  GA.innerHTML =
+    `<div class="gatop"><button class="btn small ghost" id="gBack">All gigs</button><span class="gard">Gig ${i + 1} of ${GIG_DAILY} ${starRow(S.gig.stars[i])}</span><button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
+    `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}</div></div>` +
+    `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${crowdFmt(crowd)}</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">${tot.toLocaleString()}</b></span></div>` +
+    `<div class="gtrack"><i id="gFill" style="width:${Math.min(100, tot / top * 100)}%"></i>${lines.map((x, k) => `<span class="gmark${tot >= x ? " hit" : ""}" style="left:${x / top * 100}%"><em>${"★".repeat(k + 1)} ${x.toLocaleString()}</em></span>`).join("")}</div></div>` +
+    `<div class="gboard${G.playing ? " live" : ""}" style="--n:${gigMax(v)}"><span class="gend">Guitar</span><span class="gend amp">Amp</span><div class="gslots">` +
     Array.from({ length: gigMax(v) }, (_, k) => { const p = byId[ch[k]];
-      return `<button class="gslot${p ? " full t" + p.t : ""}${G.pick === k ? " pick" : ""}" data-slot="${k}" aria-label="${p ? `Slot ${k + 1}: ${esc(p.n)}` : `Slot ${k + 1}, empty`}">` +
+      return `<button class="gslot${p ? " full t" + p.t : ""}${G.pick === k ? " pick" : ""}${p && g.w.includes(gigKind(p)) ? " fit" : ""}" data-slot="${k}" aria-label="${p ? `Slot ${k + 1}: ${esc(p.n)}` : `Slot ${k + 1}, empty`}">` +
         (p ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}</span>` : `<span class="gnum">${k + 1}</span>`) + `<span class="gpop"></span></button>`; }).join("") +
-    `</div><span class="gend">Amp</span></div>` +
-    `<p class="small muted gtip" id="gTip">${ch.length ? (G.pick >= 0 ? "Tap another slot to move it there, or tap it again to take it off." : "Tap a pedal on the board to move it or take it off. Drag works too.") : "Tap your pedals below to put them on the board, first to last."}</p>` +
-    `<div class="row gact"><button class="btn" id="gPlay" ${ch.length ? "" : "disabled"}>Play the gig</button><button class="btn ghost" id="gClear" ${ch.length ? "" : "disabled"}>Clear the board</button></div>` +
-    `<ol class="glog" id="gLog" aria-live="polite"></ol><div class="gres" id="gRes" hidden></div>` +
-    `<div class="gtrayhead"><h3>Your pedals</h3><div class="gfams"><button data-fam="all" class="${G.fam === "all" ? "on" : ""}">All</button>${fams.map(f => `<button data-fam="${f.id}" class="${G.fam === f.id ? "on" : ""}">${esc(f.n)}</button>`).join("")}</div></div>` +
-    `<div class="gtray">${list.map(p => `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}" data-id="${p.id}"><span class="gart">${art(p)}</span><span class="gnm">${esc(p.n)}</span><span class="gmeta"><span class="tier">${TIERS[p.t]}</span>${p.y || ""}</span></button>`).join("")}</div>` +
-    rulesBox();
+    `</div></div>` +
+    `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
+    `<div class="gafams"><button data-fam="want" class="${G.fam === "want" ? "on" : ""}" ${wanted.length ? "" : "disabled"}>Wanted <b>${wanted.length}</b></button><button data-fam="all" class="${G.fam === "all" ? "on" : ""}">All</button>` +
+      kinds.map(k => `<button data-fam="${k}" class="${G.fam === k ? "on" : ""}">${GIG_KN[k]}</button>`).join("") + `</div>` +
+    `<div class="gagrid" id="gGrid">${list.map(({ p, n, wi }) => `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}${wi === 0 ? " want main" : wi > 0 ? " want" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}, ${GIG_KN[gigKind(p)]}, adds ${n} Tone${ch.includes(p.id) ? ", on the board" : ""}">` +
+      `<span class="gart">${art(p)}</span><b class="gtn">+${n}</b><span class="gnm">${esc(shortName(p))}</span><span class="gkind">${GIG_KN[gigKind(p)]}</span></button>`).join("")}</div>` +
+    `<div class="gaact"><button class="btn" id="gPlay" ${ch.length && !G.playing ? "" : "disabled"}>${G.playing ? "Playing…" : got ? `Play for ${"★".repeat(got)}` : "Play the gig"}</button><button class="btn ghost" id="gClear" ${ch.length && !G.playing ? "" : "disabled"}>Clear</button></div>` +
+    (G.res ? resultHTML(G.res) : "") + (G.help ? helpHTML(g, v) : "");
+}
+function helpHTML(g, v) {
+  const f = S.gig.f, secrets = GIG_RULES.filter(r => r.secret), found = secrets.filter(r => f[r.id]).length;
+  return `<div class="gahelp" id="gHelpBox"><div class="gahb"><b>How a gig scores</b>` +
+    `<p><b>Tone</b> is what each pedal adds: 10 to start, +30 if it's the kind of pedal the band wants most, +15 for the second kind they want, and +3 for each step of rarity. The number on each of your pedals is its Tone here.</p>` +
+    `<p><b>Crowd</b> starts at 1 and changes with the order. Your score is Tone times Crowd. Each rule counts once.</p><ul>` +
+    GIG_RULES.map(r => r.secret && !f[r.id] ? `<li class="gsecret"><b>Secret combo</b> Not found yet.</li>` : `<li><b>${esc(r.n)} ${r.v > 0 ? "+" : ""}${crowdFmt(r.v)}</b> ${esc(r.t)}</li>`).join("") +
+    `</ul><p class="small muted">${found} of ${secrets.length} secret combos found. Tonight's venue: ${esc(v.n)}, ${esc(v.rule.toLowerCase())}</p><button class="btn" id="gHelpX">Got it</button></div></div>`;
+}
+function resultHTML(x) {
+  const { r, stars, pay, encore, fresh, best, next } = x;
+  return `<div class="gares${stars === 3 ? " win" : ""}"><div class="garb">${starRow(stars)}<b class="gfinal">${r.score.toLocaleString()}</b>` +
+    `<p>${stars === 3 ? "The crowd went wild." : stars === 2 ? "A solid set. The band would book you again." : stars === 1 ? "You got through the set." : "A quiet night. Try more of the pedals the band wants."}` +
+    `${best ? " New best for this gig." : ""}${pay ? ` <b>+${pay} parts.</b>` : ""}${encore ? " <b>9 stars today: a box is waiting in Boxes.</b>" : ""}</p>` +
+    (fresh.length ? `<p class="gfound">${fresh.map(id => `<b>Secret combo found: ${esc(gigRule[id].n)}.</b> ${esc(gigRule[id].t)}`).join("<br>")}</p>` : "") +
+    (next ? `<p class="small muted">${"★".repeat(next.k + 1)} at ${next.x.toLocaleString()}.</p>` : "") +
+    `<div class="row"><button class="btn" id="gAgain">Change the board</button><button class="btn ghost" id="gNext">Next gig</button></div></div></div>`;
 }
 
-/* ---------- building the chain ---------- */
+/* ---------- building the board ---------- */
 function chain() { return S.gig.ch[G.open]; }
-function busy() { return G.playing; }
-function resetPlay() { clearTimers(); G.playing = false; G.result = null; }
 function addPedal(id) {
   const { v } = dayGigs()[G.open], ch = chain();
-  if (ch.includes(id)) { const k = ch.indexOf(id); ch.splice(k, 1); G.pick = -1; SFX.click(); save(); renderGig(); return; }
-  if (ch.length >= gigMax(v)) { toast(v.max ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off."); return; }
-  ch.push(id); G.pick = -1; SFX.play("deal", { gain: 0.5, vary: 0.05 }); save(); renderGig();
+  if (ch.includes(id)) { ch.splice(ch.indexOf(id), 1); G.pick = -1; SFX.click(); save(); renderGig(); return; }
+  if (ch.length >= gigMax(v)) { toast(v.max && v.max < 4 ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off."); return; }
+  ch.push(id); G.pick = -1; SFX.play("deal", { gain: 0.5, vary: 0.05 }); buzz(6); save();
+  const keep = $("#gGrid") ? $("#gGrid").scrollTop : 0; renderGig(); if ($("#gGrid")) $("#gGrid").scrollTop = keep;
+  const sl = GA.querySelectorAll(".gslot")[ch.length - 1]; if (sl && !RM.matches) sl.classList.add("drop");
 }
 function slotTap(k) {
   const ch = chain();
   if (G.pick < 0) { if (!ch[k]) return; G.pick = k; SFX.click(); renderGig(); return; }
   if (G.pick === k) { ch.splice(k, 1); G.pick = -1; SFX.click(); save(); renderGig(); return; }
-  moveSlot(G.pick, k);
-}
-function moveSlot(a, b) {
-  const ch = chain();
-  if (b >= ch.length) { const [x] = ch.splice(a, 1); ch.push(x); }
-  else [ch[a], ch[b]] = [ch[b], ch[a]];
+  const a = G.pick;
+  if (k >= ch.length) { const [x] = ch.splice(a, 1); ch.push(x); } else [ch[a], ch[k]] = [ch[k], ch[a]];
   G.pick = -1; SFX.play("flip", { gain: 0.5, vary: 0.05 }); save(); renderGig();
 }
-
-GV.addEventListener("click", e => {
-  if (e.target.closest("#gBack")) { resetPlay(); G.open = -1; G.pick = -1; SFX.click(); render(); scrollTo({ top: 0 }); return; }
-  const t = e.target.closest("[data-gig]");
-  if (t && !t.disabled) { G.open = +t.dataset.gig; G.pick = -1; resetPlay(); SFX.click(); renderGig(); scrollTo({ top: 0 }); return; }
-  if (busy()) return;
-  if (gdrag.moved && Date.now() - gdrag.moved < 300) return;
-  const f = e.target.closest("[data-fam]"); if (f) { G.fam = f.dataset.fam; SFX.click(); renderGig(); return; }
-  const tile = e.target.closest(".gtile"); if (tile) { addPedal(tile.dataset.id); return; }
-  const sl = e.target.closest(".gslot"); if (sl) { slotTap(+sl.dataset.slot); return; }
-  if (e.target.closest("#gClear")) { S.gig.ch[G.open] = []; G.pick = -1; SFX.click(); save(); renderGig(); return; }
-  if (e.target.closest("#gPlay")) { play(); return; }
-  if (e.target.closest("#gAgain")) { resetPlay(); renderGig(); document.querySelector(".gboard")?.scrollIntoView({ block: "center", behavior: RM.matches ? "auto" : "smooth" }); return; }
-  if (e.target.closest("#gNext")) { const n = (G.open + 1) % GIG_DAILY; resetPlay(); G.open = n; renderGig(); scrollTo({ top: 0 }); return; }
-});
-
-// drag a pedal on the board onto another slot to swap them
-const gdrag = { on: false, moved: 0 };
-GV.addEventListener("pointerdown", e => {
-  const sl = e.target.closest(".gslot.full"); if (!sl || busy() || e.button > 0) return;
-  gdrag.on = true; gdrag.from = +sl.dataset.slot; gdrag.x = e.clientX; gdrag.y = e.clientY; gdrag.el = sl; gdrag.go = false;
-});
-addEventListener("pointermove", e => {
-  if (!gdrag.on) return;
-  const dx = e.clientX - gdrag.x, dy = e.clientY - gdrag.y;
-  if (!gdrag.go && Math.hypot(dx, dy) < 8) return;
-  if (!gdrag.go) { gdrag.go = true; gdrag.el.classList.add("lifted"); try { gdrag.el.setPointerCapture(e.pointerId); } catch (err) {} }
-  gdrag.el.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`;
-  const over = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList && x.classList.contains("gslot") && x !== gdrag.el);
-  GV.querySelectorAll(".gslot.over").forEach(x => x !== over && x.classList.remove("over"));
-  if (over) over.classList.add("over");
-});
-const gdragEnd = e => {
-  if (!gdrag.on) return; gdrag.on = false;
-  if (!gdrag.go) return;
-  gdrag.moved = Date.now();
-  const over = GV.querySelector(".gslot.over");
-  gdrag.el.style.transform = ""; gdrag.el.classList.remove("lifted");
-  if (over) moveSlot(gdrag.from, +over.dataset.slot); else renderGig();
+const keepScroll = fn => { const t = $("#gGrid") ? $("#gGrid").scrollTop : 0; fn(); if ($("#gGrid")) $("#gGrid").scrollTop = t; };
+const onClick = e => {
+  const t = e.target;
+  if (t.closest("#gBack")) { clearTimers(); G.open = -1; G.pick = -1; G.playing = false; G.res = null; G.help = false; SFX.click(); render(); scrollTo({ top: 0 }); return; }
+  const tk = t.closest("[data-gig]");
+  if (tk && !tk.disabled) { G.open = +tk.dataset.gig; G.pick = -1; G.res = null; G.fam = ""; SFX.click(); renderGig(); return; }
+  if (G.help) { if (t.closest("#gHelpX") || !t.closest(".gahb")) { G.help = false; keepScroll(renderGig); } return; }
+  if (t.closest("#gHelp")) { G.help = true; SFX.click(); keepScroll(renderGig); return; }
+  if (G.playing) return;
+  if (G.res) {
+    if (t.closest("#gNext")) { G.res = null; G.open = (G.open + 1) % GIG_DAILY; G.fam = ""; SFX.click(); renderGig(); return; }
+    if (t.closest("#gAgain") || !t.closest(".garb")) { G.res = null; SFX.click(); keepScroll(renderGig); }
+    return;
+  }
+  const f = t.closest("[data-fam]"); if (f && !f.disabled) { G.fam = f.dataset.fam; SFX.click(); renderGig(); return; }
+  const tile = t.closest(".gtile"); if (tile) { addPedal(tile.dataset.id); return; }
+  const sl = t.closest(".gslot"); if (sl) { keepScroll(() => slotTap(+sl.dataset.slot)); return; }
+  if (t.closest("#gClear")) { S.gig.ch[G.open] = []; G.pick = -1; SFX.click(); save(); keepScroll(renderGig); return; }
+  if (t.closest("#gPlay")) { play(); return; }
 };
-addEventListener("pointerup", gdragEnd); addEventListener("pointercancel", gdragEnd);
+GV && GV.addEventListener("click", onClick); GA.addEventListener("click", onClick);
 
 /* ---------- play: each pedal lights in turn and adds to the score ---------- */
 function countTo(el, to, ms, fmt = x => Math.round(x).toLocaleString()) {
@@ -3900,66 +3891,52 @@ function countTo(el, to, ms, fmt = x => Math.round(x).toLocaleString()) {
   const step = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
-const crowdFmt = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
 function play() {
   const { g, v } = dayGigs()[G.open], ch = chain(); if (!ch.length || G.playing) return;
-  resetPlay(); renderGig();
-  G.playing = true;
-  const r = scoreChain(ch, g, v), lines = starLines(g, v), top = lines[2] * 1.12;
-  const fresh = r.fired.filter(id => gigRule[id] && gigRule[id].secret && !S.gig.f[id]);
-  document.querySelectorAll("#gPlay,#gClear").forEach(b => b.disabled = true);
-  GV.querySelector(".gboard").classList.add("live");
-  const log = $("#gLog"), slots = [...GV.querySelectorAll(".gslot")];
-  const beat = RM.matches ? 260 : 900, shown = new Set();
+  clearTimers(); G.playing = true; G.pick = -1; keepScroll(renderGig);
+  const r = scoreChain(ch, g, v), lines = starLines(g, v), top = lines[2] * 1.15;
+  const slots = [...GA.querySelectorAll(".gslot")], beat = RM.matches ? 260 : 750;
+  ["gTone", "gCrowd", "gTot"].forEach(id => { const el = $("#" + id); el.dataset.v = id === "gCrowd" ? 1 : 0; });
+  $("#gRules").innerHTML = "";
   r.steps.forEach((s, k) => later(() => {
-    const p = byId[s.id], el = slots[k];
+    const el = slots[k];
     slots.forEach(x => x.classList.remove("now"));
     el.classList.add("on", "now");
-    SFX.clank(0.8);
-    const pops = [`<b class="pt">+${s.tone} Tone</b>`, ...s.crowd.map(c => `<b class="${c.v < 0 ? "gpc neg" : "gpc"}">${c.v > 0 ? "+" : ""}${crowdFmt(c.v)} Crowd</b>`)];
-    el.querySelector(".gpop").innerHTML = pops.join("");
+    SFX.clank(0.8); buzz(8);
+    el.querySelector(".gpop").innerHTML = [`<b class="pt">+${s.tone}</b>`, ...s.crowd.map(c => `<b class="${c.v < 0 ? "gpc neg" : "gpc"}">${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}×</b>`)].join("");
     countTo($("#gTone"), s.toneSoFar, beat * 0.6);
-    if (s.crowd.length) later(() => { countTo($("#gCrowd"), s.crowdSoFar, beat * 0.4, crowdFmt); SFX.pop(); $("#gCrowd").parentNode.classList.remove("bump"); void $("#gCrowd").offsetWidth; $("#gCrowd").parentNode.classList.add("bump"); }, beat * 0.35);
+    if (s.crowd.length) later(() => { countTo($("#gCrowd"), s.crowdSoFar, beat * 0.4, crowdFmt); SFX.pop(); const c = $("#gCrowd").parentNode; c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }, beat * 0.35);
     countTo($("#gTot"), s.toneSoFar * s.crowdSoFar, beat * 0.8);
     $("#gFill").style.width = Math.min(100, s.toneSoFar * s.crowdSoFar / top * 100) + "%";
-    const why = s.tparts.filter(x => x.why !== "Stomp").map(x => x.why).join(", ");
-    const cr = s.crowd.map(c => c.rule === "venue" ? `${esc(c.why)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}` : `${fresh.includes(c.rule) && !shown.has(c.rule) && shown.add(c.rule) ? `<span class="gnew">Secret found</span> ` : ""}${esc(gigRule[c.rule].n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}`).join(" · ");
-    log.insertAdjacentHTML("beforeend", `<li><b>${esc(shortName(p))}</b> +${s.tone} Tone${why ? ` <span class="muted">(${esc(why)})</span>` : ""}${cr ? `<br><span class="gcr">${cr} Crowd</span>` : ""}</li>`);
-  }, 350 + k * beat));
-  later(() => finish(r, lines), 350 + r.steps.length * beat + (RM.matches ? 0 : 250));
+    GA.querySelectorAll(".gmark").forEach((m, j) => m.classList.toggle("hit", s.toneSoFar * s.crowdSoFar >= lines[j]));
+    $("#gRules").insertAdjacentHTML("beforeend", s.crowd.map(c => `<span class="grc${c.v < 0 ? " neg" : ""}">${esc(gigRule[c.rule].n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}</span>`).join(""));
+  }, 300 + k * beat));
+  later(() => finish(r, lines), 300 + r.steps.length * beat + (RM.matches ? 0 : 200));
 }
 function finish(r, lines) {
   const i = G.open, d = S.gig, stars = starsFor(r.score, lines), old = d.stars[i], wasBest = d.best[i];
-  GV.querySelectorAll(".gslot").forEach(x => x.classList.remove("now"));
-  const fresh = r.fired.filter(id => gigRule[id] && gigRule[id].secret && !d.f[id]);
+  const fresh = [...new Set(r.fired)].filter(id => gigRule[id] && gigRule[id].secret && !d.f[id]);
   fresh.forEach(id => d.f[id] = 1);
   let pay = 0, encore = false;
   if (stars > old) { pay = GIG_STAR_PARTS[stars] - GIG_STAR_PARTS[old]; d.stars[i] = stars; S.parts += pay; }
   if (r.score > wasBest) d.best[i] = r.score;
   if (!d.enc && d.stars.every(n => n === 3)) { d.enc = 1; S.packs += 1; encore = true; }
   save(); stats();
-  countTo($("#gTot"), r.score, 300);
-  GV.querySelector(".gscore").classList.add("done", "s" + stars);
-  const next = lines.find(x => x > r.score);
-  const res = $("#gRes"); res.hidden = false;
-  res.innerHTML = `<div class="gresult">${starRow(stars)}<b class="gfinal">${r.score.toLocaleString()}</b>` +
-    `<p>${stars === 3 ? "The crowd went wild." : stars === 2 ? "A solid set. The band would book you again." : stars === 1 ? "You got through the set." : "A quiet night. Try a pedal that suits the sound, or a different order."}` +
-    `${r.score > wasBest && wasBest ? " New best for this gig." : ""}${pay ? ` <b>+${pay} parts.</b>` : ""}${encore ? " <b>All 9 stars today: an encore box is waiting in Boxes.</b>" : ""}</p>` +
-    (fresh.length ? `<p class="gfound">${fresh.map(id => `<b>Secret combo found: ${esc(gigRule[id].n)}.</b> ${esc(gigRule[id].t)}`).join("<br>")}</p>` : "") +
-    (next ? `<p class="small muted">${"★".repeat(lines.indexOf(next) + 1)} at ${next.toLocaleString()}. Try another order, or swap in a pedal that fits the brief better.</p>` : "") +
-    `<div class="row"><button class="btn" id="gAgain">Try another order</button><button class="btn ghost" id="gNext">Next gig</button></div></div>`;
+  const k = lines.findIndex(x => x > r.score);
+  G.playing = false; G.res = { r, stars, pay, encore, fresh, best: r.score > wasBest && wasBest > 0, next: k >= 0 ? { k, x: lines[k] } : null };
+  keepScroll(renderGig);
   if (stars) { SFX.tier(Math.min(4, stars + (stars === 3 ? 1 : 0))); buzz(stars === 3 ? [20, 40, 20] : 15); }
   else SFX.click();
   if (stars === 3 && !RM.matches) burst("var(--t4)");
   else if (fresh.length && !RM.matches) burst("var(--t3)");
-  G.playing = false;
-  GV.querySelector(".gboard").classList.remove("live");
-  res.scrollIntoView({ block: "nearest", behavior: RM.matches ? "auto" : "smooth" });
 }
 
 window.renderGigs = () => { if (G.playing) return; render(); };
+window.gigSummary = () => { if (!S) return null; const d = gigDay(); return { stars: d.stars.reduce((a, b) => a + b, 0), day: dayGigs() }; };
+addEventListener("hashchange", () => { if (location.hash !== "#gigs") { clearTimers(); G.playing = false; G.res = null; G.help = false; G.open = -1; arena(false); } });
 if (location.hash === "#gigs") render();
-window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = false; };
+window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = false; G.res = null; G.help = false; arena(false); };
+if (location.hash === "#challenges") renderChallenges(); // the Gig Night card on Challenges needs this module, which loads after the first draw
 }
 
 /* ---------- Battle of the Bands: a best-of-three row battle against a computer band ----------

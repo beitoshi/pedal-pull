@@ -1068,6 +1068,101 @@ body.bbon{overflow:hidden}
 .bbib i{font-style:normal;font-weight:700;font-size:13px;margin-top:8px;padding:4px 12px;border-radius:999px;background:#24211e;color:#efe8dc;animation:bbirise .4s .5s both}
 .bbib .bbiskip{font-size:10.5px;color:#8a7f6e;margin-top:6px;animation:bbirise .4s .9s both}
 @keyframes bbirise{from{opacity:0;transform:translateY(8px)}}
+/* Gig Night, simpler (2026-12-20): one gig fits on one screen; only your pedals scroll. Board colours follow light and dark. */
+body.gigon{overflow:hidden}
+#gigArena{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:6px;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-left));
+  background:var(--boardbg);color:rgb(var(--bink));overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gigArena[hidden]{display:none}
+#gigArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
+#gigArena .btn.ghost{color:rgb(var(--bink));background:rgb(var(--bink) / .1);border:1px solid rgb(var(--bink) / .25);box-shadow:none}
+#gigArena .btn:disabled{opacity:.4}
+.gatop{flex:none;display:flex;align-items:center;gap:8px}
+.gard{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
+#gigArena .gstars i{width:14px;height:14px;background:rgb(var(--bink) / .2)}
+#gigArena .gstars i.on{background:var(--gold)}
+#gigArena .gq{min-width:36px;padding:4px 0}
+.gabrief{flex:none;display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bwell)}
+.gabl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gabl small{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gabl b{font:800 18px/1.15 var(--display);font-stretch:108%;letter-spacing:-.02em}
+.gabl span{font-size:12px;line-height:1.3;color:rgb(var(--bink) / .75);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gabw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.gabw small{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:rgb(var(--bink) / .6)}
+.gwk{display:inline-block;font:700 12px var(--mono);padding:4px 9px;border-radius:999px;color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 50%,transparent)}
+.gwk.main{color:#fff;background:var(--ok);box-shadow:none;font-size:13px}
+.gwants{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.gascore{flex:none;padding:4px 4px 20px}
+#gigArena .gnums{gap:8px}
+#gigArena .gnums small{color:rgb(var(--bink) / .6)}
+#gigArena .gnums b{font-size:26px}
+#gigArena .gnums > i{color:rgb(var(--bink) / .5)}
+#gigArena .gnums .gtot b{color:var(--gold)}
+#gigArena .gtrack{height:7px;margin-top:6px;background:var(--bwell)}
+#gigArena .gtrack > i{background:rgb(var(--bink))}
+#gigArena .gmark{background:rgb(var(--bink) / .4)}
+#gigArena .gmark em{top:12px;color:rgb(var(--bink) / .6)}
+#gigArena .gmark.hit{background:var(--gold)}#gigArena .gmark.hit em{color:var(--gold)}
+#gigArena .gboard{flex:none;margin:0;padding:22px 8px 10px;background:var(--bwell);box-shadow:none;border-radius:14px}
+#gigArena .gend{top:6px;left:12px}
+#gigArena .gend.amp{left:auto;right:12px}#gigArena .gend.amp::before{content:"→ "}
+#gigArena .gslots{gap:8px;max-width:calc(var(--n) * 96px);margin:0 auto}
+#gigArena .gslot{max-height:120px}
+#gigArena .gslot:not(:last-child)::after{right:-9px;width:10px}
+#gigArena .gslot.fit{box-shadow:inset 0 0 0 2px var(--ok)}
+#gigArena .gslot.drop{animation:gdrop .35s var(--spring)}
+@keyframes gdrop{from{transform:translateY(-18px) scale(1.12);opacity:.3}}
+.garules{flex:none;height:26px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.garules .gtip{font-size:12px;color:rgb(var(--bink) / .7);margin:0;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grc{flex:none;font:700 11px var(--mono);padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:rgb(var(--bink));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent);animation:gline .3s var(--ease)}
+.grc.neg{background:color-mix(in srgb,var(--red) 18%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--red) 55%,transparent)}
+.grc.sec{background:color-mix(in srgb,var(--t3) 20%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t3) 55%,transparent)}
+.gafams{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.gafams::-webkit-scrollbar{display:none}
+.gafams button{flex:none;min-height:32px;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgb(var(--bink) / .75);background:rgb(var(--bink) / .08);border:1px solid rgb(var(--bink) / .16)}
+.gafams button b{font-family:var(--mono);margin-left:2px}
+.gafams button.on{background:rgb(var(--bink));color:var(--bg);border-color:transparent}
+.gafams button:disabled{opacity:.4}
+.gagrid{flex:1 1 0;min-height:110px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;align-content:start;padding:6px 2px 4px;touch-action:pan-y;mask-image:linear-gradient(180deg,transparent,#000 6px,#000 calc(100% - 10px),transparent)}
+.gagrid .gtile{gap:2px;padding:4px 4px 5px;border-radius:10px;background:#efe8dc;color:#24211e;border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 45%,transparent),0 2px 0 rgba(0,0,0,.35)}
+.gagrid .gtile .gart{aspect-ratio:5/4;border-radius:7px}
+.gagrid .gtile .gnm{font-size:10px;line-height:1.15;min-height:2.3em;text-align:center}
+.gagrid .gtile .gkind{font:600 9px var(--mono);text-transform:uppercase;letter-spacing:.04em;text-align:center;color:#6d665c}
+.gagrid .gtn{position:absolute;top:-5px;right:-4px;min-width:24px;height:19px;padding:0 5px;display:grid;place-items:center;border-radius:999px;font:800 10.5px var(--mono);background:#5f5a52;color:#fff;box-shadow:0 0 0 1.5px #efe8dc}
+.gagrid .gtile.want{box-shadow:inset 0 0 0 2px var(--ok),0 0 10px -2px color-mix(in srgb,var(--ok) 70%,transparent),0 2px 0 rgba(0,0,0,.35)}
+.gagrid .gtile.want .gtn{background:var(--ok)}
+.gagrid .gtile.want .gkind{color:var(--ok)}
+.gagrid .gtile.used{opacity:.4}
+.gagrid .gtile.used::after{content:"\2713";top:4px;left:4px;transform:none;width:16px;height:16px;padding:0;display:grid;place-items:center;font:700 10px/1 var(--mono);border-radius:50%}
+.gaact{flex:none;display:flex;gap:8px}
+.gaact #gPlay{flex:1}
+.gares,.gahelp{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:var(--bintro);animation:fade .2s}
+.garb,.gahb{width:min(340px,100%);max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:20px 18px;border-radius:20px;background:var(--bpanel);color:rgb(var(--bink));box-shadow:0 0 0 1px rgb(var(--bink) / .15),0 24px 60px rgba(0,0,0,.45);animation:bbislam .5s cubic-bezier(.2,1.4,.4,1) both}
+.gares.win .garb{box-shadow:0 0 0 2.5px var(--gold),0 24px 60px rgba(0,0,0,.45),0 0 60px color-mix(in srgb,var(--gold) 40%,transparent)}
+.garb .gstars i{width:30px;height:30px}
+.garb .gfinal{font-size:40px}
+.garb p{margin:0;font-size:14px}
+.garb .row{justify-content:center;margin-top:6px}
+.gahb{align-items:stretch;text-align:left;font-size:13.5px}
+.gahb > b{font-size:18px}
+.gahb p{margin:0}
+.gahb ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.gahb .gsecret{color:rgb(var(--bink) / .55)}
+.gahb .btn{align-self:center;margin-top:4px}
+.gback{display:inline-block;margin-bottom:8px;color:var(--mute);text-decoration:none}
+.gticket .gwants .gwk{font-size:11px;padding:3px 8px}.gticket .gwants .gwk.main{font-size:12px}
+#gigs .gticket{padding:14px 16px 12px;gap:4px}
+#gigs .gband{font-size:20px;margin-top:2px}
+#gigs .gfoot{margin-top:8px;padding-top:8px}
+#gigs .gticket::before,#gigs .gticket::after{bottom:40px}
+#gigs .gtix{gap:12px;margin-top:14px}
+#gigs .gday{margin-top:12px}
+.gigcta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:var(--r);text-decoration:none;color:var(--ink);background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip),var(--shadow)}
+.gigcta b{font:800 18px var(--display);display:block}
+.gigcta small{color:var(--mute);font-size:var(--fs-body-s)}
+.gigcta .btn{flex:none;pointer-events:none}
+@media(max-height:700px){#gigArena{gap:4px}.gabl span{-webkit-line-clamp:1}#gigArena .gnums b{font-size:22px}#gigArena .gslot{max-height:96px}#gigArena .gboard{padding-top:20px}}
+@media(max-height:600px){.gabl span{display:none}#gigArena .gslot{max-height:78px}#gigArena .gslot .gnm{display:none}}
 /* reduced motion: one rule for the whole app; the reveal flash is skipped as well */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}#revealWrap > .flash{display:none}}
 /* pedal sheet on iPhone, 2026-12-14: Safari dropped the shadowed pedal drawing once the sheet scrolled, and could open the sheet unable to scroll.
@@ -1431,7 +1526,7 @@ html.pbon main{padding-bottom:0}
 #share .sframe{background:#ebebe7;box-shadow:0 26px 50px -20px rgba(28,25,22,.45),0 0 0 1px rgba(28,25,22,.1)}
 #share.making .sframe{background:linear-gradient(110deg,#ebebe7 30%,#f8f8f5 50%,#ebebe7 70%) 0 0/250% 100%}
 /* a deeper gold so gold words stay readable on the light board */
-.gboard,.bbm,.bbgv,#bbArena,#famDone{--gold:#a87b0b}
+.gboard,.bbm,.bbgv,#bbArena,#gigArena,.gigcta,#famDone{--gold:#a87b0b}
 .bbbanner{box-shadow:0 0 0 1px rgb(var(--bink) / .18),0 18px 40px rgba(28,25,22,.28)}
 .fcard{background:var(--card);box-shadow:0 10px 18px -8px rgba(28,25,22,.4),0 0 14px -4px color-mix(in srgb,var(--g) 70%,transparent)}
 }
@@ -1569,6 +1664,7 @@ html.pbon main{padding-bottom:0}
 
   <section id="v-challenges" hidden>
     <p class="eyebrow">Earn boxes</p><div class="sechead"><h2>Challenges</h2><p class="muted">Earn boxes by collecting and learning. Every box here is earned through play.</p></div>
+    <a class="gigcta" id="gigCta" href="#gigs" hidden></a>
     <div class="chals rot" id="rot"></div>
     <h3 class="chsec">One-time challenges</h3>
     <div class="chals" id="chals"></div>
