@@ -1528,6 +1528,10 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .boxstage .hint{bottom:102px}
 .boxstage .sbar{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px}
 /* phones (2026-12-20): pull "Open a box" up toward the fold. The tin keeps its size; the space around it and the intro text get tighter */
+/* 2026-12-20 (design review 3.4): the tin's button had about 48px of empty space under the tin's shadow, and the stage a 500px floor.
+   On phones the button loses 24px from the bottom only (the lid's headroom at the top stays), and the floor goes, so the stage is 464px, not 500.
+   The tap hint still sits just under the shadow. */
+@media(max-width:760px){.boxstage{min-height:0}.boxbtn{height:366px}}
 @media(max-width:760px){.stage{min-height:0;gap:8px}.side h2{margin-bottom:8px}#packText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.side .row{margin-top:12px!important}}
 .boxstage .sbar .seasons{position:static;transform:none}
 .boxstage .sbar .snote{position:static;padding:0;max-width:46ch}
