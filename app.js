@@ -3987,6 +3987,9 @@ if (location.hash === "#play") renderPlay(); // the Gig Night card on Play needs
 const BB_POW = [2, 4, 6, 8, 10];                       // power by rarity: Common to Legendary
 const BB_ROW = { ts: 0, kl: 0, rat: 0, bm: 1, ff: 1, wah: 2, dly: 2, rv: 2 };
 const BB_ROWS = ["Drive", "Fuzz", "Effects"];
+/* 2026-12-20 stage look: each row has its own wave icon (soft clip, hard square, fading repeats) and its own colour and texture in CSS (.r0 .r1 .r2) */
+const BB_RICON = ["M1 7C2 3 3.5 2.5 5 2.5h1c1.5 0 1.5 7 3 7h1c1.5 0 2.5-.5 3.5-4.5", "M1 6V2h3.5v8H8V2h3.5v8H15V6", "M1 6Q2.5 0 4 6T7 6Q8 3.4 9 6t2 0q.7-1.4 1.4 0t1.3 0H15"];
+const bbRicon = r => `<i class="bbri" aria-hidden="true"><svg viewBox="0 0 16 12"><path d="${BB_RICON[r]}"/></svg></i>`;
 /* a small line icon for each ability, shown on hand cards (2026-12-20) */
 const BB_ICON = {
   boost: "M6 10V2M3 5l3-3 3 3", lift: "M3 7l3-3 3 3M3 11l3-3 3 3", stack: "M2 3h8M2 6h8M2 9h8", clean: "M6 1.5l4 1.5v3c0 2.5-2 4-4 4.5C4 10 2 8.5 2 6V3z",
@@ -4312,7 +4315,7 @@ const GUIDE = [
     t: `You and a band take turns putting pedal cards down. When you both stop, the side with the bigger total wins the round. Win 2 rounds to win the battle.` },
   { h: "Rarer pedal, bigger number", v: () => `<div class="bbgv bbgv-tiers">${TIERS.map((n, i) => `<span class="t${i}"><b>${BB_POW[i]}</b>${esc(n)}</span>`).join("")}</div>`,
     t: `Every pedal you own is a card. Its number comes from its rarity, so a Legendary is worth five Commons. Your deck of ${BB_DECK} can add up to ${BB_BUDGET}, so strong cards need cheaper ones beside them. You don't need to know anything about the pedal itself.` },
-  { h: "Tap a card, then its row", v: () => `<div class="bbgv bbgv-rows">${BB_ROWS.map((r, i) => `<span><b>${r}</b>${Object.keys(BB_ROW).filter(f => BB_ROW[f] === i).map(f => esc(famName(f))).join(" and ")}</span>`).join("")}</div>`,
+  { h: "Tap a card, then its row", v: () => `<div class="bbgv bbgv-rows">${BB_ROWS.map((r, i) => `<span class="r${i}"><b>${bbRicon(i)}${r}</b>${Object.keys(BB_ROW).filter(f => BB_ROW[f] === i).map(f => esc(famName(f))).join(" and ")}</span>`).join("")}</div>`,
     t: `Each card in your hand shows its row (D, F or E) and a small icon for its ability. Tap a card to see its number and its bonus. Its row lights up, so tap that row to play it. Press and hold any card to see it large. Every card also has its own ability, like adding 1 to the cards beside it, drawing a card, or knocking out one of the band's cards.` },
   { h: "Passing is the trick", v: () => `<div class="bbgv bbgv-pass"><span class="btn ghost">Pass</span><span class="small">Cards you keep come with you to the next round.</span></div>`,
     t: `When you think you've done enough, tap Pass at the top of the screen. You stop for that round and the band can keep playing. You only get ${BB_DRAW[1] + BB_DRAW[2]} new cards for the rest of the battle, so winning a round by a little and keeping cards is better than winning it by a lot.` },
@@ -4361,7 +4364,7 @@ function renderMatch() {
   const over = m.phase === "round" || m.phase === "over";
   const passWins = myTurn && m.passed.ai && me.total > ai.total;
   const topBtn = m.phase === "swap" ? `<button class="btn small" id="bbStart">Start</button>` : over ? "" : `<button class="btn small ghost${myTurn ? " myturn" : ""}${passWins ? " wins" : ""}" id="bbPass" ${myTurn ? "" : "disabled"}${passWins ? ` aria-label="Pass: you win this round"` : ""}>Pass</button>`;
-  const side = (who, name, count) => `<div class="bbside"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who])}</div>`;
+  const side = (who, name, count) => `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who])}</div>`;
   AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
     `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
     `<div class="bbm${over ? " done" : ""}">` + side("ai", esc(m.band.n), m.hand.ai.length) +
@@ -4371,7 +4374,7 @@ function renderMatch() {
     side("me", "You", m.hand.me.length) + (over ? resultHTML(me.total, ai.total) : "") + `</div>` +
     `<div class="bbhand" style="--n:${Math.max(m.hand.me.length, 6)}">${m.hand.me.map((id, k) => { const p = byId[id], nofit = m.phase === "play" && bbCap(v, m.board.me[BB_ROW[p.f]]);
       return `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}${B.dealt && B.dealt.includes(id) ? " dealt" : ""}" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]} row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}>` +
-        `<span class="gart">${art(p)}</span><b class="bbrp">${BB_ROWS[BB_ROW[p.f]][0]}</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
+        `<span class="gart">${art(p)}</span><b class="bbrp r${BB_ROW[p.f]}">${BB_ROWS[BB_ROW[p.f]][0]}</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
     info + (B.big ? bigHTML(byId[B.big]) : "") + (B.intro ? introHTML(B.intro.first) : "");
   if (!B.intro) B.flip = false; B.hot = null; B.dealt = null;
   if (B.fx) playFx();
@@ -4380,7 +4383,7 @@ function infoHTML(sel, full, myTurn, status, hint) {
   const m = B.m, mine = m.board.me.flat().map(c => c.id);
   if (sel) {
     const kin = bbKin(sel.id, mine.concat(sel.id)), ab = bbAbOf(sel);
-    return `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}</span><span class="bbnt">${esc(sname(sel))}</span><span class="bbmeta">${TIERS[sel.t]} · ${BB_ROWS[BB_ROW[sel.f]]}</span></b>` +
+    return `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}</span><span class="bbnt">${esc(sname(sel))}</span><span class="bbmeta">${TIERS[sel.t]} · <span class="bbrn r${BB_ROW[sel.f]}">${BB_ROWS[BB_ROW[sel.f]]}</span></span></b>` +
       `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}${kin ? ` Kin on your side: both get +${BB_KIN}.` : ""}${sel.t === 4 ? " Venue rules that take power away skip it." : ""}</small></div>` +
       (m.phase === "swap" ? `<button class="btn small" id="bbSwap">Swap</button>` : `<button class="btn small" id="bbPlay" ${myTurn && !full ? "" : "disabled"}>${full ? "Row full" : "Play"}</button>`) + `</div>`;
   }
@@ -4389,7 +4392,7 @@ function infoHTML(sel, full, myTurn, status, hint) {
 }
 function rowHTML(who, r, tot, v, glow = "") {
   const row = B.m.board[who][r], tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : ""].filter(Boolean).join(" ");
-  return `<div class="bbrow${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}><span class="bbrl">${BB_ROWS[r]}${tag ? `<em>${tag}</em>` : ""}</span><div class="bbcs">` +
+  return `<div class="bbrow r${r}${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}><span class="bbrl">${bbRicon(r)}<span>${BB_ROWS[r]}</span>${tag ? `<em>${tag}</em>` : ""}</span><div class="bbcs">` +
     row.map(c => cardHTML(c, who, B.hot && B.hot.who === who && B.hot.c === c)).join("") + `</div><b class="bbrt">${tot}</b></div>`;
 }
 function bigHTML(p) {
