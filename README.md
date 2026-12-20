@@ -32,9 +32,11 @@ Push the tin's lid up with your thumb, or tap it, to open a box of five cards. S
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
+The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands and Gig Night) and Challenges. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
+
 ## Foil sets
 
-Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge.
+Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge. A foil duplicate pays double parts, and once you own every pedal of a rarity in the tin, a foil card 5 looks for one you don't have in foil yet.
 
 ## The Board
 
@@ -46,19 +48,20 @@ Each of the 137 pedals has its own notes about where it sits in a chain, such as
 
 Battle of the Bands is a card game against a made-up band, best of three rounds. You build a deck of 15 cards from your pedals and play them into three rows: Drive (Tube Screamer, Klon, RAT), Fuzz (Big Muff, Fuzz Face) and Effects (Wah, Delay, Reverb).
 
-- **Power:** a card's number comes from its rarity, from 2 for a Common to 10 for a Legendary.
+- **Power:** a card's number comes from its rarity, from 2 for a Common to 10 for a Legendary. A deck's power can add up to 100, so strong cards need cheaper ones beside them. The bands' decks fit the same budget.
 - **Abilities:** every card also has one ability, like adding 1 to the cards in its row, drawing a card, or knocking out one of the band's cards.
 - **Passing:** you take turns until both sides pass, and the bigger total wins the round. You only get 3 new cards for the rest of the battle, so winning a round by a little and keeping cards pays off.
-- **Extras:** a pedal and its parent or child on your side both get +2, and each round's venue changes one rule.
+- **Extras:** a pedal and its parent or child on your side both get +2, and each round's venue changes one rule. A rule that takes power away skips legendaries and Clean signal rows, but a boost helps them too. Legendaries can't be knocked out.
+- **Your hand:** each card shows its row (D, F or E), its power and an icon for its ability. Pass glows gold when passing wins the round.
 
-Winning battles moves you up the ranks, from Open mic to Headliner. A five-page How to play guide in the Battle tab explains the rules.
+Winning battles moves you up the ranks, from Open mic to Headliner. The first 3 wins each day pay full parts, and later wins pay 3. A five-page How to play guide explains the rules.
 
 ## Gig Night
 
-Gig Night is a daily puzzle, found at the top of the Challenges tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, or a delay and a reverb. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
+Gig Night is a daily puzzle in the Play tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, or a delay and a reverb. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
 
 - **Tone:** each pedal adds points, more if it's the kind of pedal the band wants and more for rarer pedals. The pedals the band wants glow green, and each one shows the points it would add.
-- **Crowd:** the order changes a multiplier, with plain rules like a fuzz first or a delay or reverb last, plus three secret combos to find. Your score is Tone times Crowd, and it updates as you build.
+- **Crowd:** the order changes a multiplier, with plain rules like a Fuzz Face first or a delay or reverb last, plus three secret combos to find. Having every kind of pedal the band asked for adds to it, and each pedal they didn't ask for takes 1 away, so the best board always follows the brief. Your score is Tone times Crowd, and it updates as you build.
 - **Stars:** each gig gives up to 3 stars, which pay parts, and all 9 stars in one night earn a box. Each venue changes one rule, like room for five pedals or only three. New gigs come at midnight.
 
 The whole gig fits on one screen, and only your pedals scroll.

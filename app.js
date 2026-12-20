@@ -15,6 +15,7 @@ const GUARANTEE = [0, 0, 75, 20, 5];  // slot 5: rare or better
 const DUP_PARTS = [5, 10, 25, 60, 150];
 const CRAFT_COST = [40, 80, 200, 500, 1200];
 const FOIL_CHANCE = 1 / 12;
+const FOIL_DUP_X = 2;       // a foil duplicate pays this many times the usual parts (2026-12-20)
 const FAMILY_BONUS = 3;
 /* Foil sets (2026-12-19): every family has a second set to finish in foil. Foils still come from boxes (1 in 12 cards),
    and a pedal you own can be made foil for half what it costs to make. A finished foil family pays FOIL_BONUS boxes. */
@@ -1886,10 +1887,15 @@ const seasonNum = p => famById[p.f]?.season || 1;
 const inTin = p => !S.season || seasonNum(p) === S.season;
 /* Missing first (2026-12-17): half the time, card 5 picks from the pedals of its rarity you don't own yet.
    Cards 1 to 4 stay fully random. If you own every pedal of that rarity in the tin, it picks from all of them. */
-function pickPedal(t, missingFirst) {
+/* Missing foils (2026-12-20): once you own every pedal of that rarity in the tin, a foil card 5 looks among the ones you don't have in foil yet, the same half of the time. */
+function pickPedal(t, missingFirst, foil) {
   let pool = P.pedals.filter(p => p.t === t && inTin(p));
   if (!pool.length) pool = P.pedals.filter(p => p.t === t);
-  if (missingFirst && Math.random() < MISSING_FIRST) { const miss = pool.filter(p => !S.owned[p.id]); if (miss.length) pool = miss; }
+  if (missingFirst && Math.random() < MISSING_FIRST) {
+    const miss = pool.filter(p => !S.owned[p.id]);
+    if (miss.length) pool = miss;
+    else if (foil) { const nofoil = pool.filter(p => !S.owned[p.id].foil); if (nofoil.length) pool = nofoil; }
+  }
   return pool[Math.floor(Math.random() * pool.length)];
 }
 let testEveryTier = false, testAllFoil = false; // TESTER ONLY
@@ -1899,7 +1905,7 @@ function rollPack() {
   if (!testEveryTier && (S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
   testEveryTier = false;
   const allFoil = testAllFoil; testAllFoil = false;
-  return tiers.map((t, i) => ({ id: pickPedal(t, i === 4).id, foil: allFoil || Math.random() < FOIL_CHANCE })).sort((a, b) => byId[a.id].t - byId[b.id].t);
+  return tiers.map((t, i) => { const foil = allFoil || Math.random() < FOIL_CHANCE; return { id: pickPedal(t, i === 4, foil).id, foil }; }).sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
 const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // 2026-12-19: two mixed seasons
 if ((S.season || 0) > SEASONS) S.season = 0; // a tin saved as a season that no longer exists opens every season (saved with the next save)
@@ -1916,6 +1922,7 @@ function renderSeason() {
   const n = S.season || 0, all = n ? seasonCounts[n] : P.pedals.length;
   $("#seasonNote").textContent = `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
   document.querySelectorAll(".lid .pname small").forEach(x => x.textContent = tinName());
+  const sl = $("#seasonLabel"); if (sl) sl.textContent = tinName();
   const eb = $("#packEyebrow"); if (eb) eb.textContent = tinName() + " · Box opening";
 }
 function setSeason(n) {
@@ -1940,9 +1947,10 @@ function openPack() {
   current = pulls.map(x => {
     const p = byId[x.id], had = S.owned[x.id];
     if (had) {
-      had.n++; if (x.foil) had.foil = true; S.parts += DUP_PARTS[p.t];
+      const pay = DUP_PARTS[p.t] * (x.foil ? FOIL_DUP_X : 1); // 2026-12-20: a foil duplicate pays double
+      had.n++; if (x.foil) had.foil = true; S.parts += pay;
       const un = UNLOCKS.find(u => u.n === had.n);
-      return { ...x, dup: true, parts: DUP_PARTS[p.t], unlock: un ? { n: had.n, t: unlockName(p, un) } : null };
+      return { ...x, dup: true, parts: pay, unlock: un ? { n: had.n, t: unlockName(p, un) } : null };
     }
     S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now(), nw: 1 };
     return { ...x, dup: false };
@@ -2581,11 +2589,11 @@ function openOdds() {
     `<div class="ebody odds"><div><p class="eyebrow" style="margin:0 0 4px">Odds and guarantees</p><h2 id="oTitle" style="margin:0 0 8px">What's in a box</h2>` +
     `<p style="margin:0">Every box holds five cards. Cards 1 to 4 roll on the main odds, and card 5 is always rare or better. Within a rarity, every pedal in the tin you picked is equally likely, apart from the card 5 rule below.</p></div>` +
     `<div class="otable" role="region" aria-label="Odds table" tabindex="0"><table><thead><tr><th scope="col">Rarity</th><th scope="col">Pedals</th><th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th><th scope="col">Parts per duplicate</th><th scope="col">Parts to make</th></tr></thead><tbody>${rows}</tbody></table></div>` +
-    `<div><h3>Card 5 looks for what you're missing</h3><p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. The other half it picks from all of them. Cards 1 to 4 are always fully random. Once you own every pedal of a rarity, card 5 picks from all of them.</p></div>` +
+    `<div><h3>Card 5 looks for what you're missing</h3><p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. The other half it picks from all of them. Cards 1 to 4 are always fully random. Once you own every pedal of a rarity, a foil card 5 looks among the ones you don't have in foil yet, the same half of the time.</p></div>` +
     `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: all seasons, or only one season: ${Object.keys(seasonCounts).map(n => `Season ${n} (${seasonCounts[n]} pedals: ${famList(+n)})`).join(", ")}. The odds for each rarity stay the same whichever you pick, and the legendary guarantee carries across all of them. You're opening ${S.season ? "Season " + S.season : "all seasons"} right now.</p></div>` +
     `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox} holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1} boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
     `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look, but every family has a foil set to finish as well. A pedal you own can be made foil for half its making cost (${FOIL_MAKE.map((c, i) => `${c.toLocaleString()} for ${TIERS[i].toLowerCase()}`).join(", ")}), and each finished foil family adds ${FOIL_BONUS} boxes. You have ${allFoils()} of ${P.pedals.length} in foil.</p></div>` +
-    `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
+    `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table, or double that if it's foil, and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
     `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>${FAMILY_BONUS} boxes for each family you finish, ${FOIL_BONUS} more for each family you finish in foil, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS} parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
     `<p class="small muted" style="margin:0">Pedal Pull is free. Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
   if (!OD.open) { try { OD.showModal(); } catch (e) { OD.setAttribute("open", ""); } }
@@ -2856,7 +2864,7 @@ async function drawShare(p, best) {
   if (p.t >= 4) { rrect(x, cx + 10, cy + 10, cw - 20, ch - 20, R - 10); x.lineWidth = 2; x.strokeStyle = hexA(gold, .4); x.stroke(); }
   x.textAlign = "center"; x.fillStyle = "#f2ede4"; x.font = `800 48px ${disp}`; x.fillText("Pedal Pull", W / 2, 1238);
   x.fillStyle = "#b1a99c"; x.font = `500 28px ${sans}`;
-  x.fillText(`${P.season} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1284);
+  x.fillText(`${seasonOf(p)} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1284);
   return cv;
 }
 async function openShare(id, best) {
@@ -2936,10 +2944,16 @@ const CHALLENGES = [
   { id: "read5", n: "Reader", d: "Read 5 pedal entries.", goal: 5, cur: () => Object.keys(S.read).length, r: 1 },
   { id: "quiz3", n: "Know your roots", d: "Answer 3 lineage questions correctly below.", goal: 3, cur: () => S.quiz, r: 2 }
 ];
+/* the Play tab: one card for each game, with where you stand in it */
+function renderPlay() {
+  const el = $("#playHub"); if (!el) return;
+  const gs = window.gigSummary && window.gigSummary(), bs = window.battleSummary && window.battleSummary();
+  el.innerHTML =
+    `<a class="gigcta" href="#battle"><span><span class="pk">Card battle</span><b>Battle of the Bands</b><small>Play your pedals against a band, best of three rounds.${bs ? ` Rank: ${esc(bs.rank)}.` : ""}</small></span><span class="btn small">${bs && bs.live ? "Resume" : "Play"}</span></a>` +
+    `<a class="gigcta" href="#gigs"><span><span class="pk">Daily puzzle</span><b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}</small></span><span class="btn small">Play</span></a>`;
+}
 function renderChallenges() {
   renderRot(); rotDot();
-  const gs = window.gigSummary && window.gigSummary(), cta = $("#gigCta");
-  if (cta && gs) { cta.hidden = false; cta.innerHTML = `<span><b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound. ${gs.stars} of 9 stars so far.</small></span><span class="btn small">Play</span>`; }
   $("#chals").innerHTML = CHALLENGES.map(c => {
     const v = Math.min(c.cur(), c.goal), got = S.claimed[c.id], ready = v >= c.goal && !got;
     return `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p><div class="progress"><i style="width:${v / c.goal * 100}%"></i></div>` +
@@ -3173,7 +3187,7 @@ function dupFile(p) {
     const n = P.pedals.filter(x => x.c === p.c).length;
     out.push(n > 1 ? `One of ${n} pedals in the set made in ${inCountry(p.c)}.` : `The only pedal in the set made in ${inCountry(p.c)}.`);
   }
-  out.push(`Worth ${DUP_PARTS[p.t]} parts for each extra copy, and ${CRAFT_COST[p.t]} parts to make.`);
+  out.push(`Worth ${DUP_PARTS[p.t]} parts for each extra copy (${DUP_PARTS[p.t] * FOIL_DUP_X} if it's foil), and ${CRAFT_COST[p.t]} parts to make.`);
   return out;
 }
 function trail(p) {
@@ -3218,6 +3232,16 @@ function entryBar() {
 }
 dlg.addEventListener("scroll", entryBar, { passive: true });
 let entryId = null, sampleOn = false, chartObs = null;
+/* In play (2026-12-20): what the pedal does in the games, so the encyclopedia, Battle, Gig Night and the Board read as one */
+const BYPASS_WORDS = { buffered: "Buffered", true: "True bypass", selectable: "Buffered or true, your choice", hardwire: "Hardwire bypass" };
+function inPlay(p) {
+  const ab = BB_ABS[BB_AB[p.id]], bp = window.ppBypass ? window.ppBypass(p) : "";
+  return `<div class="inplay"><p class="eyebrow">In play</p><div class="facts">` +
+    `<div><small>Battle</small>${BB_ROWS[BB_ROW[p.f]]} row, power ${BB_POW[p.t]}</div>` +
+    `<div><small>Ability</small><b>${esc(ab.n)}</b>: ${esc(ab.t)}</div>` +
+    `<div><small>Gig Night</small>Counts as ${GIG_KN[GIG_KIND[p.f]].toLowerCase()}</div>` +
+    `<div><small>Bypass</small>${bp ? esc(BYPASS_WORDS[bp] || bp) : "Not confirmed yet"}</div></div></div>`;
+}
 function openEntry(id, fromEl) {
   const p = byId[id]; if (!p) return;
   markSeen(id);
@@ -3234,7 +3258,7 @@ function openEntry(id, fromEl) {
     `<p style="margin:0">${own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story."}</p>` +
     `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
     `<div><small>Tier, ${esc(seasonOf(p))}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}</span></div>${SHOW_PRICES ? `<div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` : ""}` +
-    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div>` +
+    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") + `</div>` + inPlay(p) +
     (own ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" id="showBtn">${shown().includes(id) ? "Remove from showcase" : "Add to showcase"}</button>` +
       (S.owned[id].foil ? "" : `<button class="btn ghost small" id="foilBtn" ${S.parts >= FOIL_MAKE[p.t] ? "" : "disabled"}>Make it foil for ${FOIL_MAKE[p.t].toLocaleString()} parts</button>`) + `</div>` +
       (S.owned[id].foil ? "" : `<p class="small muted" style="margin:8px 0 0">You have ${S.parts.toLocaleString()} parts. ${esc(f.n)} foil set: ${famFoil(f.id).got} of ${famFoil(f.id).all}.</p>`) : "") + `</div></div>`;
@@ -3521,7 +3545,8 @@ $("#theme").addEventListener("click", () => {
   toast(next === "system" ? "The look now follows your phone." : `Pedal Pull now stays ${next}.`);
 });
 themeBtn();
-const VIEWS = ["packs", "collection", "families", "board", "battle", "gigs", "challenges"];
+const VIEWS = ["packs", "collection", "families", "board", "play", "battle", "gigs", "challenges"];
+const NAV_OF = { families: "collection", battle: "play", gigs: "play" }; // 2026-12-20: views that live under another tab
 const seg = $(".seg"), lens = $(".lens");
 function moveLens() {
   const a = seg.querySelector("[aria-current=page]"); if (!a) return;
@@ -3537,13 +3562,16 @@ document.fonts && document.fonts.ready.then(() => { lens.classList.add("instant"
 function renderView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "packs";
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
-  document.querySelectorAll("nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const tab = NAV_OF[v] || v;
+  document.querySelectorAll("nav a").forEach(a => { if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  document.querySelectorAll(".colseg a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   moveLens();
   if (v === "packs" && $("#revealWrap").hidden) renderPacks();
   if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
   if (v === "collection") renderCollection();
   if (v === "families") renderFamilies();
   if (v === "challenges") renderChallenges();
+  if (v === "play") renderPlay();
   if (v === "gigs" && window.renderGigs) window.renderGigs();
   if (v === "battle" && window.renderBattle) window.renderBattle();
   if (v === "board" && window.renderBoard) window.renderBoard();
@@ -3625,6 +3653,7 @@ const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20];   // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
 const GIG_STAR_AT = [0.2, 0.45, 0.7];    // stars at these shares of the best board anyone could build from every pedal
 const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
+const GIG_OFF = -1;                      // 2026-12-20: Crowd lost for each pedal of a kind the band didn't ask for, so the best board follows the brief
 
 /* Band briefs. Bands and their names are made up. w: the kinds of pedal the sound wants, main first. */
 const GIGS = [
@@ -3649,20 +3678,22 @@ const VENUES = [
   { id: "club", n: "Small club", rule: "Three pedals at most.", max: 3 },
   { id: "fest", n: "Festival stage", rule: "Delays and reverbs add double Tone.", dbl: p => GIG_KIND[p.f] === "delay" || GIG_KIND[p.f] === "reverb" },
   { id: "pub", n: "Pub back room", rule: "Common and uncommon pedals add double Tone.", dbl: p => p.t <= 1 },
-  { id: "basement", n: "Basement show", rule: "Fuzz first is worth double.", fuzzx: 2 },
+  { id: "basement", n: "Basement show", rule: "Fuzz Face first is worth double.", fuzzx: 2 },
   { id: "studio", n: "Studio session", rule: "No Crowd is lost for an awkward order.", soft: true },
   { id: "stadium", n: "Stadium", rule: "Room for five pedals.", max: 5 }
 ];
 
 /* Order rules, in plain words. Each counts once per board. Secret ones stay hidden in the list until a board sets them off. */
 const GIG_RULES = [
-  { id: "fuzzfirst", n: "Fuzz first", v: 1, t: "A fuzz first on the board, straight after the guitar." },
+  { id: "fuzzfirst", n: "Fuzz Face first", v: 1, t: "A Fuzz Face first on the board, straight after the guitar, for a band that wants fuzz. Old fuzz like it wants the guitar's own signal." },
   { id: "wahdrive", n: "Wah before dirt", v: 1, t: "A wah with a drive or fuzz somewhere after it." },
   { id: "delaylast", n: "Echoes last", v: 1, t: "A delay or reverb at the end, nearest the amp." },
   { id: "mud", n: "Muddy echoes", v: -0.5, t: "A drive or fuzz after a delay or reverb blurs the echoes." },
   { id: "stack", n: "Stacked dirt", v: 0.5, secret: true, t: "A drive straight before another drive or a fuzz." },
   { id: "trail", n: "Echo into room", v: 0.5, secret: true, t: "A delay straight before a reverb." },
-  { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." }
+  { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." },
+  { id: "whole", n: "Their whole sound", v: 1, t: "Every kind of pedal the band asked for is on the board." },
+  { id: "off", n: "Not their sound", v: GIG_OFF, each: true, t: "Each pedal of a kind the band didn't ask for." }
 ];
 const gigRule = Object.fromEntries(GIG_RULES.map(r => [r.id, r]));
 const gigMax = v => v.max || 4;
@@ -3692,13 +3723,15 @@ function scoreChain(ids, g, v) {
     const c = [], next = ch[i + 1], after = ch.slice(i + 1);
     const pt = pedalTone(p, g, v);
     const add = (id, x) => { if (x < 0 && v.soft) return; if (fired.includes(id)) return; c.push({ v: x, rule: id }); fired.push(id); };
-    if (i === 0 && gigKind(p) === "fuzz" && ch.length > 1) add("fuzzfirst", 1 * (v.fuzzx || 1));
+    if (!g.w.includes(gigKind(p))) c.push({ v: GIG_OFF, rule: "off" }); // every off-brief pedal counts, so it skips add()'s once-only check
+    if (i === 0 && p.f === "ff" && g.w.includes("fuzz") && ch.length > 1) add("fuzzfirst", 1 * (v.fuzzx || 1)); // Fuzz Face family only, as the Board teaches, and only for a band that wants fuzz
     if (gigKind(p) === "wah" && after.some(dirt)) add("wahdrive", 1);
     if (space(p) && i === ch.length - 1 && ch.length > 1) add("delaylast", 1);
     if (space(p) && after.some(dirt)) add("mud", -0.5);
     if (gigKind(p) === "drive" && next && dirt(next)) add("stack", 0.5);
     if (gigKind(p) === "delay" && next && gigKind(next) === "reverb") add("trail", 0.5);
     if (ch.some(q => q !== p && (q.p === p.id || p.p === q.id))) add("line", 1);
+    if (g.w.length > 1 && g.w.every(k => ch.slice(0, i + 1).some(q => gigKind(q) === k))) add("whole", 1);
     tone += pt.n;
     crowd = Math.max(0.5, crowd + c.reduce((s, x) => s + x.v, 0));
     steps.push({ id: p.id, tone: pt.n, tparts: pt.t, crowd: c, toneSoFar: tone, crowdSoFar: crowd });
@@ -3708,11 +3741,15 @@ function scoreChain(ids, g, v) {
 
 /* The best score any board of every pedal could reach, by a beam search over ordered boards.
    It sets the star lines, so the stars mean the same for every player. */
-const gigPar = {};
+const gigPar = {}, GIG_PAR_PER_FAM = 5;
 function bestPossible(g, v) {
   const key = g.id + ":" + v.id + ":" + P.pedals.length;
   if (gigPar[key]) return gigPar[key];
-  const ids = P.pedals.map(p => p.id), max = Math.min(gigMax(v), ids.length);
+  // 2026-12-20: only the strongest few pedals of each family can be on a best board, so search those (same result, far fewer steps)
+  const top = {};
+  for (const p of P.pedals) (top[p.f] = top[p.f] || []).push(p);
+  const ids = Object.values(top).flatMap(ps => ps.map(p => ({ p, n: pedalTone(p, g, v).n })).sort((a, b) => b.n - a.n).slice(0, GIG_PAR_PER_FAM).map(x => x.p.id));
+  const max = Math.min(gigMax(v), ids.length);
   let beam = [[]], best = { score: 0, ids: [] };
   for (let d = 0; d < max; d++) {
     const next = [];
@@ -3779,7 +3816,7 @@ function render() {
   arena(false); clearTimers(); G.playing = false; G.res = null; G.pick = -1;
   const day = dayGigs(), st = S.gig.stars, total = st.reduce((a, b) => a + b, 0), earned = st.reduce((a, n) => a + GIG_STAR_PARTS[n], 0);
   const have = ownedPedals().length;
-  GV.innerHTML = `<a class="gback small" href="#challenges">‹ Challenges</a><p class="eyebrow">Tonight's gigs</p><div class="sechead"><h2>Gig Night</h2><p class="muted">Each band asks for a kind of sound, like a fuzz or a delay. Put up to four of your pedals on the board and play the set.</p></div>` +
+  GV.innerHTML = `<a class="gback small" href="#play">‹ Play</a><p class="eyebrow">Tonight's gigs</p><div class="sechead"><h2>Gig Night</h2><p class="muted">Each band asks for a kind of sound, like a fuzz or a delay. Put up to four of your pedals on the board and play the set.</p></div>` +
     (have ? "" : `<div class="gempty"><p>You need pedals to play a gig. Open a box and come back with your first pulls.</p><a class="btn" href="#packs">Open a box</a></div>`) +
     `<div class="gtix">` + day.map(({ g, v }, i) => `<button class="gticket" data-gig="${i}" ${have ? "" : "disabled"}>` +
       `<span class="gvenue">${esc(v.n)}<small>${esc(v.rule)}</small></span>` +
@@ -3806,7 +3843,7 @@ function renderGig() {
     const rl = gigRule[c.rule], hid = rl.secret && !S.gig.f[c.rule];
     return `<span class="grc${c.v < 0 ? " neg" : ""}${hid ? " sec" : ""}">${hid ? "Secret combo" : esc(rl.n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}</span>`; }).join("") : "";
   const tip = !ch.length ? "Tap your pedals below to put them on the board, guitar first. Green ones are what the band wants." :
-    G.pick >= 0 ? "Tap another slot to swap, or the same one to take it off." : chips ? "" : "Order changes the Crowd. Try a fuzz first, or a delay or reverb last.";
+    G.pick >= 0 ? "Tap another slot to swap, or the same one to take it off." : chips ? "" : "Order changes the Crowd. Try a Fuzz Face first, or a delay or reverb last.";
   GA.innerHTML =
     `<div class="gatop"><button class="btn small ghost" id="gBack">All gigs</button><span class="gard">Gig ${i + 1} of ${GIG_DAILY} ${starRow(S.gig.stars[i])}</span><button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
     `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}</div></div>` +
@@ -3829,7 +3866,7 @@ function helpHTML(g, v) {
   const f = S.gig.f, secrets = GIG_RULES.filter(r => r.secret), found = secrets.filter(r => f[r.id]).length;
   return `<div class="gahelp" id="gHelpBox"><div class="gahb"><b>How a gig scores</b>` +
     `<p><b>Tone</b> is what each pedal adds: 10 to start, +30 if it's the kind of pedal the band wants most, +15 for the second kind they want, and +3 for each step of rarity. The number on each of your pedals is its Tone here.</p>` +
-    `<p><b>Crowd</b> starts at 1 and changes with the order. Your score is Tone times Crowd. Each rule counts once.</p><ul>` +
+    `<p><b>Crowd</b> starts at 1 and changes with the order. Your score is Tone times Crowd. Each rule counts once, except Not their sound, which counts for every pedal the band didn't ask for.</p><ul>` +
     GIG_RULES.map(r => r.secret && !f[r.id] ? `<li class="gsecret"><b>Secret combo</b> Not found yet.</li>` : `<li><b>${esc(r.n)} ${r.v > 0 ? "+" : ""}${crowdFmt(r.v)}</b> ${esc(r.t)}</li>`).join("") +
     `</ul><p class="small muted">${found} of ${secrets.length} secret combos found. Tonight's venue: ${esc(v.n)}, ${esc(v.rule.toLowerCase())}</p><button class="btn" id="gHelpX">Got it</button></div></div>`;
 }
@@ -3936,7 +3973,7 @@ window.gigSummary = () => { if (!S) return null; const d = gigDay(); return { st
 addEventListener("hashchange", () => { if (location.hash !== "#gigs") { clearTimers(); G.playing = false; G.res = null; G.help = false; G.open = -1; arena(false); } });
 if (location.hash === "#gigs") render();
 window.resetGigs = () => { clearTimers(); G.open = -1; G.pick = -1; G.playing = false; G.res = null; G.help = false; arena(false); };
-if (location.hash === "#challenges") renderChallenges(); // the Gig Night card on Challenges needs this module, which loads after the first draw
+if (location.hash === "#play") renderPlay(); // the Gig Night card on Play needs this module, which loads after the first draw
 }
 
 /* ---------- Battle of the Bands: a best-of-three row battle against a computer band ----------
@@ -3945,23 +3982,36 @@ if (location.hash === "#challenges") renderChallenges(); // the Gig Night card o
 const BB_POW = [2, 4, 6, 8, 10];                       // power by rarity: Common to Legendary
 const BB_ROW = { ts: 0, kl: 0, rat: 0, bm: 1, ff: 1, wah: 2, dly: 2, rv: 2 };
 const BB_ROWS = ["Drive", "Fuzz", "Effects"];
+/* a small line icon for each ability, shown on hand cards (2026-12-20) */
+const BB_ICON = {
+  boost: "M6 10V2M3 5l3-3 3 3", lift: "M3 7l3-3 3 3M3 11l3-3 3 3", stack: "M2 3h8M2 6h8M2 9h8", clean: "M6 1.5l4 1.5v3c0 2.5-2 4-4 4.5C4 10 2 8.5 2 6V3z",
+  encore: "M3 2h5v8H3zM10 5v4M8 7h4", wall: "M1.5 3h9v6h-9zM1.5 6h9M6 3v3M4 6v3M8 6v3", first: "M4.5 3.5L6.5 2v8M4.5 10h4", squeal: "M1 6l2-3 2 6 2-6 2 6 2-3",
+  grow: "M2 10c3 0 6-3 8-8M7 2h3v3", blowout: "M6 1v3M6 8v3M1 6h3M8 6h3M2.5 2.5l2 2M7.5 7.5l2 2M9.5 2.5l-2 2M4.5 7.5l-2 2", sweep: "M1 8c2-5 4-5 5 0s3 5 5 0",
+  echo: "M3 3a4.5 4.5 0 0 1 0 6M6 2a6 6 0 0 1 0 8M9 1a7.5 7.5 0 0 1 0 10", tempo: "M4 10h4L6.5 2h-1zM6 7l3-4", reissue: "M9.5 4A4 4 0 1 0 10 7M10 1.5V4H7.5"
+};
+const bbIcon = id => { const d = BB_ICON[BB_AB[id]]; return d ? `<span class="bbai" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="${d}"/></svg></span>` : ""; };
 /* the families in one row, as words: "Tube Screamer, Klon and RAT" */
 const bbRowFams = r => { const n = Object.keys(BB_ROW).filter(f => BB_ROW[f] === r).map(f => esc(famById[f].n)); return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n.join(""); };
 const BB_DECK = 15, BB_HAND = 8, BB_DRAW = [0, 2, 1], BB_SWAP = 2, BB_LEG = 2, BB_KIN = 2, BB_TO_RANK = 3;
 const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
 const BB_WIN_PARTS = [10, 15, 20, 25, 30];
+/* 2026-12-20 (design review): a deck's base power has a budget, so cheaper cards earn their place; band decks fit it too.
+   Battles pay full parts for the first wins of the day, then a little, so Battle stays in step with the other daily rewards. */
+const BB_BUDGET = 100, BB_FULL_WINS = 3, BB_LATE_PARTS = 3;
+const bbPower = ids => ids.reduce((s, id) => s + BB_POW[byId[id].t], 0);
+const bbFits = (ids, add) => bbPower(ids) + (add ? BB_POW[byId[add].t] : 0) + BB_POW[0] * Math.max(0, BB_DECK - ids.length - (add ? 1 : 0)) <= BB_BUDGET;
 /* every card has one ability. Each family draws from its own small set, and rarer pedals get the stronger ones */
 const BB_ABS = {
   boost:  { n: "Boost", t: "Adds 1 to the other cards in its row." },
   lift:   { n: "Lift", t: "Adds 2 to the strongest other card in its row." },
   stack:  { n: "Stack", t: "Gets 2 for each other card of its family in its row." },
-  clean:  { n: "Clean signal", t: "The venue rule doesn't touch its row." },
+  clean:  { n: "Clean signal", t: "A venue rule that takes power away doesn't touch its row." },
   encore: { n: "Encore", t: "Draw a card when you play it." },
   wall:   { n: "Wall", t: "Gets 1 for each card already in its row when played." },
   first:  { n: "First in", t: "Gets 3 while it's the first card in its row." },
   squeal: { n: "Squeal", t: "Takes 2 off every band card in the same row." },
   grow:   { n: "Swell", t: "Gets 1 each time you play another card this round." },
-  blowout:{ n: "Blow out", t: "Knocks out the band's strongest card in the same row." },
+  blowout:{ n: "Blow out", t: "Knocks out the band's strongest card in the same row, unless it's a legendary." },
   sweep:  { n: "Sweep", t: "Doubles the base power of your strongest card on the board." },
   echo:   { n: "Echo", t: "Copies the base power of the last card you played this round." },
   tempo:  { n: "Tap tempo", t: "The next card you play this round gets +3." },
@@ -3985,7 +4035,7 @@ P.pedals.forEach(p => {
 });
 const bbAb = id => BB_AB[id];
 const bbAbOf = p => BB_ABS[BB_AB[p.id]];
-/* venue rules apply to both sides; legendaries keep their own power under them */
+/* venue rules apply to both sides; a rule that takes power away skips legendaries, but boosts reach them */
 const BB_VENUES = [
   { id: "basement", n: "Basement show", t: "The Fuzz row counts double.", dbl: 1 },
   { id: "festival", n: "Festival stage", t: "The Effects row counts double.", dbl: 2 },
@@ -4034,7 +4084,8 @@ function bbScore(side, v) {
     row.forEach((c, i) => {
       const p = byId[c.id], leg = p.t === 4;
       let y = x[i];
-      if (!leg && !clean) { if (v.vintage && p.y && p.y < 1980) y += 2; if (v.flat === r) y = 1; if (v.dbl === r) y *= 2; }
+      // 2026-12-20: legendaries and Clean signal only dodge the rule that takes power away (flat); boosts reach them too
+      if (v.vintage && p.y && p.y < 1980) y += 2; if (v.flat === r && !leg && !clean) y = 1; if (v.dbl === r) y *= 2;
       y = Math.max(0, y);
       vals.push(y); c.v = y; sum += y;
     });
@@ -4054,7 +4105,7 @@ function bbPlay(m, who, k) {
   side.forEach(rw => rw.forEach(o => { if (bbAb(o.id) === "grow") { o.b += 1; did.grew = (did.grew || 0) + 1; } }));
   if (m.next && m.next[who]) { c.b += m.next[who]; did.tempoed = m.next[who]; m.next[who] = 0; }
   if (a === "wall") c.b += row.length;
-  if (a === "echo") { const e = (m.last[who] || 0) * (v.echo || 1); c.b += e; did.echo = e; }
+  if (a === "echo") { const e = (m.last[who] || 0) * (p.f === "dly" ? (v.echo || 1) : 1); c.b += e; did.echo = e; } // Echo chamber doubles delays only
   row.push(c);
   if (a === "sweep") {
     bbScore(side, v);
@@ -4062,9 +4113,9 @@ function bbPlay(m, who, k) {
     if (tgt) { const add = bbPow(byId[tgt.id]); tgt.b += add; did.sweep = { id: tgt.id, add }; }
   }
   if (a === "squeal" && frow.length) { frow.forEach(o => { o.b -= 2; }); did.squeal = frow.length; }
-  if (a === "blowout" && frow.length) {
+  if (a === "blowout" && frow.some(o => byId[o.id].t < 4)) { // 2026-12-20: legendaries can't be knocked out
     bbScore(foe, v);
-    let t = 0; frow.forEach((o, i) => { if (o.v > frow[t].v) t = i; });
+    let t = -1; frow.forEach((o, i) => { if (byId[o.id].t < 4 && (t < 0 || o.v > frow[t].v)) t = i; });
     did.ko = frow.splice(t, 1)[0].id;
   }
   if (a === "tempo") { m.next = m.next || { me: 0, ai: 0 }; m.next[who] = 3; did.tempo = 1; }
@@ -4114,7 +4165,7 @@ function bbShuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.
 /* a band's deck: 15 pedals leaning on its two families, with more rare ones the higher your rank */
 function bbBandDeck(band, rank) {
   const R = rng(seedOf("bb:" + band.id + ":" + rank)), out = [];
-  const mix = [[10, 4, 1, 0, 0], [6, 5, 3, 1, 0], [3, 4, 5, 3, 0], [1, 3, 5, 5, 1], [0, 2, 4, 7, 2]][rank];
+  const mix = [[10, 4, 1, 0, 0], [6, 5, 3, 1, 0], [3, 4, 5, 3, 0], [1, 3, 5, 5, 1], [0, 4, 4, 5, 2]][rank]; // power 42, 58, 76, 94, 100
   mix.forEach((want, t) => {
     const pool = P.pedals.filter(p => p.t === t);
     for (let k = 0; k < want && pool.length; k++) {
@@ -4132,12 +4183,14 @@ function bbState() {
   if (!S.bb || typeof S.bb !== "object") S.bb = {};
   const b = S.bb; b.rank = Math.min(4, b.rank || 0); b.w = b.w || 0; b.won = b.won || 0; b.played = b.played || 0;
   if (Array.isArray(b.deck)) b.deck = b.deck.filter(id => S.owned[id] && byId[id]); else b.deck = null;
+  if (b.deck && !bbFits(b.deck)) { b.deck = null; b.rebuilt = 1; }
+  if (!b.pd || b.pd.d !== today()) b.pd = { d: today(), n: 0 };
   return b;
 }
 function bbBest() {
   const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => b.t - a.t || (a.y || 9999) - (b.y || 9999));
   const out = []; let leg = 0;
-  for (const p of own) { if (out.length >= BB_DECK) break; if (p.t === 4) { if (leg >= BB_LEG) continue; leg++; } out.push(p.id); }
+  for (const p of own) { if (out.length >= BB_DECK) break; if (p.t === 4 && leg >= BB_LEG) continue; if (!bbFits(out, p.id)) continue; if (p.t === 4) leg++; out.push(p.id); }
   return out;
 }
 function bbDeck() {
@@ -4147,8 +4200,10 @@ function bbDeck() {
     const spare = P.pedals.filter(p => p.t <= 1 && !mine.includes(p.id));
     let i = 0;
     while (mine.length + loan.length < BB_DECK && spare.length) {
-      const f = fams[i % fams.length], t = i++ % 2, pick = spare.filter(p => p.f === f && p.t === t);
-      const from = pick.length ? pick : spare, p = from[Math.floor(R() * from.length)];
+      const f = fams[i % fams.length], unc = spare.find(p => p.t === 1);
+      const t = i++ % 2 && unc && bbFits(mine.concat(loan), unc.id) ? 1 : 0, pick = spare.filter(p => p.f === f && p.t === t); // an uncommon loan only if it fits the budget
+      const fallback = spare.filter(p => p.t <= t);
+      const from = pick.length ? pick : fallback.length ? fallback : spare, p = from[Math.floor(R() * from.length)];
       spare.splice(spare.indexOf(p), 1); loan.push(p.id);
     }
   }
@@ -4197,11 +4252,13 @@ function render() {
   if (B.deck) return renderDeck();
   if (B.m) { BV.innerHTML = `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p><button class="btn" id="bbResume">Back to the battle</button></div>`; return renderMatch(); }
   const b = bbState(), d = bbDeck(), bands = bbBands(b.rank);
-  const toNext = b.rank < 4 ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}` : `Top rank. Each win pays ${BB_WIN_PARTS[4]} parts.`;
-  BV.innerHTML = `<p class="eyebrow">Battle of the Bands</p><div class="sechead"><h2>Battle of the Bands</h2><p class="muted">Play your pedals against a band, best of three rounds. Higher total wins the round. Pass to save your cards for later.</p></div>` +
+  const full = Math.max(0, BB_FULL_WINS - b.pd.n);
+  const toNext = (b.rank < 4 ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}.` : `Top rank. Each win pays ${BB_WIN_PARTS[4]} parts.`) +
+    ` ${full ? `${full} of today's ${BB_FULL_WINS} full-pay wins left.` : `Today's full-pay wins are used; more wins pay ${BB_LATE_PARTS} parts until tomorrow.`}`;
+  BV.innerHTML = `<a class="gback small" href="#play">‹ Play</a><p class="eyebrow">Battle of the Bands</p><div class="sechead"><h2>Battle of the Bands</h2><p class="muted">Play your pedals against a band, best of three rounds. Higher total wins the round. Pass to save your cards for later.</p></div>` +
     `<div class="bbrank"><div><small>Your rank</small><b>${BB_RANKS[b.rank]}</b><span class="small muted">${toNext}</span></div>` +
     `<div class="bbsteps" aria-hidden="true">${BB_RANKS.map((_, i) => `<i class="${i < b.rank ? "done" : i === b.rank ? "now" : ""}"></i>`).join("")}</div></div>` +
-    `<button class="bbhow" id="bbHow"><b>New here? How to play</b><span class="small muted">Five quick pages, about a minute</span></button><div class="bbdeckbar"><span><b>Your deck</b> · ${d.ids.length} cards${d.loan.length ? `, ${d.loan.length} on loan` : ""}</span><button class="btn ghost small" id="bbDeck">Change deck</button></div>` +
+    `<button class="bbhow" id="bbHow"><b>New here? How to play</b><span class="small muted">Five quick pages, about a minute</span></button><div class="bbdeckbar"><span><b>Your deck</b> · ${d.ids.length} cards${d.loan.length ? `, ${d.loan.length} on loan` : ""} · power ${bbPower(d.ids)} of ${BB_BUDGET}</span><button class="btn ghost small" id="bbDeck">Change deck</button></div>` +
     `<h3 class="bbh">Bands at your rank</h3><div class="bbbands">` + bands.map(x => `<button class="bbband" data-band="${x.id}"><span class="bbbn">${esc(x.n)}</span>` +
       `<span class="small muted">${esc(x.say)}</span><span class="bbfams">${x.lean.map(f => `<span class="chip">${esc(famName(f))}</span>`).join("")}</span><span class="bbgo">Battle</span></button>`).join("") + `</div>` +
     rules();
@@ -4209,7 +4266,7 @@ function render() {
 function rules() {
   return `<details class="grules bbrules"><summary><b>All the rules</b><span class="small muted">${b0()}</span></summary>` +
     `<p>You and the band take turns playing one card. Each card goes in its family's row: ${BB_ROWS.map((r, i) => `<b>${r}</b> for ${bbRowFams(i)}`).join(", ")}.</p>` +
-    `<p>Power comes from rarity: Common 2, Uncommon 4, Rare 6, Epic 8, Legendary 10. A parent and child on your side both get +${BB_KIN}. Each round's venue bends one rule, but legendaries keep their own power.</p>` +
+    `<p>Power comes from rarity: Common 2, Uncommon 4, Rare 6, Epic 8, Legendary 10. A deck of ${BB_DECK} can add up to ${BB_BUDGET} power, borrowed cards included. Your first ${BB_FULL_WINS} wins each day pay full parts; after that a win pays ${BB_LATE_PARTS}. A parent and child on your side both get +${BB_KIN}. Each round's venue bends one rule. A rule that takes power away skips legendaries, but a boost helps them too.</p>` +
     `<p>When you pass, you're out of that round and the band can keep playing. Win two rounds to win. You draw ${BB_DRAW[1]} more cards after round 1 and ${BB_DRAW[2]} after round 2, so cards you save count later.</p><ul>` +
     Object.entries(BB_POOL).map(([f, pl]) => `<li><b>${esc(famName(f))}:</b> ${[...new Set(pl.flat())].map(k => `<b>${esc(BB_ABS[k].n)}</b> ${esc(BB_ABS[k].t)}`).join(" ")}</li>`).join("") + `</ul></details>`;
 }
@@ -4221,8 +4278,11 @@ function renderDeck() {
   const leg = deck.filter(id => byId[id].t === 4).length, d = bbDeck();
   const tile = (p, inDeck) => `<button class="bbtile t${p.t}${inDeck ? " in" : ""}" data-pick="${p.id}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sname(p))}</span>` +
     `<span class="bbtm"><b>${bbPow(p)}</b> ${esc(bbAbOf(p).n)}${bbKin(p.id, deck) && inDeck ? ` <em>kin</em>` : ""}</span></button>`;
-  BV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="bbBack">Back</button><span class="small muted">${deck.length} of ${BB_DECK} picked · ${leg} of ${BB_LEG} legendaries</span></div>` +
-    `<div class="sechead"><h2>Your deck</h2><p class="muted">Tap a pedal to take it out or put it in. Empty places are filled with borrowed commons${d.loan.length ? ` (${d.loan.length} right now)` : ""}. Pedals marked kin have a parent or child in the deck.</p></div>` +
+  const rebuilt = b.rebuilt; b.rebuilt = 0;
+  BV.innerHTML = `<div class="ghead"><button class="btn ghost small" id="bbBack">Back</button><span class="small muted">${deck.length} of ${BB_DECK} picked · ${leg} of ${BB_LEG} legendaries · power ${bbPower(d.ids)} of ${BB_BUDGET}</span></div>` +
+    `<div class="sechead"><h2>Your deck</h2><p class="muted">Tap a pedal to take it out or put it in. A deck's power can add up to ${BB_BUDGET}, so strong cards need cheaper ones beside them. Empty places are filled with borrowed commons${d.loan.length ? ` (${d.loan.length} right now)` : ""}, which count too. Pedals marked kin have a parent or child in the deck.</p></div>` +
+    (rebuilt ? `<p class="bbnote small">Decks now have a power budget of ${BB_BUDGET}. Yours went over it, so it was rebuilt from your strongest pedals that fit.</p>` : "") +
+    `<div class="bbbudget" aria-hidden="true"><i style="width:${Math.min(100, bbPower(d.ids) / BB_BUDGET * 100)}%"></i></div>` +
     `<div class="row"><button class="btn ghost small" id="bbAuto">Pick my strongest</button></div>` +
     (own.length ? "" : `<div class="gempty"><p>You don't own any pedals yet, so you'll play with a borrowed deck. Open a box to start your own.</p><a class="btn" href="#packs">Open a box</a></div>`) +
     `<h3 class="bbh">In your deck</h3><div class="bbtray">${deck.map(id => tile(byId[id], true)).join("") || `<p class="small muted">Nothing picked yet.</p>`}</div>` +
@@ -4234,6 +4294,7 @@ function pick(id) {
   if (k >= 0) { b.deck.splice(k, 1); SFX.click(); }
   else if (b.deck.length >= BB_DECK) { toast(`Your deck is full at ${BB_DECK}. Take one out first.`); return; }
   else if (byId[id].t === 4 && b.deck.filter(x => byId[x].t === 4).length >= BB_LEG) { toast(`A deck can hold ${BB_LEG} legendaries.`); return; }
+  else if (!bbFits(b.deck, id)) { toast(`That goes over the deck's power budget of ${BB_BUDGET}. Take out a stronger card first.`); return; }
   else { b.deck.push(id); SFX.play("deal", { gain: 0.5, vary: 0.05 }); }
   save(); renderDeck();
 }
@@ -4245,9 +4306,9 @@ const GUIDE = [
       `<div class="bbgv-lights">${lights(1)}<span class="small">Win a round, light a lamp. Two lamps wins.</span></div>`,
     t: `You and a band take turns putting pedal cards down. When you both stop, the side with the bigger total wins the round. Win 2 rounds to win the battle.` },
   { h: "Rarer pedal, bigger number", v: () => `<div class="bbgv bbgv-tiers">${TIERS.map((n, i) => `<span class="t${i}"><b>${BB_POW[i]}</b>${esc(n)}</span>`).join("")}</div>`,
-    t: `Every pedal you own is a card. Its number comes from its rarity, so a Legendary is worth five Commons. You don't need to know anything about the pedal itself.` },
+    t: `Every pedal you own is a card. Its number comes from its rarity, so a Legendary is worth five Commons. Your deck of ${BB_DECK} can add up to ${BB_BUDGET}, so strong cards need cheaper ones beside them. You don't need to know anything about the pedal itself.` },
   { h: "Tap a card, then its row", v: () => `<div class="bbgv bbgv-rows">${BB_ROWS.map((r, i) => `<span><b>${r}</b>${Object.keys(BB_ROW).filter(f => BB_ROW[f] === i).map(f => esc(famName(f))).join(" and ")}</span>`).join("")}</div>`,
-    t: `Tap a card in your hand to see its number and its bonus. Its row lights up, so tap that row to play it. Press and hold any card to see it large. Every card also has its own ability, like adding 1 to the cards beside it, drawing a card, or knocking out one of the band's cards.` },
+    t: `Each card in your hand shows its row (D, F or E) and a small icon for its ability. Tap a card to see its number and its bonus. Its row lights up, so tap that row to play it. Press and hold any card to see it large. Every card also has its own ability, like adding 1 to the cards beside it, drawing a card, or knocking out one of the band's cards.` },
   { h: "Passing is the trick", v: () => `<div class="bbgv bbgv-pass"><span class="btn ghost">Pass</span><span class="small">Cards you keep come with you to the next round.</span></div>`,
     t: `When you think you've done enough, tap Pass at the top of the screen. You stop for that round and the band can keep playing. You only get ${BB_DRAW[1] + BB_DRAW[2]} new cards for the rest of the battle, so winning a round by a little and keeping cards is better than winning it by a lot.` },
   { h: "Two small extras", v: () => `<div class="bbgv bbgv-extra"><span><b class="kintag">kin</b> A pedal and its parent or child on your side both get +${BB_KIN}.</span><span><b class="ventag">Venue</b> Each round's venue changes one rule. It's shown in the middle of the board.</span></div>`,
@@ -4293,7 +4354,8 @@ function renderMatch() {
   B.st = { status, hint };
   const info = infoHTML(sel, full, myTurn, status, hint);
   const over = m.phase === "round" || m.phase === "over";
-  const topBtn = m.phase === "swap" ? `<button class="btn small" id="bbStart">Start</button>` : over ? "" : `<button class="btn small ghost" id="bbPass" ${myTurn ? "" : "disabled"}>Pass</button>`;
+  const passWins = myTurn && m.passed.ai && me.total > ai.total;
+  const topBtn = m.phase === "swap" ? `<button class="btn small" id="bbStart">Start</button>` : over ? "" : `<button class="btn small ghost${myTurn ? " myturn" : ""}${passWins ? " wins" : ""}" id="bbPass" ${myTurn ? "" : "disabled"}${passWins ? ` aria-label="Pass: you win this round"` : ""}>Pass</button>`;
   const side = (who, name, count) => `<div class="bbside"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who])}</div>`;
   AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
     `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
@@ -4303,8 +4365,8 @@ function renderMatch() {
     [0, 1, 2].map(r => rowHTML("me", r, me.rows[r], v, r === selRow && m.phase === "play" ? (full ? " full" : " target") : "")).join("") +
     side("me", "You", m.hand.me.length) + (over ? resultHTML(me.total, ai.total) : "") + `</div>` +
     `<div class="bbhand" style="--n:${Math.max(m.hand.me.length, 6)}">${m.hand.me.map((id, k) => { const p = byId[id], nofit = m.phase === "play" && bbCap(v, m.board.me[BB_ROW[p.f]]);
-      return `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}${B.dealt && B.dealt.includes(id) ? " dealt" : ""}" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]} row"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}>` +
-        `<span class="gart">${art(p)}</span><b class="bbhp">${bbPow(p)}</b>${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
+      return `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}${B.dealt && B.dealt.includes(id) ? " dealt" : ""}" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]} row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}>` +
+        `<span class="gart">${art(p)}</span><b class="bbrp">${BB_ROWS[BB_ROW[p.f]][0]}</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}${m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : ""}</button>`; }).join("")}</div>` +
     info + (B.big ? bigHTML(byId[B.big]) : "") + (B.intro ? introHTML(B.intro.first) : "");
   if (!B.intro) B.flip = false; B.hot = null; B.dealt = null;
   if (B.fx) playFx();
@@ -4314,7 +4376,7 @@ function infoHTML(sel, full, myTurn, status, hint) {
   if (sel) {
     const kin = bbKin(sel.id, mine.concat(sel.id)), ab = bbAbOf(sel);
     return `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}</span><span class="bbnt">${esc(sname(sel))}</span><span class="bbmeta">${TIERS[sel.t]} · ${BB_ROWS[BB_ROW[sel.f]]}</span></b>` +
-      `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}${kin ? ` Kin on your side: both get +${BB_KIN}.` : ""}${sel.t === 4 ? " Venue rules don't change it." : ""}</small></div>` +
+      `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}${kin ? ` Kin on your side: both get +${BB_KIN}.` : ""}${sel.t === 4 ? " Venue rules that take power away skip it." : ""}</small></div>` +
       (m.phase === "swap" ? `<button class="btn small" id="bbSwap">Swap</button>` : `<button class="btn small" id="bbPlay" ${myTurn && !full ? "" : "disabled"}>${full ? "Row full" : "Play"}</button>`) + `</div>`;
   }
   const last = m.log.length ? m.log[m.log.length - 1] : "";
@@ -4490,9 +4552,9 @@ function endMatch() {
   const r = { win, draw, parts: 0, up: 0 };
   b.played++; bump("battle");
   if (win) {
-    b.won++; r.parts = BB_WIN_PARTS[b.rank];
+    b.won++; r.parts = b.pd.n < BB_FULL_WINS ? BB_WIN_PARTS[b.rank] : BB_LATE_PARTS; b.pd.n++;
     if (b.rank < 4) { b.w++; if (b.w >= BB_TO_RANK) { b.rank++; b.w = 0; r.up = b.rank; S.packs += 1; } }
-  } else if (draw) r.parts = 5;
+  } else if (draw) r.parts = b.pd.n < BB_FULL_WINS ? 5 : 1;
   S.parts += r.parts; m.result = r; m.phase = "over"; B.sel = -1;
   save(); stats();
   if (win) { SFX.tier(r.up ? 4 : 3); buzz([20, 40, 20]); if (!RM.matches) burst(r.up ? "var(--t4)" : "var(--t3)"); } else SFX.click();
@@ -4548,6 +4610,7 @@ const onClick = e => {
 BV && BV.addEventListener("click", onClick); AR.addEventListener("click", onClick);
 
 window.renderBattle = () => render();
+window.battleSummary = () => S ? { rank: BB_RANKS[bbState().rank], live: !!B.m } : null;
 window.resetBattle = () => { clear(); B.m = null; B.deck = false; B.guide = null; B.big = null; B.sel = -1; B.busy = false; arena(false); };
 /* thumb through the hand: hold and slide; the card under your thumb is picked, shown large, and its row lights up */
 function peekHTML(p) {
@@ -4563,7 +4626,7 @@ function pickCard(k) {
   AR.querySelectorAll("[data-row]").forEach(rw => { rw.classList.toggle("target", m.phase === "play" && !full && +rw.dataset.row === r); rw.classList.toggle("full", m.phase === "play" && full && +rw.dataset.row === r); });
   const inf = AR.querySelector(".bbinfo"); if (inf) inf.outerHTML = infoHTML(sel, full, myTurn, B.st.status, B.st.hint);
   const pk = AR.querySelector("#bbPeek"); if (pk) { pk.outerHTML = peekHTML(sel); placePeek(); }
-  SFX.play("click", { gain: 0.35, vary: 0.12 }); buzz(4);
+  SFX.play("tick", { gain: 0.35, vary: 0.12 }); buzz(4);
 }
 function placePeek() {
   const pk = AR.querySelector("#bbPeek"), h = AR.querySelector(".bbhand"); if (!pk || !h) return;
@@ -4712,6 +4775,7 @@ function bypassOf(p) {
   for (const k in PB_BUFIDS) if (PB_BUFIDS[k].includes(p.id)) return { bp: "buffered", s: PB_BUF[k].s };
   return null;
 }
+window.ppBypass = p => { const x = bypassOf(p); return x ? x.bp : ""; }; // for the "In play" strip on pedal pages (2026-12-20)
 const noteHTML = (x, lead) => `<p class="pbsub">${lead ? esc(lead) + ": " : ""}${esc(x.h)}</p><p>${esc(x.t)}</p>${srcLine(x.s)}`;
 /* notes that aren't about one cable: the first pedal, and pedals further down the chain */
 function extras(ps) {
@@ -4761,7 +4825,7 @@ function render() {
   const startNote = ex.find(x => x.at === "start");
   const slots = Array.from({ length: PB_MAX }, (_, k) => {
     const p = ps[k], selP = UI.sel && UI.sel.k === "p" && UI.sel.i === k;
-    const slot = `<button class="pbslot${p ? " full t" + p.t : ""}${selP ? " sel" : ""}" data-slot="${k}" aria-label="${p ? `Spot ${k + 1}: ${esc(p.n)}` : `Spot ${k + 1}, empty`}"${p ? "" : " disabled"}>` +
+    const slot = `<button class="pbslot${p ? " full t" + p.t : ""}${selP ? " sel" : ""}" data-slot="${k}" aria-label="${p ? `Spot ${k + 1}: ${esc(p.n)}` : `Spot ${k + 1}, empty`}"${p || (UI.sel && UI.sel.k === "p") ? "" : " disabled"}>` +
       (p ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span>` : `<span class="gnum">${k + 1}</span>`) + `</button>`;
     const l = k < PB_MAX - 1 ? links[k] : null, selL = UI.sel && UI.sel.k === "l" && UI.sel.i === k;
     const cable = k < PB_MAX - 1 ? (l ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}" data-link="${k}" aria-label="${esc(l.h)}: ${VERDICT[l.v]}"><i></i></button>` : `<span class="pbcab none" aria-hidden="true"><i></i></span>`) : "";
@@ -4771,13 +4835,14 @@ function render() {
   const s = UI.sel;
   if (s && s.k === "p") {
     const p = ps[s.i];
-    info = `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)} family</span></div><p>${esc(PB_ROLE[p.f].t)}</p>${srcLine(PB_ROLE[p.f].s)}` + pedalNotes(p).map(x => noteHTML(x, "This pedal")).join("") +
-      `<div class="row pbacts"><button class="btn ghost small" data-act="left" ${s.i ? "" : "disabled"} aria-label="Move left">&larr; Move</button><button class="btn ghost small" data-act="right" ${s.i < ps.length - 1 ? "" : "disabled"} aria-label="Move right">Move &rarr;</button><button class="btn ghost small" data-act="off">Take off</button><button class="btn ghost small" data-act="page">Pedal page</button></div>`;
+    info = `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)} family</span><span class="pbia"><button class="btn ghost small" data-act="off">Take off</button><button class="btn ghost small" data-act="page">Pedal page</button></span></div>` +
+      (ps.length > 1 ? `<p class="pbswap">Tap another spot to swap them.</p>` : "") + `<p>${esc(PB_ROLE[p.f].t)}</p>${srcLine(PB_ROLE[p.f].s)}` + pedalNotes(p).map(x => noteHTML(x, "This pedal")).join("") +
+      "";
   } else if (s && (s.k === "l" || s.k === "x")) {
     const l = s.k === "l" ? links[s.i] : ex[s.i];
     const names = s.k === "l" ? `${esc(sn(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(sn(ps[s.i + 1]))}` : esc(l.h);
-    info = `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span></div>${s.k === "l" ? `<p class="pbsub">${esc(l.h)}</p>` : ""}<p>${esc(l.t)}</p>${srcLine(l.s)}` + (s.k === "l" ? ex.filter(x => x.at === "pair" && x.i === s.i && x.j === s.i + 1).map(x => noteHTML(x)).join("") + [ps[s.i], ps[s.i + 1]].map(q => pedalNotes(q)[0] ? noteHTML(pedalNotes(q)[0], sn(q)) : "").join("") : "") +
-      `<div class="row pbacts"><button class="btn ghost small" data-act="whole">Whole board</button></div>`;
+    info = `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span><span class="pbia"><button class="btn ghost small" data-act="whole">Whole board</button></span></div>${s.k === "l" ? `<p class="pbsub">${esc(l.h)}</p>` : ""}<p>${esc(l.t)}</p>${srcLine(l.s)}` + (s.k === "l" ? ex.filter(x => x.at === "pair" && x.i === s.i && x.j === s.i + 1).map(x => noteHTML(x)).join("") + [ps[s.i], ps[s.i + 1]].map(q => pedalNotes(q)[0] ? noteHTML(pedalNotes(q)[0], sn(q)) : "").join("") : "") +
+      "";
   } else {
     const sm = summary(ps, links, ex), notes = ex.map((x, i) => ({ x, i }));
     info = `<div class="pbih"><b>${esc(sm.h)}</b>${sm.v ? `<span class="pbtag ${sm.v}">${VERDICT[sm.v]}</span>` : ""}</div><p>${esc(sm.t)}</p>${srcLine(sm.s)}` + (sm.one ? pedalNotes(sm.one).map(x => noteHTML(x, "This pedal")).join("") : "") +
@@ -4786,7 +4851,7 @@ function render() {
   BV.innerHTML = `<div class="pb" id="pbFit">` +
     `<div class="pbhead"><div><p class="eyebrow">Signal chain</p><h2>Pedalboard</h2></div><div class="row"><button class="btn ghost small" id="pbSort" ${ps.length > 1 ? "" : "disabled"}>Usual order</button><button class="btn ghost small" id="pbClear" ${ps.length ? "" : "disabled"}>Clear</button></div></div>` +
     `<div class="pbboard"><span class="pbend">Guitar${startNote ? ` <button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}"></button>` : ""}</span><span class="pbend r">Amp</span><div class="pbslots">${slots}</div></div>` +
-    `<div class="pbinfo" aria-live="polite">${info}</div>` +
+    `<div class="pbinfo" id="pbInfo" aria-live="polite"><div class="pbib">${info}</div><button class="pbmore" id="pbMore" hidden>Read full note</button></div>` +
     `<div class="pbtray">` + (own.length
       ? `<div class="pbfams" role="group" aria-label="Pedal family">${fams.map(f => { const n = own.filter(p => p.f === f.id).length, on = ids.some(id => byId[id].f === f.id);
           return `<button data-fam="${f.id}" class="${UI.fam === f.id ? "on" : ""}${on ? " used" : ""}" aria-pressed="${UI.fam === f.id}">${esc(f.n)}<small>${n}</small></button>`; }).join("")}</div>` +
@@ -4806,7 +4871,22 @@ function fit() {
   el.style.height = Math.max(360, h) + "px"; el.classList.add("fit");
   // a family too big for the space left scrolls up and down inside the picker; the tiles never shrink below a readable size
   const g = $("#pbGrid"); if (g) g.classList.toggle("scrolls", g.scrollHeight > g.clientHeight + 2);
+  const ib = $("#pbInfo"), mb = $("#pbMore");
+  if (ib && mb) { const b = ib.querySelector(".pbib"), long = b.scrollHeight > b.clientHeight + 2; mb.hidden = !long; ib.classList.toggle("clip", long); }
+  const on = BV.querySelector(".pbfams .on"), st = on && on.parentNode;
+  if (st && st.scrollWidth > st.clientWidth) st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2);
 }
+/* the full note, over the board, for notes longer than the space they get (2026-12-20: no scrolling box inside the screen) */
+const SHEET = document.createElement("div"); SHEET.id = "pbSheet"; SHEET.hidden = true; SHEET.setAttribute("role", "dialog"); SHEET.setAttribute("aria-modal", "true"); SHEET.setAttribute("aria-label", "Full note");
+document.body.appendChild(SHEET);
+function openSheet() {
+  const b = BV.querySelector(".pbib"); if (!b) return;
+  SHEET.innerHTML = `<div class="pbsh"><div class="pbshb">${b.innerHTML}</div><button class="btn" id="pbShX">Close</button></div>`;
+  SHEET.querySelectorAll("[data-act],[data-x]").forEach(x => x.remove());
+  SHEET.hidden = false; SFX.click();
+}
+SHEET.addEventListener("click", e => { if (e.target === SHEET || e.target.closest("#pbShX")) { SHEET.hidden = true; SFX.click(); } });
+addEventListener("hashchange", () => { SHEET.hidden = true; });
 addEventListener("resize", () => { if (location.hash === "#board") fit(); });
 addEventListener("hashchange", () => { if (location.hash !== "#board") document.documentElement.classList.remove("pbon"); });
 
@@ -4826,7 +4906,17 @@ BV.addEventListener("click", e => {
   const t = e.target;
   const f = t.closest("[data-fam]"); if (f) { UI.fam = f.dataset.fam; SFX.click(); render(); return; }
   const tile = t.closest(".pbtile"); if (tile) { add(tile.dataset.id); return; }
-  const sl = t.closest(".pbslot.full"); if (sl) { const k = +sl.dataset.slot; UI.sel = UI.sel && UI.sel.k === "p" && UI.sel.i === k ? null : { k: "p", i: k }; SFX.click(); render(); return; }
+  const sl = t.closest(".pbslot"); if (sl && !sl.disabled) {
+    const k = +sl.dataset.slot, ch = chainNow(), picked = UI.sel && UI.sel.k === "p" ? UI.sel.i : -1;
+    if (picked === k) { UI.sel = null; SFX.click(); render(); return; }
+    if (picked >= 0) { // 2026-12-20: tap-to-swap, like Gig Night
+      const to = Math.min(k, ch.length - 1);
+      if (k >= ch.length) { const [x] = ch.splice(picked, 1); ch.push(x); } else [ch[picked], ch[k]] = [ch[k], ch[picked]];
+      UI.sel = { k: "p", i: to }; SFX.play("flip", { gain: 0.5, vary: 0.05 }); save(); render(); return;
+    }
+    if (ch[k]) { UI.sel = { k: "p", i: k }; SFX.click(); render(); } return;
+  }
+  if (t.closest("#pbMore")) { openSheet(); return; }
   const cb = t.closest("[data-link]"); if (cb) { const k = +cb.dataset.link; UI.sel = UI.sel && UI.sel.k === "l" && UI.sel.i === k ? null : { k: "l", i: k }; SFX.click(); render(); return; }
   const x = t.closest("[data-x]"); if (x) { UI.sel = { k: "x", i: +x.dataset.x }; SFX.click(); render(); return; }
   const a = t.closest("[data-act]");

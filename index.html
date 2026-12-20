@@ -182,7 +182,10 @@ html.locked,html.locked body{overflow:hidden}
 .flip .back::before{content:"";position:absolute;inset:0}
 .flip .back span{position:relative;font-weight:800}
 .flip .face.front{transition:box-shadow var(--glow-in) var(--ease)}
-.flip.glow .face.front{box-shadow:0 0 0 2px var(--g),0 0 40px 8px color-mix(in srgb,var(--g) 60%,transparent)}
+/* 2026-12-20: the rarity glow sits on a flat layer behind the turning card, so the 3D face can't clip it into a box */
+.flip::before{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;opacity:0;box-shadow:0 0 0 2px var(--g),0 0 40px 8px color-mix(in srgb,var(--g) 60%,transparent);transition:opacity var(--glow-in) var(--ease)}
+.flip.glow::before{opacity:1}
+.stack .slot.quick .flip::before{transition-duration:var(--glow-in-common)}
 .flip.shake{animation:shake .4s}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes shake{25%{transform:translateX(-4px) rotate(-2deg)}75%{transform:translateX(4px) rotate(2deg)}}
@@ -275,6 +278,9 @@ dialog::backdrop{background:color-mix(in srgb,var(--bg) 35%,rgba(0,0,0,.25));-we
 .ehead{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;padding:22px}
 @media(max-width:600px){.ehead{grid-template-columns:minmax(0,1fr)}.ehead .card{max-width:220px}}
 .ehead h2{font-size:var(--fs-title-s);margin:4px 0 8px}
+.inplay{margin-top:14px}
+.inplay .eyebrow{margin:0}
+.inplay .facts{margin-top:6px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
 .facts div{border-radius:14px;padding:9px 12px}
 .facts small{display:block;color:var(--mute);font:500 var(--fs-label) var(--mono);margin-bottom:2px}
@@ -314,7 +320,8 @@ footer .wrap{border-inline:1px solid var(--hair);padding-block:4px}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 pre,.scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:var(--fs-meta)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
-@media(max-width:520px){.chip:not(:first-child){display:none}}
+/* phones: one chip. The tin already shows how many boxes you have, so the chip shows Parts, which you spend everywhere (2026-12-20) */
+@media(max-width:520px){.stats .chip:not(:nth-child(2)){display:none}}
 /* reveal layout, fixed sizes: the face-up card always matches the card back exactly */
 .stack{--cw:min(64vw,270px,max(170px,calc((100vh - 470px) * .714)))}
 @supports (height:100dvh){.stack{--cw:min(64vw,270px,max(170px,calc((100dvh - 470px) * .714)))}}
@@ -710,7 +717,7 @@ html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!impo
 header{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .top nav{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;justify-self:stretch;align-self:auto;margin:0;z-index:30;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:var(--navglass);
 -webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-top:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--navrim),0 -10px 24px -18px rgba(0,0,0,.35)}
-.seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;padding:0;gap:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:16px}
 .seg a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font-size:var(--fs-label);letter-spacing:.01em;border-radius:14px;text-align:center}
 .seg .ti{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .lens{top:0;bottom:0;border-radius:14px}
@@ -848,6 +855,9 @@ footer{padding-bottom:calc(44px + 76px)}
 .bbsteps i{width:26px;height:8px;border-radius:999px;background:color-mix(in srgb,var(--mute) 25%,transparent)}
 .bbsteps i.done{background:var(--gold)}
 .bbsteps i.now{background:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 0 0 1.5px var(--gold)}
+.bbbudget{height:6px;border-radius:999px;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden;margin:4px 0 12px}
+.bbbudget i{display:block;height:100%;background:var(--gold, #c9a227);border-radius:inherit}
+.bbnote{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--gold, #c9a227) 14%,var(--surf));color:var(--ink)}
 .bbdeckbar{margin-top:10px;border-radius:var(--r);padding:10px 12px 10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--fs-body-s)}
 .bbdeckbar .btn.small,.ghead .btn.small{min-height:38px;padding:6px 14px}
 .bbh{margin:22px 0 10px;font-size:var(--fs-body)}
@@ -973,7 +983,7 @@ body.bbon{overflow:hidden}
 #bbArena .bbm{position:relative;flex:1 1 auto;min-height:0;margin:0;padding:0;gap:4px;background:none;box-shadow:none;border-radius:0}
 #bbArena .bbside{flex:none;padding:0 2px;font-size:13px}
 #bbArena .bbside small{color:rgb(var(--bink) / .6);font-size:11px}
-#bbArena .bbrow{flex:1 1 0;min-height:38px;max-height:68px;grid-template-columns:46px minmax(0,1fr) 30px;padding:3px 4px;transition:box-shadow var(--dur-2),background var(--dur-2)}
+#bbArena .bbrow{flex:1 1 0;min-height:38px;max-height:88px;grid-template-columns:46px minmax(0,1fr) 30px;padding:3px 4px;transition:box-shadow var(--dur-2),background var(--dur-2)}
 #bbArena .bbcs{height:100%;flex-wrap:nowrap;align-items:center;gap:4px;padding:0;overflow:hidden}
 #bbArena .bbcs:has(> :nth-child(6)) > .bbc + .bbc{margin-left:-12px}
 #bbArena .bbcs:has(> :nth-child(9)) > .bbc + .bbc{margin-left:-20px}
@@ -996,8 +1006,17 @@ body.bbon{overflow:hidden}
 #bbArena .bbh1.sel{transform:translateY(-9px) scale(1.06);box-shadow:inset 0 0 0 2.5px var(--gold),0 8px 16px -4px rgba(0,0,0,.6)}
 #bbArena .bbh1[aria-disabled="true"]{opacity:.4}
 #bbArena .bbh1:disabled{opacity:.5}
+/* 2026-12-20: each hand card shows its row (D, F or E) and an icon for its ability, so two look-alike pedals can be told apart without a tap;
+   Pass stands out on your turn, and glows gold when passing wins the round */
+#bbArena .bbrp{position:absolute;top:-5px;left:-4px;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;border-radius:6px;font:800 10px var(--mono);background:#24211e;color:#efe8dc;box-shadow:0 0 0 1.5px #efe8dc}
+#bbArena .bbai{position:absolute;bottom:3px;left:3px;width:16px;height:16px;display:grid;place-items:center;border-radius:5px;background:rgba(36,33,30,.82);color:#efe8dc}
+#bbArena .bbai svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bbArena #bbPass.myturn{color:rgb(var(--bink));background:rgb(var(--bink) / .2);border-color:rgb(var(--bink) / .55);font-weight:800}
+#bbArena #bbPass.wins{color:#1c1916;background:var(--gold);border-color:var(--gold);animation:bbpassglow 1.2s ease-in-out infinite alternate}
+@keyframes bbpassglow{to{box-shadow:0 0 14px color-mix(in srgb,var(--gold) 70%,transparent)}}
+@media(prefers-reduced-motion:reduce){#bbArena #bbPass.wins{animation:none}}
 .bbhp{position:absolute;top:-5px;right:-4px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:999px;font:800 11px var(--mono);background:var(--tc);color:#fff;box-shadow:0 0 0 1.5px #efe8dc}
-#bbArena .bbloan{top:auto;bottom:4px;left:50%;transform:translateX(-50%);font-size:7.5px;padding:1px 4px}
+#bbArena .bbloan{top:auto;bottom:4px;left:auto;right:3px;transform:none;font-size:7.5px;padding:1px 4px}
 .bbinfo{flex:none;height:80px;overflow:hidden;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgb(var(--bink) / .08)}
 .bbit{flex:1;min-width:0;max-height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:12px;line-height:1.25}
 .bbit .bbnm{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
@@ -1157,6 +1176,13 @@ body.gigon{overflow:hidden}
 #gigs .gticket::before,#gigs .gticket::after{bottom:40px}
 #gigs .gtix{gap:12px;margin-top:14px}
 #gigs .gday{margin-top:12px}
+/* 2026-12-20: five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
+.colseg{display:inline-flex;gap:2px;padding:3px;margin:0 0 14px;border-radius:999px;background:var(--surf2);box-shadow:inset 0 0 0 1px var(--edge)}
+.colseg a{padding:7px 14px;border-radius:999px;text-decoration:none;color:var(--mute);font-weight:600;font-size:var(--fs-body-s);min-height:32px;display:inline-flex;align-items:center}
+.colseg a[aria-current=page]{background:var(--surf);color:var(--ink);box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--lip),0 2px 6px -3px rgba(0,0,0,.3)}
+.playhub{display:grid;gap:12px;margin-top:14px}
+.playhub .gigcta{margin:0;padding:16px 18px;min-height:88px}
+.playhub .gigcta .pk{display:block;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
 .gigcta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:14px 16px;border-radius:var(--r);text-decoration:none;color:var(--ink);background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip),var(--shadow)}
 .gigcta b{font:800 18px var(--display);display:block}
 .gigcta small{color:var(--mute);font-size:var(--fs-body-s)}
@@ -1462,7 +1488,21 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .pbcab.good,.pbdot.good,.pbnote.good,.pbtag.good{--pbc:#3cc2ad}
 .pbcab.choice,.pbdot.choice,.pbnote.choice,.pbtag.choice{--pbc:#6aa0ff}
 .pbcab.odd,.pbdot.odd,.pbnote.odd,.pbtag.odd{--pbc:#f5a524}
-.pbinfo{flex:1 1 auto;min-height:118px;overflow-y:auto;border-radius:var(--r);padding:12px 14px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
+.pbinfo{position:relative;flex:1 1 auto;min-height:118px;overflow:hidden;display:flex;flex-direction:column;border-radius:var(--r);padding:12px 14px;background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
+/* Board note box (2026-12-20): one screen, no box that scrolls inside it. A long note is cut with a fade and a Read full note button that opens it whole */
+.pbib{flex:1 1 auto;min-height:0;overflow:hidden}
+.pbinfo.clip .pbib{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent)}
+.pbmore{flex:none;align-self:flex-start;margin-top:4px;padding:2px 0;font:600 var(--fs-caption) var(--mono);color:var(--ink);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pbia{margin-left:auto;display:inline-flex;gap:6px}
+.pbia .btn.small{min-height:30px;padding:3px 10px;font-size:12px}
+.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--mono)!important;color:var(--mute)}
+#pbSheet{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;padding:16px 12px max(16px,env(safe-area-inset-bottom));background:rgba(20,18,16,.45)}
+#pbSheet[hidden]{display:none}
+.pbsh{width:min(100%,560px);max-height:85vh;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:var(--r);background:var(--sheen),var(--surf);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.pbshb{overflow-y:auto;min-height:0}
+.pbshb p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
+.pbshb .pbsub{font-weight:700;margin-top:10px}
+.pbsh .btn{align-self:flex-end}
 .pbinfo p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
 .pbinfo .pbsub{font-weight:700;margin-top:4px}
 .pbih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1487,6 +1527,8 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .boxstage{padding-bottom:98px}
 .boxstage .hint{bottom:102px}
 .boxstage .sbar{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px}
+/* phones (2026-12-20): pull "Open a box" up toward the fold. The tin keeps its size; the space around it and the intro text get tighter */
+@media(max-width:760px){.stage{min-height:0;gap:8px}.side h2{margin-bottom:8px}#packText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.side .row{margin-top:12px!important}}
 .boxstage .sbar .seasons{position:static;transform:none}
 .boxstage .sbar .snote{position:static;padding:0;max-width:46ch}
 .pb.fit .pbinfo{min-height:0}
@@ -1495,7 +1537,9 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .pb.fit .pbhead .eyebrow{display:none}
 .pb.fit .pbslot{max-height:96px}
 .pb.fit .pbtray{flex:1 1 0;min-height:0}
-.pbfams{display:flex;flex-wrap:wrap;gap:6px}
+.pbfams{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px 1px 3px;flex:none}
+.pbfams::-webkit-scrollbar{display:none}
+.pbfams button{flex:none}
 .pbfams button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 11px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;color:var(--mute);background:var(--surf2);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
 .pbfams button small{font:600 10px var(--mono);opacity:.75}
 .pbfams button.on{background:var(--pri);color:var(--priInk);border-color:transparent}
@@ -1530,7 +1574,13 @@ html.pbon main{padding-bottom:0}
 .bbbanner{box-shadow:0 0 0 1px rgb(var(--bink) / .18),0 18px 40px rgba(28,25,22,.28)}
 .fcard{background:var(--card);box-shadow:0 10px 18px -8px rgba(28,25,22,.4),0 0 14px -4px color-mix(in srgb,var(--g) 70%,transparent)}
 }
+.tester{display:none}
+html.debug .tester{display:block}
 </style>
+<script>/* Tester tools (2026-12-20): hidden for players. Open the page with ?debug=1 to show them on this device
+   (remembered), and ?debug=0 to hide them again. Remove with the tester block before launch. */
+(function(){var K="pedalpull.debug",on=false;try{var m=/[?&]debug=([01])/.exec(location.search);if(m)localStorage.setItem(K,m[1]);on=localStorage.getItem(K)==="1"}catch(e){}
+if(on)document.documentElement.classList.add("debug")})();</script>
 <script>/* Light and dark switch (2026-12-20): System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
 (function(){
@@ -1550,18 +1600,16 @@ html.pbon main{padding-bottom:0}
   apply(t);
   window.PP_THEME={get:function(){return t},set:function(v){t=v;try{localStorage.setItem(KEY,v)}catch(e){}apply(v)}};
 })();</script>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <div class="brand"><h1>Pedal Pull</h1><span>Season 2</span></div>
+    <div class="brand"><h1>Pedal Pull</h1><span id="seasonLabel">All seasons</span></div>
     <nav aria-label="Views"><div class="seg"><span class="lens instant" aria-hidden="true"></span>
       <a href="#packs"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg><span class="full">Open boxes</span><span class="short">Boxes</span></a>
       <a href="#collection"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="7" height="10" rx="1.5"/><rect x="13.5" y="5" width="7" height="10" rx="1.5"/><path d="M6 19h12"/></svg>Collection</a>
-      <a href="#families"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="18.5" r="2"/><path d="M12 7.5v4M6 16.5v-2.5h12v2.5M12 11.5v2.5"/></svg><span class="full">Family trees</span><span class="short">Families</span></a>
       <a href="#board"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="10" rx="2"/><rect x="6" y="9.5" width="4" height="5" rx="1"/><rect x="14" y="9.5" width="4" height="5" rx="1"/><path d="M10 12h4"/></svg><span class="full">Pedalboard</span><span class="short">Board</span></a>
-      <a href="#battle"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="9" height="13" rx="1.6" transform="rotate(-10 8 12.5)"/><rect x="11.5" y="5" width="9" height="13" rx="1.6" transform="rotate(10 16 11.5)"/></svg><span class="full">Battle of the Bands</span><span class="short">Battle</span></a>
+      <a href="#play"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="6" width="9" height="13" rx="1.6" transform="rotate(-10 8 12.5)"/><rect x="11.5" y="5" width="9" height="13" rx="1.6" transform="rotate(10 16 11.5)"/></svg>Play</a>
       <a href="#challenges"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v3M8.5 20h7M10 16h4v4h-4z"/></svg>Challenges</a>
     </div></nav>
     <div class="stats">
@@ -1570,7 +1618,6 @@ html.pbon main{padding-bottom:0}
       <span class="chip">Collected <b id="sOwned">0</b></span>
       <button class="icon" id="theme" aria-label="Look: same as your phone"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></button>
       <button class="icon" id="mute" aria-pressed="false">Sound on</button>
-      <claude-people></claude-people><claude-share></claude-share>
     </div>
   </div>
 </header>
@@ -1611,7 +1658,7 @@ html.pbon main{padding-bottom:0}
         </div>
         <div class="daily" id="daily"></div>
         <div class="goals" id="goals"></div>
-        <!-- TESTER ONLY: remove before launch, with the block at the end of app.js -->
+        <!-- TESTER ONLY: hidden unless the page is opened with ?debug=1 (remembered on this device; ?debug=0 hides it again). Remove before launch, with the block at the end of app.js -->
         <div class="tester" id="tester">
           <span class="tlabel">Tester tools · not part of the game</span>
           <div class="tbtns"><button class="btn ghost" id="testBoxes">Add 5 test boxes</button><button class="btn ghost" id="testRarity">Next box: every rarity</button><button class="btn ghost" id="testFoil">Next box: all foil</button><button class="btn ghost" id="testDay">Skip a day</button><button class="btn ghost" id="testPity">Fill legendary meter</button><button class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button class="btn ghost" id="testAll">Add every pedal</button><button class="btn ghost" id="testParts">Add 1,000 parts</button><button class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button class="btn ghost" id="testRot">New daily and weekly challenges</button><button class="btn ghost" id="testBattle">Battle: reset ranks</button><button class="btn ghost" id="testGigs">Gig Night: new gigs</button><button class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button class="btn ghost" id="testReset">Start over as a new player</button></div>
@@ -1637,6 +1684,7 @@ html.pbon main{padding-bottom:0}
   </section>
 
   <section id="v-collection" hidden>
+    <div class="colseg" role="group" aria-label="Show"><a href="#collection">Cards</a><a href="#families">Family trees</a></div>
     <p class="eyebrow">Your shelf</p><div class="sechead"><h2>Collection</h2><p class="muted" id="colSum"></p></div>
     <div class="progress" aria-hidden="true"><i id="colBar"></i></div>
     <div class="shelf" id="shelf"></div>
@@ -1652,6 +1700,7 @@ html.pbon main{padding-bottom:0}
   </section>
 
   <section id="v-families" hidden>
+    <div class="colseg" role="group" aria-label="Show"><a href="#collection">Cards</a><a href="#families">Family trees</a></div>
     <p class="eyebrow">Lineage</p><div class="sechead"><h2>Family trees</h2><p class="muted">Pulled cards light up. The gaps show what's left to find.</p></div>
     <div class="fams" id="fams"></div>
     <div id="famHead"></div>
@@ -1661,10 +1710,13 @@ html.pbon main{padding-bottom:0}
   <section id="v-board" hidden><div id="board"></div></section>
   <section id="v-battle" hidden><div id="battle"></div></section>
   <section id="v-gigs" hidden><div id="gigs"></div></section>
+  <section id="v-play" hidden>
+    <p class="eyebrow">Games with your cards</p><div class="sechead"><h2>Play</h2><p class="muted">Two ways to play the pedals you've pulled. Both pay parts.</p></div>
+    <div class="playhub" id="playHub"></div>
+  </section>
 
   <section id="v-challenges" hidden>
     <p class="eyebrow">Earn boxes</p><div class="sechead"><h2>Challenges</h2><p class="muted">Earn boxes by collecting and learning. Every box here is earned through play.</p></div>
-    <a class="gigcta" id="gigCta" href="#gigs" hidden></a>
     <div class="chals rot" id="rot"></div>
     <h3 class="chsec">One-time challenges</h3>
     <div class="chals" id="chals"></div>
