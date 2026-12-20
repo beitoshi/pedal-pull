@@ -3496,6 +3496,29 @@ function stats() {
   const m = $("#mute"); m.textContent = S.mute ? "Sound off" : "Sound on"; m.setAttribute("aria-pressed", String(S.mute));
 }
 $("#mute").addEventListener("click", () => { S.mute = !S.mute; save(); if (!S.mute) SFX.click(); });
+/* Light and dark switch (2026-12-20): tap to go System, Light, Dark and round again. Kept on this device, apart from
+   the save, so starting over as a new player keeps your look. The work is done by the small script in index.html. */
+const THEMES = ["system", "light", "dark"];
+const THEME_TXT = { system: "same as your phone", light: "light", dark: "dark" };
+const THEME_ICON = {
+  system: `<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>`,
+  light: `<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>`,
+  dark: `<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>`
+};
+function themeBtn() {
+  const b = $("#theme"); if (!b || !window.PP_THEME) return;
+  const t = window.PP_THEME.get();
+  b.querySelector("svg").innerHTML = THEME_ICON[t];
+  b.setAttribute("aria-label", `Look: ${THEME_TXT[t]}. Tap to change`);
+  b.title = `Look: ${THEME_TXT[t]}`;
+}
+$("#theme").addEventListener("click", () => {
+  if (!window.PP_THEME) return;
+  const next = THEMES[(THEMES.indexOf(window.PP_THEME.get()) + 1) % THEMES.length];
+  window.PP_THEME.set(next); themeBtn(); SFX.click();
+  toast(next === "system" ? "The look now follows your phone." : `Pedal Pull now stays ${next}.`);
+});
+themeBtn();
 const VIEWS = ["packs", "collection", "families", "board", "battle", "gigs", "challenges"];
 const seg = $(".seg"), lens = $(".lens");
 function moveLens() {

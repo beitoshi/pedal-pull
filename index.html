@@ -60,6 +60,7 @@ nav::-webkit-scrollbar{display:none}
 .chip b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--dur-3) var(--spring)}
 .chip b.bump{transform:scale(1.35)}
 .icon{min-width:44px;min-height:40px;border-radius:999px;font-size:var(--fs-meta);font-weight:600;padding:0 14px;transition:transform var(--dur-3) var(--spring)}
+#theme{padding:0;width:40px;min-width:40px;display:inline-grid;place-items:center}#theme .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 main{padding-block:28px 56px}
 [hidden]{display:none!important}
 section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
@@ -1412,6 +1413,25 @@ html.pbon main{padding-bottom:0}
 @media(max-width:600px){.pbboard{padding:24px 6px 10px}.pbcab{width:14px}.pbcab i{width:10px;height:10px}.pbhead h2{font-size:var(--fs-heading)}}
 @media(max-height:700px){.pbhead .eyebrow{display:none}.pbslot{max-height:96px}.pbtile{width:74px}}
 </style>
+<script>/* Light and dark switch (2026-12-20): System follows the phone, Light and Dark force one look. It rewrites the
+   colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
+(function(){
+  var KEY="pedalpull.theme",rules=[],metas=[],T="(min-width:0px)",F="(max-width:0px)";
+  for(var i=0;i<document.styleSheets.length;i++){var rs;try{rs=document.styleSheets[i].cssRules}catch(e){continue}
+    for(var j=0;j<rs.length;j++){var r=rs[j];if(r.media&&/prefers-color-scheme/.test(r.media.mediaText))rules.push([r,r.media.mediaText])}}
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){metas.push([m,m.getAttribute("media")||""])});
+  function sub(q,dark){return q.replace(/\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/g,function(_,w){return (w==="dark")===dark?T:F})}
+  function apply(t){
+    var forced=t==="light"||t==="dark",dark=t==="dark";
+    rules.forEach(function(x){x[0].media.mediaText=forced?sub(x[1],dark):x[1]});
+    metas.forEach(function(x){x[0].setAttribute("media",forced?sub(x[1],dark):x[1])});
+    var h=document.documentElement;h.style.colorScheme=forced?t:"";h.dataset.theme=forced?t:"system";
+  }
+  var t="system";try{t=localStorage.getItem(KEY)||"system"}catch(e){}
+  if(!/^(system|light|dark)$/.test(t))t="system";
+  apply(t);
+  window.PP_THEME={get:function(){return t},set:function(v){t=v;try{localStorage.setItem(KEY,v)}catch(e){}apply(v)}};
+})();</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -1430,6 +1450,7 @@ html.pbon main{padding-bottom:0}
       <span class="chip">Boxes <b id="sPacks">0</b></span>
       <span class="chip">Parts <b id="sParts">0</b></span>
       <span class="chip">Collected <b id="sOwned">0</b></span>
+      <button class="icon" id="theme" aria-label="Look: same as your phone"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></button>
       <button class="icon" id="mute" aria-pressed="false">Sound on</button>
       <claude-people></claude-people><claude-share></claude-share>
     </div>
