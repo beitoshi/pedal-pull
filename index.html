@@ -1179,6 +1179,17 @@ body.bbon{overflow:hidden}
 .bbpicks svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 @keyframes bbpick{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}100%{transform:translate(var(--sw),110vh) rotate(var(--r));opacity:1}}
 @media(prefers-reduced-motion:reduce){#bbArena::before,#bbArena::after{transition:none}.bbvu.peak i{animation:none}}
+/* 2026-12-20: the row a picked card goes to stands out on every row colour: a white (dark mode) or ink (light mode)
+   outline that pulses, a "Tap here" tag, and your other rows dim. A venue's bent row keeps a dashed gold outline. */
+:root{--tgt:#17181a;--tgtink:#f4f4f1;--tgtglow:rgba(23,24,26,.35)}
+@media(prefers-color-scheme:dark){:root{--tgt:#ffffff;--tgtink:#17181a;--tgtglow:rgba(255,255,255,.45)}}
+#bbArena .bbrow.bent{outline:2px dashed color-mix(in srgb,var(--gold) 75%,transparent)}
+#bbArena .bbrow.target{outline:2.5px solid var(--tgt);outline-offset:-1px;background-color:color-mix(in srgb,var(--tgt) 9%,var(--bwell));animation:bbtgt .9s ease-in-out infinite alternate}
+@keyframes bbtgt{from{box-shadow:inset 0 0 0 1px var(--tgt),0 0 0 0 transparent}to{box-shadow:inset 0 0 0 2px var(--tgt),0 0 18px 2px var(--tgtglow)}}
+#bbArena .bbrow.target::after{content:"Tap here";position:absolute;right:58px;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;font:800 10px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--tgt);color:var(--tgtink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#bbArena.picking .bbrow[data-row]:not(.target):not(.full){opacity:.45;filter:saturate(.45)}
+#bbArena .bbrow[data-row]{transition:opacity var(--dur-2),filter var(--dur-2),box-shadow var(--dur-2),background var(--dur-2)}
+@media(prefers-reduced-motion:reduce){#bbArena .bbrow.target{animation:none;box-shadow:inset 0 0 0 2px var(--tgt)}}
 /* battle feel: a played card flies in and lands, effects float up, and you can slide a thumb along the hand */
 #bbArena .bbhand{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bbfly{z-index:60;pointer-events:none;box-shadow:0 14px 28px -8px rgba(0,0,0,.7)}

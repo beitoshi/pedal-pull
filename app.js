@@ -4369,6 +4369,7 @@ function renderMatch() {
   if (fresh) B.fresh = m.phase + m.res.length;
   const pop = who => fresh && (lastR === who || lastR === "tie") ? m.wins[who] - 1 : -1;
   const side = (who, name, count) => `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>${m.passed[who] ? ` <span class="bbpass">Passed</span>` : ""}</span>${lights(m.wins[who], pop(who))}</div>`;
+  AR.classList.toggle("picking", !!sel && m.phase === "play");
   AR.dataset.spot = m.phase === "play" && !(m.passed.me && m.passed.ai) ? (m.turn === "me" && !m.passed.me ? "me" : "ai") : "";
   AR.innerHTML = `<div class="bbtop"><button class="btn small ghost" id="bbQuit">${m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave"}</button>` +
     `<span class="bbrd">Round ${m.round + 1} of 3</span><button class="btn small ghost bbq" id="bbHelp" aria-label="How to play">?</button>${topBtn}</div>` +
@@ -4698,6 +4699,7 @@ function pickCard(k) {
   const sel = byId[m.hand.me[k]], v = m.venues[m.round], r = BB_ROW[sel.f], full = m.phase === "play" && bbCap(v, m.board.me[r]);
   const myTurn = m.phase === "play" && m.turn === "me" && !m.passed.me && !B.busy;
   AR.querySelectorAll(".bbh1").forEach(b => b.classList.toggle("sel", +b.dataset.card === k));
+  AR.classList.toggle("picking", m.phase === "play");
   AR.querySelectorAll("[data-row]").forEach(rw => { rw.classList.toggle("target", m.phase === "play" && !full && +rw.dataset.row === r); rw.classList.toggle("full", !!(m.phase === "play" && full && +rw.dataset.row === r)); });
   const inf = AR.querySelector(".bbinfo"); if (inf) inf.outerHTML = infoHTML(sel, full, myTurn, B.st.status, B.st.hint);
   const pk = AR.querySelector("#bbPeek"); if (pk) { pk.outerHTML = peekHTML(sel); placePeek(); }
