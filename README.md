@@ -36,6 +36,8 @@ The app has five tabs: Boxes, Collection (your cards and the family trees), Boar
 
 ## Foil sets
 
+Finishing a family's tree unlocks its story and pays boxes by its size: 2 for a small family like Klon, 3 for most, and 4 for Big Muff.
+
 Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge. A foil duplicate pays double parts, and once you own every pedal of a rarity in the tin, a foil card 5 looks for one you don't have in foil yet.
 
 ## The Board
@@ -61,8 +63,8 @@ Winning battles moves you up the ranks, from Open mic to Headliner. The first 3 
 Gig Night is a daily puzzle in the Play tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, or a delay and a reverb. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
 
 - **Tone:** each pedal adds points, more if it's the kind of pedal the band wants and more for rarer pedals. The pedals the band wants glow green, and each one shows the points it would add.
-- **Crowd:** the order changes a multiplier, with plain rules like a Fuzz Face first or a delay or reverb last, plus three secret combos to find. Having every kind of pedal the band asked for adds to it, and each pedal they didn't ask for takes 1 away, so the best board always follows the brief. Your score is Tone times Crowd, and it updates as you build.
-- **Stars:** each gig gives up to 3 stars, which pay parts, and all 9 stars in one night earn a box. Each venue changes one rule, like room for five pedals or only three. New gigs come at midnight.
+- **Crowd:** the order changes a multiplier, with plain rules like a Fuzz Face first or a delay or reverb last, plus three secret combos to find. Having every kind of pedal the band asked for adds to it, and each pedal they didn't ask for takes 1 away, so the best board always follows the brief. Your score is Tone times Crowd. Tone shows as you build, and the crowd's reaction, the score and the stars come when you play the set.
+- **Stars:** each gig gives up to 3 stars, measured against the best board you could build from the pedals you own, so a small collection can still reach 3. Stars pay parts, and all 9 stars in one night earn a box. Each venue changes one rule, like room for five pedals or only three. New gigs come at midnight.
 
 The whole gig fits on one screen, and only your pedals scroll.
 

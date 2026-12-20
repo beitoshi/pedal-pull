@@ -17,6 +17,8 @@ const CRAFT_COST = [40, 80, 200, 500, 1200];
 const FOIL_CHANCE = 1 / 12;
 const FOIL_DUP_X = 2;       // a foil duplicate pays this many times the usual parts (2026-12-20)
 const FAMILY_BONUS = 3;
+/* 2026-12-20 (design review): finishing a family pays by its size: up to 12 pedals 2 boxes, up to 20 pedals 3, bigger 4 (Klon 2, Big Muff 4, the rest 3) */
+const famBonus = fid => { const n = P.pedals.filter(p => p.f === fid).length; return n <= 12 ? 2 : n <= 20 ? FAMILY_BONUS : 4; };
 /* Foil sets (2026-12-19): every family has a second set to finish in foil. Foils still come from boxes (1 in 12 cards),
    and a pedal you own can be made foil for half what it costs to make. A finished foil family pays FOIL_BONUS boxes. */
 const FOIL_MAKE = CRAFT_COST.map(c => c / 2);
@@ -1966,7 +1968,7 @@ function checkFamilies() {
   for (const f of P.families) {
     const all = P.pedals.filter(p => p.f === f.id);
     if (!S.famDone[f.id] && all.every(p => S.owned[p.id])) {
-      S.famDone[f.id] = 1; S.packs += FAMILY_BONUS;
+      S.famDone[f.id] = 1; S.packs += famBonus(f.id);
       famQueue.push(f.id); // celebrated once the cards are out (see celebrate)
     }
     // the foil set: every pedal of the family owned in foil
@@ -1988,7 +1990,7 @@ function celebrate() {
   if (!famQueue.length || !FD.hidden) return;
   if ($("#entry").open || tearing || (!RW.hidden && !RW.classList.contains("summary"))) return; // tried again later
   const q = famQueue.shift(), isFoil = q.startsWith("foil:"), f = famById[isFoil ? q.slice(5) : q]; if (!f) return;
-  const list = P.pedals.filter(p => p.f === f.id), n = list.length, bonus = isFoil ? FOIL_BONUS : FAMILY_BONUS;
+  const list = P.pedals.filter(p => p.f === f.id), n = list.length, bonus = isFoil ? FOIL_BONUS : famBonus(f.id);
   const spread = Math.min(76, (n - 1) * 12), step = n > 1 ? spread / (n - 1) : 0;
   const fanEnd = 250 + n * 45 + 500, tinsAt = fanEnd + 50, doneAt = tinsAt + bonus * 150 + 450;
   const sec = ms => (RM.matches ? 0 : ms / 1000).toFixed(2) + "s";
@@ -2594,7 +2596,7 @@ function openOdds() {
     `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox} holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1} boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
     `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)} chance of being foil. Foil only changes the look, but every family has a foil set to finish as well. A pedal you own can be made foil for half its making cost (${FOIL_MAKE.map((c, i) => `${c.toLocaleString()} for ${TIERS[i].toLowerCase()}`).join(", ")}), and each finished foil family adds ${FOIL_BONUS} boxes. You have ${allFoils()} of ${P.pedals.length} in foil.</p></div>` +
     `<div><h3>Extra copies</h3><p style="margin:0">A duplicate pays the parts in the table, or double that if it's foil, and counts toward its pedal's unlocks: copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
-    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>${FAMILY_BONUS} boxes for each family you finish, ${FOIL_BONUS} more for each family you finish in foil, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS} parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
+    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK} wait for you.</li><li>Every ${ordinal(BONUS_EVERY)} daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>2 to 4 boxes for each family you finish, more for bigger families (${P.families.map(f => `${esc(f.n)} ${famBonus(f.id)}`).join(", ")}), ${FOIL_BONUS} more for each family you finish in foil, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS} parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS} parts for each right answer.</li></ul></div>` +
     `<p class="small muted" style="margin:0">Pedal Pull is free. Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
   if (!OD.open) { try { OD.showModal(); } catch (e) { OD.setAttribute("open", ""); } }
   OD.scrollTop = 0;
@@ -2923,7 +2925,7 @@ function renderFamilies() {
     `<div class="progress" style="margin-top:10px"><i style="width:${have / all.length * 100}%"></i></div>` +
     `<div class="foilrow${fl.got === fl.all ? " done" : ""}"><span><b>Foil set</b> ${fl.got === fl.all ? "complete" : `${fl.got} of ${fl.all}`}</span><span class="small muted">${fl.got === fl.all ? "Every pedal here is foil." : `Finish it in foil for ${FOIL_BONUS} more boxes.`}</span><div class="progress foilbar"><i style="width:${fl.got / fl.all * 100}%"></i></div></div>` +
     (done ? `<div class="story"><h3 style="margin-bottom:8px">The full story</h3><p style="margin:0">${esc(f.story)}</p></div>`
-          : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${FAMILY_BONUS} boxes.</span></div>`);
+          : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${famBonus(f.id)} boxes.</span></div>`);
   const node = id => {
     const p = byId[id], own = !!S.owned[id], ch = (kids[id] || []).slice().sort((a, b) => (byId[a].y || 9999) - (byId[b].y || 9999));
     const fo = own && S.owned[id].foil;
@@ -3651,7 +3653,7 @@ const GIG_KINDS = ["drive", "fuzz", "wah", "delay", "reverb"];
 const GIG_KN = { drive: "Drive", fuzz: "Fuzz", wah: "Wah", delay: "Delay", reverb: "Reverb" };
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20];   // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
-const GIG_STAR_AT = [0.2, 0.45, 0.7];    // stars at these shares of the best board anyone could build from every pedal
+const GIG_STAR_AT = [0.35, 0.65, 0.9];   // stars at these shares of the best board you could build from the pedals you own (2026-12-20)
 const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
 const GIG_OFF = -1;                      // 2026-12-20: Crowd lost for each pedal of a kind the band didn't ask for, so the best board follows the brief
 
@@ -3739,15 +3741,16 @@ function scoreChain(ids, g, v) {
   return { steps, tone, crowd, score: Math.round(tone * crowd), fired };
 }
 
-/* The best score any board of every pedal could reach, by a beam search over ordered boards.
-   It sets the star lines, so the stars mean the same for every player. */
 const gigPar = {}, GIG_PAR_PER_FAM = 5;
-function bestPossible(g, v) {
-  const key = g.id + ":" + v.id + ":" + P.pedals.length;
+/* The best score a board of the given pedals could reach (every pedal if none given), by a beam search over ordered boards.
+   2026-12-20 (design review): the star lines come from the pedals you own, so a new collection can still reach 3 stars. */
+function bestPossible(g, v, pool) {
+  const list = (pool && pool.length ? pool : P.pedals).slice().sort((a, b) => a.id < b.id ? -1 : 1); // same order every time, so the same pedals give the same par
+  const key = g.id + ":" + v.id + ":" + list.length + ":" + seedOf(list.map(p => p.id).join());
   if (gigPar[key]) return gigPar[key];
-  // 2026-12-20: only the strongest few pedals of each family can be on a best board, so search those (same result, far fewer steps)
+  // only the strongest few pedals of each family can be on a best board, so search those (same result, far fewer steps)
   const top = {};
-  for (const p of P.pedals) (top[p.f] = top[p.f] || []).push(p);
+  for (const p of list) (top[p.f] = top[p.f] || []).push(p);
   const ids = Object.values(top).flatMap(ps => ps.map(p => ({ p, n: pedalTone(p, g, v).n })).sort((a, b) => b.n - a.n).slice(0, GIG_PAR_PER_FAM).map(x => x.p.id));
   const max = Math.min(gigMax(v), ids.length);
   let beam = [[]], best = { score: 0, ids: [] };
@@ -3764,7 +3767,7 @@ function bestPossible(g, v) {
   }
   return gigPar[key] = best;
 }
-const starLines = (g, v) => { const b = bestPossible(g, v).score; return GIG_STAR_AT.map(f => Math.max(5, Math.round(b * f / 5) * 5)); };
+const starLines = (g, v) => { const b = bestPossible(g, v, P.pedals.filter(p => S.owned[p.id])).score; return GIG_STAR_AT.map(f => Math.max(5, Math.round(b * f / 5) * 5)); };
 const starsFor = (score, lines) => lines.filter(x => score >= x).length;
 
 /* Today's three gigs, the same for the whole day, each at a different venue. */
@@ -3837,17 +3840,15 @@ function renderGig() {
   if (!G.fam || (G.fam === "want" && !wanted.length) || (G.fam !== "want" && G.fam !== "all" && !kinds.includes(G.fam))) G.fam = wanted.length ? "want" : "all";
   const list = own.filter(o => G.fam === "all" || (G.fam === "want" ? o.wi >= 0 : gigKind(o.p) === G.fam))
     .sort((a, b) => ((a.wi < 0) - (b.wi < 0)) || (a.wi - b.wi) || (b.n - a.n) || a.p.n.localeCompare(b.p.n));
-  const tot = live ? r.score : 0, tone = live ? r.tone : 0, crowd = live ? r.crowd : 1;
-  const got = starsFor(tot, lines);
-  const chips = live && ch.length ? r.steps.flatMap(s => s.crowd).map(c => {
-    const rl = gigRule[c.rule], hid = rl.secret && !S.gig.f[c.rule];
-    return `<span class="grc${c.v < 0 ? " neg" : ""}${hid ? " sec" : ""}">${hid ? "Secret combo" : esc(rl.n)} ${c.v > 0 ? "+" : ""}${crowdFmt(c.v)}</span>`; }).join("") : "";
+  // 2026-12-20 (design review): while you build, only Tone shows; the Crowd, the score and the stars are the payoff when you play
+  const done = G.res && G.res.r, tot = done ? done.score : 0, tone = live ? r.tone : done ? done.tone : 0, crowd = done ? done.crowd : 1;
+  const chips = "";
   const tip = !ch.length ? "Tap your pedals below to put them on the board, guitar first. Green ones are what the band wants." :
-    G.pick >= 0 ? "Tap another slot to swap, or the same one to take it off." : chips ? "" : "Order changes the Crowd. Try a Fuzz Face first, or a delay or reverb last.";
+    G.pick >= 0 ? "Tap another slot to swap, or the same one to take it off." : "The order changes the Crowd, and you'll see how they react when you play. Try a Fuzz Face first, or a delay or reverb last.";
   GA.innerHTML =
     `<div class="gatop"><button class="btn small ghost" id="gBack">All gigs</button><span class="gard">Gig ${i + 1} of ${GIG_DAILY} ${starRow(S.gig.stars[i])}</span><button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
     `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}</div></div>` +
-    `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${crowdFmt(crowd)}</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">${tot.toLocaleString()}</b></span></div>` +
+    `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${live ? "?" : crowdFmt(crowd)}</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">${live ? "?" : tot.toLocaleString()}</b></span></div>` +
     `<div class="gtrack"><i id="gFill" style="width:${Math.min(100, tot / top * 100)}%"></i>${lines.map((x, k) => `<span class="gmark${tot >= x ? " hit" : ""}" style="left:${x / top * 100}%"><em>${"★".repeat(k + 1)} ${x.toLocaleString()}</em></span>`).join("")}</div></div>` +
     `<div class="gboard${G.playing ? " live" : ""}" style="--n:${gigMax(v)}"><span class="gend">Guitar</span><span class="gend amp">Amp</span><div class="gslots">` +
     Array.from({ length: gigMax(v) }, (_, k) => { const p = byId[ch[k]];
@@ -3859,14 +3860,14 @@ function renderGig() {
       kinds.map(k => `<button data-fam="${k}" class="${G.fam === k ? "on" : ""}">${GIG_KN[k]}</button>`).join("") + `</div>` +
     `<div class="gagrid" id="gGrid">${list.map(({ p, n, wi }) => `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}${wi === 0 ? " want main" : wi > 0 ? " want" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}, ${GIG_KN[gigKind(p)]}, adds ${n} Tone${ch.includes(p.id) ? ", on the board" : ""}">` +
       `<span class="gart">${art(p)}</span><b class="gtn">+${n}</b><span class="gnm">${esc(shortName(p))}</span><span class="gkind">${GIG_KN[gigKind(p)]}</span></button>`).join("")}</div>` +
-    `<div class="gaact"><button class="btn" id="gPlay" ${ch.length && !G.playing ? "" : "disabled"}>${G.playing ? "Playing…" : got ? `Play for ${"★".repeat(got)}` : "Play the gig"}</button><button class="btn ghost" id="gClear" ${ch.length && !G.playing ? "" : "disabled"}>Clear</button></div>` +
+    `<div class="gaact"><button class="btn" id="gPlay" ${ch.length && !G.playing ? "" : "disabled"}>${G.playing ? "Playing…" : "Play the gig"}</button><button class="btn ghost" id="gClear" ${ch.length && !G.playing ? "" : "disabled"}>Clear</button></div>` +
     (G.res ? resultHTML(G.res) : "") + (G.help ? helpHTML(g, v) : "");
 }
 function helpHTML(g, v) {
   const f = S.gig.f, secrets = GIG_RULES.filter(r => r.secret), found = secrets.filter(r => f[r.id]).length;
   return `<div class="gahelp" id="gHelpBox"><div class="gahb"><b>How a gig scores</b>` +
     `<p><b>Tone</b> is what each pedal adds: 10 to start, +30 if it's the kind of pedal the band wants most, +15 for the second kind they want, and +3 for each step of rarity. The number on each of your pedals is its Tone here.</p>` +
-    `<p><b>Crowd</b> starts at 1 and changes with the order. Your score is Tone times Crowd. Each rule counts once, except Not their sound, which counts for every pedal the band didn't ask for.</p><ul>` +
+    `<p><b>Crowd</b> starts at 1 and changes with the order. You see the crowd react, and your score and stars, when you play. Your score is Tone times Crowd. Stars come from the best board you could build from the pedals you own, so a small collection can still reach 3. Each rule counts once, except Not their sound, which counts for every pedal the band didn't ask for.</p><ul>` +
     GIG_RULES.map(r => r.secret && !f[r.id] ? `<li class="gsecret"><b>Secret combo</b> Not found yet.</li>` : `<li><b>${esc(r.n)} ${r.v > 0 ? "+" : ""}${crowdFmt(r.v)}</b> ${esc(r.t)}</li>`).join("") +
     `</ul><p class="small muted">${found} of ${secrets.length} secret combos found. Tonight's venue: ${esc(v.n)}, ${esc(v.rule.toLowerCase())}</p><button class="btn" id="gHelpX">Got it</button></div></div>`;
 }
