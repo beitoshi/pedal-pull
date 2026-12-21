@@ -8,14 +8,19 @@ import { burst, RM } from "./box.js";
 import { renderPlay } from "./challenges.js";
 
 /* ---------- Gig Night, simpler ----------
-   A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a delay or a reverb. No years,
-   countries or
-   model names to know. You put up to four of your pedals on the board, first to last, and the score shows as you
-   build:
-   each pedal adds Tone, and the order changes the Crowd. Score = Tone x Crowd. Play runs the set and banks your
-   stars.
-   The whole gig fits on one screen; only your pedals scroll. Uses the helpers above (S, byId, famById, art, SFX,
-   save, toast). */
+   A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a delay or a reverb. No years, countries
+   or model names to know. You put up to four of your pedals on the board, first to last, and the score shows as you
+   build: each pedal adds Tone, and the order changes the Crowd. Score = Tone x Crowd. Play runs the set and banks
+   your stars. The whole gig fits on one screen; only your pedals scroll.
+
+   How a day works:
+   - todaysGigs picks three band briefs (GIGS) and three venues (VENUES) from the day's date, so everyone gets the
+     same gigs all day and new ones at midnight.
+   - scoreChain scores a board. pedalTone gives each pedal's Tone; the order rules (GIG_RULES) add to or take from
+     the Crowd, which starts at 1 and never drops below 0.5.
+   - Stars are measured against the best board you could build from the pedals you own (bestPossible), so a small
+     collection can still reach 3. Stars pay parts once (GIG_STAR_PARTS), and 3 stars on all three gigs pays a box.
+   - The day's stars, best scores and boards are kept in S.gig (see docs/save-format.md). */
 
 export const GIG_KIND = {
   ts: "drive",
@@ -32,6 +37,8 @@ export const GIG_KN = { drive: "Drive", fuzz: "Fuzz", wah: "Wah", delay: "Delay"
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20]; // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
 const GIG_STAR_AT = [0.35, 0.65, 0.9]; // stars at these shares of the best board you could build from the pedals you own
+// Tone for each pedal: base for any pedal, main if it's the kind the band wants most (the first in w), also for
+// its other kinds, and tier for each step of rarity above Common
 const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
 const GIG_OFF = -1; // Crowd lost for each pedal of a kind the band didn't ask for, so the best board follows the brief
 
@@ -137,7 +144,8 @@ const GIGS = [
   }
 ];
 
-/* Venues each bend one rule. */
+/* Venues each bend one rule: max pedals on the board, dbl doubles a pedal's Tone, fuzzx multiplies the Fuzz Face
+   first rule, soft cancels Crowd losses. */
 const VENUES = [
   { id: "club", n: "Small club", rule: "Three pedals at most.", max: 3 },
   {
@@ -153,7 +161,7 @@ const VENUES = [
 ];
 
 /* Order rules, in plain words. Each counts once per board. Secret ones stay hidden in the list until a board sets
-   them off. */
+   them off. v is what the rule adds to the Crowd. "off" (each: true) counts once for every off-brief pedal. */
 const GIG_RULES = [
   {
     id: "fuzzfirst",
@@ -223,6 +231,7 @@ function scoreChain(ids, g, v) {
     if (ch.some(q => q !== p && (q.p === p.id || p.p === q.id))) add("line", 1);
     if (g.w.length > 1 && g.w.every(k => ch.slice(0, i + 1).some(q => gigKind(q) === k))) add("whole", 1);
     tone += pt.n;
+    // the Crowd changes as each pedal is reached, so the screen can play the set back pedal by pedal
     crowd = Math.max(0.5, crowd + c.reduce((s, x) => s + x.v, 0));
     steps.push({ id: p.id, tone: pt.n, tparts: pt.t, crowd: c, toneSoFar: tone, crowdSoFar: crowd });
   });
@@ -232,8 +241,10 @@ function scoreChain(ids, g, v) {
 const gigPar = {},
   GIG_PAR_PER_FAM = 5;
 /* The best score a board of the given pedals could reach (every pedal if none given), by a beam search over ordered
-   boards.
-   the star lines come from the pedals you own, so a new collection can still reach 3 stars. */
+   boards: build boards one pedal longer at a time, keep the 30 most promising, and remember the best seen.
+   It may miss the true best board in rare cases, which only makes the stars a little easier.
+   The star lines come from the pedals you own, so a new collection can still reach 3 stars. Results are cached by
+   gig, venue and pool in gigPar. */
 function bestPossible(g, v, pool) {
   // same order every time, so the same pedals give the same par
   const list = (pool && pool.length ? pool : P.pedals).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -268,6 +279,7 @@ function bestPossible(g, v, pool) {
   }
   return (gigPar[key] = best);
 }
+// the scores for 1, 2 and 3 stars: shares of the best possible board (GIG_STAR_AT), rounded to 5, at least 5
 const starLines = (g, v) => {
   const b = bestPossible(
     g,
@@ -809,6 +821,7 @@ export function gigUI() {
     fresh.forEach(id => (d.f[id] = 1));
     let pay = 0,
       encore = false;
+    // a better result pays only the difference, so replaying a gig can't farm parts
     if (stars > old) {
       pay = GIG_STAR_PARTS[stars] - GIG_STAR_PARTS[old];
       d.stars[i] = stars;

@@ -11,11 +11,12 @@ export const seasonOf = p => "Season " + (famById[p.f]?.season || 1);
 export const kids = {};
 for (const p of P.pedals) if (p.p) (kids[p.p] = kids[p.p] || []).push(p.id);
 
-/* Odds, fixed for the season */
-export const ODDS = [60, 25, 10, 4, 1]; // slots 1 to 4
-export const GUARANTEE = [0, 0, 75, 20, 5]; // slot 5: rare or better
-export const DUP_PARTS = [5, 10, 25, 60, 150];
-export const CRAFT_COST = [40, 80, 200, 500, 1200];
+/* Odds, fixed for the season. Every list below is by rarity: Common, Uncommon, Rare, Epic, Legendary.
+   The odds are percentages and each list adds up to 100; box.js rolls a rarity, then a pedal of that rarity. */
+export const ODDS = [60, 25, 10, 4, 1]; // cards 1 to 4 of a box
+export const GUARANTEE = [0, 0, 75, 20, 5]; // card 5: always rare or better, so every box has a highlight
+export const DUP_PARTS = [5, 10, 25, 60, 150]; // parts paid for a copy of a pedal you already own
+export const CRAFT_COST = [40, 80, 200, 500, 1200]; // parts to make a pedal you don't own
 export const FOIL_CHANCE = 1 / 12;
 export const FOIL_DUP_X = 2; // a foil duplicate pays this many times the usual parts
 const FAMILY_BONUS = 3;
@@ -38,11 +39,13 @@ export const QUIZ_DAILY = 3,
 export const MISSING_FIRST = 0.5; // card 5 picks from the pedals you don't own yet half the time
 export const DAY_PARTS = 15,
   WEEK_BOXES = 1; // today's challenge pays parts; the week's three together pay a box
+// what extra copies of one pedal unlock on its page, by number of copies pulled (owned[id].n)
 export const UNLOCKS = [
   { n: 2, k: "file", t: "Collector's file" },
   { n: 3, k: "trail", t: "Lineage trail" },
   { n: 5, k: "worn", t: "Road-worn art" }
 ];
+// localStorage keys. Never change these without moving the old data across: see docs/save-format.md
 export const KEY = "pedalpull.v1";
 export const SALES_KEY = "pedalpull.sales.v1";
 export const CURRENCIES = ["USD", "SGD", "GBP", "EUR", "JPY", "AUD"];
@@ -63,7 +66,10 @@ export const parseYmd = s => {
   return new Date(y, (m || 1) - 1, d || 1);
 };
 
-/* ---------- state ---------- */
+/* ---------- state ----------
+   S is the whole save. fresh() is a new player's save, and also the defaults for any field an older save lacks,
+   because a loaded save is laid over it. Every field is described in docs/save-format.md: add a new field here with
+   its default, and never rename or remove one without moving the old value across. */
 export const fresh = () => ({
   v: 1,
   packs: 3,
@@ -97,11 +103,14 @@ export let S = fresh();
 export function setState(next) {
   S = next;
 }
+// load the save once, at start. A save with another version (v) is ignored and the player starts over, so a change
+// of v needs a migration here first
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || "null");
   if (j && j.v === 1) S = Object.assign(fresh(), j);
 } catch (e) {}
 
+// the optional account save, set by connect() in shell.js when the page provides one; null on GitHub Pages
 export let saveDoc = null;
 export function setSaveDoc(doc) {
   saveDoc = doc;
@@ -110,6 +119,8 @@ export function setSaveDoc(doc) {
 export let writing = false,
   pendingWrite = false,
   writeTimer = 0;
+/* write the save after any change: to this browser at once, and to the account save (if any) 0.7 s after the last
+   change, so a run of quick changes is one write. Also refreshes the header counters and the Collection dot. */
 export function save() {
   S.savedAt = Date.now();
   try {
@@ -145,6 +156,7 @@ export function markSeen(id) {
   });
   document.querySelectorAll(`#grid [data-id="${id}"]`).forEach(b => b.setAttribute("aria-label", byId[id].n));
 }
+// send the save to the account save; a write asked for while one is running waits and then sends the latest
 export async function flush() {
   if (!saveDoc) return;
   if (writing) {

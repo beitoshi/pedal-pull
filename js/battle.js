@@ -1,5 +1,18 @@
 /* Pedal Pull: Battle of the Bands.
-   A best-of-three row battle against a computer band: the rules and abilities first, then the screens. */
+   A best-of-three row battle against a computer band: the rules and abilities first, then the screens.
+
+   How a battle runs:
+   - Each side has a deck of 15 pedals (BB_DECK) whose base power fits a budget of 100 (BB_BUDGET), and draws 8.
+   - Before round 1 you may swap up to 2 cards (BB_SWAP). Then the sides take turns playing one card each into the
+     row of its family (Drive, Fuzz or Effects), or passing. Once both have passed, the bigger total wins the round.
+   - Best of three rounds. A tie counts as a round won by both sides. Between rounds each side draws only a few
+     more cards (BB_DRAW), so cards saved in one round matter in the next. The side that lost a round goes first in
+     the next one.
+   - Each round has a venue that changes one rule for both sides (BB_VENUES).
+   - Wins move you up the ranks; the band's deck gets stronger with your rank (bbBandDeck).
+
+   The rules are plain functions on a match object m (bbNew makes one): bbScore counts a side, bbPlay plays one
+   card, bbThink picks the band's move. battleUI below draws the screens and calls them. */
 import { $, byId, esc, famById, P, S, save, stats, TIERS, toast, today } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
@@ -49,15 +62,15 @@ const bbRowFams = r => {
     .map(f => esc(famById[f].n));
   return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n.join("");
 };
-const BB_DECK = 15,
-  BB_HAND = 8,
-  BB_DRAW = [0, 2, 1],
-  BB_SWAP = 2,
-  BB_LEG = 2,
-  BB_KIN = 2,
-  BB_TO_RANK = 3;
+const BB_DECK = 15, // cards in a deck
+  BB_HAND = 8, // cards drawn before round 1
+  BB_DRAW = [0, 2, 1], // cards each side draws at the start of rounds 1, 2 and 3
+  BB_SWAP = 2, // cards you may swap for new ones before round 1
+  BB_LEG = 2, // legendaries a deck may hold
+  BB_KIN = 2, // bonus for a pedal whose parent or child is also on your side
+  BB_TO_RANK = 3; // wins needed to move up a rank
 const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
-const BB_WIN_PARTS = [10, 15, 20, 25, 30];
+const BB_WIN_PARTS = [10, 15, 20, 25, 30]; // parts for a win at each rank, for the first BB_FULL_WINS wins of the day
 /* a deck's base power has a budget, so cheaper cards earn their place; band decks fit it too.
    Battles pay full parts for the first wins of the day, then a little, so Battle stays in step with the other
    daily rewards. */
@@ -65,6 +78,8 @@ const BB_BUDGET = 100,
   BB_FULL_WINS = 3,
   BB_LATE_PARTS = 3;
 const bbPower = ids => ids.reduce((s, id) => s + BB_POW[byId[id].t], 0);
+// does this deck (plus one more card, if given) fit the budget? Empty places count as Commons, because the deck
+// is topped up with borrowed Commons and Uncommons before a battle
 const bbFits = (ids, add) =>
   bbPower(ids) + (add ? BB_POW[byId[add].t] : 0) + BB_POW[0] * Math.max(0, BB_DECK - ids.length - (add ? 1 : 0)) <=
   BB_BUDGET;
@@ -85,7 +100,8 @@ export const BB_ABS = {
   tempo: { n: "Tap tempo", t: "The next card you play this round gets +3." },
   reissue: { n: "Reissue", t: "Brings back a card you played in an earlier round." }
 };
-/* by family: [Common and Uncommon, Rare and Epic, Legendary] */
+/* by family: [Common and Uncommon, Rare and Epic, Legendary]. Each pedal gets one ability from its list, picked
+   from a hash of its id, so a pedal's ability never changes between visits (and changes if its id does). */
 const BB_POOL = {
   ts: [["boost", "stack"], ["boost", "stack", "clean", "encore"], ["encore"]],
   kl: [["lift", "clean"], ["lift", "encore", "clean"], ["lift"]],
@@ -130,12 +146,21 @@ const BB_BANDS = [
   { id: "rats", n: "Basement Rats", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." }
 ];
 const bbPow = p => BB_POW[p.t];
+// a pedal and its parent or child on the same side (anywhere on the board, not just the same row)
 const bbKin = (id, ids) => {
   const p = byId[id];
   return ids.some(o => o !== id && (o === p.p || byId[o].p === id));
 };
 
-/* the value of every card on one side, and the side's total, under a venue */
+/* the value of every card on one side, and the side's total, under a venue.
+   side is three rows of cards { id, b }, where b is the bonus or penalty the card has picked up while on the board
+   (from Swell, Tap tempo, Wall, Echo, Sweep or the band's Squeal). It also writes each card's value to c.v, which
+   the screens show and Sweep and Blow out use to find the strongest card.
+   Order of steps, which matters:
+   1. base power + b, then the card's own bonuses: First in, Stack and the family bonus (BB_KIN);
+   2. Boost and Lift, which add to other cards, measured on the values from step 1 so they don't stack up;
+   3. the venue: Vintage night +2, then a flat rule (cards count 1) that skips legendaries and Clean signal rows,
+      then a doubled row. No card goes below 0. */
 function bbScore(side, v) {
   const ids = side.flat().map(c => c.id),
     rows = [],
@@ -188,7 +213,11 @@ function bbScore(side, v) {
 }
 const bbCap = (v, row) => v.cap && row.length >= v.cap;
 
-/* play one card for one side; returns what the card did, for the log */
+/* play card k of a side's hand (who is "me" or "ai") into its family's row.
+   Returns what the card did, for the log and the animations, or null when the row is full (Small stage).
+   Effects happen in this order: every Swell card already on the side grows by 1, a waiting Tap tempo bonus lands
+   on this card, Wall and Echo add to it, then it goes in the row, then Sweep, Squeal, Blow out, Tap tempo, Encore
+   and Reissue act. It also changes m in place; bbThink plays on a copy (bbClone) to try each move. */
 function bbPlay(m, who, k) {
   const id = m.hand[who][k],
     p = byId[id],
@@ -282,7 +311,17 @@ function bbClone(m) {
   };
 }
 
-/* how a computer band plays: it knows the scores and how many cards you hold, never which ones */
+/* how a computer band plays: it knows the scores and how many cards you hold, never which ones.
+   Returns the hand index to play, or -1 to pass. It tries every card on a copy of the match and scores the gain
+   (its total up, yours down), with a little extra for cards that draw or help later plays. Then:
+   - At low ranks it sometimes plays a random card (sloppy), so new players can win.
+   - When you have passed, it passes if it's ahead, otherwise plays the cheapest card that wins the round. If no card
+     wins and the round doesn't decide the match, it gives up when even its two best cards can't catch up or it holds
+     no more cards than you, to keep cards for later.
+   - Otherwise, in a round that doesn't decide the match, it passes when 5 or more ahead (after 3 cards, holding at
+     least as many as you) or 14 or more behind (after 2 cards, holding at most one more than you), and prefers good
+     value over spending its strongest cards.
+   - In a deciding round it plays the biggest gain. */
 function bbThink(m) {
   const v = m.venues[m.round],
     hand = m.hand.ai;
@@ -301,8 +340,9 @@ function bbThink(m) {
     opts.push({ k, gain, base: bbPow(byId[id]) });
   });
   if (!opts.length) return -1;
+  // a round is decisive when losing it could lose the match, or winning it could win it
   const decisive = m.round === 2 || m.wins.ai === 1 || m.wins.me === 1;
-  const sloppy = [0.3, 0.18, 0.08, 0, 0][m.rank] || 0;
+  const sloppy = [0.3, 0.18, 0.08, 0, 0][m.rank] || 0; // chance of a random card, by your rank
   if (Math.random() < sloppy) return opts[Math.floor(Math.random() * opts.length)].k;
   if (m.passed.me) {
     if (mine > theirs) return -1;
@@ -333,7 +373,9 @@ function bbShuffle(a) {
   return a;
 }
 
-/* a band's deck: 15 pedals leaning on its two families, with more rare ones the higher your rank */
+/* a band's deck: 15 pedals leaning on its two families, with more rare ones the higher your rank.
+   mix is how many of each rarity, Common to Legendary, at each rank. A pedal from the band's own families is 4 times
+   as likely to be picked. The pick is seeded by band and rank, so a band brings the same deck every time. */
 function bbBandDeck(band, rank) {
   const R = rng(seedOf("bb:" + band.id + ":" + rank)),
     out = [];
@@ -357,7 +399,9 @@ function bbBandDeck(band, rank) {
   return out;
 }
 
-/* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons */
+/* the Battle part of the save (S.bb), with missing fields filled in and the deck checked: cards you no longer own
+   are dropped, and a deck that no longer fits the budget is cleared (rebuilt is set so the screen can say so).
+   See docs/save-format.md. */
 function bbState() {
   if (!S.bb || typeof S.bb !== "object") S.bb = {};
   const b = S.bb;
@@ -374,6 +418,7 @@ function bbState() {
   if (!b.pd || b.pd.d !== today()) b.pd = { d: today(), n: 0 };
   return b;
 }
+// the strongest deck you can make: rarest first, then oldest, within the budget and the legendary limit
 function bbBest() {
   const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => b.t - a.t || (a.y || 9999) - (b.y || 9999));
   const out = [];
@@ -387,6 +432,8 @@ function bbBest() {
   }
   return out;
 }
+/* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons. The borrowed
+   cards (loan) go round the families in turn, and are the same every time (seeded), so a deck plays the same. */
 function bbDeck() {
   const b = bbState(),
     mine = (b.deck || bbBest()).slice(0, BB_DECK),
@@ -410,6 +457,7 @@ function bbDeck() {
   }
   return { ids: mine.concat(loan), loan };
 }
+// today's three bands at your rank: the same all day, new ones tomorrow
 function bbBands(rank) {
   const R = rng(seedOf("bb:bands:" + today() + ":" + rank)),
     list = BB_BANDS.slice();
@@ -419,11 +467,14 @@ function bbBands(rank) {
   }
   return list.slice(0, 3);
 }
+// three venues for the match, one per round, with no repeats; a quarter of matches open with a plain Open mic
 function bbVenues() {
   const list = bbShuffle(BB_VENUES.filter(v => v.id !== "open")).slice(0, 3);
   if (Math.random() < 0.25) list[0] = BB_VENUES.find(v => v.id === "open");
   return list;
 }
+/* a new match against a band. phase goes "swap" (before round 1), "play", "round" (between rounds), then the
+   end screen. used keeps each side's cards from earlier rounds, for Reissue. */
 function bbNew(band) {
   const b = bbState(),
     mine = bbDeck();
@@ -1250,6 +1301,7 @@ export function battleUI() {
     else act("ai", k);
     step();
   }
+  // the round's result: a tie counts as a win for both sides, and the match ends at two wins or after round 3
   function endRound() {
     const m = B.m,
       v = m.venues[m.round],
@@ -1285,6 +1337,8 @@ export function battleUI() {
     m.next = { me: 0, ai: 0 };
     bbDraw(m, "me", BB_DRAW[m.round]);
     bbDraw(m, "ai", BB_DRAW[m.round]);
+    // the loser of the round goes first (after a tie, you do): after the next two lines m.turn holds the side that
+    // won, and step() hands the first move to the other side
     m.turn = w === "me" ? "ai" : "me";
     say(`<b>Round ${m.round + 1}</b> at ${esc(m.venues[m.round].n)}: ${esc(m.venues[m.round].t)}`);
     m.turn = bbOther(m.turn);

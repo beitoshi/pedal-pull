@@ -20,7 +20,9 @@ import {
 import { SFX } from "./sound.js";
 import { yearSure } from "./pedal-page.js";
 
-/* ---------- challenges ---------- */
+/* ---------- challenges ----------
+   Lasting challenges: each pays r boxes once, when cur() reaches goal and the player taps Claim. S.claimed records
+   which ones were paid. cur() reads the save directly, so a challenge can be finished before it's ever seen. */
 const ownedList = () => P.pedals.filter(p => S.owned[p.id]);
 export const CHALLENGES = [
   { id: "open3", n: "First stomps", d: "Open 3 boxes.", goal: 3, cur: () => S.opened, r: 1 },
@@ -103,7 +105,10 @@ export function claimChallenge(id) {
 /* ---------- today's and this week's challenges ----------
    One small challenge a day for parts, and three a week that together earn a box. Each takes a minute or two.
    They rotate by date, so everyone sees the same one on the same day and a reload never changes it.
-   Counts start when the day or week starts (or when you first open the game that day or week). */
+   Counts start when the day or week starts (or when you first open the game that day or week).
+   Each challenge counts one kind of action (k). The game reports actions with bump(k): "open", "unc" and "newp"
+   from box.js, "read" from pedal pages, "tree" from family trees, "quiz" and "battle". ok() leaves out a
+   challenge the player can't do yet, such as reading 5 pages with only 2 pedals. */
 const ROT_DAY = [
   {
     id: "read2",
@@ -148,12 +153,16 @@ const ROT_WEEK = [
   { id: "wtree4", n: "Look at 4 family trees", k: "tree", goal: 4 }
 ];
 export const rotById = Object.fromEntries([...ROT_DAY, ...ROT_WEEK].map(c => [c.id, c]));
+// days since a fixed Monday, so the rotation moves on by one challenge a day (and one set a week)
 const dayNum = d => Math.round((parseYmd(d) - new Date(2026, 0, 5)) / 864e5); // 5 Jan 2026 was a Monday
+// this week's Monday, as YYYY-MM-DD: weeks start on Monday
 function weekStart() {
   const d = new Date();
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return ymd(d);
 }
+/* today's challenge, kept in S.dc: a new day picks the next one in the rotation (S.rotOff is the tester's
+   "next challenge" offset) and starts its count at 0 */
 export function dayChal() {
   const t = today();
   if (!S.dc || S.dc.d !== t) {
@@ -169,6 +178,7 @@ export function dayChal() {
   }
   return S.dc;
 }
+// this week's three challenges, kept in S.wc, picked the same way from the week number
 export function weekChal() {
   const w = weekStart();
   if (!S.wc || S.wc.w !== w) {
@@ -181,7 +191,9 @@ export function weekChal() {
   }
   return S.wc;
 }
-/* count something toward today's and this week's challenges. A key counts each pedal page or family tree once. */
+/* count something toward today's and this week's challenges. A key counts each pedal page or family tree once.
+   Every action is counted on both the day's and the week's entry, whatever challenges they hold; only the counts of
+   kinds that a challenge asks for show anywhere. */
 export function bump(k, n = 1, key) {
   if (!n) return;
   for (const s of [dayChal(), weekChal()]) {
@@ -295,6 +307,8 @@ export function clearQuiz(stopPractice) {
   Q = null;
   if (stopPractice) practice = false;
 }
+/* today's quiz, kept in S.dq. The question on screen is saved too (q), so reloading the page can't swap a hard
+   question for an easier one. */
 export function dailyQuiz() {
   if (!S.dq || S.dq.d !== today()) S.dq = { d: today(), n: 0, ok: 0, seen: [], q: null };
   return S.dq;
@@ -310,6 +324,10 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const COUNTRIES = ["Japan", "Taiwan", "USA", "UK", "Italy", "Russia", "China"];
 export const inCountry = c => (c === "USA" || c === "UK" ? "the " : "") + c;
 const countrySure = p => COUNTRIES.includes(p.c) && !p.fl.some(x => /countr/i.test(x));
+/* build a question from the pedals you own, of one of four kinds: which pedal came before this one (parent), which
+   came first, which decade, which country. Years and countries are used only where data.js doesn't flag them as
+   unsure. seen holds today's question keys, so a day's three questions don't repeat (after 25 tries it allows a
+   repeat rather than give up). */
 function makeQuestion(seen) {
   const own = ownedList();
   const kinds = [];

@@ -78,6 +78,17 @@ python3 -m http.server 8000
 
 then visit http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's code files from a web address.
 
+## Checking a change
+
+The game needs nothing installed, but its checks use Node.js 22.22 or later:
+
+```
+npm install
+npm test
+```
+
+`npm test` plays a new player's session, a returning player's older save and every pedal drawing in a browser page without a screen, and checks that every screen and save matches `tests/expected.json`. It runs on every pull request too. [CONTRIBUTING.md](CONTRIBUTING.md) explains what to do when it finds a difference.
+
 ## How the code is laid out
 
 Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html` loads the styles, the pedal data and `js/main.js`, which loads the rest in order.
@@ -95,8 +106,20 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/tester.js`: tester tools, to delete before launch.
 - `css/1-base.css` to `css/5-goals-board-tin.css`: the styles, in the order they load. Later files override earlier ones.
+- `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
+- `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
+- `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.
+- `.github/`: issue and pull request templates, and the check that runs on pull requests.
 
 Each file and link in `index.html` ends in `?v=` and a date. Change that date on all of them whenever you change a file, so phones don't mix new files with old ones they kept.
+
+## Contributing
+
+Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it covers running the checks, adding pedals and the house rules that keep the cards accurate. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md), and security problems go through [SECURITY.md](SECURITY.md).
+
+## License
+
+The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts (Archivo, Plus Jakarta Sans, JetBrains Mono, DM Serif Display, Cinzel and Pacifico) load from Google Fonts under their own licences and aren't part of this repo. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
 
 ## Credits
 

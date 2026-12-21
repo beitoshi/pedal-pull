@@ -10,7 +10,16 @@ import { openEntry } from "./pedal-page.js";
    Put up to five of your own pedals in a signal chain, guitar to amp, and read what each order does.
    Notes are written at the family level first (what a wah, a fuzz or a delay does where it sits), because most
    players know what a wah is before they know which wah. Every cable between two pedals can be tapped for its note.
-   One board is kept in the save (S.board). Nothing here scores or pays; it's for learning and trying orders. */
+   One board is kept in the save (S.board). Nothing here scores or pays; it's for learning and trying orders.
+
+   Where the words come from:
+   - link(a, b): the note on the cable from pedal a into pedal b, chosen by the two families. Each note has a
+     verdict v ("good" Usual, "choice" A choice, "odd" Unusual), a heading h, the text t and its sources s (keys of
+     PB_SRC). The order of the checks in link matters: the first one that matches wins.
+   - extras(ps): notes about the chain as a whole, such as what sits first or a buffer in front of a Fuzz Face.
+   - board-notes.js (window.PP_BOARD): one or two notes per pedal, and its bypass type where a source states it.
+   - summary(): the line over the board, from how many cable notes are Unusual or A choice.
+   House rule: every note says only what its sources say, and every note cites them (see CONTRIBUTING.md). */
 export function boardUI() {
   const BV = $("#board");
   if (!BV) return;
@@ -25,8 +34,9 @@ export function boardUI() {
     dly: "delay",
     rv: "reverb"
   };
-  const PB_DIRT = { ts: 1, kl: 1, rat: 1, bm: 1, ff: 1 };
-  // the usual order: Fuzz Face first, wah, drives, Big Muff, delay, reverb last
+  const PB_DIRT = { ts: 1, kl: 1, rat: 1, bm: 1, ff: 1 }; // families that add drive, fuzz or distortion
+  // the usual order: Fuzz Face first, wah, drives, Big Muff, delay, reverb last. Usual order sorts by this, and
+  // keeps pedals of the same rank in the order you placed them
   const PB_RANK = { ff: 0, wah: 1, kl: 2, ts: 3, rat: 3.5, bm: 4, dly: 5, rv: 6 };
   /* Every note says only what its sources say, checked against each source page in December 2026. Sources open from
      the note. */
@@ -96,7 +106,7 @@ export function boardUI() {
       s: ["jg", "gp", "fender"]
     }
   };
-  const VERDICT = { good: "Usual", choice: "A choice", odd: "Unusual" };
+  const VERDICT = { good: "Usual", choice: "A choice", odd: "Unusual" }; // the label shown for each verdict
   // makers left off the front of a pedal's name, so short labels fit (dots in "J. Rockett" match only a dot)
   const MAKERS = [
     "Electro-Harmonix",
@@ -138,7 +148,9 @@ export function boardUI() {
   /* kl's kind starts with a capital already; everything else is a plain word */
   const nameOf = p => (p.f === "ff" ? "Fuzz Face" : p.f === "bm" ? "Big Muff" : p.f === "rat" ? "RAT" : kind(p));
 
-  /* what one pedal straight into the next does, by family */
+  /* what one pedal straight into the next does, by family: a is the pedal nearer the guitar, b the one after it.
+     Returns { v, h, t, s }. The checks run by family in this order: reverb, wah, delay, Fuzz Face, Big Muff, then
+     the drives, so the first of those two pedals' families in that list decides which note the pair gets. */
   function link(a, b) {
     const A = a.f,
       Bf = b.f;
@@ -451,6 +463,7 @@ export function boardUI() {
   /* notes on each pedal: window.PP_BOARD in board-notes.js, one or two sourced notes per model */
   const PB_N = window.PP_BOARD || {};
   const pedalNotes = p => (PB_N[p.id] && PB_N[p.id].notes) || [];
+  // a pedal's bypass type and its source: its own note in board-notes.js first, then the maker groups above
   function bypassOf(p) {
     const n = PB_N[p.id];
     if (n && n.bp) return { bp: n.bp, s: [n.bs] };
@@ -575,6 +588,7 @@ export function boardUI() {
   const chainNow = () =>
     (S.board = (Array.isArray(S.board) ? S.board : []).filter(id => S.owned[id] && byId[id]).slice(0, PB_MAX));
 
+  // the line over the board: any Unusual note makes it "Worth a second look", any choice "A player's choice"
   function summary(ps, links, ex) {
     if (!ps.length)
       return {

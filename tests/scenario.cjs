@@ -1,0 +1,112 @@
+// Scripted sessions. Every step is recorded by snap(); both builds must record the same pages.
+const url = "https://x.test/pedal-pull/";
+function tools(w, tick) {
+  const d = w.document, $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
+  const ev = (el, type, o = {}) => el.dispatchEvent(new w.MouseEvent(type, { bubbles: true, cancelable: true, ...o }));
+  const click = async (s, ms = 40) => { const el = typeof s === "string" ? $(s) : s; if (el) ev(el, "click"); await tick(ms); return !!el; };
+  const go = async (h, ms = 200) => { w.location.hash = h; w.dispatchEvent(new w.HashChangeEvent("hashchange")); await tick(ms); };
+  const key = async (k, ms = 40) => { d.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true })); await tick(ms); };
+  return { d, $, $$, click, go, key };
+}
+async function openBox(t, tick, snap, w, label, oneByOne) {
+  await t.click("#openBtn", 2600); snap(w, label + " opened");
+  if (oneByOne) {
+    for (let i = 0; i < 5; i++) { await t.click("#reveal .slot.cur", 900); await t.click("#reveal .slot.cur", 900); }
+    snap(w, label + " flipped one by one");
+  }
+  await t.click("#revealAll", 2500); snap(w, label + " all shown");
+  await t.click("#doneBtn", 2500); snap(w, label + " done");
+}
+module.exports.main = async ({ load, tick, snap }) => {
+  // a new player
+  let w = await load(url + "?debug=1");
+  let t = tools(w, tick);
+  snap(w, "first load");
+  await tick(2000); snap(w, "welcome shown");
+  await t.click("#wGo", 600); snap(w, "welcome closed");
+  await openBox(t, tick, snap, w, "box 1", true);
+  await openBox(t, tick, snap, w, "box 2", false);
+  await t.click("#oddsBtn", 300); snap(w, "odds"); await t.click("#closeOdds", 300);
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#gigs", "#battle", "#board", "#boxes"]) { await t.go(h, 400); snap(w, "tab " + h); }
+  // a pedal page and the big card view
+  await t.go("#collection", 300);
+  const first = t.$("#grid [data-id]");
+  if (first) {
+    await t.click(first, 900); snap(w, "inspect");
+    await t.click("#iShare", 900); snap(w, "share sheet"); await t.key("Escape", 600);
+    await t.click("#iRead", 900); snap(w, "pedal page"); await t.key("Escape", 900); snap(w, "pedal page closed");
+  }
+  // tester: every pedal, then every screen again
+  await t.click("#testAll", 40); await t.click("#testAll", 400); snap(w, "every pedal");
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#boxes"]) { await t.go(h, 400); snap(w, "full " + h); }
+  // family trees: open each family
+  await t.go("#families", 300);
+  for (const b of t.$$("#fams [data-f]")) { await t.click(b, 200); snap(w, "family " + b.dataset.f); }
+  // pedal pages for a spread of pedals
+  await t.go("#collection", 300);
+  const ids = t.$$("#grid [data-id]");
+  for (let i = 0; i < ids.length; i += 9) { await t.click(ids[i], 900); snap(w, "page " + ids[i].dataset.id); await t.key("Escape", 900); }
+  // quiz and challenges
+  await t.go("#challenges", 300);
+  for (let i = 0; i < 4; i++) { const o = t.$("#quiz [data-o]"); if (o) await t.click(o, 600); snap(w, "quiz " + i); await t.click("#nextQ", 300); }
+  snap(w, "quiz answered");
+  const claim = t.$$("[data-claim], [data-rot]"); for (const c of claim) await t.click(c, 300); snap(w, "claims");
+  // Gig Night
+  await t.go("#gigs", 300); await t.click('[data-gig="0"]', 200); snap(w, "gig open");
+  await t.click('[data-fam="all"]', 100);
+  for (let i = 0; i < 4; i++) { const g = t.$(".gtile:not(.used)"); if (g) await t.click(g, 100); }
+  snap(w, "gig board"); await t.click("#gPlay", 6000); snap(w, "gig played");
+  await t.click("#gAgain", 100); await t.click("#gBack", 200); snap(w, "gig back");
+  // Board
+  await t.go("#board", 300);
+  for (let i = 0; i < 5; i++) { const b = t.$(".pbtile:not(.used)"); if (b) await t.click(b, 100); }
+  snap(w, "board built");
+  await t.click('.pbslot[data-slot="0"]', 60); await t.click('.pbslot[data-slot="2"]', 60); snap(w, "board swapped");
+  const cable = t.$(".pblink, [data-link]"); if (cable) { await t.click(cable, 200); snap(w, "board cable"); }
+  // Battle of the Bands: a whole match against the first band, always playing the first card
+  await t.go("#battle", 400); snap(w, "battle home");
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  const band = t.$("[data-band]"); if (band) await t.click(band, 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  await tick(3000); if (t.$("#bbStart")) await t.click("#bbStart", 3000);
+  snap(w, "battle start");
+  for (let turn = 0; turn < 80; turn++) {
+    const card = t.$("#bbArena [data-card]");
+    if (t.$("#bbNext")) { await t.click("#bbNext", 3500); snap(w, "battle next round " + turn); continue; }
+    if (t.$("#bbAgain")) break;
+    if (!card || !t.$("#bbPass.myturn")) { await tick(1500); continue; }
+    if (turn % 7 === 6) { await t.click("#bbPass", 2500); continue; }
+    await t.click(card, 120);
+    for (const r of [0, 1, 2]) { const row = t.$(`#bbArena [data-row="${r}"]`); if (row && t.$("#bbArena [data-card].sel, #bbArena [data-card].on, #bbArena [data-card][aria-pressed=true]")) await t.click(row, 60); }
+    await tick(2500);
+    if (turn % 4 === 0) snap(w, "battle turn " + turn);
+  }
+  snap(w, "battle end");
+  // share sheet and inspect from the shelf
+  await t.go("#collection", 300);
+  const leg = t.$("#grid .t4[data-id], #grid [data-id]"); if (leg) { await t.click(leg, 900); snap(w, "inspect full"); await t.click("#iShare", 900); snap(w, "share full"); await t.key("Escape", 600); await t.click("#iClose", 900); }
+  // more boxes, with tester boxes
+  await t.go("#boxes", 300); await t.click("#testBoxes", 100);
+  for (let i = 0; i < 6; i++) await openBox(t, tick, snap, w, "box " + (i + 3), i === 0);
+  // a day passes
+  await t.click("#testDay", 300); snap(w, "a day passed");
+  await t.click("#testReset", 40); await t.click("#testReset", 600); snap(w, "start over");
+};
+// an existing player comes back with an older save
+module.exports.returning = async ({ load, tick, snap }) => {
+  const save = require("fs").readFileSync(__dirname + "/oldsave.json", "utf8");
+  const w = await load(url, { "pedalpull.v1": save, "pedalpull.theme": "dark" });
+  const t = tools(w, tick);
+  await tick(2000); snap(w, "returning load");
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#gigs", "#battle", "#board", "#boxes"]) { await t.go(h, 400); snap(w, "ret " + h); }
+  await openBox(t, tick, snap, w, "ret box", true);
+};
+
+// every pedal drawing, in every look, as text
+module.exports.art = async ({ load, fn, rec }) => {
+  const w = await load(url);
+  const P = w.PP, art = await fn("art"), scene = await fn("scene"), card = await fn("card");
+  for (const p of P.pedals) {
+    rec("art " + p.id, art(p) + "\n" + art(p, true) + "\n" + art(p, false, true) + "\n" + scene(p) + "\n" + card(p, { force: true }) + "\n" + card(p, { force: true, foil: true, dot: true, count: true }) + "\n" + card(p));
+  }
+};

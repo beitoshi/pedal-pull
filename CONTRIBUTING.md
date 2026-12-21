@@ -1,0 +1,147 @@
+# Contributing to Pedal Pull
+
+Thanks for helping. This guide covers how to run the game, how to check a change, and the house rules that keep the cards accurate and safe to publish. The README's "How the code is laid out" section says what each file holds.
+
+## The short version
+
+1. Serve the folder with any static web server and play it.
+2. Run `npm test` before and after your change.
+3. Bump every `?v=` date in `index.html` when you change a file.
+4. Open a pull request with what a player sees before and after.
+
+## Running the game
+
+The game is plain HTML, CSS and JavaScript with no framework and no build step. Serve the repo folder with any static web server:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's modules from a web address.
+
+Add `?debug=1` to the address to show the tester tools (more boxes, every pedal, a day passing, starting over). The browser remembers it; `?debug=0` hides them again.
+
+## Checking a change
+
+The checks need Node.js 22.22 or later. They are only for development; the game itself still needs nothing installed.
+
+```
+npm install
+npm test
+```
+
+`npm test` plays three scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+
+- **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, then uses the tester tools.
+- **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
+- **art:** every pedal drawn in every look.
+
+It takes about 20 seconds. The same check runs on every pull request.
+
+- If your change shouldn't change what players see (a refactor, comments, a speed-up), every step must still match.
+- If it should, run `npm run test:update` and commit the new `tests/expected.json` with your change. Say in the pull request which screens changed and why.
+- To see exactly what changed: stash your change, run `npm run test:base`, put your change back and run `npm test`. It then prints the page before and after at each difference.
+
+The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add steps for it there. The main session uses the tester tools, so it will need new steps when they are removed before launch.
+
+## Code style
+
+- Vanilla JavaScript modules, CSS and HTML only. No framework, no bundler and no build step, so the repo is the site.
+- JavaScript in `js/` is formatted with Prettier using `.prettierrc.json` (`npx prettier --write js`). `.editorconfig` sets the basics for every file.
+- The styles in `css/` load in number order, and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
+- Comments say what a rule is for and why, in plain words. Name tuning numbers as constants with a comment, like the ones at the top of `js/core.js` and `js/battle.js`.
+
+## Every change: bump the version dates
+
+Each file and link in `index.html` ends in `?v=` and a date, including the import map that lists every file in `js/`. Change that value on all of them whenever you change any file, so phones don't mix new files with old ones they kept. Use the day's date, and add a letter (`2026-12-21b`) for a second change on the same day.
+
+## Adding a pedal
+
+Pedals live in `data.js`. The comment at the top lists every field. The ones you will always set:
+
+| Field | What it holds |
+| --- | --- |
+| `id` | Permanent id, in lower case with hyphens |
+| `f` | Family id, such as `ts` or `bm` |
+| `n` / `m` | Product name, and who made it |
+| `yr` / `y` | Years as shown, and the first year as a number for sorting (`null` if unknown) |
+| `c` | Country |
+| `t` | Rarity: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary |
+| `p` / `r` | Parent pedal id and how it relates, or `null` and `""` for a family's root |
+| `lore` / `h` / `v` / `tip` / `u` | Reveal line, history, versions, collector tip, notable users |
+| `fl` | Facts the sources didn't confirm |
+| `s` | Source ids, defined in `sources` |
+| `a` | The drawing: `s` shape, `v` variant, `c` colour, `k` knobs and the rest read by `js/pedal-art.js` |
+| `rq` | Optional: what to search for on Reverb, when the name alone isn't enough |
+
+Things to know:
+
+- **An id never changes once it ships.** Players' saves use pedal ids as keys, and Battle of the Bands picks each card's ability from its id. Renaming one removes the pedal from every collection that has it.
+- **Rarity is fixed for the season.** Don't change a shipped pedal's `t` within a season.
+- **Every fact needs a source.** Write facts in your own words from the sources in `s`. Anything you couldn't confirm goes in `fl`, not in the history.
+- **Give it Board notes.** Add an entry for the id in `board-notes.js` (see below).
+- **Check the drawing.** The shape in `a.s` must be one that `js/pedal-art.js` draws. Open the pedal's card in light and dark mode, normal, foil and road-worn.
+
+## Adding a family
+
+A new family touches more than `data.js`. Add its id to each of these:
+
+- `data.js`: the family itself (`id`, `n`, `place`, `c`, `blurb`, `story`, `root`) and its season in `SEASON_OF` at the end of the file.
+- `js/battle.js`: its row in `BB_ROW` and its abilities by rarity in `BB_POOL`.
+- `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `delay` or `reverb`).
+- `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
+- `js/pedal-art.js`: drawings for its shapes.
+- `README.md`: the family lists and the counts of pedals.
+
+Then run `npm test`, look at every tab, and update `tests/expected.json`.
+
+## House rules
+
+These keep the game accurate and safe to publish. Pull requests that break them can't be merged.
+
+### Card art
+
+- No company names, logos or web addresses on the card art. Product names, knob names and colours are fine.
+- No people's names on the art either, including signature models.
+- Each drawing roughly matches the real pedal's shape, from photos of it.
+- All text on a pedal's face fits inside the face.
+- Every pedal is drawn in the game's own illustrated style. No photos.
+
+### Facts and sources
+
+- Every fact on a pedal's page comes from a source listed for it, written in our own words.
+- Every Board note in `board-notes.js` cites its sources (`s`: name `n` and link `u`) and says only what those sources say about that exact model. Bypass type (`bp`) goes in only where a source states it, with its source in `bs`.
+- Price history stays off (`SHOW_PRICES` in `js/pedal-page.js`) until there is an automated source whose terms allow it. Scraping Reverb is against its terms. Each pedal has a "Search Reverb" button instead.
+
+### Sounds
+
+- Only add sounds whose licence lets anyone publish them, such as CC0.
+- Use recorded sounds, not generated ones.
+- Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
+
+### Look and feel
+
+- Screens should fit on one phone screen where possible, without scrolling or empty space. When something must scroll, scroll only the list, not the whole page.
+- The look is a solid stompbox: glass only on the header, the tab bar and sheets.
+- Every screen must work in light and dark mode.
+
+### Tester tools
+
+The tester tools (`js/tester.js`, the `#tester` panel in `index.html` and the debug switch at the top of `index.html`) stay until launch. Don't remove them in a pull request.
+
+## Changing the save
+
+Players' collections live in their browser. A careless change to the save can wipe them. Read [docs/save-format.md](docs/save-format.md) before you add, rename or remove a saved field.
+
+## Pull requests
+
+- Keep each pull request to one change.
+- Describe what a player sees before and after, with screenshots at phone width for anything visual, in light and dark mode.
+- Run `npm test`. If `tests/expected.json` changed, say why.
+- Bump the `?v=` dates.
+
+By contributing, you agree that your work is released under the project's [MIT License](LICENSE). Sounds and other assets keep the licences listed in their credits.
+
+## Reporting problems
+
+Use the issue templates for bugs, pedal facts and ideas. For security problems, follow [SECURITY.md](SECURITY.md) and don't open a public issue.
