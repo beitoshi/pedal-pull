@@ -688,3 +688,29 @@ html.debug .tester{display:block}
 .jack{
   box-shadow:0 0 0 1.5px rgba(40,30,15,.45),0 0 0 2.5px rgba(255,255,255,.35),inset 0 0 2px rgba(0,0,0,.6);
 }
+/* phones: the tin sits higher, with no empty band above it. That band was room for the lid to swing open.
+   Now the tin makes its own room instead: as the lid lifts, the tin eases down and back a little (--sink, --zoom),
+   so the open lid still stops short of the top bar. The hint and season switch fade while the tin is open, as it
+   passes over them. Desktop keeps --sink 0 and --zoom 1, so nothing moves there. */
+.boxbtn{--sink:0px;--zoom:1}
+.scene{transition:transform .7s var(--spring),translate .6s var(--ease),scale .6s var(--ease)}
+.boxshadow{transition:translate .6s var(--ease),scale .6s var(--ease)}
+.boxglow{transition:opacity .7s var(--ease),transform 1.4s var(--ease),translate .6s var(--ease)}
+.boxbtn.open .scene,.boxbtn.rise .scene{translate:0 var(--sink);scale:var(--zoom)}
+.boxbtn.open .boxshadow,.boxbtn.rise .boxshadow{translate:0 calc(var(--sink) - 91px * (1 - var(--zoom)));scale:var(--zoom)}
+.boxbtn.open .boxglow,.boxbtn.rise .boxglow{translate:-50% calc(-50% + var(--sink) + 44px * (1 - var(--zoom)))}
+/* the thumb's lift: the tin follows the lid's angle (--lp, 0 shut to 1 open) with no lag */
+.boxbtn.lifting .scene{transition:transform .7s var(--spring);translate:0 calc(var(--lp,0) * var(--sink));scale:calc(1 - var(--lp,0) * (1 - var(--zoom)))}
+.boxbtn.lifting .boxshadow{transition:none;translate:0 calc(var(--lp,0) * (var(--sink) - 91px * (1 - var(--zoom))));scale:calc(1 - var(--lp,0) * (1 - var(--zoom)))}
+.boxbtn.lifting .boxglow{translate:-50% calc(-50% + var(--lp,0) * (var(--sink) + 44px * (1 - var(--zoom))))}
+@media(max-width:760px) {
+  /* 110px of the band goes: the button is 110px shorter and everything in it moves up by that much.
+     The 3D view point moves up with the tin, so the tin looks exactly as before */
+  .boxbtn{height:256px;perspective-origin:50% 73px;--sink:76px;--zoom:.85}
+  .scene,.liftzone{top:122px}
+  .boxglow{top:78px}
+  .boxshadow{top:194px}
+  .boxstage .hint,.boxstage .sbar{transition:opacity .25s var(--ease)}
+  .boxbtn.lifting ~ .hint,.boxbtn.open ~ .hint,.boxbtn.rise ~ .hint,
+  .boxbtn.lifting ~ .sbar,.boxbtn.open ~ .sbar,.boxbtn.rise ~ .sbar{opacity:0;pointer-events:none}
+}
