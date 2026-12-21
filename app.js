@@ -2049,7 +2049,7 @@ const TIMING = {
 function tinHint() {
   if (S.packs < 1) return;
   const best = nextPulls().reduce((m, x) => Math.max(m, byId[x.id].t), 0);
-  boxbtn.style.setProperty("--lc", `var(--t${best})`); boxbtn.classList.add("hint");
+  boxbtn.style.setProperty("--lc", `var(--t${best})`); boxbtn.classList.add("lchint"); // not "hint": .boxstage .hint is the line of text under the tin, and the tin took its absolute position
 }
 function tear(lifted) {
   if (tearing || !FD.hidden) return;
@@ -2088,7 +2088,7 @@ boxbtn.addEventListener("pointermove", e => {
   if (!lift.moved) {
     if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(up)) { lift.on = false; return; } // sideways: not a lift
     if (up < 6) return;
-    lift.moved = true; boxbtn.classList.remove("dropping", "hint"); void boxbtn.offsetWidth; tinHint(); boxbtn.classList.add("lifting");
+    lift.moved = true; boxbtn.classList.remove("dropping", "lchint"); void boxbtn.offsetWidth; tinHint(); boxbtn.classList.add("lifting");
     try { boxbtn.setPointerCapture(e.pointerId); } catch (err) {}
   }
   if (!lift.popped && up >= LIFT.stiff) { lift.popped = true; SFX.pop(); buzz(12); }
@@ -2113,7 +2113,7 @@ function liftEnd(e) {
     // the lid falls back under its own weight and shuts with a clank
     boxbtn.classList.add("dropping"); boxbtn.classList.remove("lifting");
     if (lift.ang > 2) setTimeout(() => { SFX.clank(Math.min(1, 0.45 + lift.ang / 80)); buzz(15); }, 230);
-    setTimeout(() => boxbtn.classList.remove("dropping", "hint"), 320);
+    setTimeout(() => boxbtn.classList.remove("dropping", "lchint"), 320);
   }
   boxbtn.style.removeProperty("--lid"); boxbtn.style.removeProperty("--lp");
 }
