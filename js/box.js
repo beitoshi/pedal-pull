@@ -1,0 +1,1649 @@
+/* Pedal Pull: the tin and the card reveal.
+   Rolling a box, lifting the lid, flipping and throwing cards, the end-of-box summary, family complete,
+   daily boxes, goals and the odds sheet. */
+import {
+  $,
+  BONUS_EVERY,
+  byId,
+  CRAFT_COST,
+  DAILY_BANK,
+  DAY_PARTS,
+  DUP_PARTS,
+  esc,
+  famBonus,
+  famById,
+  FOIL_BONUS,
+  FOIL_CHANCE,
+  FOIL_DUP_X,
+  FOIL_MAKE,
+  GUARANTEE,
+  MISSING_FIRST,
+  ODDS,
+  ordinal,
+  P,
+  pad,
+  parseYmd,
+  PITY,
+  QUIZ_DAILY,
+  QUIZ_PARTS,
+  S,
+  save,
+  stats,
+  TIERS,
+  toast,
+  today,
+  UNLOCKS,
+  WEEK_BOXES
+} from "./core.js";
+import { buzz, SFX } from "./sound.js";
+import { art, card } from "./pedal-art.js";
+import { renderFamilies, setCurFam } from "./collection.js";
+import {
+  bump,
+  CHALLENGES,
+  claimChallenge,
+  dailyQuiz,
+  dayChal,
+  dayReady,
+  rotById,
+  rotVal,
+  weekChal,
+  weekReady
+} from "./challenges.js";
+import { dlg, openEntry, unlockName } from "./pedal-page.js";
+
+/* ---------- packs ---------- */
+function pickTier(w) {
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < w.length; i++) {
+    r -= w[i];
+    if (r < 0) return i;
+  }
+  return 0;
+}
+/* Season tins: 0 opens every season, a number opens only that season's pedals. The odds stay the same.
+   Mixed seasons: each season has a family for every Battle row, so any tin gives a playable deck. */
+const seasonNum = p => famById[p.f]?.season || 1;
+const inTin = p => !S.season || seasonNum(p) === S.season;
+/* Missing first: half the time, card 5 picks from the pedals of its rarity you don't own yet.
+   Cards 1 to 4 stay fully random. If you own every pedal of that rarity in the tin, it picks from all of them. */
+/* Missing foils: once you own every pedal of that rarity in the tin, a foil card 5 looks among the ones you don't
+   have in foil yet, the same half of the time. */
+function pickPedal(t, missingFirst, foil) {
+  let pool = P.pedals.filter(p => p.t === t && inTin(p));
+  if (!pool.length) pool = P.pedals.filter(p => p.t === t);
+  if (missingFirst && Math.random() < MISSING_FIRST) {
+    const miss = pool.filter(p => !S.owned[p.id]);
+    if (miss.length) pool = miss;
+    else if (foil) {
+      const nofoil = pool.filter(p => !S.owned[p.id].foil);
+      if (nofoil.length) pool = nofoil;
+    }
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+let testEveryTier = false,
+  testAllFoil = false; // TESTER ONLY
+export function setTestEveryTier(on) {
+  testEveryTier = on;
+} // TESTER ONLY
+export function setTestAllFoil(on) {
+  testAllFoil = on;
+} // TESTER ONLY
+function rollPack() {
+  const tiers = testEveryTier
+    ? [0, 1, 2, 3, 4]
+    : [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
+  // the legendary guarantee: after PITY boxes in a row with no legendary, card 5 is legendary
+  if (!testEveryTier && (S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
+  testEveryTier = false;
+  const allFoil = testAllFoil;
+  testAllFoil = false;
+  return tiers
+    .map((t, i) => {
+      const foil = allFoil || Math.random() < FOIL_CHANCE;
+      return { id: pickPedal(t, i === 4, foil).id, foil };
+    })
+    .sort((a, b) => byId[a.id].t - byId[b.id].t);
+}
+const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // two mixed seasons
+// a tin saved as a season that no longer exists opens every season (saved with the next save)
+if ((S.season || 0) > SEASONS) S.season = 0;
+const seasonCounts = {};
+for (let n = 1; n <= SEASONS; n++) seasonCounts[n] = P.pedals.filter(p => seasonNum(p) === n).length;
+const famList = n =>
+  P.families
+    .filter(f => (f.season || 1) === n)
+    .map(f => f.n)
+    .join(", ");
+const tinName = () => (S.season ? "Season " + S.season : "All seasons");
+export function renderSeason() {
+  const el = $("#seasons");
+  if (!el) return;
+  const owned = n => P.pedals.filter(p => (!n || seasonNum(p) === n) && S.owned[p.id]).length;
+  el.querySelectorAll("[data-season]").forEach(b => {
+    const n = +b.dataset.season,
+      on = (S.season || 0) === n;
+    b.setAttribute("aria-checked", on);
+    b.tabIndex = on ? 0 : -1;
+    b.disabled = tearing;
+  });
+  const n = S.season || 0,
+    all = n ? seasonCounts[n] : P.pedals.length;
+  $("#seasonNote").textContent =
+    `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
+  document.querySelectorAll(".lid .pname small").forEach(x => (x.textContent = tinName()));
+  const sl = $("#seasonLabel");
+  if (sl) sl.textContent = tinName();
+  const eb = $("#packEyebrow");
+  if (eb) eb.textContent = tinName() + " · Box opening";
+}
+function setSeason(n) {
+  if (tearing || (S.season || 0) === n) return;
+  S.season = n;
+  pendingPulls = null;
+  save();
+  SFX.click();
+  renderSeason();
+}
+$("#seasons").addEventListener("click", e => {
+  const b = e.target.closest("[data-season]");
+  if (b) setSeason(+b.dataset.season);
+});
+$("#seasons").addEventListener("keydown", e => {
+  const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+  if (!k) return;
+  e.preventDefault();
+  const n = ((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1);
+  setSeason(n);
+  $(`#seasons [data-season="${n}"]`)?.focus();
+});
+export let current = [],
+  before = null;
+/* the next box is rolled a moment early, as the lid starts to lift, so the tin's light can hint at the best card
+   inside */
+let pendingPulls = null,
+  wishFound = "";
+// the next box is thrown away, so the next open rolls a fresh one (after a season switch or a tester tool)
+export function forgetNextBox() {
+  pendingPulls = null;
+}
+function nextPulls() {
+  if (!pendingPulls) pendingPulls = rollPack();
+  return pendingPulls;
+}
+function openPack() {
+  if (S.packs < 1) return false;
+  const pulls = nextPulls();
+  pendingPulls = null;
+  before = {
+    own: Object.keys(S.owned).length,
+    fam: Object.fromEntries(P.families.map(f => [f.id, P.pedals.filter(p => p.f === f.id && S.owned[p.id]).length]))
+  };
+  S.packs--;
+  S.opened++;
+  current = pulls.map(x => {
+    const p = byId[x.id],
+      had = S.owned[x.id];
+    if (had) {
+      const pay = DUP_PARTS[p.t] * (x.foil ? FOIL_DUP_X : 1); // a foil duplicate pays double
+      had.n++;
+      if (x.foil) had.foil = true;
+      S.parts += pay;
+      const un = UNLOCKS.find(u => u.n === had.n);
+      return { ...x, dup: true, parts: pay, unlock: un ? { n: had.n, t: unlockName(p, un) } : null };
+    }
+    S.owned[x.id] = { n: 1, foil: x.foil, at: Date.now(), nw: 1 };
+    return { ...x, dup: false };
+  });
+  S.dry = pulls.some(x => byId[x.id].t === 4) ? 0 : (S.dry || 0) + 1;
+  bump("open");
+  bump("unc", current.filter(x => byId[x.id].t === 1).length);
+  bump("newp", current.filter(x => !x.dup).length);
+  if (S.wish && S.owned[S.wish]) {
+    wishFound = S.wish;
+    S.wish = "";
+  }
+  checkFamilies();
+  save();
+  return true;
+}
+export function checkFamilies() {
+  S.foilDone = S.foilDone || {};
+  for (const f of P.families) {
+    const all = P.pedals.filter(p => p.f === f.id);
+    if (!S.famDone[f.id] && all.every(p => S.owned[p.id])) {
+      S.famDone[f.id] = 1;
+      S.packs += famBonus(f.id);
+      famQueue.push(f.id); // celebrated once the cards are out (see celebrate)
+    }
+    // the foil set: every pedal of the family owned in foil
+    if (!S.foilDone[f.id] && all.every(p => S.owned[p.id]?.foil)) {
+      S.foilDone[f.id] = 1;
+      S.packs += FOIL_BONUS;
+      famQueue.push("foil:" + f.id);
+    }
+  }
+}
+export const famFoil = fid => {
+  const all = P.pedals.filter(p => p.f === fid);
+  return { got: all.filter(p => S.owned[p.id]?.foil).length, all: all.length };
+};
+export const allFoils = () => P.pedals.filter(p => S.owned[p.id]?.foil).length;
+
+/* Family complete: finishing a family gets its own moment once the box's cards are out:
+   the whole family fans out, then the bonus boxes drop in. It waits while a pedal sheet is open or a box is
+   mid-reveal. */
+export const famQueue = [],
+  FD = $("#famDone");
+let famTimer = 0;
+export function celebrateSoon(ms) {
+  clearTimeout(famTimer);
+  famTimer = setTimeout(celebrate, ms);
+}
+function celebrate() {
+  if (!famQueue.length || !FD.hidden) return;
+  if ($("#entry").open || tearing || (!RW.hidden && !RW.classList.contains("summary"))) return; // tried again later
+  const q = famQueue.shift(),
+    isFoil = q.startsWith("foil:"),
+    f = famById[isFoil ? q.slice(5) : q];
+  if (!f) return;
+  const list = P.pedals.filter(p => p.f === f.id),
+    n = list.length,
+    bonus = isFoil ? FOIL_BONUS : famBonus(f.id);
+  const spread = Math.min(76, (n - 1) * 12),
+    step = n > 1 ? spread / (n - 1) : 0;
+  const fanEnd = 250 + n * 45 + 500,
+    tinsAt = fanEnd + 50,
+    doneAt = tinsAt + bonus * 150 + 450;
+  const sec = ms => (RM.matches ? 0 : ms / 1000).toFixed(2) + "s";
+  FD.innerHTML =
+    `<p class="eyebrow">${isFoil ? "Foil set complete" : "Family complete"}</p><h2 id="fdTitle">${esc(f.n)}</h2>` +
+    `<div class="ffan" aria-hidden="true">` +
+    list
+      .map(
+        (p, i) =>
+          `<div class="fcard${isFoil ? " foil" : ""}" style="--i:${i};--r:${(-spread / 2 + i * step).toFixed(1)}` +
+          `deg;--g:var(--t${p.t})">${art(p)}</div>`
+      )
+      .join("") +
+    `</div>` +
+    `<p class="fstory" style="--sd:${sec(fanEnd - 200)}">` +
+    (isFoil
+      ? `All ${n} ${esc(f.n)} pedals are foil now, so the family gets a gold foil badge.`
+      : `You found all ${n} pedals, so the family's full story is unlocked.`) +
+    `</p>` +
+    `<div class="ftins" aria-hidden="true" style="--td:${sec(tinsAt)}">` +
+    Array.from({ length: bonus }, (_, i) => `<span class="ftin" style="--i:${i}"></span>`).join("") +
+    `</div>` +
+    `<p class="fplus" style="--pd:${sec(doneAt - 250)}">+${bonus} boxes</p>` +
+    `<div class="row" style="--pd:${sec(doneAt - 250)}"><button class="btn" id="fdRead">${isFoil ? "See the family" : "Read the story"}` +
+    `</button><button class="btn ghost" id="fdOk">Keep going</button></div>`;
+  FD.classList.remove("leaving");
+  FD.hidden = false;
+  FD.dataset.f = f.id;
+  document.documentElement.classList.add("locked");
+  SFX.tier(3);
+  buzz([20, 40, 30]);
+  if (!RM.matches) {
+    setTimeout(() => {
+      if (!FD.hidden) {
+        SFX.fan();
+        burst("var(--gold)");
+      }
+    }, 300);
+    for (let i = 0; i < bonus; i++)
+      setTimeout(
+        () => {
+          if (!FD.hidden) {
+            SFX.clank(0.55);
+            buzz(10);
+          }
+        },
+        tinsAt + i * 150 + 340
+      );
+  }
+  stats();
+  try {
+    $("#fdOk").focus({ preventScroll: true });
+  } catch (e) {}
+}
+function closeFam(toStory) {
+  if (FD.hidden || FD.classList.contains("leaving")) return;
+  const id = FD.dataset.f;
+  const done = () => {
+    FD.hidden = true;
+    FD.classList.remove("leaving");
+    FD.innerHTML = "";
+    if (RW.hidden) document.documentElement.classList.remove("locked");
+    if (toStory) {
+      setCurFam(id);
+      if (!RW.hidden) showStage();
+      if (location.hash === "#families") renderFamilies();
+      else location.hash = "#families";
+      scrollTo({ top: 0 });
+    } else if (famQueue.length) celebrateSoon(250);
+    else if (!RW.hidden) {
+      try {
+        ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
+      } catch (e) {}
+    }
+  };
+  SFX.click();
+  if (RM.matches) done();
+  else {
+    FD.classList.add("leaving");
+    setTimeout(done, 240);
+  }
+}
+FD.addEventListener("click", e => {
+  if (e.target.closest("#fdRead")) closeFam(true);
+  else if (e.target.closest("#fdOk") || e.target === FD) closeFam(false);
+});
+document.addEventListener(
+  "keydown",
+  e => {
+    if (e.key === "Escape" && !FD.hidden) {
+      e.stopImmediatePropagation();
+      closeFam(false);
+    }
+  },
+  true
+);
+
+export const boxbtn = $("#boxbtn");
+let tearing = false;
+export const RM = matchMedia("(prefers-reduced-motion: reduce)");
+/* every wait in the box and the reveal, in milliseconds, in one place.
+   The turns and glows themselves are drawn by the stylesheet (--turn, --glow-in and the rest in :root),
+   so a change to a beat here usually wants its partner there. */
+export const TIMING = {
+  // shake, lid, rise, reveal
+  box: { tap: [0, 420, 1050, 1900], lifted: [0, 0, 620, 1480], reduced: [0, 0, 0, 250], fadeBefore: 300 },
+  swipeWait: 0,
+  tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
+  faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
+  springBack: 520,
+  toSummary: 280,
+  best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
+  revealAll: { step: 160, end: 200 },
+  summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
+  inspectClose: 420 // big card flies home and hands over to the grid card
+};
+/* Tin hint: the light flickers in the colour of the best card's rarity as the lid comes up */
+function tinHint() {
+  if (S.packs < 1) return;
+  const best = nextPulls().reduce((m, x) => Math.max(m, byId[x.id].t), 0);
+  boxbtn.style.setProperty("--lc", `var(--t${best})`);
+  // not "hint": .boxstage .hint is the line of text under the tin, and the tin took its absolute position
+  boxbtn.classList.add("lchint");
+}
+function tear(lifted) {
+  if (tearing || !FD.hidden) return;
+  if (S.packs < 1) {
+    toast("No boxes left. Claim your daily box or finish a challenge.");
+    return;
+  }
+  tinHint();
+  tearing = true;
+  boxbtn.disabled = true;
+  $("#openBtn").disabled = true;
+  renderSeason();
+  lifted = lifted === true;
+  // a lid lifted by hand skips the shake: it is already on its way open
+  const steps = RM.matches ? TIMING.box.reduced : lifted ? TIMING.box.lifted : TIMING.box.tap;
+  const at = (ms, fn) => setTimeout(fn, ms);
+  if (!lifted)
+    at(steps[0], () => {
+      boxbtn.classList.add("shake");
+      SFX.thud();
+      buzz(15);
+    });
+  at(steps[1], () => {
+    boxbtn.classList.remove("shake");
+    boxbtn.classList.add("open");
+    if (!lifted) {
+      SFX.lid();
+      buzz(25);
+    }
+  });
+  at(steps[2], () => {
+    boxbtn.classList.add("rise");
+    SFX.shimmer();
+  });
+  at(steps[3] - TIMING.box.fadeBefore, () => {
+    if (!RM.matches) boxbtn.classList.add("fade");
+  });
+  at(steps[3], () => {
+    tearing = false;
+    boxbtn.className = "boxbtn";
+    renderSeason();
+    try {
+      openPack();
+      showReveal();
+    } finally {
+      boxbtn.disabled = S.packs < 1;
+      $("#openBtn").disabled = S.packs < 1;
+    }
+  });
+}
+let liftNoClick = 0;
+boxbtn.addEventListener("click", () => {
+  if (Date.now() < liftNoClick) return;
+  tear();
+});
+$("#openBtn").addEventListener("click", () => tear());
+/* push the lid up with your thumb: stiff for the first LIFT.stiff px, then it pops free and follows.
+   Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the tin. */
+const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
+const lift = { on: false };
+boxbtn.addEventListener("pointerdown", e => {
+  if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
+  Object.assign(lift, {
+    on: true,
+    x0: e.clientX,
+    y0: e.clientY,
+    y: e.clientY,
+    t: performance.now(),
+    v: 0,
+    moved: false,
+    popped: false,
+    past: false,
+    ang: 0,
+    id: e.pointerId
+  });
+});
+boxbtn.addEventListener("pointermove", e => {
+  if (!lift.on || e.pointerId !== lift.id) return;
+  const up = lift.y0 - e.clientY,
+    dx = e.clientX - lift.x0,
+    now = performance.now();
+  lift.v = (lift.y - e.clientY) / Math.max(1, now - lift.t);
+  lift.y = e.clientY;
+  lift.t = now;
+  if (!lift.moved) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(up)) {
+      lift.on = false;
+      return;
+    } // sideways: not a lift
+    if (up < 6) return;
+    lift.moved = true;
+    boxbtn.classList.remove("dropping", "lchint");
+    void boxbtn.offsetWidth;
+    tinHint();
+    boxbtn.classList.add("lifting");
+    try {
+      boxbtn.setPointerCapture(e.pointerId);
+    } catch (err) {}
+  }
+  if (!lift.popped && up >= LIFT.stiff) {
+    lift.popped = true;
+    SFX.pop();
+    buzz(12);
+  }
+  const ang = !lift.popped
+    ? (Math.max(0, up) / LIFT.stiff) * LIFT.pop * 0.5
+    : LIFT.pop + (LIFT.open - LIFT.pop) * Math.pow(Math.min(1, Math.max(0, up - LIFT.stiff) / LIFT.travel), 1.15);
+  lift.ang = ang;
+  boxbtn.style.setProperty("--lid", ang.toFixed(1) + "deg");
+  boxbtn.style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  const past = lift.popped && ang > LIFT.open * LIFT.line;
+  if (past !== lift.past) {
+    lift.past = past;
+    if (past) {
+      SFX.click();
+      buzz(6);
+    }
+  }
+});
+function liftEnd(e) {
+  if (!lift.on || (e && e.pointerId !== lift.id)) return;
+  lift.on = false;
+  if (!lift.moved) return;
+  liftNoClick = Date.now() + 500;
+  const go = e.type !== "pointercancel" && (lift.past || (lift.popped && lift.v > LIFT.flick));
+  if (go) {
+    // the lid keeps going from where the thumb left it and lands open with a small bounce
+    boxbtn.classList.add("flung", "open");
+    boxbtn.classList.remove("lifting");
+    buzz(18);
+    SFX.play("clank", { gain: 0.3, delay: 0.32 });
+    tear(true);
+  } else {
+    // the lid falls back under its own weight and shuts with a clank
+    boxbtn.classList.add("dropping");
+    boxbtn.classList.remove("lifting");
+    if (lift.ang > 2)
+      setTimeout(() => {
+        SFX.clank(Math.min(1, 0.45 + lift.ang / 80));
+        buzz(15);
+      }, 230);
+    setTimeout(() => boxbtn.classList.remove("dropping", "lchint"), 320);
+  }
+  boxbtn.style.removeProperty("--lid");
+  boxbtn.style.removeProperty("--lp");
+}
+// belt and braces for iPhone: while a lift is under way, the page must not scroll
+boxbtn.addEventListener(
+  "touchmove",
+  e => {
+    if (lift.on) e.preventDefault();
+  },
+  { passive: false }
+);
+boxbtn.addEventListener("pointerup", liftEnd);
+boxbtn.addEventListener("pointercancel", liftEnd);
+
+export const RW = $("#revealWrap");
+let rIdx = 0,
+  rBusy = false;
+function showStage() {
+  RW.hidden = true;
+  RW.classList.remove("summary");
+  if (FD.hidden) document.documentElement.classList.remove("locked");
+  if (famQueue.length && FD.hidden) celebrateSoon(150);
+  $("#stage").hidden = false;
+  renderPacks();
+  try {
+    boxbtn.focus({ preventScroll: true });
+  } catch (e) {}
+}
+function showReveal() {
+  rIdx = 0;
+  rBusy = false;
+  SFX.deal();
+  RW.classList.remove("summary");
+  RW.hidden = false;
+  document.documentElement.classList.add("locked");
+  $("#revealAll").hidden = S.opened <= 1;
+  $("#nextPack").hidden = true;
+  $("#doneBtn").hidden = true;
+  $("#shareBest").hidden = true;
+  $("#revealTitle").textContent = "Your pulls";
+  $("#rTray").innerHTML = "";
+  $("#rJoin").hidden = true;
+  $("#rJoin").innerHTML = "";
+  RW.classList.remove("finale");
+  $("#reveal").className = "stack";
+  $(".rhead").classList.remove("banner");
+  $(".rhead").style.removeProperty("--g");
+  $("#reveal").innerHTML =
+    `<div class="rays" aria-hidden="true"></div>` +
+    current
+      .map((x, i) => {
+        const p = byId[x.id];
+        const badge = x.unlock
+          ? `<span class="tag new up">Copy ${x.unlock.n} unlocked</span>`
+          : x.dup
+            ? `<span class="tag dup new">+${x.parts} parts</span>`
+            : `<span class="tag new">New</span>`;
+        const tilt = ((i % 2 ? 1 : -1) * (0.8 + Math.random() * 1.4)).toFixed(2);
+        return (
+          `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip` +
+          (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
+          `" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}` +
+          `, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
+          `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">` +
+          card(p, { force: true, foil: x.foil, badge }) +
+          `</div></div></div></div>`
+        );
+      })
+      .join("");
+  setStack();
+  stats();
+}
+function slots() {
+  return [...$("#reveal").querySelectorAll(".slot")];
+}
+function setStack() {
+  slots().forEach((s, i) => {
+    const k = i - rIdx;
+    s.classList.toggle("gone", k < 0);
+    s.classList.toggle("cur", k === 0);
+    s.classList.toggle("under", k > 0);
+    s.style.setProperty("--k", Math.max(0, Math.min(k, 4)));
+    const f = s.querySelector(".flip");
+    f.tabIndex = k === 0 ? 0 : -1;
+    s.setAttribute("aria-hidden", String(k !== 0));
+  });
+  const n = current.length,
+    top = slots()[rIdx];
+  RW.classList.toggle("finale", n > 1 && rIdx === n - 1);
+  $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
+  $("#rHint").textContent =
+    rIdx === n - 1
+      ? "The best pull is always last. Swipe when you're ready."
+      : rIdx === 0
+        ? "Swipe the card sideways to flip it"
+        : "Swipe to flip. Then swipe again for the next one";
+  $("#rLore").classList.remove("on");
+  $("#rRead").hidden = true;
+  if (top)
+    try {
+      top.querySelector(".flip").focus({ preventScroll: true });
+    } catch (e) {}
+}
+function flipTop(dir = 0) {
+  const slot = slots()[rIdx];
+  if (!slot || rBusy) return;
+  if (slot.dataset.state === "done") {
+    advance();
+    return;
+  }
+  if (slot.dataset.state) return;
+  rBusy = true;
+  slot.dataset.state = "going";
+  slot.classList.remove("dragging");
+  const x = current[rIdx],
+    p = byId[x.id],
+    f = slot.querySelector(".flip");
+  const wait = dir ? TIMING.swipeWait : TIMING.tapWait; // nothing hints at the rarity until the card is face up
+  const last = rIdx === current.length - 1 && current.length > 1;
+  const quick = p.t === 0 && !last; // commons turn and settle faster, so the slow build is kept for the rarer pulls
+  slot.classList.toggle("quick", quick);
+  slot.classList.toggle("slow", last);
+  setTimeout(() => {
+    if (dir) f.style.setProperty("--a", dir * 180);
+    else f.style.removeProperty("--a");
+    f.classList.add("flipped");
+    SFX.flip();
+    setTimeout(
+      () => {
+        f.classList.add("glow");
+        SFX.tier(p.t);
+        if (last) payoff(p);
+        else {
+          if (p.t >= 3) burst(`var(--t${p.t})`);
+          if (p.t >= 2) buzz([20, 40, 20]);
+        }
+        slot.classList.add("done");
+        slot.dataset.state = "done";
+        rBusy = false;
+        f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Swipe it away for the next card.`);
+        $("#rLore").textContent = p.lore;
+        $("#rLore").classList.add("on");
+        $("#rRead").hidden = false;
+        $("#rRead").dataset.read = p.id;
+        $("#rHint").textContent =
+          rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
+      },
+      quick ? TIMING.faceUp.common : last ? TIMING.faceUp.best : TIMING.faceUp.normal
+    );
+  }, wait);
+}
+function thumb(i) {
+  const x = current[i],
+    p = byId[x.id];
+  $("#rTray").insertAdjacentHTML(
+    "beforeend",
+    `<button class="thumb${x.dup ? (x.unlock ? " isup" : "") : " isnew"}" data-i="${i}" data-read="${esc(p.id)}` +
+      `" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}` +
+      `">${art(p)}<span class="tn">${esc(p.n)}</span></button>`
+  );
+}
+function advance() {
+  thumb(rIdx);
+  const home = flyHome(rIdx);
+  SFX.next();
+  rIdx++;
+  setStack();
+  if (rIdx >= current.length) {
+    setTimeout(finished, TIMING.toSummary + home);
+    return;
+  }
+  if (rIdx === current.length - 1 && current.length > 1) {
+    rBusy = true;
+    setTimeout(
+      () => {
+        rBusy = false;
+      },
+      RM.matches ? 0 : TIMING.best.lock
+    );
+    setTimeout(() => SFX.shimmer(), TIMING.best.shimmer);
+  }
+}
+/* a face-up card follows your thumb and is thrown off the way you swipe it */
+const TOSS = { dist: 0.3, speed: 0.55 };
+// a thrown card: its speed stays between vmin and vmax px per ms, its flight lasts min to max ms, and it rises arc
+// px on the way
+const THROW = { vmin: 1.1, vmax: 2.2, min: 340, max: 560, arc: 30 };
+function tossMove(dx, dy) {
+  const s = drag.slot,
+    rot = Math.max(-28, Math.min(28, (dx / drag.w) * 22 * drag.grip));
+  drag.rot = rot;
+  s.style.transform = `translate(${dx.toFixed(1)}px,${(dy * 0.55).toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+  // the card underneath comes forward as the top one leaves
+  // only its position moves; it stays behind the top card the whole time
+  const next = slots()[rIdx + 1],
+    pr = Math.min(1, Math.hypot(dx, dy) / (drag.w * 1.1)),
+    e = 1 - (1 - pr) * (1 - pr);
+  if (next) {
+    next.style.transition = "none";
+    next.classList.add("lifting");
+    next.style.setProperty("--lift", e.toFixed(3));
+  }
+}
+function tossEnd(dx, dy) {
+  const s = drag.slot,
+    next = slots()[rIdx + 1],
+    d = Math.hypot(dx, dy);
+  const vx = drag.v,
+    vy = drag.vy,
+    sp = Math.hypot(vx, vy);
+  const far = d > drag.w * TOSS.dist,
+    flick = sp > TOSS.speed && vx * dx + vy * dy > 0 && d > 16;
+  if (next) {
+    next.style.transition = "";
+    next.classList.remove("lifting");
+    next.style.removeProperty("--lift");
+  }
+  if (!far && !flick) {
+    // not far enough: the card springs back onto the stack
+    s.style.transition = "transform .5s var(--spring)";
+    s.style.transform = "";
+    setTimeout(() => {
+      s.style.transition = "";
+    }, TIMING.springBack);
+    return;
+  }
+  // thrown: it keeps going the way you swiped, but never so fast that it just vanishes.
+  // The speed is capped, the flight always lasts long enough to watch, and it spins and arcs a little on its way
+  // out
+  let ux = dx,
+    uy = dy * 0.55;
+  if (flick && sp > 0) {
+    ux = vx * 0.7 + (dx / Math.max(d, 1)) * 0.3;
+    uy = (vy * 0.7 + (dy / Math.max(d, 1)) * 0.3) * 0.55;
+  }
+  // fly just far enough to clear the screen edge, so the whole flight is on screen and none of it is wasted out of
+  // sight
+  const n = Math.hypot(ux, uy) || 1,
+    nx = ux / n,
+    ny = uy / n,
+    r = s.getBoundingClientRect();
+  const cx = r.left + r.width / 2,
+    cy = r.top + r.height / 2,
+    cr = Math.hypot(r.width, r.height) / 2 + 12;
+  const toX = nx > 0.01 ? (innerWidth + cr - cx) / nx : nx < -0.01 ? (cx + cr) / -nx : Infinity;
+  const toY = ny > 0.01 ? (innerHeight + cr - cy) / ny : ny < -0.01 ? (cy + cr) / -ny : Infinity;
+  const reach = Math.max(160, Math.min(toX, toY, Math.max(innerWidth, innerHeight) * 1.2));
+  const x0 = dx,
+    y0 = dy * 0.55,
+    tx = x0 + nx * reach,
+    ty = y0 + ny * reach;
+  const turn = Math.sign(ux || 1) * (40 + Math.min(1, sp / THROW.vmax) * 50),
+    spin = drag.rot + turn;
+  const v = Math.min(THROW.vmax, Math.max(THROW.vmin, sp)); // px per ms, kept in a readable range
+  const dur = Math.round(Math.max(THROW.min, Math.min(THROW.max, reach / (v / 1.5))));
+  const from = `translate(${x0.toFixed(1)}px,${y0.toFixed(1)}px) rotate(${drag.rot.toFixed(2)}deg)`;
+  const mid =
+    `translate(${(x0 + (tx - x0) * 0.42).toFixed(0)}px,` +
+    (y0 + (ty - y0) * 0.42 - THROW.arc).toFixed(0) +
+    `px) rotate(${(drag.rot + turn * 0.5).toFixed(1)}deg) scale(.96)`;
+  const end = `translate(${tx.toFixed(0)}px,${ty.toFixed(0)}px) rotate(${spin.toFixed(1)}deg) scale(.88)`;
+  s.classList.add("thrown");
+  let fly = null;
+  if (s.animate && !RM.matches) {
+    // the whole out-and-back flight is one animation (see flyHome), so it never stops at the screen edge
+    s.style.transition = "none";
+    s.style.transform = end;
+    fly = true;
+  } else {
+    s.style.transition = `transform ${dur}ms cubic-bezier(.25,.6,.35,1)`;
+    s.style.transform = end;
+  }
+  SFX.play("deal", { gain: 0.45, vary: 0.06 });
+  buzz(6);
+  // remember where it left the screen, so its small copy can fly back from there into the row at the bottom
+  lastThrow = fly && { s, from, mid, end, dur, bx: cx - x0, by: cy - y0, bw: s.offsetWidth };
+  advance();
+}
+/* after a throw, the card comes back from wherever it left and shrinks into its place in the row at the bottom */
+let lastThrow = null;
+// the thrown card flies out, turns round just past the screen edge without stopping, and glides down into its spot
+// in the row
+const HOME = { out: [240, 360], back: 400 };
+function flyHome(i) {
+  const t = lastThrow;
+  lastThrow = null;
+  const th = $(`#rTray .thumb[data-i="${i}"]`);
+  if (!t) return 0;
+  const out = Math.max(HOME.out[0], Math.min(HOME.out[1], t.dur * 0.65)),
+    total = out + HOME.back,
+    at = out / total;
+  let to = t.end;
+  if (th) {
+    th.classList.add("ghost", "homing");
+    const r = th.getBoundingClientRect(),
+      k = r.width / Math.max(t.bw, 1);
+    to =
+      `translate(${(r.left + r.width / 2 - t.bx).toFixed(0)}px,${(r.top + r.height / 2 - t.by).toFixed(0)}` +
+      `px) rotate(0deg) scale(${k.toFixed(3)})`;
+  }
+  const a = t.s.animate(
+    [
+      { transform: t.from, easing: "cubic-bezier(.2,.65,.45,1)" },
+      { transform: t.mid, offset: at * 0.42, easing: "cubic-bezier(.3,.5,.6,1)" },
+      { transform: t.end, offset: at, easing: "cubic-bezier(.45,0,.25,1)" },
+      { transform: to }
+    ],
+    { duration: total, easing: "linear" }
+  );
+  t.s.style.transform = to;
+  a.onfinish = () => {
+    t.s.style.opacity = "0";
+    if (!th) return;
+    th.classList.remove("homing");
+    th.animate([{ transform: "scale(1.12)" }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+    SFX.play("tick", { gain: 0.3, vary: 0.08 });
+  };
+  return total;
+}
+/* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
+/* Opening a pedal: the sheet starts shrunk so its card sits exactly over the tapped card,
+   then grows into place in one move, so the small card seems to become the page */
+export function growEntry(fromEl) {
+  const c = dlg.querySelector(".ehead .card"),
+    a = fromEl.getBoundingClientRect(),
+    d = dlg.getBoundingClientRect();
+  const b = c && c.getBoundingClientRect();
+  if (!b || !b.width || !a.width || !d.width) return;
+  const s = a.width / b.width,
+    tx = a.left - d.left - s * (b.left - d.left),
+    ty = a.top - d.top - s * (b.top - d.top);
+  dlg.animate(
+    [
+      {
+        transformOrigin: "0 0",
+        transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`,
+        opacity: 0
+      },
+      { opacity: 1, offset: 0.22 },
+      { transformOrigin: "0 0", transform: "none", opacity: 1 }
+    ],
+    { duration: 480, easing: "cubic-bezier(.2,.85,.25,1)" }
+  );
+}
+function payoff(p) {
+  const st = $("#reveal"),
+    head = $(".rhead");
+  head.style.setProperty("--g", `var(--t${p.t})`);
+  head.classList.add("banner");
+  $("#revealTitle").textContent = TIERS[p.t] + (p.t >= 3 ? "!" : "");
+  if (p.t < 3) {
+    buzz([20, 40, 20]);
+    return;
+  }
+  st.style.setProperty("--g", `var(--t${p.t})`);
+  st.classList.add("payoff", "t" + p.t);
+  const fl = document.createElement("div");
+  fl.className = "flash";
+  fl.style.setProperty("--g", `var(--t${p.t})`);
+  RW.appendChild(fl);
+  setTimeout(() => fl.remove(), TIMING.best.flash);
+  burst(`var(--t${p.t})`);
+  if (p.t >= 4) {
+    setTimeout(() => burst("var(--gold)"), TIMING.best.goldBurst);
+    buzz([30, 60, 30, 60, 90]);
+  } else buzz([25, 50, 40]);
+}
+function finished() {
+  const best = byId[current[current.length - 1].id];
+  // note where each small card sits before the layout changes, so they can glide to their new places (no jumps or
+  // re-wrapping mid-move)
+  const thumbs = [...document.querySelectorAll("#rTray .thumb")],
+    from = thumbs.map(t => t.getBoundingClientRect());
+  RW.classList.add("summary");
+  SFX.fan();
+  $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
+  $("#rCount").textContent = "Tap a pedal to read its story";
+  $("#revealAll").hidden = true;
+  $("#nextPack").hidden = S.packs < 1;
+  $("#doneBtn").hidden = false;
+  $("#shareBest").hidden = false;
+  RW.classList.remove("finale");
+  try {
+    ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
+  } catch (e) {}
+  joinCollection();
+  RW.scrollTop = 0;
+  // the family moment comes once the new pedals have flown into the collection bar
+  if (famQueue.length) celebrateSoon(RM.matches ? 500 : 650 + current.filter(x => !x.dup).length * 240 + 650);
+  if (!RM.matches && Element.prototype.animate) settleSummary(thumbs, from);
+}
+/* each card moves from where it was to where it now sits in one eased glide, and the title, bar and buttons fade in
+   around them */
+function settleSummary(thumbs, from) {
+  const ease = "cubic-bezier(.2,.8,.2,1)";
+  thumbs.forEach((t, k) => {
+    const a = from[k],
+      b = t.getBoundingClientRect();
+    if (!a || !b.width) return;
+    const dx = a.left - b.left,
+      dy = a.top - b.top,
+      sc = a.width / b.width;
+    t.animate(
+      [
+        {
+          transformOrigin: "0 0",
+          transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc.toFixed(3)})`
+        },
+        { transformOrigin: "0 0", transform: "none" }
+      ],
+      { duration: TIMING.summary.glide, delay: k * TIMING.summary.stagger, easing: ease, fill: "backwards" }
+    );
+  });
+  [$(".rhead"), $("#rJoin"), $(".ractions")].forEach(
+    el =>
+      el &&
+      !el.hidden &&
+      el.animate(
+        [
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "none" }
+        ],
+        { duration: TIMING.summary.fade, delay: TIMING.summary.fadeDelay, easing: ease, fill: "backwards" }
+      )
+  );
+}
+/* new pulls fly from the summary into the collection bar, which fills one pedal at a time */
+function joinCollection() {
+  const box = $("#rJoin"),
+    tot = P.pedals.length,
+    b = before || { own: Object.keys(S.owned).length, fam: {} };
+  const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup),
+    parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
+  const ups = current.filter(x => x.unlock);
+  const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
+  const famCount = Object.fromEntries(famIds.map(id => [id, b.fam[id] ?? 0]));
+  let n = b.own;
+  box.innerHTML =
+    `<div class="jtop"><b>` +
+    (fresh.length
+      ? `${fresh.length} new pedal${fresh.length === 1 ? "" : "s"} for your collection`
+      : "Nothing new this time") +
+    `</b><span class="jn"><span id="jNum">${n}</span> of ${tot}</span></div>` +
+    `<div class="progress jbar"><i id="jFill" style="width:${(n / tot) * 100}%"></i></div>` +
+    (famIds.length
+      ? `<div class="jfams">${famIds
+          .map(id => {
+            const f = famById[id],
+              all = P.pedals.filter(p => p.f === id).length;
+            return (
+              `<span class="jfam" data-f="${id}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}` +
+              `</span> of ${all}</span>`
+            );
+          })
+          .join("")}</div>`
+      : "") +
+    (parts
+      ? `<p class="jparts">Duplicates gave you ${parts} parts` +
+        (ups.length
+          ? `, and ` +
+            (ups.length === 1
+              ? `your ${esc(byId[ups[0].id].n)} unlocked its ${esc(ups[0].unlock.t.toLowerCase())}`
+              : `${ups.length} pedals unlocked more of their story`)
+          : "") +
+        `</p>`
+      : "") +
+    (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
+  wishFound = "";
+  box.hidden = false;
+  const bump = x => {
+    n++;
+    $("#jNum").textContent = n;
+    $("#jFill").style.width = (n / tot) * 100 + "%";
+    const fid = byId[x.id].f,
+      chip = box.querySelector(`.jfam[data-f="${fid}"]`);
+    famCount[fid]++;
+    if (chip) {
+      chip.querySelector(".jfn").textContent = famCount[fid];
+      chip.classList.remove("tick");
+      void chip.offsetWidth;
+      chip.classList.add("tick");
+    }
+    const num = $("#jNum").parentElement;
+    num.classList.remove("tick");
+    void num.offsetWidth;
+    num.classList.add("tick");
+    SFX.play("tick", { gain: 0.4, vary: 0.03 });
+    buzz(5);
+  };
+  const markFiled = x => {
+    const th = $(`#rTray .thumb[data-i="${x.i}"]`);
+    if (th) {
+      th.classList.add("filed");
+      th.setAttribute("aria-label", th.getAttribute("aria-label").replace(/, new$/, ", added to your collection"));
+    }
+  };
+  if (RM.matches || !fresh.length || !Element.prototype.animate) {
+    fresh.forEach(x => {
+      bump(x);
+      markFiled(x);
+    });
+    return;
+  }
+  fresh.forEach((x, k) =>
+    setTimeout(
+      () => {
+        if (RW.hidden || !RW.classList.contains("summary")) return;
+        const th = $(`#rTray .thumb[data-i="${x.i}"]`),
+          fill = $("#jFill");
+        if (!th || !fill) {
+          bump(x);
+          markFiled(x);
+          return;
+        }
+        // the card stays (it's what you tap to read), so only its "New" tag travels: it lifts off the
+        // card's corner, shrinks into a dot and lands at the end of the bar, and the card's corner turns to
+        // "Added".
+        const a = th.getBoundingClientRect(),
+          f = fill.getBoundingClientRect();
+        const tok = document.createElement("span");
+        tok.className = "jtoken";
+        tok.textContent = "New";
+        tok.style.setProperty("--g", `var(--t${byId[x.id].t})`);
+        const sx = a.right - 8,
+          sy = a.top + 2;
+        Object.assign(tok.style, { left: sx + "px", top: sy + "px" });
+        document.body.appendChild(tok);
+        th.classList.add("filing");
+        th.animate([{ transform: "none" }, { transform: "scale(.95)", offset: 0.3 }, { transform: "none" }], {
+          duration: 380,
+          easing: "cubic-bezier(.3,1.4,.5,1)"
+        });
+        const dx = Math.min(f.right, f.left + f.width) - sx,
+          dy = f.top + f.height / 2 - sy;
+        tok.animate(
+          [
+            { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+            {
+              transform:
+                `translate(calc(-50% + ${(dx * 0.3).toFixed(1)}px),calc(-50% + ${(Math.min(dy * 0.25, 0) - 46).toFixed(1)}` +
+                `px)) scale(1.15)`,
+              opacity: 1,
+              offset: 0.32
+            },
+            {
+              transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.3)`,
+              opacity: 1,
+              offset: 0.92
+            },
+            {
+              transform: `translate(calc(-50% + ${dx.toFixed(1)}px),calc(-50% + ${dy.toFixed(1)}px)) scale(.2)`,
+              opacity: 0
+            }
+          ],
+          { duration: 640, easing: "cubic-bezier(.55,0,.35,1)" }
+        ).onfinish = () => {
+          tok.remove();
+          th.classList.remove("filing");
+          markFiled(x);
+          bump(x);
+        };
+      },
+      650 + k * 240
+    )
+  );
+}
+/* swipe to flip: the card turns with your thumb and only flips once it passes the halfway point */
+const drag = { on: false };
+$("#reveal").addEventListener("pointerdown", e => {
+  const slot = e.target.closest(".slot.cur");
+  if (!slot || rBusy || e.button > 0) return;
+  const st = slot.dataset.state;
+  if (st && st !== "done") return;
+  const f = slot.querySelector(".flip"),
+    w = f.getBoundingClientRect().width;
+  const r = slot.getBoundingClientRect();
+  Object.assign(drag, {
+    on: true,
+    slot,
+    f,
+    w,
+    x0: e.clientX,
+    y0: e.clientY,
+    x: e.clientX,
+    y: e.clientY,
+    t: performance.now(),
+    v: 0,
+    vy: 0,
+    moved: false,
+    past: false,
+    ang: 0,
+    rot: 0,
+    id: e.pointerId,
+    toss: st === "done",
+    grip: e.clientY > r.top + r.height / 2 ? -1 : 1
+  });
+  try {
+    f.setPointerCapture(e.pointerId);
+  } catch (err) {}
+});
+$("#reveal").addEventListener("pointermove", e => {
+  if (!drag.on || e.pointerId !== drag.id) return;
+  const now = performance.now(),
+    dt = Math.max(1, now - drag.t),
+    dx = e.clientX - drag.x0,
+    dy = e.clientY - drag.y0;
+  // smoothed speed, so a flick at the end of the swipe counts
+  drag.v = drag.v * 0.4 + ((e.clientX - drag.x) / dt) * 0.6;
+  drag.vy = drag.vy * 0.4 + ((e.clientY - drag.y) / dt) * 0.6;
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  drag.t = now;
+  if (drag.toss) {
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      drag.slot.classList.add("dragging");
+      drag.slot.style.transition = "none";
+    }
+    tossMove(dx, dy);
+    return;
+  }
+  if (!drag.moved && Math.abs(dx) < 6) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    drag.slot.classList.add("dragging");
+  }
+  const ang = Math.max(-180, Math.min(180, (dx / (drag.w * 0.9)) * 180));
+  drag.ang = ang;
+  drag.f.style.setProperty("--a", ang.toFixed(1));
+  const past = Math.abs(ang) > 90;
+  if (past !== drag.past) {
+    drag.past = past;
+    drag.f.classList.toggle("past", past);
+    if (past) {
+      SFX.click();
+      buzz(8);
+    }
+  }
+});
+function endDrag(e) {
+  if (!drag.on || (e && e.pointerId !== drag.id)) return;
+  drag.on = false;
+  const { f, slot } = drag;
+  if (drag.toss) {
+    drag.tapped = performance.now();
+    slot.classList.remove("dragging");
+    if (!drag.moved) {
+      wiggle(slot);
+      return;
+    }
+    // a pause before letting go means no flick
+    if (performance.now() - drag.t > 90) {
+      drag.v = 0;
+      drag.vy = 0;
+    }
+    tossEnd(drag.x - drag.x0, drag.y - drag.y0);
+    return;
+  }
+  if (!drag.moved) {
+    nudge(slot);
+    drag.tapped = performance.now();
+    return;
+  }
+  drag.tapped = performance.now();
+  const ang = drag.ang || 0,
+    fling = Math.abs(drag.v) > 0.7 && Math.sign(drag.v) === Math.sign(ang) && Math.abs(ang) > 30;
+  if (Math.abs(ang) > 90 || fling) {
+    flipTop(Math.sign(ang) || 1);
+    return;
+  }
+  slot.classList.remove("dragging");
+  f.classList.remove("past");
+  f.style.setProperty("--a", 0);
+}
+$("#reveal").addEventListener("pointerup", endDrag);
+$("#reveal").addEventListener("pointercancel", endDrag);
+// a tap on a face-up card only shows that it wants a swipe
+function wiggle(slot) {
+  $("#rHint").textContent =
+    rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
+  if (RM.matches || !slot.animate) return;
+  slot.animate(
+    [
+      { transform: "none" },
+      { transform: "translateX(14px) rotate(2deg)" },
+      { transform: "translateX(-8px) rotate(-1deg)" },
+      { transform: "none" }
+    ],
+    { duration: 420, easing: "ease-out" }
+  );
+}
+function nudge(slot) {
+  const f = slot.querySelector(".flip");
+  if (slot.dataset.state) return;
+  f.style.setProperty("--a", -32);
+  setTimeout(() => {
+    if (!slot.dataset.state) f.style.setProperty("--a", 0);
+  }, 260);
+  $("#rHint").textContent = "Swipe the card sideways to flip it";
+}
+$("#reveal").addEventListener("click", e => {
+  const slot = e.target.closest(".slot.cur");
+  if (!slot) return;
+  if (e.detail === 0) {
+    flipTop();
+    return;
+  } // Enter or Space from the keyboard
+});
+$("#reveal").addEventListener("keydown", e => {
+  // the card is a div acting as a button, so Enter and Space flip it here
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) {
+    e.preventDefault();
+    flipTop();
+  }
+});
+$("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
+$("#rTray").addEventListener("click", e => {
+  const r = e.target.closest("[data-read]");
+  if (r && RW.classList.contains("summary")) openEntry(r.dataset.read, r);
+});
+$("#revealAll").addEventListener("click", () => {
+  if (rBusy) return;
+  $("#revealAll").hidden = true;
+  const left = current.length - rIdx;
+  for (let k = 0; k < left; k++)
+    setTimeout(() => {
+      const s = slots()[rIdx];
+      if (s) {
+        s.querySelector(".flip").classList.add("flipped");
+      }
+      thumb(rIdx);
+      SFX.flip();
+      rIdx++;
+      setStack();
+    }, k * TIMING.revealAll.step);
+  setTimeout(
+    () => {
+      const p = byId[current[current.length - 1].id];
+      SFX.tier(p.t);
+      if (p.t >= 3) burst(`var(--t${p.t})`);
+      finished();
+    },
+    left * TIMING.revealAll.step + TIMING.revealAll.end
+  );
+});
+document.addEventListener("keydown", e => {
+  if (RW.hidden || $("#entry").open) return;
+  if (
+    (e.key === "ArrowRight" || e.key === " ") &&
+    !RW.classList.contains("summary") &&
+    document.activeElement?.closest?.(".slot.cur") == null
+  ) {
+    e.preventDefault();
+    flipTop();
+  }
+  if (e.key === "Escape" && RW.classList.contains("summary")) showStage();
+});
+$("#nextPack").addEventListener("click", () => {
+  showStage();
+  setTimeout(tear, 60);
+});
+$("#doneBtn").addEventListener("click", showStage);
+
+export function burst(color) {
+  const b = document.createElement("div");
+  b.className = "burst";
+  b.style.setProperty("--g", color);
+  b.innerHTML = Array.from(
+    { length: 32 },
+    () =>
+      `<i style="--dx:${Math.round((Math.random() - 0.5) * 700)}px;--dy:${Math.round((Math.random() - 0.7) * 600)}` +
+      `px"></i>`
+  ).join("");
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 1300);
+}
+
+/* Out of boxes: the empty tin dims, the hint counts down to the next daily box,
+   and the panel offers the challenges closest to earning a box now. */
+const PACK_TEXT = $("#packText").textContent;
+let wasEmpty = null;
+// TESTER ONLY: back to how the box screen starts for a new player
+export function resetBoxForTester() {
+  testEveryTier = false;
+  testAllFoil = false;
+  pendingPulls = null;
+  wasEmpty = null;
+}
+function untilMidnight() {
+  const n = new Date(),
+    m = new Date(n);
+  m.setHours(24, 0, 0, 0);
+  return m - n;
+}
+function countdown(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000)),
+    h = Math.floor(mins / 60),
+    m = mins % 60;
+  return h ? `${h}h ${pad(m)}m` : `${m}m`;
+}
+function nearChallenges() {
+  return CHALLENGES.filter(c => !S.claimed[c.id])
+    .map(c => ({ c, v: Math.min(c.cur(), c.goal) }))
+    .sort((a, b) => (b.v >= b.c.goal) - (a.v >= a.c.goal) || b.v / b.c.goal - a.v / a.c.goal || b.c.r - a.c.r)
+    .slice(0, 3);
+}
+/* daily boxes: one a day, and missed days wait for you, up to DAILY_BANK. Claimed days add up and never reset. */
+export function dailyWaiting() {
+  if (!S.lastDaily) return 1;
+  const days = Math.round((parseYmd(today()) - parseYmd(S.lastDaily)) / 864e5);
+  return Math.max(0, Math.min(DAILY_BANK, days));
+}
+const toBonus = () => BONUS_EVERY - (S.streak % BONUS_EVERY);
+export function renderPacks() {
+  const empty = S.packs < 1,
+    waiting = dailyWaiting(),
+    ready = waiting > 0;
+  $("#packCount").textContent = S.packs;
+  $("#openBtn").disabled = empty;
+  boxbtn.disabled = empty || tearing;
+  $("#openBtn").textContent = empty ? "No boxes left" : "Open a box";
+  if (!tearing) {
+    boxbtn.classList.toggle("empty", empty);
+    if (wasEmpty === true && !empty && !RM.matches) {
+      boxbtn.classList.remove("refill");
+      void boxbtn.offsetWidth;
+      boxbtn.classList.add("refill");
+      setTimeout(() => boxbtn.classList.remove("refill"), 900);
+    }
+    wasEmpty = empty;
+  }
+  $("#packHint").innerHTML = !empty
+    ? "Push the lid up with your thumb, or tap the tin"
+    : ready
+      ? "Your daily box is waiting below"
+      : `Next box in <b class="cd">${countdown(untilMidnight())}</b>`;
+  $("#packTitle").textContent = empty
+    ? ready
+      ? "Claim today's box"
+      : "Out of boxes for today"
+    : S.opened
+      ? "Open a box"
+      : "Your first box is waiting";
+  $("#packText").textContent = empty
+    ? ready
+      ? "Your tin is empty, but today's free box hasn't been claimed yet."
+      : "A new box arrives at midnight. You can also earn one now by finishing a challenge."
+    : PACK_TEXT;
+  const streak =
+    `Daily boxes claimed: ${S.streak}. ` +
+    (toBonus() === 1 ? "The next one brings a bonus box." : `${toBonus()} more until a bonus box.`);
+  let h;
+  if (ready)
+    h =
+      `<b>` +
+      (waiting > 1 ? `${waiting} daily boxes are waiting for you.` : "Your daily box is ready.") +
+      `</b><p class="small muted" style="margin:4px 0 10px">` +
+      (waiting > 1 ? "Missed days are saved, up to two boxes. " : "Miss a day and its box waits for you, up to two. ") +
+      `Every third daily box comes with a bonus box.</p><button class="btn${empty ? " glow" : ""}` +
+      `" id="claimDaily">` +
+      (waiting > 1 ? `Claim ${waiting} daily boxes` : "Claim daily box") +
+      `</button>`;
+  else if (!empty)
+    h =
+      `<b>Daily box claimed.</b><p class="small muted" style="margin:4px 0 0">The next one is ready tomorrow. ${streak}` +
+      `</p>`;
+  else {
+    const left = untilMidnight(),
+      day = 864e5,
+      near = nearChallenges();
+    const next = toBonus() === 1 ? " Tomorrow's box brings a bonus box, so you'll get two." : "";
+    h =
+      `<div class="nextbox"><span class="eyebrow">Next daily box</span><b class="cd big">${countdown(left)}</b>` +
+      `<div class="progress"><i style="width:${((1 - left / day) * 100).toFixed(1)}%"></i></div>` +
+      `<p class="small muted" style="margin:8px 0 0">${streak}${next}</p></div>`;
+    h += near.length
+      ? `<div class="earn"><span class="eyebrow">Earn a box now</span>` +
+        near
+          .map(({ c, v }) => {
+            const done = v >= c.goal;
+            return (
+              `<div class="erow${done ? " ready" : ""}"><div class="etext"><b>${c.n}</b><span class="small muted">${done ? "Done" : `${v} of ${c.goal}`}` +
+              ` · ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
+              `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div></div>` +
+              (done
+                ? `<button class="btn small" data-earn="${c.id}">Claim</button>`
+                : `<a class="btn ghost small" href="#challenges">Go</a>`) +
+              `</div>`
+            );
+          })
+          .join("") +
+        `</div>`
+      : `<p class="small muted" style="margin:14px 0 0">You've finished every challenge, so tomorrow's box is the next one.</p>`;
+  }
+  $("#daily").innerHTML = h;
+  $("#daily").classList.toggle("out", empty && !ready);
+  renderGoals();
+  renderSeason();
+}
+/* the three things that always move forward: the legendary guarantee, the wishlist and today's quiz */
+function renderGoals() {
+  const dry = Math.min(S.dry || 0, PITY),
+    left = PITY + 1 - dry;
+  let h =
+    `<div class="goal"><div class="etext"><span class="eyebrow">Legendary guarantee</span>` +
+    `<b>${left <= 1 ? "Your next box holds a legendary." : `A legendary within ${left} boxes.`}</b>` +
+    `<span class="small muted">` +
+    (dry
+      ? `${dry} box${dry === 1 ? "" : "es"} since your last legendary.`
+      : "The count starts again after each legendary.") +
+    `</span>` +
+    `<div class="progress pity"><i style="width:${((dry / PITY) * 100).toFixed(1)}%"></i></div></div></div>`;
+  const w = S.wish && byId[S.wish] && !S.owned[S.wish] ? byId[S.wish] : null;
+  if (w) {
+    const cost = CRAFT_COST[w.t],
+      have = Math.min(S.parts, cost);
+    h +=
+      `<div class="goal wish"><button class="wthumb" data-wish="${w.id}" style="--g:var(--t${w.t}` +
+      `)" aria-label="Open the ${esc(w.n)} page">${art(w, true)}</button>` +
+      `<div class="etext"><span class="eyebrow">Wishlist</span><b>${esc(w.n)}</b><span class="small muted">` +
+      (S.parts >= cost ? `You have the ${cost} parts to make it.` : `${have} of ${cost} parts saved.`) +
+      `</span>` +
+      `<div class="progress${S.parts >= cost ? " full" : ""}"><i style="width:${((have / cost) * 100).toFixed(1)}` +
+      `%"></i></div></div>` +
+      `<button class="btn small${S.parts >= cost ? "" : " ghost"}" data-wish="${w.id}">${S.parts >= cost ? "Make it" : "View"}` +
+      `</button></div>`;
+  } else {
+    h +=
+      `<div class="goal"><div class="etext"><span class="eyebrow">Wishlist</span>` +
+      `<span class="small muted">Pin a missing pedal from its page, and your parts will count toward it here.</span>` +
+      `</div><a class="btn ghost small" href="#collection" data-miss="1">Pick one</a></div>`;
+  }
+  const dq = dailyQuiz(),
+    qdone = dq.n >= QUIZ_DAILY;
+  h +=
+    `<div class="goal"><div class="etext"><span class="eyebrow">Daily lineage quiz</span><b>` +
+    (qdone
+      ? `Done for today: ${dq.ok} of ${QUIZ_DAILY} right.`
+      : `${QUIZ_DAILY - dq.n} question${QUIZ_DAILY - dq.n === 1 ? "" : "s"} left today`) +
+    `</b>` +
+    `<span class="small muted">` +
+    (qdone ? "Three new questions arrive at midnight." : `${QUIZ_PARTS} parts for each right answer.`) +
+    `</span></div>` +
+    (qdone ? "" : `<a class="btn ghost small" href="#challenges" data-quiz="1">Play</a>`) +
+    `</div>`;
+  const ds = dayChal(),
+    dc = rotById[ds.id],
+    dv = rotVal(ds, dc),
+    ws = weekChal();
+  const wn = ws.ids.filter(id => rotVal(ws, rotById[id]) >= rotById[id].goal).length;
+  h +=
+    `<div class="goal"><div class="etext"><span class="eyebrow">Today's challenge</span><b>` +
+    (ds.got ? "Done for today." : `${esc(dc.n)}: ${esc(dc.d.replace(/\.$/, ""))}`) +
+    `</b>` +
+    `<span class="small muted">` +
+    (ds.got
+      ? `${DAY_PARTS} parts claimed. `
+      : dv >= dc.goal
+        ? `Done. ${DAY_PARTS} parts are ready to claim. `
+        : `${dv} of ${dc.goal} · ${DAY_PARTS} parts. `) +
+    `This week: ` +
+    (ws.got ? "box claimed" : `${wn} of ${ws.ids.length} for a box`) +
+    `.</span></div>` +
+    (ds.got && ws.got
+      ? ""
+      : `<a class="btn ${dayReady() || weekReady() ? "" : "ghost "}small" href="#challenges">${dayReady() || weekReady() ? "Claim" : "View"}` +
+        `</a>`) +
+    `</div>`;
+  h += `<button class="oddslink" id="oddsBtn" type="button">What's in a box: odds and guarantees</button>`;
+  $("#goals").innerHTML = h;
+}
+$("#goals").addEventListener("click", e => {
+  const w = e.target.closest("[data-wish]");
+  if (w) {
+    openEntry(w.dataset.wish, w.classList.contains("wthumb") ? w : null);
+    return;
+  }
+  if (e.target.closest("[data-miss]")) {
+    $("#fo").value = "miss";
+    return;
+  }
+  if (e.target.closest("[data-quiz]")) {
+    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+    return;
+  }
+  if (e.target.closest("#oddsBtn")) openOdds();
+});
+
+/* ---------- what's in a box: every figure comes from the constants above, so the page can't drift from the game
+   ---------- */
+const OD = $("#odds");
+function openOdds() {
+  const counts = TIERS.map((_, t) => P.pedals.filter(p => p.t === t).length);
+  const pct = v => (Number.isInteger(v) ? v : v.toFixed(1)) + "%";
+  const noLeg = Math.pow(1 - ODDS[4] / 100, 4) * (1 - GUARANTEE[4] / 100),
+    perBox = Math.round(1 / (1 - noLeg));
+  const rows = TIERS.map(
+    (t, i) =>
+      `<tr><th scope="row"><span style="color:var(--t${i})">${t}</span></th><td>${counts[i]}` +
+      `</td><td>${pct(ODDS[i])}</td><td>${pct(GUARANTEE[i])}</td><td>${DUP_PARTS[i]}</td><td>${CRAFT_COST[i].toLocaleString()}` +
+      `</td></tr>`
+  ).join("");
+  OD.innerHTML =
+    `<div class="entry"><div class="ebar">` +
+    `<span class="ebt" aria-hidden="true">What's in a box</span>` +
+    `<button class="ex" id="closeOdds" aria-label="Close">` +
+    `<svg viewBox="0 0 16 16" aria-hidden="true">` +
+    `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>` +
+    `</svg></button></div>` +
+    `<div class="ebody odds"><div>` +
+    `<p class="eyebrow" style="margin:0 0 4px">Odds and guarantees</p><h2 id="oTitle" style="margin:0 0 8px">What's in a box</h2>` +
+    `<p style="margin:0">Every box holds five cards. ` +
+    `Cards 1 to 4 roll on the main odds, and card 5 is always rare or better. ` +
+    `Within a rarity, every pedal in the tin you picked is equally likely, apart from the card 5 rule below.</p></div>` +
+    `<div class="otable" role="region" aria-label="Odds table" tabindex="0"><table>` +
+    `<thead><tr><th scope="col">Rarity</th><th scope="col">Pedals</th>` +
+    `<th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th>` +
+    `<th scope="col">Parts per duplicate</th><th scope="col">Parts to make</th></tr>` +
+    `</thead><tbody>${rows}</tbody></table></div>` +
+    `<div><h3>Card 5 looks for what you're missing</h3>` +
+    `<p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. ` +
+    `The other half it picks from all of them. Cards 1 to 4 are always fully random. ` +
+    `Once you own every pedal of a rarity, a foil card 5 looks among the ones you don't have in foil yet, the same half of the time.</p></div>` +
+    `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: all seasons, or only one season: ${Object.keys(
+      seasonCounts
+    )
+      .map(n => `Season ${n} (${seasonCounts[n]} pedals: ${famList(+n)})`)
+      .join(
+        ", "
+      )}. The odds for each rarity stay the same whichever you pick, and the legendary guarantee carries across all of them. You're opening ${S.season ? "Season " + S.season : "all seasons"} right now.</p></div>` +
+    `<div><h3>Legendary guarantee</h3><p style="margin:0">About 1 box in ${perBox}` +
+    ` holds a legendary. If ${PITY} boxes in a row hold none, card 5 of the next box is legendary, so you never open more than ${PITY + 1}` +
+    ` boxes without one. You're at ${Math.min(S.dry || 0, PITY)} of ${PITY}.</p></div>` +
+    `<div><h3>Foil</h3><p style="margin:0">Each card has a 1 in ${Math.round(1 / FOIL_CHANCE)}` +
+    ` chance of being foil. ` +
+    `Foil only changes the look, but every family has a foil set to finish as well. A pedal ` +
+    `you own can be made foil for half its making cost (` +
+    FOIL_MAKE.map((c, i) => `${c.toLocaleString()} for ${TIERS[i].toLowerCase()}`).join(", ") +
+    `), and each finished foil family adds ${FOIL_BONUS} boxes. You have ${allFoils()} of ${P.pedals.length}` +
+    ` in foil.</p></div>` +
+    `<div><h3>Extra copies</h3>` +
+    `<p style="margin:0">A duplicate pays the parts in the table, or double that if it's ` +
+    `foil, and counts toward its pedal's unlocks: ` +
+    `copy 2 opens its collector's file, copy 3 its lineage trail, and copy 5 a road-worn version of its card art. ` +
+    `Epic and legendary pedals also get notes on how they sound and where you've heard them.</p></div>` +
+    `<div><h3>Free boxes</h3><ul><li>One daily box. If you miss days, up to ${DAILY_BANK}` +
+    ` wait for you.</li><li>Every ${ordinal(BONUS_EVERY)}` +
+    ` daily box you claim brings a bonus box. Missing a day never resets the count.</li><li>2 to 4 ` +
+    `boxes for each family you finish, more for bigger families (` +
+    P.families.map(f => `${esc(f.n)} ${famBonus(f.id)}`).join(", ") +
+    `), ${FOIL_BONUS}` +
+    ` more for each family you finish in foil, and more for challenges.</li><li>One small challenge a day, worth ${DAY_PARTS}` +
+    ` parts, and three a week that together earn ${WEEK_BOXES} box.</li><li>${QUIZ_DAILY} lineage questions a day, worth ${QUIZ_PARTS}` +
+    ` parts for each right answer.</li></ul></div>` +
+    `<p class="small muted" style="margin:0">Pedal Pull is free. ` +
+    `Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
+  if (!OD.open) {
+    try {
+      OD.showModal();
+    } catch (e) {
+      OD.setAttribute("open", "");
+    }
+  }
+  OD.scrollTop = 0;
+  const en = OD.querySelector(".entry");
+  if (en) {
+    en.tabIndex = -1;
+    try {
+      en.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+OD.addEventListener("click", e => {
+  if (e.target === OD || e.target.closest("#closeOdds")) OD.close();
+});
+OD.addEventListener(
+  "scroll",
+  () => {
+    const en = OD.querySelector(".entry");
+    if (en) en.classList.toggle("scrolled", OD.scrollTop > 4);
+  },
+  { passive: true }
+);
+function tickCountdown() {
+  if (S.packs >= 1 || $("#v-packs").hidden || !$("#revealWrap").hidden) return;
+  if (S.lastDaily && S.lastDaily !== today()) {
+    renderPacks();
+    return;
+  }
+  const s = countdown(untilMidnight());
+  document.querySelectorAll("#v-packs .cd").forEach(e => {
+    if (e.textContent !== s) e.textContent = s;
+  });
+}
+setInterval(tickCountdown, 15000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tickCountdown();
+});
+$("#daily").addEventListener("click", e => {
+  const eb = e.target.closest("[data-earn]");
+  if (eb) {
+    claimChallenge(eb.dataset.earn);
+    renderPacks();
+    return;
+  }
+  if (!e.target.closest("#claimDaily")) return;
+  const n = dailyWaiting();
+  if (!n) return;
+  let bonus = 0;
+  for (let i = 0; i < n; i++) {
+    S.streak++;
+    S.packs++;
+    if (S.streak % BONUS_EVERY === 0) {
+      S.packs++;
+      bonus++;
+    }
+  }
+  S.lastDaily = today();
+  const msg =
+    (n > 1 ? `${n} daily boxes added` : "Daily box added") +
+    (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
+  save();
+  SFX.click();
+  toast(msg);
+  renderPacks();
+});

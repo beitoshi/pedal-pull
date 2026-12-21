@@ -70,13 +70,33 @@ The whole gig fits on one screen, and only your pedals scroll.
 
 ## Running it
 
-Play online at https://beitoshi.github.io/pedal-pull/, or run it yourself: open `index.html` in a browser, or serve the folder with any static web server, for example:
+Play online at https://beitoshi.github.io/pedal-pull/, or run it yourself by serving the folder with any static web server, for example:
 
 ```
 python3 -m http.server 8000
 ```
 
-then visit http://localhost:8000. Serving the folder is the better choice, because some browsers won't load the sounds from a file opened directly.
+then visit http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's code files from a web address.
+
+## How the code is laid out
+
+Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html` loads the styles, the pedal data and `js/main.js`, which loads the rest in order.
+
+- `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
+- `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
+- `js/sound.js`: sounds and vibration.
+- `js/pedal-art.js`: the pedal drawings and cards.
+- `js/box.js`: the tin, the card reveal, daily boxes and goals.
+- `js/collection.js`: the card grid, showcase, big card view, share picture and family trees.
+- `js/challenges.js`: challenges and the daily quiz.
+- `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
+- `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
+- `js/start.js`: starts the game.
+- `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
+- `js/tester.js`: tester tools, to delete before launch.
+- `css/1-base.css` to `css/5-goals-board-tin.css`: the styles, in the order they load. Later files override earlier ones.
+
+Each file and link in `index.html` ends in `?v=` and a date. Change that date on all of them whenever you change a file, so phones don't mix new files with old ones they kept.
 
 ## Credits
 

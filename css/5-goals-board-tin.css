@@ -1,0 +1,690 @@
+/* Pedal Pull styles, part 5 of 5. Goals on the Boxes screen, copies, road-worn art, the quiz, the odds sheet, foil sets, the Board,
+   the season switch, light mode on the dark stages, and the metallic tin.
+   The parts load in order and later rules win over earlier ones, so keep their order in index.html. */
+/* ---------- gameplay loop: goals on the Boxes screen, copies, road-worn art, daily quiz, odds sheet ---------- */
+.goals{
+  margin-top:14px;
+  border-radius:var(--r);
+  padding:16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip),var(--shadow);
+}
+.goal{display:flex;align-items:center;gap:14px}
+.goal + .goal{padding-top:14px;border-top:1px solid var(--hair)}
+.goal .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.goal .eyebrow{margin:0}
+.goal .etext b{font-size:var(--fs-body-s)}
+.goal .progress{margin-top:8px;height:6px}
+.goal .progress.pity i{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--t4) 55%,var(--meter)),var(--t4));
+}
+.goal .progress.full i{background:var(--ok)}
+.goal .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
+.wthumb{
+  flex:none;
+  width:46px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px dashed color-mix(in srgb,var(--g) 70%,transparent);
+  display:grid;
+  place-items:center;
+  padding:4px;
+  background:var(--surf2);
+  cursor:pointer;
+}
+.wthumb svg{width:100%;height:auto;display:block}
+.oddslink{
+  align-self:flex-start;
+  border:0;
+  background:none;
+  padding:2px 0;
+  color:var(--ink);
+  font-family:inherit;
+  font-weight:600;
+  font-size:var(--fs-body-s);
+  text-decoration:underline;
+  text-decoration-color:var(--hair);
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.tag.up{background:var(--t4);color:#1a1405}
+.card .new.up + .nm{padding-right:120px}
+#revealWrap.summary .thumb.isup{position:relative}
+#revealWrap.summary .thumb.isup::after{
+  content:"\2605";
+  position:absolute;
+  top:-7px;
+  right:-7px;
+  width:20px;
+  height:20px;
+  display:grid;
+  place-items:center;
+  font:700 11px/1 var(--mono);
+  border-radius:999px;
+  background:var(--t4);
+  color:#1a1405;
+  box-shadow:0 2px 6px rgba(0,0,0,.4);
+}
+/* copies and their unlocks on the pedal sheet */
+.copies .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cdots{display:inline-flex;gap:5px}
+.cdots i{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--surf2);
+  box-shadow:inset 0 0 0 1.5px var(--edge);
+}
+.cdots i.mark{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t4) 70%,var(--edge))}
+.cdots i.on{
+  background:var(--t4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 8px -1px color-mix(in srgb,var(--t4) 70%,transparent);
+}
+.ulocks{display:grid;gap:8px}
+.ulock{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border-radius:14px;
+  padding:10px 14px;
+  background:var(--surf2);
+  border:1px dashed var(--hair);
+}
+.ulock b{font-size:var(--fs-body-s)}
+.ulock.open{border-style:solid;border-color:color-mix(in srgb,var(--t4) 45%,var(--edge))}
+.trail{margin:0;padding-left:22px;display:grid;gap:6px}
+.trail li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.trail button{
+  border:0;
+  background:none;
+  padding:0;
+  color:var(--ink);
+  font:inherit;
+  text-decoration:underline;
+  text-decoration-color:var(--hair);
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+/* road-worn art: the paint fades a little, the scuffs are drawn into the pedal itself */
+.card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04) drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+#entry .card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04)!important}
+/* daily quiz */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qdots{display:inline-flex;gap:5px}
+.qdots i{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--surf2);
+  box-shadow:inset 0 0 0 1.5px var(--edge);
+}
+.qdots i.ok{background:var(--ok);box-shadow:none}
+.qdots i.no{background:color-mix(in srgb,var(--red) 70%,var(--surf2));box-shadow:none}
+/* what's in a box */
+#odds{
+  border-radius:26px;
+  max-width:min(680px,100vw - 24px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
+#odds .ebody{padding-top:4px}
+#odds .ebt{opacity:1;transform:none}
+.otable{overflow-x:auto;border-radius:14px;border:1px solid var(--edge)}
+.otable table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:var(--fs-body-s);
+  font-variant-numeric:tabular-nums;
+}
+.otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
+.otable th:first-child,.otable td:first-child{text-align:left}
+.otable thead th{
+  font:600 var(--fs-label) var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--mute);
+  background:var(--surf2);
+  white-space:normal;
+  vertical-align:bottom;
+}
+.otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
+.otable tbody th{font-weight:800}
+/* ---------- foil sets ---------- */
+.set .setf{font:600 var(--fs-caption) var(--mono);color:var(--mute);white-space:nowrap}
+.set.fdone .setf{color:var(--ink)}
+.set .setfb{
+  position:absolute;
+  left:0;
+  bottom:4px;
+  height:3px;
+  border-radius:0 3px 3px 0;
+  background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
+}
+.set.fdone{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px #e9c46a,0 3px 0 var(--lip)}
+.foilrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px;margin-top:14px}
+.foilrow .foilbar{grid-column:1/-1;margin-top:2px;height:6px}
+.foilbar i{background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)!important}
+.foilrow.done b{color:var(--ink)}
+.fams button.fdone::after{
+  content:"";
+  display:inline-block;
+  width:8px;
+  height:8px;
+  margin-left:7px;
+  border-radius:50%;
+  vertical-align:1px;
+  background:linear-gradient(135deg,#ffb3e6,#b3ecff,#fff2a8);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25);
+}
+.node .ftag{
+  font:700 9.5px var(--mono);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#17181a;
+  padding:2px 6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
+  vertical-align:2px;
+}
+.fcard.foil{overflow:hidden}
+#famDone .fcard.foil::after{animation:foilsweep 1.6s ease-in-out infinite alternate}
+/* ---------- pedalboard builder: one screen, the board on top, a steady note box, your pedals at the bottom ---------- */
+.pb{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pbhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pbhead h2{margin:0}
+.pbhead .eyebrow{margin:0 0 2px}
+.pbhead .row{gap:6px}
+.pbboard{
+  position:relative;
+  flex:none;
+  border-radius:var(--r);
+  padding:26px 10px 12px;
+  background:var(--boardbg);
+  box-shadow:var(--bedge),var(--shadow);
+  color:rgb(var(--bink));
+}
+.pbend{
+  position:absolute;
+  top:6px;
+  left:14px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font:600 10px var(--mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgb(var(--bink) / .55);
+}
+.pbend::after{content:"\2192"}
+.pbend.r{left:auto;right:14px}
+.pbend.r::after{content:none}
+.pbend.r::before{content:"\2192"}
+.pbdot{
+  width:14px;
+  height:14px;
+  padding:0;
+  border-radius:50%;
+  border:2px solid rgb(var(--bink) / .6);
+  background:var(--pbc,#999);
+  cursor:pointer;
+}
+.pbslots{display:flex;align-items:center}
+.pbslot{
+  position:relative;
+  flex:1 1 0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  aspect-ratio:4/5;
+  max-height:118px;
+  padding:4px 2px 6px;
+  border-radius:14px;
+  border:1.5px dashed rgb(var(--bink) / .22);
+  background:var(--bslot);
+  color:inherit;
+  transition:transform var(--dur-2) var(--spring),box-shadow var(--dur-2);
+}
+.pbslot.full{
+  border-style:solid;
+  border-color:rgb(var(--bink) / .12);
+  background:var(--bwellfull);
+  cursor:pointer;
+}
+.pbslot:disabled{opacity:1;cursor:default}
+.pbslot .gart{width:100%;flex:1;display:grid;place-items:center;min-height:0}
+.pbslot .gart svg{width:100%;height:auto;max-height:100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.pbslot .gnm{
+  font-size:10.5px;
+  line-height:1.15;
+  text-align:center;
+  font-weight:700;
+  max-width:100%;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  color:rgb(var(--bink) / .85);
+}
+.pbslot .gnum{margin:auto;font:600 13px var(--mono);color:rgb(var(--bink) / .3)}
+.pbslot.sel{box-shadow:0 0 0 2px var(--gold);transform:translateY(-4px)}
+.pbcab{
+  flex:none;
+  position:relative;
+  width:20px;
+  height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+}
+.pbcab::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  height:4px;
+  margin-top:-2px;
+  border-radius:2px;
+  background:#111;
+  box-shadow:0 1px 0 rgba(255,255,255,.08);
+}
+.pbcab i{
+  position:relative;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--pbc,transparent);
+  box-shadow:0 0 0 2px #111;
+}
+.pbcab.none i{background:none;box-shadow:none}
+.pbcab.sel i{transform:scale(1.35);box-shadow:0 0 0 2px #111,0 0 0 4px var(--pbc)}
+.pbcab.good,.pbdot.good,.pbnote.good,.pbtag.good{--pbc:#3cc2ad}
+.pbcab.choice,.pbdot.choice,.pbnote.choice,.pbtag.choice{--pbc:#6aa0ff}
+.pbcab.odd,.pbdot.odd,.pbnote.odd,.pbtag.odd{--pbc:#f5a524}
+.pbinfo{
+  position:relative;
+  flex:1 1 auto;
+  min-height:118px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  border-radius:var(--r);
+  padding:12px 14px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+}
+/* Board note box: one screen, no box that scrolls inside it. A long note is cut with a fade and a Read full note button that opens it whole */
+.pbib{flex:1 1 auto;min-height:0;overflow:hidden}
+.pbinfo.clip .pbib{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 22px),transparent);
+}
+.pbmore{
+  flex:none;
+  align-self:flex-start;
+  margin-top:4px;
+  padding:2px 0;
+  font:600 var(--fs-caption) var(--mono);
+  color:var(--ink);
+  background:none;
+  border:0;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.pbia{margin-left:auto;display:inline-flex;gap:6px}
+.pbia .btn.small{min-height:30px;padding:3px 10px;font-size:12px}
+.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--mono)!important;color:var(--mute)}
+#pbSheet{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:grid;
+  place-items:end center;
+  padding:16px 12px max(16px,env(safe-area-inset-bottom));
+  background:rgba(20,18,16,.45);
+}
+#pbSheet[hidden]{display:none}
+.pbsh{
+  width:min(100%,560px);
+  max-height:85vh;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px 18px;
+  border-radius:var(--r);
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  box-shadow:var(--shadow);
+}
+.pbshb{overflow-y:auto;min-height:0}
+.pbshb p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
+.pbshb .pbsub{font-weight:700;margin-top:10px}
+.pbsh .btn{align-self:flex-end}
+.pbinfo p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
+.pbinfo .pbsub{font-weight:700;margin-top:4px}
+.pbih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbih b{font-size:var(--fs-body)}
+.pbtag{
+  font:600 10px var(--mono);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:999px;
+  color:var(--mute);
+  background:var(--surf2);
+}
+.pbtag.good,.pbtag.choice,.pbtag.odd{
+  color:var(--ink);
+  background:color-mix(in srgb,var(--pbc) 22%,var(--surf2));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbc) 55%,transparent);
+}
+.pbacts{margin-top:10px;gap:6px;flex-wrap:wrap}
+.pbnotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pbnote{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+  padding:4px 12px;
+  border-radius:999px;
+  font-size:var(--fs-meta);
+  font-weight:600;
+  color:var(--ink);
+  background:var(--surf2);
+  border:1px solid var(--edge);
+}
+.pbnote i{width:9px;height:9px;border-radius:50%;background:var(--pbc)}
+.pbtray{flex:none;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pbtiles{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:2px 2px 6px;
+  scroll-snap-type:x proximity;
+  overscroll-behavior-x:contain;
+}
+.pbtiles::-webkit-scrollbar{display:none}
+.pbtile{
+  position:relative;
+  flex:none;
+  width:84px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  padding:6px;
+  border-radius:14px;
+  color:var(--ink);
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 35%,transparent),0 2px 0 var(--lip);
+  scroll-snap-align:start;
+  transition:transform var(--dur-2) var(--spring),opacity var(--dur-2);
+}
+.pbtile:active{transform:scale(.95);transition-duration:var(--dur-press)}
+.pbtile .gart{
+  display:grid;
+  place-items:center;
+  aspect-ratio:1/1;
+  border-radius:10px;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 20%,transparent),transparent 70%);
+}
+.pbtile .gart svg{width:92%;height:auto}
+.pbtile .gnm{
+  font-size:11px;
+  line-height:1.2;
+  font-weight:700;
+  min-height:2.4em;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  text-align:left;
+}
+.pbtile.used{opacity:.42}
+.pbtile.used::after{
+  content:"On board";
+  position:absolute;
+  top:8px;
+  left:50%;
+  transform:translateX(-50%);
+  font:700 9px var(--mono);
+  text-transform:uppercase;
+  white-space:nowrap;
+  padding:2px 6px;
+  border-radius:999px;
+  background:var(--pri);
+  color:var(--priInk);
+}
+/* season switch and its caption: stacked in one column, so a caption that wraps to two lines on a phone pushes nothing onto the switch */
+.boxstage{padding-bottom:98px}
+.boxstage .hint{bottom:102px}
+.boxstage .sbar{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:0 12px;
+}
+/* phones: pull "Open a box" up toward the fold. The tin keeps its size; the space around it and the intro text get tighter */
+/* the tin's button had about 48px of empty space under the tin's shadow, and the stage a 500px floor.
+   On phones the button loses 24px from the bottom only (the lid's headroom at the top stays), and the floor goes, so the stage is 464px, not 500.
+   The tap hint still sits just under the shadow. */
+@media(max-width:760px) {
+  .boxstage{min-height:0}
+  .boxbtn{height:366px}
+}
+@media(max-width:760px) {
+  .stage{min-height:0;gap:8px}
+  .side h2{margin-bottom:8px}
+  #packText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .side .row{margin-top:12px!important}
+}
+.boxstage .sbar .seasons{position:static;transform:none}
+.boxstage .sbar .snote{position:static;padding:0;max-width:46ch}
+.pb.fit .pbinfo{min-height:0}
+/* Board tray: one family at a time, every pedal in that family in view at once, no sideways scrolling */
+.pb.fit .pbinfo{flex:0 1 auto;max-height:32%}
+.pb.fit .pbhead .eyebrow{display:none}
+.pb.fit .pbslot{max-height:96px}
+.pb.fit .pbtray{flex:1 1 0;min-height:0}
+.pbfams{
+  display:flex;
+  flex-wrap:nowrap;
+  gap:6px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  padding:1px 1px 3px;
+  flex:none;
+}
+.pbfams::-webkit-scrollbar{display:none}
+.pbfams button{flex:none}
+.pbfams button{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+  padding:4px 11px;
+  border-radius:999px;
+  font-size:var(--fs-meta);
+  font-weight:600;
+  color:var(--mute);
+  background:var(--surf2);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+}
+.pbfams button small{font:600 10px var(--mono);opacity:.75}
+.pbfams button.on{background:var(--pri);color:var(--priInk);border-color:transparent}
+.pbfams button.used:not(.on)::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.pbgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+  gap:8px;
+  align-content:start;
+  padding:2px 2px 6px;
+}
+.pb.fit .pbgrid{
+  flex:1 1 0;
+  min-height:150px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.pbgrid.scrolls{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
+}
+.pb.fit .pbgrid{padding-bottom:22px;scroll-padding-bottom:22px}
+/* Board locked to one screen: the page doesn't scroll and the footer is left off this tab */
+html.pbon,html.pbon body{overflow:hidden;overscroll-behavior:none}
+html.pbon footer{display:none}
+html.pbon main{padding-bottom:0}
+.pbgrid .pbtile{width:auto;min-width:0;gap:3px;padding:5px;border-radius:14px}
+.pbgrid .pbtile .gart{border-radius:9px}
+.pbgrid .pbtile .gnm{font-size:11px;line-height:1.2;min-height:2.4em;text-align:center}
+.pbgrid .pbtile.used::after{
+  content:"\2713";
+  top:6px;
+  right:6px;
+  left:auto;
+  transform:none;
+  width:16px;
+  height:16px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  font:700 10px/1 var(--mono);
+  border-radius:50%;
+}
+.pbsrc{margin:8px 0 0!important;font-size:var(--fs-caption)!important;color:var(--mute)}
+.pbsrc a{color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+@media(max-width:600px) {
+  .pbboard{padding:24px 6px 10px}
+  .pbcab{width:14px}
+  .pbcab i{width:10px;height:10px}
+  .pbhead h2{font-size:var(--fs-heading)}
+}
+@media(max-height:700px) {
+  .pbhead .eyebrow{display:none}
+  .pbslot{max-height:96px}
+  .pbtile{width:74px}
+}
+/* light mode: the reveal, card view, share sheet and family moment sit on a light stage, not a dark one */
+@media(prefers-color-scheme:light) {
+  #revealWrap::after{
+    background:radial-gradient(ellipse 46% 38% at 50% 44%,transparent 30%,rgba(120,124,128,.42));
+  }
+  #inspect .ibg{
+    background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,255,255,.96),rgba(220,222,217,.97));
+  }
+  #inspect .icard{box-shadow:0 30px 50px -22px rgba(28,25,22,.5)}
+  #inspect .icard.held{box-shadow:0 40px 60px -24px rgba(28,25,22,.55)}
+  #share .sbg{background:rgba(228,229,225,.94)}
+  #share .sframe{
+    background:#ebebe7;
+    box-shadow:0 26px 50px -20px rgba(28,25,22,.45),0 0 0 1px rgba(28,25,22,.1);
+  }
+  #share.making .sframe{background:linear-gradient(110deg,#ebebe7 30%,#f8f8f5 50%,#ebebe7 70%) 0 0/250% 100%}
+  /* a deeper gold so gold words stay readable on the light board */
+  .gboard,.bbm,.bbgv,#bbArena,#gigArena,.gigcta,#famDone{--gold:#a87b0b}
+  .bbbanner{box-shadow:0 0 0 1px rgb(var(--bink) / .18),0 18px 40px rgba(28,25,22,.28)}
+  .fcard{
+    background:var(--card);
+    box-shadow:0 10px 18px -8px rgba(28,25,22,.4),0 0 14px -4px color-mix(in srgb,var(--g) 70%,transparent);
+  }
+}
+.tester{display:none}
+html.debug .tester{display:block}
+/* the tin gets real depth. A metallic finish on every outside face (a faint brushed grain with a few flecks, assets/tin-metal.png,
+   under bright and dark sheen bands like light on curved metal; the user tried a hammered texture first and preferred metal), bevelled edges, knobs that stand up off the lid, embossed lettering and stamped labels. The knobs are drawn the way a
+   raised knob looks from where the tin sits on screen: a skirt on the lid, a knurled column and a cap that sits higher up and
+   to the left (about 10px, which is how far a 5px-tall knob's top shifts from this angle), with a shadow falling to the right. */
+.cube .out,.cube .right,.lid,.flap{background-size:128px 64px,auto}
+.cube .out{
+  background-image:url(../assets/tin-metal.png),linear-gradient(100deg,#e2d6bd 0%,#f8f2e5 24%,#e4d8be 46%,#cdbe9d 68%,#ece2cd 86%,#d8caab 100%);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),inset -1px -1px 0 rgba(70,58,40,.22),inset 0 0 14px rgba(70,58,40,.18);
+}
+.cube .right{
+  background-image:url(../assets/tin-metal.png),linear-gradient(100deg,#cbbc9c 0%,#e4d8c0 30%,#c6b693 58%,#b3a27f 82%,#c9b998 100%);
+  box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(70,58,40,.25),inset 0 0 14px rgba(70,58,40,.22);
+}
+.flap{background-image:url(../assets/tin-metal.png),linear-gradient(180deg,#f3ecdd,#d6c8a8 60%,#c9ba98)}
+.lid{
+  background-image:url(../assets/tin-metal.png),linear-gradient(118deg,#e9dfc8 0%,#fbf7ee 26%,#e8ddc5 44%,#d3c5a5 62%,#f0e8d5 80%,#dbceb0 100%);
+  box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.7),inset -1.5px -1.5px 0 rgba(70,58,40,.22),inset 0 -6px 14px rgba(70,58,40,.16),inset 0 0 0 4px rgba(255,255,255,.08);
+}
+@media(prefers-color-scheme:dark) {
+  .cube .out{
+    background-image:url(../assets/tin-metal.png),linear-gradient(100deg,#c7baa0 0%,#e0d6c2 24%,#c9bc9f 46%,#ad9e7d 68%,#d2c6ad 86%,#bcad8d 100%);
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),inset -1px -1px 0 rgba(20,16,10,.35),inset 0 0 16px rgba(20,16,10,.3);
+  }
+  .cube .right{
+    background-image:url(../assets/tin-metal.png),linear-gradient(100deg,#ac9d7e 0%,#c7baa0 30%,#a69675 58%,#928261 82%,#a89878 100%);
+    box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),inset -1px -1px 0 rgba(20,16,10,.4),inset 0 0 16px rgba(20,16,10,.32);
+  }
+  .flap{background-image:url(../assets/tin-metal.png),linear-gradient(180deg,#ddd3be,#bcae8f 60%,#ad9f80)}
+  .lid{
+    background-image:url(../assets/tin-metal.png),linear-gradient(118deg,#cfc3a9 0%,#e9e1cf 26%,#cdc0a4 44%,#b5a684 62%,#d8ccb3 80%,#c0b192 100%);
+    box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.45),inset -1.5px -1.5px 0 rgba(20,16,10,.35),inset 0 -6px 14px rgba(20,16,10,.22);
+  }
+}
+/* knobs: each is drawn as one small picture (skirt with tick marks, knurled column, cap, pointer and its shadow), so the tin's
+   3D faces hold no stacked, rotated CSS pieces (the first try built them that way and the tin vanished on tap on iPhone) */
+.lid .knob{position:relative;display:block;width:30px;height:30px}
+.lid .knob .ksvg{
+  position:absolute;
+  left:-7px;
+  top:-10px;
+  width:52px;
+  height:46px;
+  overflow:visible;
+  pointer-events:none;
+}
+/* lettering: the name is raised out of the metal (lit edge top left, shadow bottom right); the small labels are stamped in */
+.lid .pname{
+  color:#cdbf9f;
+  text-shadow:-1px -1px 0 rgba(255,255,255,.95),1px 1px 0 rgba(95,75,45,.6),1.6px 1.8px 0 rgba(95,75,45,.32),2px 3px 3px rgba(60,45,25,.3);
+}
+.lid .ctl,.lid .pname small,.cube .front small,.cube .right > span,.cube .left > span{
+  color:rgba(58,46,32,.8);
+  text-shadow:0 .8px 0 rgba(255,255,255,.75),0 -.6px 0 rgba(40,28,12,.4);
+}
+.lid .pname small{opacity:1;text-shadow:0 .8px 0 rgba(255,255,255,.75),0 -.6px 0 rgba(40,28,12,.4)}
+.cube .front small{opacity:1}
+@media(prefers-color-scheme:dark) {
+  .lid .pname{
+    color:#b6a787;
+    text-shadow:-1px -1px 0 rgba(255,255,255,.6),1px 1px 0 rgba(40,30,15,.7),1.6px 1.8px 0 rgba(40,30,15,.4),2px 3px 3px rgba(20,14,6,.4);
+  }
+  .lid .ctl,.lid .pname small,.cube .front small,.cube .right > span,.cube .left > span{
+    color:rgba(40,32,22,.85);
+    text-shadow:0 .8px 0 rgba(255,255,255,.45),0 -.6px 0 rgba(20,14,6,.5);
+  }
+}
+/* the footswitch and LED sit up off the lid too, with shadows that fall the same way as the knobs' */
+.lid .fsw{
+  box-shadow:0 0 0 3px #8d9197,0 0 0 4.5px #4c4f54,inset -2px -3px 4px rgba(0,0,0,.25),1px 1px 2px 4px rgba(20,14,6,.3),6px -2px 6px 3px rgba(40,28,12,.28);
+}
+.lid .led{box-shadow:0 0 0 1.5px #2a2622,0 0 0 2.5px rgba(255,255,255,.35),1px -1px 2px 2px rgba(40,28,12,.3)}
+.jack{
+  box-shadow:0 0 0 1.5px rgba(40,30,15,.45),0 0 0 2.5px rgba(255,255,255,.35),inset 0 0 2px rgba(0,0,0,.6);
+}

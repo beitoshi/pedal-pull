@@ -779,7 +779,7 @@ Object.assign(window.PP.sources, {
 
 /* Duplicate unlocks (added 2026-12-15). Copy 2 of a pedal unlocks its sound note, copy 3 where you've heard it.
    Written in our own words for the 20 epic and legendary pedals from the sources listed with each note.
-   Pedals without a note unlock facts worked out from the data above instead (see app.js, dupFile). */
+   Pedals without a note unlock facts worked out from the data above instead (see js/pedal-page.js, dupFile). */
 window.PP.notes = {
  "ts808": {
   "sound": "A smooth, sweet overdrive with the Tube Screamer's trademark midrange push and trimmed bass, which keeps a guitar clear in a band mix. Fans credit much of its vocal mid character to the JRC4558 chip inside.",
