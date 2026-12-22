@@ -202,7 +202,9 @@ export function stats() {
   setStat("#sParts", S.parts);
   setStat("#sOwned", `${Object.keys(S.owned).length}/${P.pedals.length}`);
   const m = $("#mute");
-  m.textContent = S.mute ? "Sound off" : "Sound on";
+  // a row in the settings sheet: the name on the left, on or off on the right
+  m.innerHTML = `<span>Sound</span><span class="setval">${S.mute ? "Off" : "On"}</span>`;
+  m.setAttribute("aria-label", S.mute ? "Sound off" : "Sound on");
   m.setAttribute("aria-pressed", String(S.mute));
 }
 

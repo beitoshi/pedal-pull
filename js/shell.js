@@ -220,7 +220,24 @@ function themeBtn() {
   b.querySelector("svg").innerHTML = THEME_ICON[t];
   b.setAttribute("aria-label", `Look: ${THEME_TXT[t]}. Tap to change`);
   b.title = `Look: ${THEME_TXT[t]}`;
+  const tx = $("#themeTxt");
+  if (tx) tx.textContent = THEME_TXT[t][0].toUpperCase() + THEME_TXT[t].slice(1);
 }
+/* the gear in the top bar opens the settings sheet: look, sound, the odds, about and credits, and (with ?debug=1) the
+   tester tools. About and credits shows the footer's words, read fresh each time so the save note is current. */
+$("#gear").addEventListener("click", () => {
+  const ab = $("#aboutText"),
+    ft = document.querySelector("footer .wrap");
+  if (ab && ft) ab.innerHTML = ft.innerHTML;
+  const d = $("#settings");
+  if (d.open) return;
+  try {
+    d.showModal();
+  } catch (e) {
+    d.setAttribute("open", "");
+  }
+  d.scrollTop = 0;
+});
 $("#theme").addEventListener("click", () => {
   if (!window.PP_THEME) return;
   const next = THEMES[(THEMES.indexOf(window.PP_THEME.get()) + 1) % THEMES.length];
@@ -264,6 +281,8 @@ document.fonts &&
 export function renderView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "packs";
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
+  // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/6-home.css)
+  document.documentElement.classList.toggle("homeon", v === "packs");
   const tab = NAV_OF[v] || v;
   document.querySelectorAll("nav a").forEach(a => {
     if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page");

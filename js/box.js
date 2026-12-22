@@ -117,6 +117,15 @@ const famList = n =>
     .map(f => f.n)
     .join(", ");
 const tinName = () => (S.season ? "Season " + S.season : "All seasons");
+/* Each season has its own tin, modelled on its legendary pedals (drawn in css/5-goals-board-tin.css, picked by data-tin
+   on the tin button), and its knobs carry the names of the lid's legendary: drive and tone in Season 1, gain and treble
+   in Season 2, gain and tone in Season 3. Luck stays on every tin. */
+const TIN_KNOBS = [
+  ["Tone", "Drive", "Luck"],
+  ["Drive", "Tone", "Luck"],
+  ["Gain", "Treble", "Luck"],
+  ["Gain", "Tone", "Luck"]
+];
 export function renderSeason() {
   const el = $("#seasons");
   if (!el) return;
@@ -132,30 +141,110 @@ export function renderSeason() {
     all = n ? seasonCounts[n] : P.pedals.length;
   $("#seasonNote").textContent =
     `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
-  document.querySelectorAll(".lid .pname small").forEach(x => (x.textContent = tinName()));
+  // while the tin slides to the next season, the new tin's look waits until the old one is out of view
+  if (!slide) applyTin(n);
   const sl = $("#seasonLabel");
   if (sl) sl.textContent = tinName();
+  // the name and count under the tin, and the arrows either side of it, which name the tin they go to
+  const sn = $("#sName"),
+    sc = $("#sCount");
+  if (sn) sn.textContent = tinName();
+  if (sc) sc.textContent = `${owned(n)} of ${all} pedals`;
+  const nm = k => (k ? "Season " + k : "All seasons");
+  [
+    ["#sPrev", -1],
+    ["#sNext", 1]
+  ].forEach(([id, k]) => {
+    const b = $(id);
+    if (!b) return;
+    b.disabled = tearing;
+    b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} tin: ${nm((n + k + SEASONS + 1) % (SEASONS + 1))}`);
+  });
   const eb = $("#packEyebrow");
   if (eb) eb.textContent = tinName() + " · Box opening";
 }
-function setSeason(n) {
+// the tin's own look: which season's tin it is (data-tin), its knob names and the season name on the lid
+function applyTin(n) {
+  const tin = $("#boxbtn");
+  if (tin) tin.dataset.tin = n;
+  const names = TIN_KNOBS[n] || TIN_KNOBS[0];
+  document.querySelectorAll(".lid .ctl span").forEach((x, i) => (x.textContent = names[i]));
+  document.querySelectorAll(".lid .pname small").forEach(x => (x.textContent = n ? "Season " + n : "All seasons"));
+}
+/* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
+   it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
+   changes while it is out of view, and the edges of the tin's area fade (class "sliding") so it slides out of sight
+   rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays 3D.
+   Opening the tin, or switching again, ends a slide at once. Reduced motion swaps the tin with no slide. */
+const SLIDE = { out: 230, in: 430, turn: 18 };
+let slide = null;
+function endSlide() {
+  if (!slide) return;
+  slide.anims.forEach(a => a.cancel());
+  slide = null;
+  boxbtn.classList.remove("sliding");
+  applyTin(S.season || 0);
+}
+function slideTin(dir) {
+  endSlide();
+  const scene = boxbtn.querySelector(".scene"),
+    shadow = boxbtn.querySelector(".boxshadow");
+  if (RM.matches || !scene || !scene.animate) return applyTin(S.season || 0);
+  const d = Math.round(boxbtn.clientWidth / 2 + 150),
+    me = (slide = { anims: [] });
+  boxbtn.classList.add("sliding");
+  const go = (from, to, ms, easing) =>
+    [scene, shadow].filter(Boolean).map((el, i) => {
+      const k = [from, to].map(([x, r]) =>
+        i ? { translate: `${x}px 0` } : { translate: `${x}px 0`, rotate: `y ${r}deg` }
+      );
+      const a = el.animate(k, { duration: ms, easing, fill: "forwards" });
+      a.finished.catch(() => {}); // a cancelled slide is not an error
+      me.anims.push(a);
+      return a;
+    });
+  go([0, 0], [-dir * d, -dir * SLIDE.turn], SLIDE.out, "cubic-bezier(.55,0,.8,.3)")[0].finished.then(
+    () => {
+      if (slide !== me) return;
+      me.anims.forEach(a => a.cancel());
+      me.anims = [];
+      applyTin(S.season || 0);
+      go([dir * d, dir * SLIDE.turn], [0, 0], SLIDE.in, "cubic-bezier(.2,.85,.3,1.08)")[0].finished.then(
+        () => {
+          if (slide === me) endSlide();
+        },
+        () => {}
+      );
+    },
+    () => {}
+  );
+}
+// dir: 1 when the new season comes after the old one (it slides in from the right), -1 when it comes before
+function setSeason(n, dir) {
   if (tearing || (S.season || 0) === n) return;
+  dir = dir || (n > (S.season || 0) ? 1 : -1);
+  endSlide(); // a slide still running finishes first, so the tin that slides out is the one you were looking at
   S.season = n;
   pendingPulls = null;
   save();
   SFX.click();
+  slideTin(dir);
   renderSeason();
 }
 $("#seasons").addEventListener("click", e => {
   const b = e.target.closest("[data-season]");
   if (b) setSeason(+b.dataset.season);
 });
+/* the arrows either side of the tin go round the tins in order: All, Season 1, 2, 3 and back to All */
+const stepSeason = k => setSeason(((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1), k);
+$("#sPrev").addEventListener("click", () => stepSeason(-1));
+$("#sNext").addEventListener("click", () => stepSeason(1));
 $("#seasons").addEventListener("keydown", e => {
   const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (!k) return;
   e.preventDefault();
   const n = ((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1);
-  setSeason(n);
+  setSeason(n, k);
   $(`#seasons [data-season="${n}"]`)?.focus();
 });
 export let current = [],
@@ -380,6 +469,7 @@ function tinHint() {
 }
 function tear(lifted) {
   if (tearing || !FD.hidden) return;
+  endSlide();
   if (S.packs < 1) {
     toast("No boxes left. Claim your daily box or finish a challenge.");
     return;
@@ -423,7 +513,7 @@ function tear(lifted) {
       showReveal();
     } finally {
       boxbtn.disabled = S.packs < 1;
-      $("#openBtn").disabled = S.packs < 1;
+      $("#openBtn").disabled = S.packs < 1 && !dailyWaiting();
     }
   });
 }
@@ -432,13 +522,19 @@ boxbtn.addEventListener("click", () => {
   if (Date.now() < liftNoClick) return;
   tear();
 });
-$("#openBtn").addEventListener("click", () => tear());
+/* the one big button under the tin: opens a box when the tin has one, claims the daily box when the tin is empty and
+   today's box is waiting, and shows the time to the next box otherwise */
+$("#openBtn").addEventListener("click", () => {
+  if (S.packs >= 1) tear();
+  else if (dailyWaiting()) claimDaily();
+});
 /* push the lid up with your thumb: stiff for the first LIFT.stiff px, then it pops free and follows.
    Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the tin. */
 const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
 const lift = { on: false };
 boxbtn.addEventListener("pointerdown", e => {
   if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
+  endSlide();
   Object.assign(lift, {
     on: true,
     x0: e.clientX,
@@ -1339,9 +1435,17 @@ export function renderPacks() {
     waiting = dailyWaiting(),
     ready = waiting > 0;
   $("#packCount").textContent = S.packs;
-  $("#openBtn").disabled = empty;
+  const ob = $("#openBtn");
+  ob.disabled = tearing || (empty && !ready);
+  ob.classList.toggle("glow", empty && ready);
+  ob.innerHTML = !empty
+    ? "Open a box"
+    : ready
+      ? waiting > 1
+        ? `Claim ${waiting} daily boxes`
+        : "Claim today's box"
+      : `Next box in <b class="cd">${countdown(untilMidnight())}</b>`;
   boxbtn.disabled = empty || tearing;
-  $("#openBtn").textContent = empty ? "No boxes left" : "Open a box";
   if (!tearing) {
     boxbtn.classList.toggle("empty", empty);
     if (wasEmpty === true && !empty && !RM.matches) {
@@ -1352,11 +1456,19 @@ export function renderPacks() {
     }
     wasEmpty = empty;
   }
-  $("#packHint").innerHTML = !empty
-    ? "Push the lid up with your thumb, or tap the tin"
-    : ready
-      ? "Your daily box is waiting below"
-      : `Next box in <b class="cd">${countdown(untilMidnight())}</b>`;
+  // the tap hint is for a first box only: after that the tin speaks for itself
+  $("#packHint").textContent = !empty && !S.opened ? "Push the lid up with your thumb, or tap the tin" : "";
+  // one short line under the big button: what's in the tin and when the next bonus box comes
+  const inTinTxt = empty ? "" : `${S.packs} box${S.packs === 1 ? "" : "es"} in the tin · `;
+  $("#ctaSub").textContent = ready
+    ? !empty
+      ? `${inTinTxt}today's daily box is waiting`
+      : toBonus() === 1
+        ? "This one brings a bonus box"
+        : `Free box every day · bonus in ${toBonus()} days`
+    : empty
+      ? "Or earn one now from a challenge"
+      : `${inTinTxt}bonus box in ${toBonus()} day${toBonus() === 1 ? "" : "s"}`;
   $("#packTitle").textContent = empty
     ? ready
       ? "Claim today's box"
@@ -1415,6 +1527,11 @@ export function renderPacks() {
         `</div>`
       : `<p class="small muted" style="margin:14px 0 0">You've finished every challenge, so tomorrow's box is the next one.</p>`;
   }
+  if (empty && !ready)
+    $("#ctaSub").innerHTML = `Or <a class="linkbtn" href="#challenges">earn one now</a> from a challenge`;
+  if (ready && !empty)
+    $("#ctaSub").innerHTML =
+      `${esc(inTinTxt)}<button class="linkbtn" type="button" id="ctaClaim">Claim today's box</button>`;
   $("#daily").innerHTML = h;
   $("#daily").classList.toggle("out", empty && !ready);
   renderGoals();
@@ -1491,10 +1608,77 @@ function renderGoals() {
     `</div>`;
   h += `<button class="oddslink" id="oddsBtn" type="button">What's in a box: odds and guarantees</button>`;
   $("#goals").innerHTML = h;
+  renderDials(left, dry, dq, qdone, ds, dc, dv);
 }
+/* Three small dials under the big button, drawn like knobs on a pedal: the legendary guarantee (it opens the
+   progress sheet with the wishlist, the daily box and the odds), today's quiz and today's challenge (both open
+   Challenges). A red dot on the challenge dial means something is ready to claim. */
+function ring(frac, txt) {
+  const r = 19,
+    c = 2 * Math.PI * r,
+    f = Math.max(0, Math.min(1, frac));
+  return (
+    `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` +
+    `<circle class="rt" cx="24" cy="24" r="${r}"/>` +
+    (f
+      ? `<circle class="rf" cx="24" cy="24" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/>`
+      : "") +
+    `<text x="24" y="28.5" text-anchor="middle">${txt}</text></svg>`
+  );
+}
+function renderDials(left, dry, dq, qdone, ds, dc, dv) {
+  const el = $("#dials");
+  if (!el) return;
+  const cReady = dayReady() || weekReady(),
+    qLeft = QUIZ_DAILY - dq.n;
+  const legSub = left <= 1 ? "in your next box" : `within ${left} boxes`;
+  const qSub = qdone ? "done for today" : `${qLeft} question${qLeft === 1 ? "" : "s"} left`;
+  const cv = ds.got ? dc.goal : Math.min(dv, dc.goal);
+  const cSub = cReady ? "ready to claim" : ds.got ? "done for today" : `${cv} of ${dc.goal} done`;
+  el.innerHTML =
+    `<button class="dial" type="button" data-dial="goals" aria-label="Legendary guarantee: a legendary ${legSub}. Open your progress">` +
+    ring(dry / PITY, left <= 1 ? "1" : String(left)) +
+    `<b>Legendary</b><span>${legSub}</span></button>` +
+    `<a class="dial" href="#challenges" data-dial="quiz" aria-label="Daily quiz: ${qSub}">` +
+    ring(dq.n / QUIZ_DAILY, qdone ? "✓" : String(qLeft)) +
+    `<b>Daily quiz</b><span>${qSub}</span></a>` +
+    `<a class="dial${cReady ? " ready" : ""}" href="#challenges" data-dial="chal" aria-label="Today's challenge: ${esc(cSub)}">` +
+    ring(cv / dc.goal, ds.got ? "✓" : `${cv}/${dc.goal}`) +
+    `<b>Challenge</b><span>${cSub}</span></a>`;
+}
+$("#dials").addEventListener("click", e => {
+  const d = e.target.closest("[data-dial]");
+  if (!d) return;
+  if (d.dataset.dial === "goals") {
+    openSheet($("#goalsSheet"));
+    return;
+  }
+  if (d.dataset.dial === "quiz")
+    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+});
+/* the bottom sheets (progress and settings): Close, a tap on the backdrop, or following a link inside closes them */
+export function openSheet(d) {
+  if (!d || d.open) return;
+  try {
+    d.showModal();
+  } catch (e) {
+    d.setAttribute("open", "");
+  }
+  d.scrollTop = 0;
+}
+document.querySelectorAll("dialog.sheet").forEach(d =>
+  d.addEventListener("click", e => {
+    if (e.target === d || e.target.closest("[data-close]") || e.target.closest('a[href^="#"]')) d.close();
+  })
+);
+$("#setOdds").addEventListener("click", () => {
+  $("#settings").close();
+  openOdds();
+});
 $("#goals").addEventListener("click", e => {
   const w = e.target.closest("[data-wish]");
   if (w) {
+    $("#goalsSheet").close();
     openEntry(w.dataset.wish, w.classList.contains("wthumb") ? w : null);
     return;
   }
@@ -1506,7 +1690,10 @@ $("#goals").addEventListener("click", e => {
     setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
     return;
   }
-  if (e.target.closest("#oddsBtn")) openOdds();
+  if (e.target.closest("#oddsBtn")) {
+    $("#goalsSheet").close();
+    openOdds();
+  }
 });
 
 /* ---------- what's in a box: every figure comes from the constants above, so the page can't drift from the game
@@ -1611,7 +1798,7 @@ function tickCountdown() {
     return;
   }
   const s = countdown(untilMidnight());
-  document.querySelectorAll("#v-packs .cd").forEach(e => {
+  document.querySelectorAll("#v-packs .cd, #daily .cd").forEach(e => {
     if (e.textContent !== s) e.textContent = s;
   });
 }
@@ -1627,6 +1814,13 @@ $("#daily").addEventListener("click", e => {
     return;
   }
   if (!e.target.closest("#claimDaily")) return;
+  $("#goalsSheet").close();
+  claimDaily();
+});
+$("#ctaSub").addEventListener("click", e => {
+  if (e.target.closest("#ctaClaim")) claimDaily();
+});
+function claimDaily() {
   const n = dailyWaiting();
   if (!n) return;
   let bonus = 0;
@@ -1646,4 +1840,4 @@ $("#daily").addEventListener("click", e => {
   SFX.click();
   toast(msg);
   renderPacks();
-});
+}

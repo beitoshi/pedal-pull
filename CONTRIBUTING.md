@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's modules from a web address.
 
-Add `?debug=1` to the address to show the tester tools (more boxes, every pedal, a day passing, starting over). The browser remembers it; `?debug=0` hides them again.
+Add `?debug=1` to the address to show the tester tools in the settings sheet (the gear in the top bar: more boxes, every pedal, a day passing, starting over). The browser remembers it; `?debug=0` hides them again.
 
 ## Checking a change
 
@@ -48,7 +48,7 @@ The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add ste
 
 - Vanilla JavaScript modules, CSS and HTML only. No framework, no bundler and no build step, so the repo is the site.
 - JavaScript in `js/` is formatted with Prettier using `.prettierrc.json` (`npx prettier --write js`). `.editorconfig` sets the basics for every file.
-- The styles in `css/` load in number order, and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
+- The styles in `css/` load in number order (`6-home.css` is the Boxes screen and the two sheets), and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
 - Comments say what a rule is for and why, in plain words. Name tuning numbers as constants with a comment, like the ones at the top of `js/core.js` and `js/battle.js`.
 
 ## Every change: bump the version dates
@@ -127,7 +127,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 
 ### Tester tools
 
-The tester tools (`js/tester.js`, the `#tester` panel in `index.html` and the debug switch at the top of `index.html`) stay until launch. Don't remove them in a pull request.
+The tester tools (`js/tester.js`, the `#tester` panel in the settings sheet in `index.html` and the debug switch at the top of `index.html`) stay until launch. Don't remove them in a pull request.
 
 ## Changing the save
 

@@ -7,7 +7,7 @@ Pedal Pull keeps each player's progress in their own browser, in `localStorage`.
 | Key | What it holds | Written by |
 | --- | --- | --- |
 | `pedalpull.v1` | The whole game save, as JSON (below) | `save()` in `js/core.js` |
-| `pedalpull.theme` | `system`, `light` or `dark`, from the light and dark button | the theme script in `index.html` |
+| `pedalpull.theme` | `system`, `light` or `dark`, from the Look row in the settings sheet | the theme script in `index.html` |
 | `pedalpull.debug` | `1` when the tester tools are switched on with `?debug=1` | the tester script in `index.html` |
 | `pedalpull.sales.v1` | A list of sale prices a player typed in, from when price history was on | `js/pedal-page.js` |
 

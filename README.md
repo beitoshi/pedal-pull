@@ -28,7 +28,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
   <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: a round under way, with cards in the rows and the hand at the bottom" width="30%">
 </p>
 
-Push the tin's lid up with your thumb, or tap it, to open a box of five cards. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art.
+Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, the credits and, with `?debug=1`, the tester tools.
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 

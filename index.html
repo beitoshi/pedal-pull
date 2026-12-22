@@ -23,11 +23,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-22b">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22b">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-22b">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22b">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22b">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-22d">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22d">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-22d">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22d">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22d">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-22d">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -120,8 +121,7 @@
       <span class="chip">Boxes <b id="sPacks">0</b></span>
       <span class="chip">Parts <b id="sParts">0</b></span>
       <span class="chip">Collected <b id="sOwned">0</b></span>
-      <button class="icon" id="theme" aria-label="Look: same as your phone"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></button>
-      <button class="icon" id="mute" aria-pressed="false">Sound on</button>
+      <button class="icon" id="gear" aria-label="Settings" aria-haspopup="dialog"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </div>
 </header>
@@ -130,7 +130,7 @@
   <section id="v-packs">
     <div class="stage" id="stage">
       <div class="boxstage">
-        <button class="boxbtn" id="boxbtn" aria-label="Open a box of pedals">
+        <button class="boxbtn" id="boxbtn" data-tin="0" aria-label="Open a box of pedals">
           <span class="boxglow"></span><span class="boxshadow"></span><span class="liftzone" aria-hidden="true"></span>
           <span class="scene"><span class="bob"><span class="cube">
             <span class="f fb inn i-back"></span><span class="f lr inn i-left"></span><span class="f lr inn i-right"></span><span class="f tb i-floor"></span>
@@ -147,7 +147,8 @@
 <script>
 /* The tin's three knobs (Tone, Drive, Luck): one drawing, used three times, each with its own pointer angle.
    It runs here, as the page is read, so the knobs are on the tin before it is first shown. The ids get the knob's
-   number, so each knob keeps its own gradients. */
+   number, so each knob keeps its own gradients. Each season's tin recolours the knobs through CSS variables
+   (--ks skirt, --kc column, --kp cap, --kptr pointer, --ktick tick marks, --kedge rim); the defaults are the black knobs. */
 (function () {
   function knob(n, x1, y1, x2, y2) {
     // the outline of the knob's knurled column, used for its clip, its shading and its edge
@@ -160,26 +161,26 @@
       "L14.65 5.23L16.21 5.05L17.78 5.07L19.33 5.29L20.84 5.72L22.28 6.34L23.63 7.14L24.86 8.12" +
       "L25.96 9.24L26.9 10.5Z";
     var pointer =
-      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#f1e9d8" stroke-width="2" stroke-linecap="round"/>';
+      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#f1e9d8" stroke-width="2" stroke-linecap="round" style="stroke:var(--kptr,#f1e9d8)"/>';
     return (
       `<svg class="ksvg" viewBox="0 0 52 46" width="52" height="46" aria-hidden="true" focusable="false">` +
       `<defs><radialGradient id="ksh` + n + `"><stop offset=".45" stop-color="#281c0c" stop-opacity=".42"/>` +
       `<stop offset="1" stop-color="#281c0c" stop-opacity="0"/></radialGradient>` +
-      `<linearGradient id="ksk` + n + `" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b5650"/>` +
-      `<stop offset=".45" stop-color="#26231f"/><stop offset="1" stop-color="#0d0c0b"/></linearGradient>` +
+      `<linearGradient id="ksk` + n + `" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ks1,#5b5650)"/>` +
+      `<stop offset=".45" style="stop-color:var(--ks2,#26231f)"/><stop offset="1" style="stop-color:var(--ks3,#0d0c0b)"/></linearGradient>` +
       `<linearGradient id="kcl` + n + `" gradientUnits="userSpaceOnUse" x1="11.93" y1="31.53" x2="32.07" y2="18.47">` +
-      `<stop offset="0" stop-color="#4a4540"/><stop offset=".22" stop-color="#6f6962"/>` +
-      `<stop offset=".52" stop-color="#2c2926"/><stop offset=".82" stop-color="#121110"/>` +
-      `<stop offset="1" stop-color="#25221f"/></linearGradient><radialGradient id="kcp` + n + `">` +
-      `<stop offset=".6" stop-color="#24211e"/><stop offset=".74" stop-color="#3a3632"/>` +
-      `<stop offset=".92" stop-color="#12110f"/><stop offset="1" stop-color="#2a2724"/></radialGradient>` +
+      `<stop offset="0" style="stop-color:var(--kc1,#4a4540)"/><stop offset=".22" style="stop-color:var(--kc2,#6f6962)"/>` +
+      `<stop offset=".52" style="stop-color:var(--kc3,#2c2926)"/><stop offset=".82" style="stop-color:var(--kc4,#121110)"/>` +
+      `<stop offset="1" style="stop-color:var(--kc5,#25221f)"/></linearGradient><radialGradient id="kcp` + n + `">` +
+      `<stop offset=".6" style="stop-color:var(--kp1,#24211e)"/><stop offset=".74" style="stop-color:var(--kp2,#3a3632)"/>` +
+      `<stop offset=".92" style="stop-color:var(--kp3,#12110f)"/><stop offset="1" style="stop-color:var(--kp4,#2a2724)"/></radialGradient>` +
       `<radialGradient id="khl` + n + `"><stop offset="0" stop-color="#fff" stop-opacity=".32"/>` +
       `<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><clipPath id="kcc` + n + `">` +
       `<path d="` + column + `"/>` +
       `</clipPath></defs><circle cx="33" cy="19" r="19" fill="url(#ksh` + n + `)" opacity=".55"/>` +
       `<circle cx="27.5" cy="22.5" r="17" fill="url(#ksh` + n + `)"/>` +
-      `<circle cx="22" cy="25" r="15" fill="url(#ksk` + n + `)" stroke="#0c0b0a" stroke-width=".8"/>` +
-      `<g stroke="rgba(255,255,255,.4)" stroke-width=".9" stroke-linecap="round">` +
+      `<circle cx="22" cy="25" r="15" fill="url(#ksk` + n + `)" stroke="#0c0b0a" stroke-width=".8" style="stroke:var(--kedge,#0c0b0a)"/>` +
+      `<g stroke="rgba(255,255,255,.4)" stroke-width=".9" stroke-linecap="round" style="stroke:var(--ktick,rgba(255,255,255,.4))">` +
       `<line x1="22.66" y1="12.42" x2="22.75" y2="10.62"/>` +
       `<line x1="28.86" y1="14.43" x2="29.84" y2="12.92"/>` +
       `<line x1="33.23" y1="19.28" x2="34.83" y2="18.46"/>` +
@@ -235,41 +236,24 @@
 })();
 </script>
         <span class="hint" id="packHint">Tap the box to open it</span>
+        <button class="sarrow prev" id="sPrev" type="button" aria-label="Previous season"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="sarrow next" id="sNext" type="button" aria-label="Next season"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
         <div class="sbar">
+        <p class="sname"><b id="sName">All seasons</b><span id="sCount"></span></p>
         <div class="seasons" id="seasons" role="radiogroup" aria-label="Which season's pedals the tin holds">
           <button type="button" role="radio" data-season="0" aria-checked="true">All</button><button type="button" role="radio" data-season="1" aria-checked="false">Season 1</button><button type="button" role="radio" data-season="2" aria-checked="false">Season 2</button><button type="button" role="radio" data-season="3" aria-checked="false">Season 3</button>
         </div>
-        <span class="snote small muted" id="seasonNote" aria-live="polite"></span>
+        <span class="snote vh" id="seasonNote" aria-live="polite"></span>
         </div>
       </div>
       <div class="side">
         <p class="eyebrow" id="packEyebrow">All seasons · Box opening</p>
         <h2 id="packTitle">Open a box</h2>
         <p class="muted" id="packText">Five illustrated pedal cards, commons first and the best pull last. Every new card unlocks its full entry: the maker, the history, the versions and where it sits in its family tree.</p>
-        <div class="row" style="margin-top:16px">
-          <button class="btn" id="openBtn">Open a box</button>
-          <a class="btn ghost" href="#collection" style="display:inline-flex;align-items:center;text-decoration:none">See your collection</a>
-        </div>
-        <div class="daily" id="daily"></div>
-        <div class="goals" id="goals"></div>
-        <!-- TESTER ONLY: hidden unless the page is opened with ?debug=1 (remembered on this device; ?debug=0 hides it again). Remove before launch, with js/tester.js and its line in js/main.js -->
-        <div class="tester" id="tester">
-          <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button
-            class="btn ghost" id="testBoxes">Add 5 test boxes</button><button
-            class="btn ghost" id="testRarity">Next box: every rarity</button><button
-            class="btn ghost" id="testFoil">Next box: all foil</button><button
-            class="btn ghost" id="testDay">Skip a day</button><button
-            class="btn ghost" id="testPity">Fill legendary meter</button><button
-            class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button
-            class="btn ghost" id="testAll">Add every pedal</button><button
-            class="btn ghost" id="testParts">Add 1,000 parts</button><button
-            class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button
-            class="btn ghost" id="testRot">New daily and weekly challenges</button><button
-            class="btn ghost" id="testBattle">Battle: reset ranks</button><button
-            class="btn ghost" id="testGigs">Gig Night: new gigs</button><button
-            class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button
-            class="btn ghost" id="testReset">Start over as a new player</button></div>
+        <div class="home">
+          <button class="btn cta" id="openBtn">Open a box</button>
+          <p class="ctasub" id="ctaSub" aria-live="polite"></p>
+          <div class="dials" id="dials"></div>
         </div>
       </div>
     </div>
@@ -370,30 +354,69 @@
     <button class="btn" id="wGo">Open my first box</button>
   </div>
 </dialog>
+<dialog id="goalsSheet" class="sheet" aria-labelledby="gsTitle">
+  <div class="entry">
+    <div class="ebar"><span class="ebt" id="gsTitle">Your progress</span><button class="ex" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div class="ebody">
+      <div class="goals" id="goals"></div>
+      <div class="daily" id="daily"></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="settings" class="sheet" aria-labelledby="stTitle">
+  <div class="entry">
+    <div class="ebar"><span class="ebt" id="stTitle">Settings</span><button class="ex" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div class="ebody setlist">
+      <button class="setrow" id="theme" type="button" aria-label="Look: same as your phone"><span>Look</span><span class="setval"><span id="themeTxt">Same as your phone</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></span></button>
+      <button class="setrow" id="mute" type="button" aria-pressed="false">Sound on</button>
+      <button class="setrow" id="setOdds" type="button"><span>What's in a box</span><span class="setval">Odds and guarantees</span></button>
+      <details class="setabout"><summary class="setrow"><span>About and credits</span><span class="setval">Sources and sounds</span></summary><div class="small muted" id="aboutText"></div></details>
+        <!-- TESTER ONLY: hidden unless the page is opened with ?debug=1 (remembered on this device; ?debug=0 hides it again). Remove before launch, with js/tester.js and its line in js/main.js -->
+        <div class="tester" id="tester">
+          <span class="tlabel">Tester tools · not part of the game</span>
+          <div class="tbtns"><button
+            class="btn ghost" id="testBoxes">Add 5 test boxes</button><button
+            class="btn ghost" id="testRarity">Next box: every rarity</button><button
+            class="btn ghost" id="testFoil">Next box: all foil</button><button
+            class="btn ghost" id="testDay">Skip a day</button><button
+            class="btn ghost" id="testPity">Fill legendary meter</button><button
+            class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button
+            class="btn ghost" id="testAll">Add every pedal</button><button
+            class="btn ghost" id="testParts">Add 1,000 parts</button><button
+            class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button
+            class="btn ghost" id="testRot">New daily and weekly challenges</button><button
+            class="btn ghost" id="testBattle">Battle: reset ranks</button><button
+            class="btn ghost" id="testGigs">Gig Night: new gigs</button><button
+            class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button
+            class="btn ghost" id="testReset">Start over as a new player</button></div>
+        </div>
+    </div>
+  </div>
+</dialog>
 <div id="famDone" role="dialog" aria-modal="true" aria-labelledby="fdTitle" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-22b"></script>
-<script src="board-notes.js?v=2026-12-22b"></script>
+<script src="data.js?v=2026-12-22d"></script>
+<script src="board-notes.js?v=2026-12-22d"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-22b",
-  "./js/sound.js": "./js/sound.js?v=2026-12-22b",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22b",
-  "./js/box.js": "./js/box.js?v=2026-12-22b",
-  "./js/collection.js": "./js/collection.js?v=2026-12-22b",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-22b",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22b",
-  "./js/shell.js": "./js/shell.js?v=2026-12-22b",
-  "./js/start.js": "./js/start.js?v=2026-12-22b",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22b",
-  "./js/battle.js": "./js/battle.js?v=2026-12-22b",
-  "./js/board.js": "./js/board.js?v=2026-12-22b",
-  "./js/tester.js": "./js/tester.js?v=2026-12-22b"
+  "./js/core.js": "./js/core.js?v=2026-12-22d",
+  "./js/sound.js": "./js/sound.js?v=2026-12-22d",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22d",
+  "./js/box.js": "./js/box.js?v=2026-12-22d",
+  "./js/collection.js": "./js/collection.js?v=2026-12-22d",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-22d",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22d",
+  "./js/shell.js": "./js/shell.js?v=2026-12-22d",
+  "./js/start.js": "./js/start.js?v=2026-12-22d",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22d",
+  "./js/battle.js": "./js/battle.js?v=2026-12-22d",
+  "./js/board.js": "./js/board.js?v=2026-12-22d",
+  "./js/tester.js": "./js/tester.js?v=2026-12-22d"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-22b"></script>
+<script type="module" src="js/main.js?v=2026-12-22d"></script>
 </body>
 </html>
