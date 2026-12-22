@@ -13,9 +13,13 @@
 <link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=Cinzel:wght@400;500;700&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#e4e5e1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<!-- the app's own lettering and the tin names load first; the pedal-face lettering (13 families) loads after the
+     page shows, without holding it up, and only the faces a card actually draws are downloaded -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -23,13 +27,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-22m">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22m">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22n">
+<link rel="stylesheet" href="css/8-backstage.css?v=2026-12-22n">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -416,26 +421,26 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-22m"></script>
-<script src="board-notes.js?v=2026-12-22m"></script>
+<script src="data.js?v=2026-12-22n"></script>
+<script src="board-notes.js?v=2026-12-22n"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-22m",
-  "./js/sound.js": "./js/sound.js?v=2026-12-22m",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22m",
-  "./js/picks.js": "./js/picks.js?v=2026-12-22m",
-  "./js/box.js": "./js/box.js?v=2026-12-22m",
-  "./js/collection.js": "./js/collection.js?v=2026-12-22m",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-22m",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22m",
-  "./js/shell.js": "./js/shell.js?v=2026-12-22m",
-  "./js/start.js": "./js/start.js?v=2026-12-22m",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22m",
-  "./js/battle.js": "./js/battle.js?v=2026-12-22m",
-  "./js/board.js": "./js/board.js?v=2026-12-22m",
-  "./js/tester.js": "./js/tester.js?v=2026-12-22m"
+  "./js/core.js": "./js/core.js?v=2026-12-22n",
+  "./js/sound.js": "./js/sound.js?v=2026-12-22n",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22n",
+  "./js/picks.js": "./js/picks.js?v=2026-12-22n",
+  "./js/box.js": "./js/box.js?v=2026-12-22n",
+  "./js/collection.js": "./js/collection.js?v=2026-12-22n",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-22n",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22n",
+  "./js/shell.js": "./js/shell.js?v=2026-12-22n",
+  "./js/start.js": "./js/start.js?v=2026-12-22n",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22n",
+  "./js/battle.js": "./js/battle.js?v=2026-12-22n",
+  "./js/board.js": "./js/board.js?v=2026-12-22n",
+  "./js/tester.js": "./js/tester.js?v=2026-12-22n"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-22m"></script>
+<script type="module" src="js/main.js?v=2026-12-22n"></script>
 </body>
 </html>

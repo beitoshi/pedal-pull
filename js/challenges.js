@@ -59,11 +59,15 @@ export function renderPlay() {
   if (!el) return;
   const gs = window.gigSummary && window.gigSummary(),
     bs = window.battleSummary && window.battleSummary();
+  // two show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-backstage.css)
+  const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
-    `<a class="gigcta" href="#battle"><span><span class="pk">Card battle</span>` +
+    `<a class="gigcta poster pbattle" href="#battle">${bulbs}<span><span class="pk">Card battle</span>` +
     `<b>Battle of the Bands</b><small>Play your pedals against a band, best of three rounds.${bs ? ` Rank: ${esc(bs.rank)}.` : ""}` +
-    `</small></span><span class="btn small">${bs && bs.live ? "Resume" : "Play"}</span></a>` +
-    `<a class="gigcta" href="#gigs"><span><span class="pk">Daily puzzle</span>` +
+    `</small></span><span class="btn small">${bs && bs.live ? "Resume" : "Play"}</span>${bulbs}</a>` +
+    `<a class="gigcta poster pgig" href="#gigs"><span class="pstub" aria-hidden="true"><span>Admit one</span>` +
+    `<span class="pstars">\u2605 ${gs ? gs.stars : 0}<small>/9</small></span></span>` +
+    `<span><span class="pk">Daily puzzle</span>` +
     `<b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}` +
     `</small></span><span class="btn small">Play</span></a>`;
 }

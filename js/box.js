@@ -1621,16 +1621,23 @@ function renderGoals() {
    progress sheet with the wishlist, the daily box and the odds), today's quiz and today's challenge (both open
    Challenges). A red dot on the challenge dial means something is ready to claim. */
 function ring(frac, txt) {
-  const r = 19,
-    c = 2 * Math.PI * r,
-    f = Math.max(0, Math.min(1, frac));
+  // drawn as an amp knob: a scale of ticks, a lit arc for how far along it is, and a cap whose pointer turns with it
+  const f = Math.max(0, Math.min(1, frac)),
+    pt = (r, d) => {
+      const a = (d * Math.PI) / 180;
+      return (24 + r * Math.sin(a)).toFixed(2) + " " + (24 - r * Math.cos(a)).toFixed(2);
+    },
+    arc = (r, d0, d1) => `M${pt(r, d0)}A${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${pt(r, d1)}`,
+    end = -135 + 270 * f;
+  let ticks = "";
+  for (let i = 0; i <= 10; i++) ticks += `M${pt(20.6, -135 + 27 * i)}L${pt(23, -135 + 27 * i)}`;
   return (
-    `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` +
-    `<circle class="rt" cx="24" cy="24" r="${r}"/>` +
-    (f
-      ? `<circle class="rf" cx="24" cy="24" r="${r}" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/>`
-      : "") +
-    `<text x="24" y="28.5" text-anchor="middle">${txt}</text></svg>`
+    `<svg class="ring knob" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` +
+    `<path class="kk" d="${ticks}"/><path class="rt" d="${arc(17.5, -135, 135)}"/>` +
+    (f ? `<path class="rf" d="${arc(17.5, -135, Math.max(end, -133))}"/>` : "") +
+    `<circle class="kc" cx="24" cy="24" r="12.5"/><circle class="kh" cx="21" cy="20.5" r="6"/>` +
+    `<path class="kp" d="M${pt(8.5, end)}L${pt(12, end)}"/>` +
+    `<text x="24" y="27.6" text-anchor="middle">${txt}</text></svg>`
   );
 }
 function renderDials(left, dry, dq, qdone, ds, dc, dv) {

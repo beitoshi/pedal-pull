@@ -112,7 +112,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/start.js`: starts the game.
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/tester.js`: tester tools, to delete before launch.
-- `css/1-base.css` to `css/7-picks.css`: the styles, in the order they load. Later files override earlier ones.
+- `css/1-base.css` to `css/8-backstage.css`: the styles, in the order they load. Later files override earlier ones. `8-backstage.css` is the backstage look over everything: the warm colours, the season-lit Boxes screen, the family card stock, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.
@@ -126,7 +126,7 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts (Archivo, Plus Jakarta Sans, JetBrains Mono, DM Serif Display, Cinzel and Pacifico) load from Google Fonts under their own licences and aren't part of this repo. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
+The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Archivo, Plus Jakarta Sans, JetBrains Mono) and the tin names (Cinzel, Oswald, Barlow Condensed) load first, and the pedal-face lettering loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
 
 ## Credits
 

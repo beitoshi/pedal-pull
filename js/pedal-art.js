@@ -4543,6 +4543,10 @@ export function art(p, dim, worn) {
     `<stop offset=".45" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${extra}</defs>` +
     `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
+    // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
+    (dim
+      ? ""
+      : `<g class="lip" transform="translate(0 5)"><g fill="${c}">${body}</g><g fill="#000" opacity=".42">${body}</g></g>`) +
     `<g fill="${c}">${body}</g>${shade}${parts}${face}` +
     (worn && !dim ? roadWorn(p, id, body) : "") +
     (dim
@@ -4935,14 +4939,19 @@ export function setNo(p) {
     pad = n => String(n).padStart(w, "0");
   return pad(SETNO[p.id]) + "/" + pad(P.pedals.length);
 }
+/* each family's card stock: drives get tweed hatching, fuzzes a speaker-grille dot, the rest ripples, as on the
+   Battle rows (css/8-backstage.css), and a stripe in the family's own colour */
+const FAM_G = { ts: 0, kl: 0, rat: 0, bb: 0, bm: 1, ff: 1, oct: 1, wah: 2, dly: 2, rv: 2, ch: 2, ph: 2 };
+let FAM_C;
+const famCol = f => (FAM_C ||= Object.fromEntries(P.families.map(x => [x.id, x.c])))[f] || "#8a7a66";
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
   const full = own && p.t >= 3,
     worn = own && !o.force && isWorn(p.id);
   return (
-    `<div class="card t${p.t}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
-    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}">` +
+    `<div class="card t${p.t} g${FAM_G[p.f] ?? 2}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
+    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}<span class="setno">${setNo(p)}` +
     `</span>${o.badge || ""}` +
