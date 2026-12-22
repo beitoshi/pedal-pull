@@ -25,7 +25,7 @@
 .pkcase{display:grid;gap:10px}
 .pkera{border-radius:16px;padding:8px 10px 10px;background:var(--surf2);border:1px solid var(--edge)}
 .pkeh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px;font-size:var(--fs-body-s)}
-.pkrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pkrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
 .pkt{
   position:relative;
   display:flex;
@@ -143,3 +143,9 @@
 .pkgot .rpka{flex-basis:30px;height:34px}
 .bbbanner .pkgot,.gares .pkgot{margin:6px auto 0}
 .fpick .pkgot{margin:8px auto 0;width:min(86vw,360px);animation-delay:var(--pd)}
+/* eight picks to an era row; on phones the tiles show only the drawing, and the name is in the pick's sheet */
+@media (max-width:560px){
+  .pkt{padding:5px 1px 4px}
+  .pkt span{display:none}
+  .pkrow{gap:4px}
+}

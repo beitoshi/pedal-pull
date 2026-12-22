@@ -1,5 +1,5 @@
 /* Pedal Pull: the Pick case.
-   A side collection of 24 guitar picks in five eras. Picks are earned only by playing, never from boxes (see
+   A side collection of 32 guitar picks in five eras, at most 8 to an era so each era is one row. Picks are earned only by playing, never from boxes (see
    PICK_EARN): a Battle win, a three-star gig, a perfect quiz, the day's challenge and a finished family. The pick you carry gives a small boost in Battle of the Bands and Gig Night, and picks
    you own add questions to the daily quiz.
 
@@ -12,7 +12,7 @@ import { rng, seedOf } from "./pedal-art.js";
 /* ---------- the rules ---------- */
 export const PICK_ODDS = [50, 26, 14, 7, 3]; // rarity of that pick, Common to Legendary, adds up to 100
 export const PICK_DUP_PARTS = [3, 5, 10, 25, 60]; // parts for a copy of a pick you already own
-export const PICK_SET_BONUS = 2; // boxes for finding all 24
+export const PICK_SET_BONUS = 2; // boxes for finding every pick
 /* picks are earned by playing:
    - Battle: each of the day's first 3 wins (the ones that pay full parts) gives a pick; a 2 to 0 win rolls one
      rarity higher
@@ -50,7 +50,14 @@ const W = "https://en.wikipedia.org/wiki/Guitar_pick",
   HF = "https://www.jimdunlop.com/herco-flex-50-pick-medium/",
   J3 = "https://www.guitarcenter.com/Dunlop/Nylon-Jazz-III-Guitar-Pick-Red-6-Pack-1274228081977.gc",
   FC = "https://www.fender.com/en-US/accessories/picks/premium-celluloid-picks-351-shape--12-pack/1980351702.html",
-  TP = "https://en.wikipedia.org/wiki/Thumbpick";
+  TP = "https://en.wikipedia.org/wiki/Thumbpick",
+  TW = "https://en.wikipedia.org/wiki/Dunlop_Manufacturing",
+  JD = "https://jimdunlop.com/jazz-iii-nylon-pick",
+  JX = "https://jimdunlop.com/jazz-iii-xl-nylon-pick",
+  BS = "https://jimdunlop.com/big-stubby-nylon-pick-3-0mm",
+  FP = "https://fender.com/articles/tech-talk/pick-your-pick-a-plectrum-primer",
+  GW = "https://www.guitarworld.com/news/brian-may-explains-why-he-uses-a-sixpence-as-a-pick",
+  DZ = "https://guitarpickzone.com/delrin-guitar-picks/";
 // the photos the drawings follow (Wikimedia Commons)
 const PH17 = "https://commons.wikimedia.org/wiki/File:17_Assorted_Guitar_Picks.jpg",
   PHK = "https://commons.wikimedia.org/wiki/Category:Guitar_picks",
@@ -60,6 +67,9 @@ const PH17 = "https://commons.wikimedia.org/wiki/File:17_Assorted_Guitar_Picks.j
   PHF = AP + "finger-and-thumbpicks.html",
   PHG = AP + "gemstones-glass-etc.html",
   PHM = AP + "mannys.html",
+  PHD = AP + "dunlop.html",
+  PHE = AP + "fender1.html",
+  PH6 = "https://commons.wikimedia.org/wiki/File:English_Sixpence_1958.jpg",
   PHL = "https://hufschmidguitars.bigcartel.com/product/tortoise_shell_galalith",
   PHH =
     "https://commons.wikimedia.org/wiki/File:HERCO_FLEX_75_guitar_pick_-_Taken_with_closeup_lens_No.3_and_10_(photozou_26713054)_by_Ludwig_D._Omen.jpg",
@@ -267,7 +277,7 @@ export const PICKS = [
   },
   {
     id: "pk-jazz",
-    n: "Small jazz teardrop",
+    n: "Jazz III",
     e: 2,
     t: 2,
     f: "heavy",
@@ -276,8 +286,8 @@ export const PICKS = [
     s: "jazz",
     m: "redNylon",
     story:
-      "In 1976 a small, sharp pick was shaped after the teardrops jazz players used. The red nylon one is 1.38 mm thick with a molded grip.",
-    src: [MR, J3],
+      "In 1976 a small, sharp pick was shaped after the teardrops jazz players used. The red nylon Jazz III is 1.38 mm thick with a molded grip, and a brighter black version is called the Stiffo.",
+    src: [MR, J3, JD],
     ph: PH17
   },
   {
@@ -296,7 +306,7 @@ export const PICKS = [
   },
   {
     id: "pk-orange",
-    n: "Matte acetal .60",
+    n: "Tortex .60",
     e: 3,
     t: 0,
     f: "light",
@@ -306,13 +316,13 @@ export const PICKS = [
     m: "matteOrange",
     g: ".60",
     story:
-      "Matte acetal picks came out in 1981 to replace tortoiseshell, with a treated surface for grip. Each gauge has its own colour, and orange is 0.60 mm.",
-    src: [TX, TXC],
+      "Tortex picks, made of acetal, came out in 1981 to feel like old tortoiseshell, with a treated surface for grip. Each gauge has its own colour, and orange is 0.60 mm.",
+    src: [TX, TXC, TW],
     ph: PH17
   },
   {
     id: "pk-yellow",
-    n: "Matte acetal .73",
+    n: "Tortex .73",
     e: 3,
     t: 0,
     f: "medium",
@@ -327,7 +337,7 @@ export const PICKS = [
   },
   {
     id: "pk-blue",
-    n: "Matte acetal 1.0",
+    n: "Tortex 1.0",
     e: 3,
     t: 0,
     f: "heavy",
@@ -422,6 +432,120 @@ export const PICKS = [
       "Glass is harder and heavier than metal or plastic, with a wide range of tones. It's rare because it's hard to shape.",
     src: [W],
     ph: PHG
+  },
+  {
+    id: "pk-finger",
+    n: "Metal finger pick",
+    e: 0,
+    t: 1,
+    f: "medium",
+    yr: "Before the 1920s",
+    s: "finger",
+    m: "brass",
+    story:
+      "A finger pick is a thin metal band that wraps the fingertip, with a blade that curls under it. Most guitar players used thumb and finger picks before the 1920s, and banjo players still do.",
+    src: [W, TP],
+    ph: PHD
+  },
+  {
+    id: "pk-355",
+    n: "Triangle 355",
+    e: 1,
+    t: 1,
+    f: "medium",
+    yr: "Numbered shape",
+    s: "tri355",
+    m: "celluloid",
+    lab: "MEDIUM",
+    story:
+      "The 355 is a large triangle with three pointed ends, so any corner can play. The rounder 346 has three rounded edges instead.",
+    src: [FP],
+    ph: PHE
+  },
+  {
+    id: "pk-jazzxl",
+    n: "Jazz III XL",
+    e: 2,
+    t: 1,
+    f: "heavy",
+    yr: "Jazz III family",
+    s: "jazzxl",
+    m: "redNylonClear",
+    story:
+      "The XL keeps the sharp tip and quick-release edge of the Jazz III in a larger shape that's easier to hold. It's 1.38 mm red nylon too.",
+    src: [JX, JD],
+    ph: JX
+  },
+  {
+    id: "pk-acrylic",
+    n: "Acrylic pick",
+    e: 3,
+    t: 2,
+    f: "heavy",
+    yr: "From about 1980",
+    s: "home",
+    m: "acrylic",
+    story:
+      "Acrylic picks date from as early as 1980. Acrylic doesn't crack or yellow, it can be heat tempered to last, and it's often cut thick in shapes like this home plate.",
+    src: [W],
+    ph: PHG
+  },
+  {
+    id: "pk-delrin",
+    n: "Delrin 500",
+    e: 3,
+    t: 0,
+    f: "medium",
+    yr: "Acetal",
+    s: "351",
+    m: "delrin",
+    g: ".71",
+    story:
+      "Delrin is a trade name for acetal, the plastic many players moved to once tortoiseshell was outlawed. These smooth white picks have been a staple for years, though they can slip in sweaty fingers.",
+    src: [W, DZ],
+    ph: PHD
+  },
+  {
+    id: "pk-stubby",
+    n: "Clear Stubby",
+    e: 3,
+    t: 1,
+    f: "heavy",
+    yr: "Thick pick",
+    s: "stubby",
+    m: "lexan",
+    story:
+      "Lexan is glossy and glass-like, and it's used for thick picks over 1 mm, like this small clear one with a raised grip. Its maker later remade the Big Stubby in nylon, up to 3 mm thick.",
+    src: [W, BS],
+    ph: PHD
+  },
+  {
+    id: "pk-coin",
+    n: "Sixpence coin",
+    e: 4,
+    t: 3,
+    f: "heavy",
+    yr: "Coin pick",
+    s: "coin",
+    m: "coin",
+    story:
+      "Some players pick with a coin. A famous rock guitarist uses an old British sixpence: its milled edge, turned to the string, adds a gritty bite, and soft pre-1950 coins don't hurt the strings.",
+    src: [GW, W, FP],
+    ph: PH6
+  },
+  {
+    id: "pk-felt",
+    n: "Felt pick",
+    e: 4,
+    t: 2,
+    f: "light",
+    yr: "Soft pick",
+    s: "354",
+    m: "felt",
+    story:
+      "Felt is one of the softest pick materials, alongside rubber and leather. Collectors keep old felt picks like this blue one, made in Germany in the 1970s.",
+    src: [W, PHG],
+    ph: PHG
   }
 ];
 export const pickById = Object.fromEntries(PICKS.map(p => [p.id, p]));
@@ -456,7 +580,14 @@ const SHAPES = {
     }
     return d + "Z";
   })(),
-  thumb: "M58 46C74 56 84 78 76 104C67 98 58 80 50 58Z"
+  thumb: "M58 46C74 56 84 78 76 104C67 98 58 80 50 58Z",
+  // the shapes added with the second set of picks, each drawn from its photo
+  tri355: "M50 101Q46 105 42 98L9 31Q5 20 17 20L83 20Q95 20 91 31L58 98Q54 105 50 101Z",
+  jazzxl: "M50 103C47 99 21 70 18 46C15 22 31 9 50 9C69 9 85 22 82 46C79 70 53 99 50 103Z",
+  home: "M25 12L75 12Q85 12 85 22L85 64Q85 68 82 71L54 100Q50 104 46 100L18 71Q15 68 15 64L15 22Q15 12 25 12Z",
+  stubby: "M50 101C44 101 12 44 10 31C8 19 16 13 28 13L72 13C84 13 92 19 90 31C88 44 56 101 50 101Z",
+  coin: "M10 56A40 40 0 1 0 90 56A40 40 0 1 0 10 56Z",
+  finger: "M38 40C44 37 56 37 62 40C64 66 58 92 50 104C42 92 36 66 38 40Z"
 };
 // flat colours of each material: [base, light, dark]
 const MAT = {
@@ -483,7 +614,14 @@ const MAT = {
   wood: ["#dcbf92", "#efdcb9", "#a07a4c"],
   stone: ["#b23e1a", "#e9763e", "#6a1d0b"],
   galalith: ["#cf5418", "#f39143", "#7c2808"],
-  glass: ["#dfe5e8", "#ffffff", "#98a8b0"]
+  glass: ["#dfe5e8", "#ffffff", "#98a8b0"],
+  brass: ["#b3a27a", "#e6dab6", "#6f6243"],
+  redNylonClear: ["#e8242c", "#ff7262", "#a3101a"],
+  acrylic: ["#3db3b0", "#93e4dd", "#1c6e6c"],
+  delrin: ["#f3f4f1", "#ffffff", "#c9cbc6"],
+  lexan: ["#e6ecef", "#ffffff", "#9fb0b8"],
+  coin: ["#a3a49f", "#dcddd8", "#5f605b"],
+  felt: ["#2d4ea6", "#5a7bd0", "#1a2f6e"]
 };
 let pid = 0;
 // a few soft blobs for mottled materials (tortoiseshell, horn, celluloid), placed by the pick's id
@@ -507,12 +645,22 @@ export function pickArt(p, dim) {
   const k = "pk" + ++pid,
     d = SHAPES[p.s],
     [c, hi, lo] = MAT[p.m];
-  const thumb = p.s === "thumb";
-  const ring = thumb
-    ? (fill, st) =>
-        `<ellipse cx="44" cy="34" rx="30" ry="15" fill="none" stroke="${fill}" stroke-width="10"/>` +
-        (st ? `<ellipse cx="44" cy="34" rx="30" ry="15" fill="none" stroke="${st}" stroke-width="1"/>` : "")
-    : () => "";
+  const thumb = p.s === "thumb",
+    finger = p.s === "finger";
+  // a finger pick's band round the fingertip, with its side holes, as on the photo
+  const band = (fill, st) =>
+    `<path d="M18 24C34 9 66 9 82 24L80 46C64 35 36 35 20 46Z" fill="${fill}"${st ? ` stroke="${st}" stroke-width="1.2"` : ""}/>` +
+    (st
+      ? `<path d="M22 41C36 31 64 31 78 41" stroke="#000" stroke-width="2" fill="none" opacity=".25"/>` +
+        `<circle cx="28" cy="30" r="3.4" fill="#000" opacity=".5"/><circle cx="72" cy="30" r="3.4" fill="#000" opacity=".5"/>`
+      : "");
+  const ring = finger
+    ? band
+    : thumb
+      ? (fill, st) =>
+          `<ellipse cx="44" cy="34" rx="30" ry="15" fill="none" stroke="${fill}" stroke-width="10"/>` +
+          (st ? `<ellipse cx="44" cy="34" rx="30" ry="15" fill="none" stroke="${st}" stroke-width="1"/>` : "")
+      : () => "";
   if (dim)
     return (
       `<svg class="pkart" viewBox="0 0 100 110" aria-hidden="true">${ring("rgba(128,128,140,.22)")}` +
@@ -579,6 +727,50 @@ export function pickArt(p, dim) {
       `<path d="M57 12L57 96M57 30L67 84M70 24L70 80" stroke="#15181c" stroke-width="2.6" fill="none"/>` +
       `<circle cx="27" cy="52" r="2" fill="none" stroke="#8a979e" stroke-width=".8"/><circle cx="24" cy="66" r="1.1" fill="#8a979e"/>` +
       `<circle cx="74" cy="44" r="1.2" fill="#8a979e"/>`;
+  else if (m === "acrylic") {
+    // turquoise acrylic set like a mosaic, pieces split by thin dark cracks, as on the photo (the maker's mark is left off)
+    const r = rng(seedOf(p.id + "k")),
+      pt = [];
+    for (let y = 0; y < 7; y++) {
+      pt.push([]);
+      for (let x = 0; x < 6; x++) pt[y].push([x * 20 - 4 + r() * 12, y * 18 - 4 + r() * 10]);
+    }
+    for (let y = 0; y < 7; y++)
+      for (let x = 0; x < 6; x++) {
+        const [ax, ay] = pt[y][x];
+        if (r() < 0.5)
+          face += `<circle cx="${(ax + 8).toFixed(1)}" cy="${(ay + 8).toFixed(1)}" r="${(5 + r() * 4).toFixed(1)}" fill="${hi}" opacity=".35"/>`;
+        for (const [bx, by] of [x < 5 && pt[y][x + 1], y < 6 && pt[y + 1][x]].filter(Boolean))
+          face += `<path d="M${ax.toFixed(1)} ${ay.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="#163231" stroke-width="${(0.7 + r() * 0.9).toFixed(1)}" opacity=".75"/>`;
+      }
+  } else if (m === "felt") {
+    // soft blue felt: a fuzzy, matte face
+    const r = rng(seedOf(p.id + "f"));
+    for (let n = 0; n < 90; n++)
+      face += `<circle cx="${(r() * 100).toFixed(1)}" cy="${(r() * 110).toFixed(1)}" r="${(0.5 + r() * 1.1).toFixed(1)}" fill="${n % 2 ? hi : lo}" opacity=".55"/>`;
+  } else if (m === "lexan") {
+    // clear and thick, with a round raised grip in the middle covered in tiny squares, as on the photo
+    let dots = "";
+    for (let y = 30; y <= 56; y += 3)
+      for (let x = 36; x <= 64; x += 3)
+        if ((x - 50) ** 2 + (y - 43) ** 2 < 15 * 15)
+          dots += `<rect x="${x - 0.8}" y="${y - 0.8}" width="1.6" height="1.6" fill="#fff" opacity=".7"/>`;
+    face =
+      `<circle cx="50" cy="43" r="16" fill="#fff" opacity=".18" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>` +
+      dots;
+  } else if (m === "coin") {
+    // a worn cupronickel coin: a raised rim with a ring of beads and a faint plant in the middle (no head or lettering)
+    let beads = "";
+    for (let i = 0; i < 44; i++) {
+      const a = (i / 44) * Math.PI * 2;
+      beads += `<circle cx="${(50 + Math.cos(a) * 33).toFixed(1)}" cy="${(56 + Math.sin(a) * 33).toFixed(1)}" r="1.1" fill="${lo}" opacity=".7"/>`;
+    }
+    face =
+      `<circle cx="50" cy="56" r="37" fill="none" stroke="${hi}" stroke-width="3" opacity=".7"/>` +
+      beads +
+      `<path d="M50 80V38M50 56C40 50 34 52 30 46M50 56C60 50 66 52 70 46M50 66C42 62 36 66 32 62M50 66C58 62 64 66 68 62" stroke="${lo}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/>` +
+      `<circle cx="50" cy="36" r="5" fill="none" stroke="${lo}" stroke-width="2" opacity=".55"/>`;
+  } else if (m === "brass") face = `<circle cx="50" cy="62" r="5.5" fill="#000" opacity=".55"/>`;
   else if (m === "nylonGrip") {
     // raised dots round the edge and a raised ring in the middle, as on the photo (the logo inside is left off)
     let dots = "";
@@ -626,17 +818,22 @@ export function pickArt(p, dim) {
     // a thick pick: a polished bevel round the edge
     over += `<path d="${d}" fill="none" stroke="#fff" stroke-width="${m === "glass" ? 10 : 7}" opacity="${m === "glass" ? 0.5 : 0.28}"/>`;
   if (m === "quill") over = `<path d="M47 8C49 40 50 70 50 102" stroke="${lo}" stroke-width="1.6" fill="none"/>`;
+  if (p.lab)
+    over += `<text x="50" y="44" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="700" font-size="8" letter-spacing="1.6" fill="#f4efe6">${esc(p.lab)}</text>`;
+  if (m === "redNylonClear") over += `<path d="${d}" fill="none" stroke="${hi}" stroke-width="7" opacity=".45"/>`; // the molded edge
+  if (m === "lexan") over += `<path d="${d}" fill="none" stroke="#fff" stroke-width="8" opacity=".45"/>`;
   if (p.g)
-    over += `<text x="50" y="${p.s === "jazz" ? 72 : 76}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="${p.s === "jazz" ? 8 : 10}" fill="${lo}" opacity=".9">${esc(p.g)}</text>`;
-  const matte = /^matte/.test(m) || m === "nylonGrey" || m === "nylonGrip" || m === "wood";
-  const clear = m === "glass" || m === "amber" || m === "horn" || m === "thumbShell";
+    over += `<text x="50" y="${p.s === "jazz" ? 72 : 76}" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="${p.s === "jazz" ? 8 : 10}" fill="${m === "delrin" ? "#2f5fd0" : lo}" opacity=".9">${esc(p.g)}${m === "delrin" ? " mm" : ""}</text>`;
+  const matte = /^matte/.test(m) || m === "nylonGrey" || m === "nylonGrip" || m === "wood" || m === "felt";
+  const clear =
+    m === "glass" || m === "amber" || m === "horn" || m === "thumbShell" || m === "lexan" || m === "redNylonClear";
   return (
     `<svg class="pkart" viewBox="0 0 100 110" aria-hidden="true"><defs>` +
     `<clipPath id="${k}"><path d="${d}"/></clipPath>` +
     `<linearGradient id="${k}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient>` +
     `</defs>` +
     ring(`url(#${k}g)`, lo) +
-    `<path d="${d}" fill="url(#${k}g)"${clear ? ` fill-opacity="${m === "glass" ? 0.55 : 0.92}"` : ""}/>` +
+    `<path d="${d}" fill="url(#${k}g)"${clear ? ` fill-opacity="${m === "glass" || m === "lexan" ? 0.55 : 0.92}"` : ""}/>` +
     `<g clip-path="url(#${k})">${face}${over}` +
     (matte
       ? ""
