@@ -214,7 +214,7 @@ dialog.sheet .goals,dialog.sheet .daily{margin:0}
   cursor:pointer;
 }
 /* the Look row reuses the old round button's id, so it drops that button's fixed width */
-#theme.setrow{width:100%;min-width:0;display:flex;place-items:normal;padding:0 2px}
+#theme.setrow{width:100%;min-width:0;display:flex;align-items:center;justify-items:normal;padding:0 2px}
 .setval{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute)}
 .setrow .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .setabout summary{list-style:none}
