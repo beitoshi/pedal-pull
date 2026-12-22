@@ -129,6 +129,46 @@ const foilLeave = () => {
   if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);
 };
 document.addEventListener("touchend", foilLeave, { passive: true });
+// While a sheet (a dialog) or the share view is open, a drag must not move the page behind it. iPhone Safari scrolls
+// the page through a backdrop, or through a sheet that is already at its top or bottom, even though the sheet says
+// overscroll-behavior:contain. So a finger that moves is let through only when it would scroll something inside the
+// sheet that still has room to go that way; otherwise the move is stopped. The page's layout isn't touched (see the
+// card view in collection.js for why).
+const lockTouch = { y: 0, x: 0 };
+const layerOpen = () => document.querySelector("dialog[open]") || ($("#share") && !$("#share").hidden);
+document.addEventListener(
+  "touchstart",
+  e => {
+    const t = e.touches[0];
+    if (t) ((lockTouch.y = t.clientY), (lockTouch.x = t.clientX));
+  },
+  { passive: true }
+);
+document.addEventListener(
+  "touchmove",
+  e => {
+    if (!layerOpen() || e.touches.length > 1) return;
+    const t = e.touches[0],
+      dy = lockTouch.y - t.clientY,
+      dx = lockTouch.x - t.clientX;
+    lockTouch.y = t.clientY;
+    lockTouch.x = t.clientX;
+    for (let el = e.target; el && el.nodeType === 1 && el !== document.body; el = el.parentElement) {
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+      const cs = getComputedStyle(el);
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1) {
+          if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return;
+        }
+      } else if (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) {
+        if (dx > 0 ? el.scrollLeft + el.clientWidth < el.scrollWidth - 1 : el.scrollLeft > 0) return;
+      }
+      if (el.tagName === "DIALOG" || el.id === "share") break;
+    }
+    if (e.cancelable) e.preventDefault();
+  },
+  { passive: false }
+);
 document.addEventListener("touchcancel", foilLeave, { passive: true });
 /* foil follows the phone's tilt where the browser shares it (not inside the artifact viewer, which holds it back);
    elsewhere it sweeps slowly by itself */

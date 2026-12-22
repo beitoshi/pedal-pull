@@ -986,3 +986,12 @@ pre,.scroll{overflow-x:auto}
 .stack .spin,.stack .face,.stack .face.front .card{position:absolute;top:0;left:0;transform-origin:50% 50%}
 .stack .flip:focus-visible .face{outline:2px solid var(--pri);outline-offset:3px}
 .tag{white-space:nowrap}
+/* while a sheet is open (a pick, Your progress, Settings and the other dialogs), the page behind it stays put. On a
+   computer the page's own scrollbar is switched off (scrollbar-gutter keeps the page from shifting sideways as it goes).
+   Phones keep their layout as it is, since changing it under an open view jumbled the page on iPhone before (see the card
+   view in collection.js): there shell.js stops a drag that would move the page instead. */
+@media (hover:hover) and (pointer:fine){
+  html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
+  html:has(dialog[open]){scrollbar-gutter:stable}
+}
+dialog,dialog *{overscroll-behavior:contain}
