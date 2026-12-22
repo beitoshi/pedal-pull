@@ -783,13 +783,13 @@ html.debug .tester{display:block}
 /* Season 2 */
 .boxbtn[data-tin="2"]{--ks1:#8a3530;--ks2:#561a15;--ks3:#2a0a08;--kc1:#5e1c18;--kc2:#94403a;--kc3:#4a1410;--kc4:#2a0806;--kc5:#44120e;--kp1:#5a1a16;--kp2:#7e2c27;--kp3:#2e0c0a;--kp4:#4e1612;--kptr:#efe6d6;--ktick:rgba(74,22,18,.5);--kedge:#2a0806}
 .boxbtn[data-tin="2"] .cube .out,.boxbtn[data-tin="2"] .cube .right,.boxbtn[data-tin="2"] .lid,.boxbtn[data-tin="2"] .flap{border-color:rgba(96,66,18,.7);box-shadow:inset 1px 1px 0 rgba(255,255,255,.25),inset -1px -1px 0 rgba(0,0,0,.35),inset 0 0 14px rgba(0,0,0,.28)}
-.boxbtn[data-tin="2"] .cube .out{background-image:url(../assets/tin-flake.png),linear-gradient(118deg,#c39a44 0%,#ebcd7d 26%,#cfa754 44%,#ad8634 62%,#ddbc69 80%,#bf9844 100%);background-size:64px 64px,auto}
-.boxbtn[data-tin="2"] .flap{background-image:url(../assets/tin-flake.png),linear-gradient(180deg,#ebcd7d,#cfa754 60%,#ad8634);background-size:64px 64px,auto}
-.boxbtn[data-tin="2"] .tab{background:linear-gradient(180deg,#d8b562,#a8812f);border-color:rgba(96,66,18,.7)}
-.boxbtn[data-tin="2"] .cube .rim{--bev:linear-gradient(var(--dir),#cfa754 0%,#f3dc98 38%,#dcdfe3 62%,#9aa0a7 100%)}
+.boxbtn[data-tin="2"] .cube .out{background-image:linear-gradient(118deg,#d9a838 0%,#fde38f 24%,#ebbf4e 42%,#cc9a2a 60%,#f8d66e 78%,#dcab3f 100%);background-size:auto}
+.boxbtn[data-tin="2"] .flap{background-image:linear-gradient(180deg,#fde38f,#ebbf4e 60%,#cc9a2a);background-size:auto}
+.boxbtn[data-tin="2"] .tab{background:linear-gradient(180deg,#f0c95c,#c4922a);border-color:rgba(96,66,18,.7)}
+.boxbtn[data-tin="2"] .cube .rim{--bev:linear-gradient(var(--dir),#ebbf4e 0%,#fde9a8 38%,#dcdfe3 62%,#9aa0a7 100%)}
 .boxbtn[data-tin="2"] .lid{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 200' preserveAspectRatio='none'%3E%3Crect x='5.5' y='5.5' width='129' height='189' rx='10' fill='none' stroke='%23fff3cf' stroke-opacity='.7' stroke-width='1.5'/%3E%3Crect x='8' y='8' width='124' height='184' rx='8' fill='none' stroke='%236a4a12' stroke-opacity='.35' stroke-width='.9'/%3E%3C/svg%3E"),url(../assets/tin-flake.png),linear-gradient(118deg,#c39a44 0%,#ebcd7d 26%,#cfa754 44%,#ad8634 62%,#ddbc69 80%,#bf9844 100%);
-  background-size:100% 100%,64px 64px,auto;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 200' preserveAspectRatio='none'%3E%3Crect x='5.5' y='5.5' width='129' height='189' rx='10' fill='none' stroke='%23fff3cf' stroke-opacity='.7' stroke-width='1.5'/%3E%3Crect x='8' y='8' width='124' height='184' rx='8' fill='none' stroke='%236a4a12' stroke-opacity='.35' stroke-width='.9'/%3E%3C/svg%3E"),radial-gradient(120% 70% at 28% 18%,rgba(255,252,228,.55),rgba(255,252,228,0) 60%),linear-gradient(118deg,#d9a838 0%,#fde38f 24%,#ebbf4e 42%,#cc9a2a 60%,#f8d66e 78%,#dcab3f 100%);
+  background-size:100% 100%,100% 100%,auto;
   box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),inset -1.5px -1.5px 0 rgba(0,0,0,.35),inset 0 -6px 14px rgba(0,0,0,.25);
 }
 .boxbtn[data-tin="2"] .cube .front{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 62' preserveAspectRatio='none'%3E%3Crect x='6' y='5' width='128' height='14' rx='2' fill='%23151312'/%3E%3Ccircle cx='28.8' cy='13' r='4' fill='rgba(0,0,0,.35)'/%3E%3Ccircle cx='28' cy='12' r='4' fill='%23efe6cf' stroke='rgba(0,0,0,.5)' stroke-width='.5'/%3E%3Ccircle cx='26.8' cy='10.8' r='1.8' fill='rgba(255,255,255,.18)'/%3E%3Cline x1='28' y1='12' x2='28.00' y2='8.60' stroke='%233a2a1a' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='46.8' cy='13' r='4' fill='rgba(0,0,0,.35)'/%3E%3Ccircle cx='46' cy='12' r='4' fill='%23efe6cf' stroke='rgba(0,0,0,.5)' stroke-width='.5'/%3E%3Ccircle cx='44.8' cy='10.8' r='1.8' fill='rgba(255,255,255,.18)'/%3E%3Cline x1='46' y1='12' x2='46.00' y2='8.60' stroke='%233a2a1a' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='64.8' cy='13' r='4' fill='rgba(0,0,0,.35)'/%3E%3Ccircle cx='64' cy='12' r='4' fill='%23efe6cf' stroke='rgba(0,0,0,.5)' stroke-width='.5'/%3E%3Ccircle cx='62.8' cy='10.8' r='1.8' fill='rgba(255,255,255,.18)'/%3E%3Cline x1='64' y1='12' x2='64.00' y2='8.60' stroke='%233a2a1a' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='118' cy='12' r='2.6' fill='%23d9372a' stroke='%233a0d08' stroke-width='.6'/%3E%3Ccircle cx='117.3' cy='11.2' r='.9' fill='%23ffb0a0'/%3E%3Cdefs%3E%3Cpattern id='wv' width='2.6' height='2.6' patternUnits='userSpaceOnUse'%3E%3Crect width='2.6' height='2.6' fill='%23d4c08e'/%3E%3Cpath d='M0 1.3H2.6M1.3 0V2.6' stroke='%238a7448' stroke-opacity='.45' stroke-width='.7'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='6' y='22' width='128' height='35' rx='2' fill='url(%23wv)' stroke='rgba(0,0,0,.45)' stroke-width='.8'/%3E%3C/svg%3E"),url(../assets/tin-flake.png),linear-gradient(100deg,#4f3727 0%,#654833 24%,#4a3324 46%,#3a271b 68%,#5a3f2d 86%,#47301f 100%);background-size:100% 100%,64px 64px,auto}
@@ -799,6 +799,10 @@ html.debug .tester{display:block}
 .boxbtn[data-tin="2"] .cube .front small{color:rgba(58,38,22,.92);text-shadow:none}
 .boxbtn[data-tin="2"] .cube .right > span{color:rgba(24,24,24,.9);text-shadow:0 .6px 0 rgba(0,0,0,.3)}
 .boxbtn[data-tin="2"] .cube .left > span{color:rgba(24,24,24,.9);text-shadow:0 .6px 0 rgba(0,0,0,.3)}
+/* Season 2's gold is brighter and warmer than first drawn: no dark flake on the gold faces, a soft light sheen on the
+   lid and warm (not black) inner shadows, so it reads as polished gold rather than khaki */
+.boxbtn[data-tin="2"] .cube .out,.boxbtn[data-tin="2"] .flap{box-shadow:inset 1px 1px 0 rgba(255,250,225,.6),inset -1px -1px 0 rgba(110,70,10,.35),inset 0 0 14px rgba(140,90,10,.22)}
+.boxbtn[data-tin="2"] .lid{box-shadow:inset 1.5px 1.5px 0 rgba(255,250,225,.7),inset -1.5px -1.5px 0 rgba(110,70,10,.35),inset 0 -6px 14px rgba(140,90,10,.2)}
 .boxbtn[data-tin="2"] .lid .knobs{top:0;height:0}
 .boxbtn[data-tin="2"] .lid .knob:nth-child(1){position:absolute;left:25px;top:19px}
 .boxbtn[data-tin="2"] .lid .knob:nth-child(2){position:absolute;left:58px;top:19px}
