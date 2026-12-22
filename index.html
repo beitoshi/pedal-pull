@@ -23,13 +23,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-22i">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22i">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-22k">
+<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22k">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -272,7 +272,6 @@
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
       <div class="join" id="rJoin" aria-live="polite" hidden></div>
-      <div class="rpick" id="rPick" hidden></div>
       <div class="row ractions"><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>
@@ -303,8 +302,9 @@
 
   <section id="v-picks" hidden>
     <div class="colseg" role="group" aria-label="Show"><a href="#collection">Cards</a><a href="#families">Family trees</a><a href="#picks">Picks</a></div>
-    <p class="eyebrow">Under the cards</p><div class="sechead"><h2>Pick case</h2><p class="muted" id="pickSum"></p></div>
+    <p class="eyebrow">Earned by playing</p><div class="sechead"><h2>Pick case</h2><p class="muted" id="pickSum"></p></div>
     <div class="progress" aria-hidden="true"><i id="pickBar"></i></div>
+    <p class="small muted pkhow" id="pickHow"></p>
     <button class="pkcarry" id="pickCarry" type="button"></button>
     <div class="pkcase" id="pickCase"></div>
   </section>
@@ -398,7 +398,7 @@
             class="btn ghost" id="testPity">Fill legendary meter</button><button
             class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button
             class="btn ghost" id="testAll">Add every pedal</button><button
-            class="btn ghost" id="testPick">Next box: a pick</button><button
+            class="btn ghost" id="testPick">Earn a pick</button><button
             class="btn ghost" id="testPicks">Add every pick</button><button
             class="btn ghost" id="testParts">Add 1,000 parts</button><button
             class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button
@@ -416,26 +416,26 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-22i"></script>
-<script src="board-notes.js?v=2026-12-22i"></script>
+<script src="data.js?v=2026-12-22k"></script>
+<script src="board-notes.js?v=2026-12-22k"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-22i",
-  "./js/sound.js": "./js/sound.js?v=2026-12-22i",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22i",
-  "./js/picks.js": "./js/picks.js?v=2026-12-22i",
-  "./js/box.js": "./js/box.js?v=2026-12-22i",
-  "./js/collection.js": "./js/collection.js?v=2026-12-22i",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-22i",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22i",
-  "./js/shell.js": "./js/shell.js?v=2026-12-22i",
-  "./js/start.js": "./js/start.js?v=2026-12-22i",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22i",
-  "./js/battle.js": "./js/battle.js?v=2026-12-22i",
-  "./js/board.js": "./js/board.js?v=2026-12-22i",
-  "./js/tester.js": "./js/tester.js?v=2026-12-22i"
+  "./js/core.js": "./js/core.js?v=2026-12-22k",
+  "./js/sound.js": "./js/sound.js?v=2026-12-22k",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22k",
+  "./js/picks.js": "./js/picks.js?v=2026-12-22k",
+  "./js/box.js": "./js/box.js?v=2026-12-22k",
+  "./js/collection.js": "./js/collection.js?v=2026-12-22k",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-22k",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22k",
+  "./js/shell.js": "./js/shell.js?v=2026-12-22k",
+  "./js/start.js": "./js/start.js?v=2026-12-22k",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22k",
+  "./js/battle.js": "./js/battle.js?v=2026-12-22k",
+  "./js/board.js": "./js/board.js?v=2026-12-22k",
+  "./js/tester.js": "./js/tester.js?v=2026-12-22k"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-22i"></script>
+<script type="module" src="js/main.js?v=2026-12-22k"></script>
 </body>
 </html>

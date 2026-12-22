@@ -82,8 +82,6 @@
 .pssrc a{color:inherit}
 
 /* ---------- under the cards: the pick shown in a box's summary ---------- */
-.rpick{width:min(92vw,440px);margin-top:8px}
-.rpick[hidden]{display:none}
 .rpk{
   display:flex;
   align-items:center;
@@ -137,3 +135,11 @@
   color:var(--mute);
 }
 .gpk.ok{color:var(--ink);background:color-mix(in srgb,var(--gold) 28%,transparent);box-shadow:none}
+
+/* ---------- picks earned by playing: the line under a Battle, Gig Night, quiz or family result ---------- */
+.pkhow{margin:8px 2px 0;line-height:1.35}
+.pkhow + .pkcarry{margin-top:10px}
+.pkgot{margin:8px 0 0;padding:6px 12px;max-width:440px}
+.pkgot .rpka{flex-basis:30px;height:34px}
+.bbbanner .pkgot,.gares .pkgot{margin:6px auto 0}
+.fpick .pkgot{margin:8px auto 0;width:min(86vw,360px);animation-delay:var(--pd)}

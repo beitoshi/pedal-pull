@@ -37,7 +37,7 @@ import {
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card } from "./pedal-art.js";
-import { pickSummary, rollPick } from "./picks.js";
+import { earnPick, PICK_ERA_OF, pickGot } from "./picks.js";
 import { renderFamilies, setCurFam } from "./collection.js";
 import {
   bump,
@@ -258,7 +258,6 @@ let pendingPulls = null,
 export function forgetNextBox() {
   pendingPulls = null;
 }
-let lastPick = null; // the pick under the cards of the box being shown, from rollPick in picks.js
 function nextPulls() {
   if (!pendingPulls) pendingPulls = rollPack();
   return pendingPulls;
@@ -288,7 +287,6 @@ function openPack() {
     return { ...x, dup: false };
   });
   S.dry = pulls.some(x => byId[x.id].t === 4) ? 0 : (S.dry || 0) + 1;
-  lastPick = rollPick(); // about one box in three has a pick under the cards, shown after the last card
   bump("open");
   bump("unc", current.filter(x => byId[x.id].t === 1).length);
   bump("newp", current.filter(x => !x.dup).length);
@@ -300,6 +298,7 @@ function openPack() {
   save();
   return true;
 }
+const famPick = {}; // the pick each family finished this visit gave, shown when it is celebrated
 export function checkFamilies() {
   S.foilDone = S.foilDone || {};
   for (const f of P.families) {
@@ -307,6 +306,8 @@ export function checkFamilies() {
     if (!S.famDone[f.id] && all.every(p => S.owned[p.id])) {
       S.famDone[f.id] = 1;
       S.packs += famBonus(f.id);
+      // and a pick from the era the family's sound comes from, by its first pedal's year
+      famPick[f.id] = earnPick("fam", { era: PICK_ERA_OF(Math.min(...all.map(p => p.y || 9999))) });
       famQueue.push(f.id); // celebrated once the cards are out (see celebrate)
     }
     // the foil set: every pedal of the family owned in foil
@@ -369,6 +370,9 @@ function celebrate() {
     Array.from({ length: bonus }, (_, i) => `<span class="ftin" style="--i:${i}"></span>`).join("") +
     `</div>` +
     `<p class="fplus" style="--pd:${sec(doneAt - 250)}">+${bonus} boxes</p>` +
+    (!isFoil && famPick[f.id]
+      ? `<div class="fpick" style="--pd:${sec(doneAt - 250)}">${pickGot(famPick[f.id])}</div>`
+      : "") +
     `<div class="row" style="--pd:${sec(doneAt - 250)}"><button class="btn" id="fdRead">${isFoil ? "See the family" : "Read the story"}` +
     `</button><button class="btn ghost" id="fdOk">Keep going</button></div>`;
   FD.classList.remove("leaving");
@@ -662,7 +666,6 @@ function showReveal() {
   $("#rTray").innerHTML = "";
   $("#rJoin").hidden = true;
   $("#rJoin").innerHTML = "";
-  pickSummary(null);
   RW.classList.remove("finale");
   $("#reveal").className = "stack";
   $(".rhead").classList.remove("banner");
@@ -1006,7 +1009,6 @@ function finished() {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
   joinCollection();
-  pickSummary(lastPick);
   RW.scrollTop = 0;
   // the family moment comes once the new pedals have flown into the collection bar
   if (famQueue.length) celebrateSoon(RM.matches ? 500 : 650 + current.filter(x => !x.dup).length * 240 + 650);

@@ -6,7 +6,7 @@ import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
 import { renderPlay } from "./challenges.js";
-import { carryFeel, ownFeel, PICK_CROWD } from "./picks.js";
+import { carryFeel, ownFeel, PICK_CROWD, earnPick, pickGot } from "./picks.js";
 
 /* ---------- Gig Night, simpler ----------
    A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a chorus, a phaser, a delay or a
@@ -646,7 +646,7 @@ export function gigUI() {
     );
   }
   function resultHTML(x) {
-    const { r, stars, pay, encore, fresh, best, next } = x;
+    const { r, stars, pay, encore, pick, fresh, best, next } = x;
     return (
       `<div class="gares${stars === 3 ? " win" : ""}"><div class="garb">${starRow(stars)}<b class="gfinal">${r.score.toLocaleString()}` +
       `</b>` +
@@ -661,6 +661,7 @@ export function gigUI() {
       `${best ? " New best for this gig." : ""}${pay ? ` <b>+${pay} parts.</b>` : ""}` +
       (encore ? " <b>9 stars today: a box is waiting in Boxes.</b>" : "") +
       `</p>` +
+      pickGot(pick) +
       (fresh.length
         ? `<p class="gfound">` +
           fresh.map(id => `<b>Secret combo found: ${esc(gigRule[id].n)}.</b> ${esc(gigRule[id].t)}`).join("<br>") +
@@ -911,7 +912,10 @@ export function gigUI() {
     const fresh = [...new Set(r.fired)].filter(id => gigRule[id] && gigRule[id].secret && !d.f[id]);
     fresh.forEach(id => (d.f[id] = 1));
     let pay = 0,
-      encore = false;
+      encore = false,
+      pick = null;
+    // the first 3 stars on a gig today hand over a pick, like a souvenir from the show
+    if (stars === 3 && old < 3) pick = earnPick("gig");
     // a better result pays only the difference, so replaying a gig can't farm parts
     if (stars > old) {
       pay = GIG_STAR_PARTS[stars] - GIG_STAR_PARTS[old];
@@ -933,6 +937,7 @@ export function gigUI() {
       stars,
       pay,
       encore,
+      pick,
       fresh,
       best: r.score > wasBest && wasBest > 0,
       next: k >= 0 ? { k, x: lines[k] } : null

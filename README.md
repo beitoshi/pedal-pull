@@ -36,7 +36,7 @@ The app has five tabs: Boxes, Collection (your cards and the family trees), Boar
 
 ## Pick case
 
-About one box in three has a guitar pick tucked under the cards, shown after the last card. The Pick case, in Collection, holds 24 picks in five eras, from feather quills and tortoiseshell to celluloid, nylon, matte acetal and rare materials like stone and glass. Each pick has its story and sources, and its drawing follows a photo where one was found. Shell picks are drawn, never sold: real ones have been banned from trade since 1973.
+Picks are earned only by playing, never from boxes: each of the day's first 3 Battle wins (a 2 to 0 win rolls a rarer pick), each gig that reaches 3 stars for the first time that day, a perfect daily quiz, today's challenge, and every finished family, which gives a pick from the era its sound comes from. The Pick case, in Collection, holds 24 picks in five eras, from feather quills and tortoiseshell to celluloid, nylon, matte acetal and rare materials like stone and glass. Each pick has its story and sources, and its drawing follows a photo where one was found. Shell picks are drawn, never sold: real ones have been banned from trade since 1973.
 
 The pick in your pocket gives a small boost: in Battle of the Bands it adds 2 (3 for epic and legendary picks) to the first card you play in its row, by its feel (light picks help Effects, medium ones Drive, heavy ones Fuzz), and in Gig Night a few bands ask for a light touch or a heavy attack. Picks you own also add questions to the daily quiz. Finding all 24 gives 2 boxes. The picks and their drawings are in `js/picks.js`.
 

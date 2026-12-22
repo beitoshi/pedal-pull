@@ -1,6 +1,6 @@
 /* Pedal Pull: the Pick case.
-   A side collection of 24 guitar picks in five eras. About one box in three has a pick tucked under the cards,
-   shown after the last card. The pick you carry gives a small boost in Battle of the Bands and Gig Night, and picks
+   A side collection of 24 guitar picks in five eras. Picks are earned only by playing, never from boxes (see
+   PICK_EARN): a Battle win, a three-star gig, a perfect quiz, the day's challenge and a finished family. The pick you carry gives a small boost in Battle of the Bands and Gig Night, and picks
    you own add questions to the daily quiz.
 
    House rules, as for pedals: no company names, logos or people's names on the drawings, every fact on a pick
@@ -10,10 +10,25 @@ import { $, esc, S, save, TIERS, toast } from "./core.js";
 import { rng, seedOf } from "./pedal-art.js";
 
 /* ---------- the rules ---------- */
-export const PICK_CHANCE = 1 / 3; // share of boxes with a pick under the cards
 export const PICK_ODDS = [50, 26, 14, 7, 3]; // rarity of that pick, Common to Legendary, adds up to 100
 export const PICK_DUP_PARTS = [3, 5, 10, 25, 60]; // parts for a copy of a pick you already own
 export const PICK_SET_BONUS = 2; // boxes for finding all 24
+/* picks are earned by playing:
+   - Battle: each of the day's first 3 wins (the ones that pay full parts) gives a pick; a 2 to 0 win rolls one
+     rarity higher
+   - Gig Night: each gig that reaches 3 stars for the first time today gives a pick (so at most 3 a day)
+   - Quiz: all of the day's questions right gives a pick
+   - Today's challenge: claiming it gives a pick
+   - A finished family gives a pick from the era its sound comes from (PICK_ERA_OF), one you don't have if any */
+export const PICK_EARN = {
+  battle: "for a Battle win",
+  gig: "for a three-star gig",
+  quiz: "for a perfect quiz",
+  day: "for today's challenge",
+  fam: "for a finished family"
+};
+// the pick era a family's sound comes from, by the first year of its pedals: 1 celluloid, 2 nylon, 3 modern plastics
+export const PICK_ERA_OF = year => (year < 1961 ? 1 : year < 1981 ? 2 : 3);
 /* Battle: the pick you carry adds to the first card you play in one row, once per match. Its feel picks the row:
    a light pick suits the Effects row, a medium one Drive and a heavy one Fuzz. Epic and legendary picks add 3. */
 export const PICK_ROW = { light: 2, medium: 0, heavy: 1 };
@@ -631,29 +646,23 @@ export function pickArt(p, dim) {
   );
 }
 
-/* ---------- getting picks ---------- */
-// picks have their own dice, seeded from the save and the box count, so the pedal draws stay exactly as they were
-function pickDice() {
-  if (!S.pkSeed) S.pkSeed = Date.now();
-  return rng(seedOf("pick:" + S.pkSeed + ":" + S.opened));
-}
-let testPick = false;
-export function setTestPick(on) {
-  testPick = on;
-}
-/* roll for a pick as a box opens (after the pedals are paid). Returns { id, dup, parts, done } or null. */
-export function rollPick() {
-  const r = pickDice();
-  if (!testPick && r() >= PICK_CHANCE) return null;
-  testPick = false;
+/* ---------- getting picks ----------
+   Picks are earned only by playing, never from boxes (earnPick). Picks found in boxes by older versions stay. */
+const rollTier = r => {
   let x = r() * 100,
     t = 0;
   while (t < 4 && x >= PICK_ODDS[t]) x -= PICK_ODDS[t++];
-  // a tier with no picks left to find still pays, from its own picks
+  return t;
+};
+// one pick of a rarity: a pick you don't have yet 60% of the time while there are any, otherwise any of that rarity
+function pickOfTier(r, t) {
   const pool = PICKS.filter(p => p.t === t);
   const miss = pool.filter(p => !S.picks[p.id]);
   const from = miss.length && r() < 0.6 ? miss : pool;
-  const p = from[Math.floor(r() * from.length)];
+  return from[Math.floor(r() * from.length)];
+}
+// add a pick to the case. A copy pays parts; the 24th pick pays the set boxes. Returns { id, dup, parts, done }.
+function addPick(p) {
   const had = S.picks[p.id];
   let out;
   if (had) {
@@ -672,6 +681,44 @@ export function rollPick() {
   }
   return out;
 }
+/* a pick earned by playing (src is a key of PICK_EARN). o.up rolls that many rarities higher; o.era gives a pick
+   from that era, one you don't have if any are left there, else one you don't have from any era. These have their
+   own dice too, counted by S.pkN, so they never change the box picks or the pedal draws. */
+export function earnPick(src, o = {}) {
+  if (!S.pkSeed) S.pkSeed = Date.now();
+  S.pkN = (S.pkN || 0) + 1;
+  const r = rng(seedOf("pick:" + S.pkSeed + ":" + src + ":" + S.pkN));
+  let p;
+  if (o.era != null) {
+    const era = PICKS.filter(q => q.e === o.era),
+      miss = era.filter(q => !S.picks[q.id]),
+      any = PICKS.filter(q => !S.picks[q.id]),
+      from = miss.length ? miss : any.length ? any : era;
+    p = from[Math.floor(r() * from.length)];
+  } else p = pickOfTier(r, Math.min(4, rollTier(r) + (o.up || 0)));
+  const out = addPick(p);
+  out.src = src;
+  return out;
+}
+/* a small tappable line for a pick just earned, used in the Battle, Gig Night, quiz and family results */
+export function pickGot(x) {
+  if (!x) return "";
+  const p = pickById[x.id];
+  return (
+    `<button type="button" class="rpk pkgot t${p.t}" data-pkid="${p.id}" aria-label="You earned a pick: ${esc(p.n)}. Read its story.">` +
+    `<span class="rpka">${pickArt(p)}</span><span class="rpkt"><small>A ${TIERS[p.t].toLowerCase()} pick ${esc(PICK_EARN[x.src] || "")}` +
+    `</small><b>${esc(p.n)}</b><span>` +
+    (x.dup
+      ? `You have this one, so +${x.parts} parts.`
+      : x.done
+        ? `Pick case complete! +${PICK_SET_BONUS} boxes.`
+        : "New for your Pick case.") +
+    `</span></span></button>`
+  );
+}
+// a pick earned as one line of text, for a toast
+export const pickSay = x =>
+  x ? `${x.dup ? "Another" : "A new pick:"} ${pickById[x.id].n}${x.dup ? `, +${x.parts} parts` : ""}.` : "";
 
 /* ---------- the pick you carry ---------- */
 export const carried = () => (S.carry && S.picks[S.carry] ? pickById[S.carry] : null);
@@ -690,29 +737,6 @@ export const pickUse = p =>
     ? "Gig Night: no band asks for a medium pick."
     : `Gig Night: +${PICK_CROWD} Crowd when a band asks for a ${p.f === "light" ? "light touch" : "heavy attack"}.`);
 
-/* ---------- the summary line after a box: the pick that was under the cards ---------- */
-export function pickSummary(x) {
-  const el = $("#rPick");
-  if (!el) return;
-  if (!x) {
-    el.hidden = true;
-    el.innerHTML = "";
-    return;
-  }
-  const p = pickById[x.id];
-  el.hidden = false;
-  el.innerHTML =
-    `<button class="rpk t${p.t}" data-pick="${p.id}" aria-label="A pick was under the cards: ${esc(p.n)}. Read its story.">` +
-    `<span class="rpka">${pickArt(p)}</span><span class="rpkt"><small>Under the cards: a ${TIERS[p.t].toLowerCase()} pick` +
-    `</small><b>${esc(p.n)}</b><span>` +
-    (x.dup
-      ? `You have this one, so +${x.parts} parts.`
-      : x.done
-        ? `Pick case complete! +${PICK_SET_BONUS} boxes.`
-        : "New for your Pick case.") +
-    `</span></span></button>`;
-}
-
 /* ---------- the Pick case page ---------- */
 export function renderPicks() {
   const V = $("#pickCase");
@@ -726,8 +750,10 @@ export function renderPicks() {
   $("#pickCarry").innerHTML = c
     ? `<span class="pcart">${pickArt(c)}</span><span><small>In your pocket</small><b>${esc(c.n)}</b>` +
       `<span class="small muted">${esc(pickUse(c))}</span></span>`
-    : `<span><small>In your pocket</small><b>No pick yet</b><span class="small muted">About one box in three has a ` +
-      `pick under the cards. Carry one for a boost in Battle and Gig Night.</span></span>`;
+    : `<span><small>In your pocket</small><b>No pick yet</b><span class="small muted">Carry one for a boost in ` +
+      `Battle and Gig Night.</span></span>`;
+  $("#pickHow").textContent =
+    "Earn picks by playing: Battle wins, three-star gigs, a perfect quiz, today's challenge and finished families.";
   V.innerHTML = PICK_ERAS.map((era, e) => {
     const list = PICKS.filter(p => p.e === e);
     const have = list.filter(p => S.picks[p.id]).length;
@@ -775,7 +801,7 @@ export function openPick(id) {
       (p.ph ? `. Drawing follows <a href="${p.ph}" target="_blank" rel="noopener">this photo</a>` : "") +
       `.</p>`
     : `<div class="psart">${pickArt(p, true)}</div><p>${esc(PICK_ERAS[p.e].n)} · ${TIERS[p.t]}</p>` +
-      `<p class="muted">Keep opening boxes. About one in three has a pick under the cards.</p>`;
+      `<p class="muted">Earn picks by playing: Battle wins, three-star gigs, a perfect quiz, today's challenge and finished families.</p>`;
   try {
     if (!d.open) d.showModal();
   } catch (e) {
@@ -792,9 +818,14 @@ document.addEventListener("click", e => {
     renderPicks();
     return;
   }
+  // a pick just earned in Battle, Gig Night, the quiz or a family result (data-pkid, since Battle uses data-pick)
+  const g = e.target.closest(".pkgot[data-pkid]");
+  if (g) {
+    openPick(g.dataset.pkid);
+    return;
+  }
   const b = e.target.closest("[data-pick]");
-  if (b && b.dataset.pick && (b.closest("#pickCase") || b.closest("#rPick") || b.closest("#pickCarry")))
-    openPick(b.dataset.pick);
+  if (b && b.dataset.pick && (b.closest("#pickCase") || b.closest("#pickCarry"))) openPick(b.dataset.pick);
 });
 
 /* ---------- quiz questions from the picks you own (challenges.js asks them) ---------- */

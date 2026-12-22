@@ -18,7 +18,7 @@ import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
 import { bump } from "./challenges.js";
-import { battlePick, pickArt, pickById } from "./picks.js";
+import { battlePick, pickArt, pickById, earnPick, pickGot } from "./picks.js";
 
 /* ---------- Battle of the Bands: a best-of-three row battle against a computer band ----------
    Power comes from rarity, each family has one power, a parent and child on the same side both get a bonus,
@@ -1060,6 +1060,7 @@ export function battleUI() {
       (r.up ? ` You're now at ${BB_RANKS[r.up]}, and that earned you a box.` : "") +
       (!r.win && !r.draw ? " Nothing lost. Try passing earlier to save cards." : "") +
       `</span>` +
+      pickGot(r.pick) +
       `<div class="row"><button class="btn" id="bbAgain">Play again</button>` +
       `<button class="btn ghost" id="bbHome">All bands</button></div></div>`
     );
@@ -1439,6 +1440,8 @@ export function battleUI() {
     bump("battle");
     if (win) {
       b.won++;
+      // the day's first wins also give a pick; a 2 to 0 win rolls one rarity higher
+      if (b.pd.n < BB_FULL_WINS) r.pick = earnPick("battle", { up: m.wins.ai === 0 ? 1 : 0 });
       r.parts = b.pd.n < BB_FULL_WINS ? BB_WIN_PARTS[b.rank] : BB_LATE_PARTS;
       b.pd.n++;
       if (b.rank < 4) {

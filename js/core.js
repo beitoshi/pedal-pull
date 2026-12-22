@@ -100,7 +100,8 @@ export const fresh = () => ({
   picks: {},
   carry: "",
   pickDone: false,
-  pkSeed: 0
+  pkSeed: 0,
+  pkN: 0
 });
 export let S = fresh();
 // only this file can replace S; everyone else changes it in place, or calls setState with a whole new save

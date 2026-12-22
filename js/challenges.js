@@ -19,7 +19,7 @@ import {
 } from "./core.js";
 import { SFX } from "./sound.js";
 import { yearSure } from "./pedal-page.js";
-import { pickAsk, pickOpt, pickQuestion, pickQuizOk, pickWhy } from "./picks.js";
+import { pickAsk, pickOpt, pickQuestion, pickQuizOk, pickWhy, earnPick, pickGot, pickSay } from "./picks.js";
 
 /* ---------- challenges ----------
    Lasting challenges: each pays r boxes once, when cur() reaches goal and the player taps Claim. S.claimed records
@@ -239,7 +239,7 @@ function renderRot() {
     `</p>` +
     `<div class="progress${dDone ? " full" : ""}"><i style="width:${(dv / dc.goal) * 100}%"></i></div>` +
     `<div class="row" style="justify-content:space-between"><span class="small muted">${dv}` +
-    ` of ${dc.goal} · reward ${DAY_PARTS} parts</span>` +
+    ` of ${dc.goal} · reward ${DAY_PARTS} parts and a pick</span>` +
     (ds.got
       ? `<span class="tag dup">Claimed</span>`
       : `<button class="btn" data-rot="day" ${dDone ? "" : "disabled"}>Claim</button>`) +
@@ -285,9 +285,10 @@ function claimRot(which) {
     if (!dayReady()) return;
     S.dc.got = 1;
     S.parts += DAY_PARTS;
+    const pk = earnPick("day"); // today's challenge also gives a pick
     save();
     SFX.tier(2);
-    toast(`${DAY_PARTS} parts added.`);
+    toast(`${DAY_PARTS} parts added. ${pickSay(pk)} It's in your Pick case.`);
   } else {
     if (!weekReady()) return;
     S.wc.got = 1;
@@ -431,7 +432,7 @@ function renderQuiz() {
         { length: QUIZ_DAILY },
         (_, i) => `<i class="${i < dq.n ? ((dq.res || [])[i] ? "ok" : "no") : ""}"></i>`
       ).join("") +
-      `</span><span class="small muted">${QUIZ_PARTS} parts for each right answer</span></div>`;
+      `</span><span class="small muted">${QUIZ_PARTS} parts each, and a pick for all ${QUIZ_DAILY}</span></div>`;
   const right = Q.picked === Q.ans;
   $("#quiz").innerHTML =
     head +
@@ -449,6 +450,7 @@ function renderQuiz() {
       ? `<p style="margin:10px 0">` +
         (right ? (Q.paid ? `Right, plus ${QUIZ_PARTS} parts.` : "Right.") : "Not quite.") +
         ` ${quizWhy(Q)}</p>` +
+        pickGot(Q.pk) +
         `<button class="btn" id="nextQ">` +
         (!practice && dq.n < QUIZ_DAILY ? "Next question" : !practice ? "Keep practising" : "Another question") +
         `</button>`
@@ -479,6 +481,8 @@ $("#quiz").addEventListener("click", e => {
       S.parts += QUIZ_PARTS;
       Q.paid = true;
     }
+    // all of the day's questions right gives a pick
+    if (dq.n === QUIZ_DAILY && dq.ok === QUIZ_DAILY) Q.pk = earnPick("quiz");
   }
   save();
   stats();

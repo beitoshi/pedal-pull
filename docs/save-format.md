@@ -78,7 +78,8 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `picks` | object | `{ pickId: { n, at, nw } }` for each pick found: copies, when it was first found, and `nw` while it hasn't been looked at |
 | `carry` | string | The id of the pick in your pocket, which gives the Battle and Gig Night boosts (`""` for none) |
 | `pickDone` | boolean | The Pick case was finished and its boxes paid |
-| `pkSeed` | number | Seeds the pick dice (set the first time a box opens), so picks never change the pedal draws |
+| `pkSeed` | number | Seeds the pick dice (set the first time a pick is rolled), so picks never change the pedal draws |
+| `pkN` | number | How many picks have been earned by playing (Battle, Gig Night, quiz, today's challenge, families), which keeps each of those rolls different |
 
 ### Settings and housekeeping
 

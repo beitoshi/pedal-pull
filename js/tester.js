@@ -29,7 +29,7 @@ import {
   setTestEveryTier
 } from "./box.js";
 import { clearQuiz, dayChal, rotById, weekChal } from "./challenges.js";
-import { PICKS, renderPicks, setTestPick } from "./picks.js";
+import { earnPick, PICKS, pickSay, renderPicks } from "./picks.js";
 import { openEntry } from "./pedal-page.js";
 import { maybeWelcome, renderView } from "./shell.js";
 
@@ -250,9 +250,11 @@ $("#testCopies").addEventListener("click", () => {
 });
 
 $("#testPick").addEventListener("click", () => {
-  setTestPick(true);
+  const x = earnPick("test");
+  save();
+  renderPicks();
   SFX.click();
-  toast("The next box will have a pick under the cards.");
+  toast(pickSay(x));
 });
 $("#testPicks").addEventListener("click", () => {
   for (const p of PICKS) if (!S.picks[p.id]) S.picks[p.id] = { n: 1, at: Date.now() };
