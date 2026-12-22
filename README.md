@@ -34,6 +34,12 @@ Every pedal is drawn in the game's own style, with its product name, knob names 
 
 The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands and Gig Night) and Challenges. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
 
+## Pick case
+
+About one box in three has a guitar pick tucked under the cards, shown after the last card. The Pick case, in Collection, holds 24 picks in five eras, from feather quills and tortoiseshell to celluloid, nylon, matte acetal and rare materials like stone and glass. Each pick has its story and sources, and its drawing follows a photo where one was found. Shell picks are drawn, never sold: real ones have been banned from trade since 1973.
+
+The pick in your pocket gives a small boost: in Battle of the Bands it adds 2 (3 for epic and legendary picks) to the first card you play in its row, by its feel (light picks help Effects, medium ones Drive, heavy ones Fuzz), and in Gig Night a few bands ask for a light touch or a heavy attack. Picks you own also add questions to the daily quiz. Finding all 24 gives 2 boxes. The picks and their drawings are in `js/picks.js`.
+
 ## Foil sets
 
 Finishing a family's tree unlocks its story and pays boxes by its size: 2 for a small family like Klon, 3 for most, and 4 for Big Muff.
@@ -97,6 +103,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
 - `js/sound.js`: sounds and vibration.
 - `js/pedal-art.js`: the pedal drawings and cards.
+- `js/picks.js`: the Pick case: the 24 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, big card view, share picture and family trees.
 - `js/challenges.js`: challenges and the daily quiz.
@@ -105,7 +112,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/start.js`: starts the game.
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/tester.js`: tester tools, to delete before launch.
-- `css/1-base.css` to `css/5-goals-board-tin.css`: the styles, in the order they load. Later files override earlier ones.
+- `css/1-base.css` to `css/7-picks.css`: the styles, in the order they load. Later files override earlier ones.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.

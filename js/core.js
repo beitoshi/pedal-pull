@@ -96,7 +96,11 @@ export const fresh = () => ({
   dc: null,
   wc: null,
   foilDone: {},
-  board: []
+  board: [],
+  picks: {},
+  carry: "",
+  pickDone: false,
+  pkSeed: 0
 });
 export let S = fresh();
 // only this file can replace S; everyone else changes it in place, or calls setState with a whole new save
@@ -137,7 +141,8 @@ export function save() {
 export function navDot() {
   const a = document.querySelector('.seg a[href="#collection"]');
   if (!a) return;
-  const n = Object.values(S.owned).filter(o => o && o.nw).length;
+  const n =
+    Object.values(S.owned).filter(o => o && o.nw).length + Object.values(S.picks || {}).filter(o => o && o.nw).length;
   a.classList.toggle("dotted", n > 0);
   a.setAttribute("aria-label", n ? `Collection, ${n} new` : "Collection");
 }

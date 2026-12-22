@@ -7,6 +7,7 @@ import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
 import { renderCollection, renderFamilies, renderShelf } from "./collection.js";
 import { renderChallenges, renderPlay, rotDot } from "./challenges.js";
 import { linkSales } from "./pedal-page.js";
+import { renderPicks } from "./picks.js";
 
 /* ---------- shell ---------- */
 document.addEventListener("pointermove", e => {
@@ -247,8 +248,8 @@ $("#theme").addEventListener("click", () => {
   toast(next === "system" ? "The look now follows your phone." : `Pedal Pull now stays ${next}.`);
 });
 themeBtn();
-const VIEWS = ["packs", "collection", "families", "board", "play", "battle", "gigs", "challenges"];
-const NAV_OF = { families: "collection", battle: "play", gigs: "play" }; // views that live under another tab
+const VIEWS = ["packs", "collection", "families", "picks", "board", "play", "battle", "gigs", "challenges"];
+const NAV_OF = { families: "collection", picks: "collection", battle: "play", gigs: "play" }; // views that live under another tab
 const seg = $(".seg"),
   lens = $(".lens");
 function moveLens() {
@@ -297,6 +298,7 @@ export function renderView() {
   if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
   if (v === "collection") renderCollection();
   if (v === "families") renderFamilies();
+  if (v === "picks") renderPicks();
   if (v === "challenges") renderChallenges();
   if (v === "play") renderPlay();
   if (v === "gigs" && window.renderGigs) window.renderGigs();

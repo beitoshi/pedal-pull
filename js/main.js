@@ -2,6 +2,7 @@
 import "./core.js";
 import "./sound.js";
 import "./pedal-art.js";
+import "./picks.js";
 import "./box.js";
 import "./collection.js";
 import "./challenges.js";

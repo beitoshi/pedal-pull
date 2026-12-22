@@ -6,6 +6,7 @@ import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
 import { renderPlay } from "./challenges.js";
+import { carryFeel, ownFeel, PICK_CROWD } from "./picks.js";
 
 /* ---------- Gig Night, simpler ----------
    A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a chorus, a phaser, a delay or a
@@ -55,7 +56,9 @@ const GIG_STAR_AT = [0.35, 0.65, 0.9]; // stars at these shares of the best boar
 const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
 const GIG_OFF = -1; // Crowd lost for each pedal of a kind the band didn't ask for, so the best board follows the brief
 
-/* Band briefs. Bands and their names are made up. w: the kinds of pedal the sound wants, main first. */
+/* Band briefs. Bands and their names are made up. w: the kinds of pedal the sound wants, main first. pk: a few
+   bands also ask for a light touch or a heavy attack, and a carried pick with that feel adds PICK_CROWD to the
+   Crowd (picks.js). */
 const GIGS = [
   {
     id: "festfuzz",
@@ -111,21 +114,24 @@ const GIGS = [
     band: "Static Bloom",
     sound: "stoner doom",
     say: "Slow riffs and huge sustain. Fuzz first, then more dirt.",
-    w: ["fuzz", "drive"]
+    w: ["fuzz", "drive"],
+    pk: "heavy"
   },
   {
     id: "ambient",
     band: "Harbour Lights",
     sound: "ambient swells",
     say: "Soft swells that fill the room without getting loud.",
-    w: ["reverb", "delay"]
+    w: ["reverb", "delay"],
+    pk: "light"
   },
   {
     id: "indie",
     band: "Paper Lanterns",
     sound: "indie crunch",
     say: "Crunchy chords that stay clear, with a bit of room around them.",
-    w: ["drive", "reverb"]
+    w: ["drive", "reverb"],
+    pk: "light"
   },
   {
     id: "surf",
@@ -139,7 +145,8 @@ const GIGS = [
     band: "Brick Lane Riot",
     sound: "garage fuzz",
     say: "Raw, splatty fuzz and nothing polite.",
-    w: ["fuzz"]
+    w: ["fuzz"],
+    pk: "heavy"
   },
   {
     id: "funk",
@@ -233,6 +240,12 @@ const GIG_RULES = [
   },
   { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." },
   { id: "whole", n: "Their whole sound", v: 1, t: "Every kind of pedal the band asked for is on the board." },
+  {
+    id: "pick",
+    n: "Right pick",
+    v: PICK_CROWD,
+    t: "The band asks for a light touch or a heavy attack, and the pick in your pocket has that feel."
+  },
   { id: "off", n: "Not their sound", v: GIG_OFF, each: true, t: "Each pedal of a kind the band didn't ask for." }
 ];
 const gigRule = Object.fromEntries(GIG_RULES.map(r => [r.id, r]));
@@ -254,8 +267,10 @@ function pedalTone(p, g, v) {
   return { n, t };
 }
 
-/* Score one board. ids: pedal ids in order. Returns each pedal's steps, so the screen can play them back. */
-function scoreChain(ids, g, v) {
+/* Score one board. ids: pedal ids in order. pk: true when the pick counts (the one you carry has the feel the band
+   asks for, or, for the star lines, you own one that does). Returns each pedal's steps, so the screen can play
+   them back. */
+function scoreChain(ids, g, v, pk) {
   const ch = ids.map(id => byId[id]).filter(Boolean);
   const dirt = p => gigKind(p) === "drive" || gigKind(p) === "fuzz";
   const space = p => gigKind(p) === "delay" || gigKind(p) === "reverb";
@@ -278,6 +293,7 @@ function scoreChain(ids, g, v) {
     if (!g.w.includes(gigKind(p))) c.push({ v: GIG_OFF, rule: "off" });
     // Fuzz Face family only, as the Board teaches, and only for a band that wants fuzz
     if (i === 0 && p.f === "ff" && g.w.includes("fuzz") && ch.length > 1) add("fuzzfirst", 1 * (v.fuzzx || 1));
+    if (i === 0 && g.pk && pk) add("pick", PICK_CROWD);
     if (gigKind(p) === "wah" && after.some(dirt)) add("wahdrive", 1);
     if (space(p) && i === ch.length - 1 && ch.length > 1) add("delaylast", 1);
     if (space(p) && after.some(dirt)) add("mud", -0.5);
@@ -304,7 +320,8 @@ const gigPar = {},
 function bestPossible(g, v, pool) {
   // same order every time, so the same pedals give the same par
   const list = (pool && pool.length ? pool : P.pedals).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
-  const key = g.id + ":" + v.id + ":" + list.length + ":" + seedOf(list.map(p => p.id).join());
+  const pk = !!g.pk && ownFeel(g.pk);
+  const key = g.id + ":" + v.id + ":" + list.length + ":" + seedOf(list.map(p => p.id).join()) + (pk ? ":pk" : "");
   if (gigPar[key]) return gigPar[key];
   // only the strongest few pedals of each family can be on a best board, so search those (same result, far fewer
   // steps)
@@ -326,7 +343,7 @@ function bestPossible(g, v, pool) {
       for (const id of ids) {
         if (ch.includes(id)) continue;
         const c = [...ch, id],
-          r = scoreChain(c, g, v);
+          r = scoreChain(c, g, v, pk);
         next.push({ c, s: r.score + r.tone * 0.5 });
         if (r.score > best.score) best = { score: r.score, ids: c };
       }
@@ -515,7 +532,7 @@ export function gigUI() {
     arena(true);
     const lines = starLines(g, v),
       top = lines[2] * 1.15,
-      r = scoreChain(ch, g, v),
+      r = scoreChain(ch, g, v, !!g.pk && carryFeel(g.pk)),
       live = !G.playing && !G.res;
     const own = ownedPedals().map(p => ({ p, n: pedalTone(p, g, v).n, wi: g.w.indexOf(gigKind(p)) }));
     const kinds = GIG_KINDS.filter(k => own.some(o => gigKind(o.p) === k));
@@ -546,6 +563,10 @@ export function gigUI() {
       `<button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
       `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}` +
       `</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}` +
+      (g.pk
+        ? `<span class="gpk${carryFeel(g.pk) ? " ok" : ""}" title="A ${g.pk} pick in your pocket adds +${PICK_CROWD} Crowd">` +
+          `${g.pk === "light" ? "Light touch" : "Heavy attack"}</span>`
+        : "") +
       `</div></div>` +
       `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}` +
       `</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${live ? "?" : crowdFmt(crowd)}` +
@@ -828,7 +849,7 @@ export function gigUI() {
     G.playing = true;
     G.pick = -1;
     keepScroll(renderGig);
-    const r = scoreChain(ch, g, v),
+    const r = scoreChain(ch, g, v, !!g.pk && carryFeel(g.pk)),
       lines = starLines(g, v),
       top = lines[2] * 1.15;
     const slots = [...GA.querySelectorAll(".gslot")],

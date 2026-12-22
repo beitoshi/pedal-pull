@@ -29,6 +29,7 @@ import {
   setTestEveryTier
 } from "./box.js";
 import { clearQuiz, dayChal, rotById, weekChal } from "./challenges.js";
+import { PICKS, renderPicks, setTestPick } from "./picks.js";
 import { openEntry } from "./pedal-page.js";
 import { maybeWelcome, renderView } from "./shell.js";
 
@@ -246,4 +247,18 @@ $("#testCopies").addEventListener("click", () => {
   SFX.click();
   toast(`Your ${byId[l[0]].n} now has ${l[1].n} copies.`);
   openEntry(l[0]);
+});
+
+$("#testPick").addEventListener("click", () => {
+  setTestPick(true);
+  SFX.click();
+  toast("The next box will have a pick under the cards.");
+});
+$("#testPicks").addEventListener("click", () => {
+  for (const p of PICKS) if (!S.picks[p.id]) S.picks[p.id] = { n: 1, at: Date.now() };
+  if (!S.carry) S.carry = PICKS[0].id;
+  save();
+  renderPicks();
+  SFX.click();
+  toast("Every pick added to your Pick case.");
 });

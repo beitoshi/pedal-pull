@@ -37,6 +37,7 @@ import {
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card } from "./pedal-art.js";
+import { pickSummary, rollPick } from "./picks.js";
 import { renderFamilies, setCurFam } from "./collection.js";
 import {
   bump,
@@ -257,6 +258,7 @@ let pendingPulls = null,
 export function forgetNextBox() {
   pendingPulls = null;
 }
+let lastPick = null; // the pick under the cards of the box being shown, from rollPick in picks.js
 function nextPulls() {
   if (!pendingPulls) pendingPulls = rollPack();
   return pendingPulls;
@@ -286,6 +288,7 @@ function openPack() {
     return { ...x, dup: false };
   });
   S.dry = pulls.some(x => byId[x.id].t === 4) ? 0 : (S.dry || 0) + 1;
+  lastPick = rollPick(); // about one box in three has a pick under the cards, shown after the last card
   bump("open");
   bump("unc", current.filter(x => byId[x.id].t === 1).length);
   bump("newp", current.filter(x => !x.dup).length);
@@ -659,6 +662,7 @@ function showReveal() {
   $("#rTray").innerHTML = "";
   $("#rJoin").hidden = true;
   $("#rJoin").innerHTML = "";
+  pickSummary(null);
   RW.classList.remove("finale");
   $("#reveal").className = "stack";
   $(".rhead").classList.remove("banner");
@@ -1002,6 +1006,7 @@ function finished() {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
   joinCollection();
+  pickSummary(lastPick);
   RW.scrollTop = 0;
   // the family moment comes once the new pedals have flown into the collection bar
   if (famQueue.length) celebrateSoon(RM.matches ? 500 : 650 + current.filter(x => !x.dup).length * 240 + 650);

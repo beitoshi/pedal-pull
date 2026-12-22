@@ -19,6 +19,7 @@ import {
 } from "./core.js";
 import { SFX } from "./sound.js";
 import { yearSure } from "./pedal-page.js";
+import { pickAsk, pickOpt, pickQuestion, pickQuizOk, pickWhy } from "./picks.js";
 
 /* ---------- challenges ----------
    Lasting challenges: each pays r boxes once, when cur() reaches goal and the player taps Claim. S.claimed records
@@ -337,6 +338,8 @@ function makeQuestion(seen) {
   if (dated.length >= 2 && dated.some(a => dated.some(b => Math.abs(a.y - b.y) >= 2))) kinds.push("first");
   if (dated.length) kinds.push("decade");
   if (own.some(countrySure)) kinds.push("country");
+  // picks you own add two kinds of question (picks.js): which came first, and which era of the case
+  if (pickQuizOk()) kinds.push("pick");
   if (!kinds.length) return null;
   for (let tries = 0; tries < 30; tries++) {
     const k = pick(kinds);
@@ -350,6 +353,9 @@ function makeQuestion(seen) {
         b = pick(dated.filter(x => Math.abs(x.y - a.y) >= 2));
       if (!b) continue;
       q = { k, id: a.id, id2: b.id, ans: a.y < b.y ? a.id : b.id, opts: shuffle([a.id, b.id]) };
+    } else if (k === "pick") {
+      q = pickQuestion(pick, shuffle);
+      if (!q) continue;
     } else if (k === "decade") {
       const p = pick(dated),
         d = Math.floor(p.y / 10) * 10;
@@ -380,8 +386,10 @@ function newQuestion() {
     save();
   }
 }
-const optLabel = (q, o) => (q.k === "parent" || q.k === "first" ? byId[o].n : o);
+const optLabel = (q, o) =>
+  q.k[0] === "p" && q.k !== "parent" ? pickOpt(q, o) : q.k === "parent" || q.k === "first" ? byId[o].n : o;
 function quizAsk(q) {
+  if (q.k === "pfirst" || q.k === "pera") return pickAsk(q);
   const p = byId[q.id];
   if (q.k === "parent") return `Which pedal sits directly above the <b>${esc(p.n)}</b> in its family tree?`;
   if (q.k === "first") return `Which came first?`;
@@ -389,6 +397,7 @@ function quizAsk(q) {
   return `Where was the <b>${esc(p.n)}</b> made?`;
 }
 function quizWhy(q) {
+  if (q.k === "pfirst" || q.k === "pera") return pickWhy(q);
   const p = byId[q.id];
   if (q.k === "parent") return `The ${esc(p.n)} is listed as a ${esc(p.r)} of the ${esc(byId[q.ans].n)}.`;
   if (q.k === "first") {

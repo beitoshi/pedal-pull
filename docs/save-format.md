@@ -71,6 +71,15 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `bb` | object or null | Battle of the Bands: `{ rank, w, won, played, deck, rebuilt, pd }`: rank from 0 (Open mic) to 4 (Headliner), wins toward the next rank, battles won and played, the chosen deck of pedal ids (or `null` for the strongest), whether the deck had to be rebuilt, and `pd` `{ d, n }`, today's wins (the first 3 each day pay full parts) |
 | `board` | array | The pedal ids on the Board, guitar first, at most 5 |
 
+### Pick case
+
+| Field | Type | What it holds |
+| --- | --- | --- |
+| `picks` | object | `{ pickId: { n, at, nw } }` for each pick found: copies, when it was first found, and `nw` while it hasn't been looked at |
+| `carry` | string | The id of the pick in your pocket, which gives the Battle and Gig Night boosts (`""` for none) |
+| `pickDone` | boolean | The Pick case was finished and its boxes paid |
+| `pkSeed` | number | Seeds the pick dice (set the first time a box opens), so picks never change the pedal draws |
+
 ### Settings and housekeeping
 
 | Field | Type | What it holds |

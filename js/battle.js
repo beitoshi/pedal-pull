@@ -18,6 +18,7 @@ import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
 import { bump } from "./challenges.js";
+import { battlePick, pickArt, pickById } from "./picks.js";
 
 /* ---------- Battle of the Bands: a best-of-three row battle against a computer band ----------
    Power comes from rarity, each family has one power, a parent and child on the same side both get a bonus,
@@ -252,6 +253,11 @@ function bbPlay(m, who, k) {
     did.tempoed = m.next[who];
     m.next[who] = 0;
   }
+  if (who === "me" && m.pick && !m.pick.used && m.pick.row === r) {
+    c.b += m.pick.b;
+    m.pick.used = true;
+    did.pick = m.pick.b;
+  }
   if (a === "wall") c.b += row.length;
   if (a === "echo") {
     const e = (m.last[who] || 0) * (p.f === "dly" ? v.echo || 1 : 1);
@@ -310,6 +316,7 @@ function bbClone(m) {
   return {
     ...m,
     next: { ...(m.next || {}) },
+    pick: m.pick ? { ...m.pick } : null,
     used: { me: ((m.used && m.used.me) || []).slice(), ai: ((m.used && m.used.ai) || []).slice() },
     deck: { me: m.deck.me.slice(), ai: m.deck.ai.slice() },
     hand: { me: m.hand.me.slice(), ai: m.hand.ai.slice() },
@@ -503,7 +510,8 @@ function bbNew(band) {
     next: { me: 0, ai: 0 },
     used: { me: [], ai: [] },
     res: [],
-    log: []
+    log: [],
+    pick: battlePick() // the pick you carry: +b to the first card you play in its row, once per match (picks.js)
   };
   bbDraw(m, "me", BB_HAND);
   bbDraw(m, "ai", BB_HAND);
@@ -877,7 +885,8 @@ export function battleUI() {
     const status =
       m.phase === "swap"
         ? `Before you start: you can swap up to ${m.swaps} card${m.swaps === 1 ? "" : "s"}` +
-          ` for new ones. Tap a card, then Swap.`
+          ` for new ones. Tap a card, then Swap.` +
+          (m.pick ? ` Your pick adds +${m.pick.b} to the first ${BB_ROWS[m.pick.row]} card you play.` : "")
         : m.phase === "round" || m.phase === "over"
           ? ""
           : m.passed.me
@@ -911,8 +920,14 @@ export function battleUI() {
       fresh = over && B.fresh !== m.phase + m.res.length;
     if (fresh) B.fresh = m.phase + m.res.length;
     const pop = who => (fresh && (lastR === who || lastR === "tie") ? m.wins[who] - 1 : -1);
+    const pk = m.pick && pickById[m.pick.id];
     const side = (who, name, count) =>
       `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>` +
+      (who === "me" && pk
+        ? ` <span class="bbpick${m.pick.used ? " used" : ""}" title="${esc(pk.n)}: +${m.pick.b} to your first ` +
+          `${BB_ROWS[m.pick.row]} card${m.pick.used ? " (used)" : ""}">${pickArt(pk)}<small>+${m.pick.b} ` +
+          `${BB_ROWS[m.pick.row]}</small></span>`
+        : "") +
       (m.passed[who] ? ` <span class="bbpass">Passed</span>` : "") +
       `</span>${lights(m.wins[who], pop(who))}</div>`;
     AR.classList.toggle("picking", !!sel && m.phase === "play");
@@ -1059,6 +1074,7 @@ export function battleUI() {
     if (d.sweep) t += `, doubling ${esc(sname(byId[d.sweep.id]))} (+${d.sweep.add})`;
     if (d.echo) t += `, echoing for +${d.echo}`;
     if (d.tempoed) t += ` with +${d.tempoed} from tap tempo`;
+    if (d.pick) t += ` with +${d.pick} from your pick`;
     if (d.squeal) t += `, taking 2 off ${d.squeal} card${d.squeal > 1 ? "s" : ""}`;
     if (d.ko) t += `, knocking out ${esc(sname(byId[d.ko]))}`;
     if (d.drew) t += `, and drew a card`;
@@ -1232,6 +1248,7 @@ export function battleUI() {
         later(() => SFX.pop(), 160);
       }
       if (d.echo) later(() => floater(land, "Echo", "gold"), 150);
+      if (d.pick) later(() => floater(land, "Pick +" + d.pick, "gold"), 220);
       if (d.tempo) floater(land, "Next +3", "gold");
       if (d.grew)
         AR.querySelectorAll(`.bbrow[data-side="${f.who}"] .bbc`).forEach(c => {
