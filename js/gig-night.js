@@ -8,7 +8,8 @@ import { burst, RM } from "./box.js";
 import { renderPlay } from "./challenges.js";
 
 /* ---------- Gig Night, simpler ----------
-   A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a delay or a reverb. No years, countries
+   A band asks for kinds of pedals in plain words: a drive, a fuzz, a wah, a chorus, a phaser, a delay or a
+   reverb. No years, countries
    or model names to know. You put up to four of your pedals on the board, first to last, and the score shows as you
    build: each pedal adds Tone, and the order changes the Crowd. Score = Tone x Crowd. Play runs the set and banks
    your stars. The whole gig fits on one screen; only your pedals scroll.
@@ -30,10 +31,22 @@ export const GIG_KIND = {
   ff: "fuzz",
   wah: "wah",
   dly: "delay",
-  rv: "reverb"
+  rv: "reverb",
+  bb: "drive",
+  oct: "fuzz",
+  ch: "chorus",
+  ph: "phaser"
 };
-const GIG_KINDS = ["drive", "fuzz", "wah", "delay", "reverb"];
-export const GIG_KN = { drive: "Drive", fuzz: "Fuzz", wah: "Wah", delay: "Delay", reverb: "Reverb" };
+const GIG_KINDS = ["drive", "fuzz", "wah", "chorus", "phaser", "delay", "reverb"];
+export const GIG_KN = {
+  drive: "Drive",
+  fuzz: "Fuzz",
+  wah: "Wah",
+  chorus: "Chorus",
+  phaser: "Phaser",
+  delay: "Delay",
+  reverb: "Reverb"
+};
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20]; // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
 const GIG_STAR_AT = [0.35, 0.65, 0.9]; // stars at these shares of the best board you could build from the pedals you own
@@ -141,6 +154,41 @@ const GIGS = [
     sound: "slapback echo",
     say: "Quick echoes that make one guitar sound like two.",
     w: ["delay"]
+  },
+  {
+    id: "jangle",
+    band: "Coastline Tapes",
+    sound: "80s jangle pop",
+    say: "Bright, shimmering chords with chorus on every strum and a little room around them.",
+    w: ["chorus", "reverb"]
+  },
+  {
+    id: "newwave",
+    band: "Polar Signal",
+    sound: "cold new wave",
+    say: "A wide, icy chorus with echoes bouncing between the speakers.",
+    w: ["chorus", "delay"]
+  },
+  {
+    id: "grunge",
+    band: "Rainy Basement",
+    sound: "90s grunge",
+    say: "Watery chorus over a sludgy fuzz.",
+    w: ["chorus", "fuzz"]
+  },
+  {
+    id: "funkphase",
+    band: "The Velvet Hustle",
+    sound: "70s funk swirl",
+    say: "A slow phaser swirl under tight rhythm chords, with a little grit.",
+    w: ["phaser", "drive"]
+  },
+  {
+    id: "spacerock",
+    band: "Orbit Nine",
+    sound: "space rock",
+    say: "Phaser swooshes over a big fuzz, like a rocket taking off.",
+    w: ["phaser", "fuzz"]
   }
 ];
 
@@ -176,6 +224,13 @@ const GIG_RULES = [
   { id: "mud", n: "Muddy echoes", v: -0.5, t: "A drive or fuzz after a delay or reverb blurs the echoes." },
   { id: "stack", n: "Stacked dirt", v: 0.5, secret: true, t: "A drive straight before another drive or a fuzz." },
   { id: "trail", n: "Echo into room", v: 0.5, secret: true, t: "A delay straight before a reverb." },
+  {
+    id: "swirl",
+    n: "Swirl after dirt",
+    v: 0.5,
+    secret: true,
+    t: "A chorus or phaser somewhere after a drive or fuzz."
+  },
   { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." },
   { id: "whole", n: "Their whole sound", v: 1, t: "Every kind of pedal the band asked for is on the board." },
   { id: "off", n: "Not their sound", v: GIG_OFF, each: true, t: "Each pedal of a kind the band didn't ask for." }
@@ -228,6 +283,7 @@ function scoreChain(ids, g, v) {
     if (space(p) && after.some(dirt)) add("mud", -0.5);
     if (gigKind(p) === "drive" && next && dirt(next)) add("stack", 0.5);
     if (gigKind(p) === "delay" && next && gigKind(next) === "reverb") add("trail", 0.5);
+    if ((gigKind(p) === "chorus" || gigKind(p) === "phaser") && ch.slice(0, i).some(dirt)) add("swirl", 0.5);
     if (ch.some(q => q !== p && (q.p === p.id || p.p === q.id))) add("line", 1);
     if (g.w.length > 1 && g.w.every(k => ch.slice(0, i + 1).some(q => gigKind(q) === k))) add("whole", 1);
     tone += pt.n;
@@ -379,7 +435,21 @@ export function gigUI() {
     "Maxon",
     "EarthQuaker Devices",
     "Blackout Effectors",
-    "Jen"
+    "Jen",
+    "Marshall",
+    "Analog Man",
+    "Chase Bliss",
+    "JHS",
+    "Keeley",
+    "Snouse",
+    "Roger Mayer",
+    "Tycobrahe",
+    "Univox",
+    "Foxx",
+    "Ampeg",
+    "TC Electronic",
+    "Mu-Tron",
+    "Pearl"
   ];
   const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
   const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");

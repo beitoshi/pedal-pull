@@ -23,7 +23,7 @@ import { bump } from "./challenges.js";
    Power comes from rarity, each family has one power, a parent and child on the same side both get a bonus,
    and each round's venue bends one rule. Bands and their names are made up. */
 export const BB_POW = [2, 4, 6, 8, 10]; // power by rarity: Common to Legendary
-export const BB_ROW = { ts: 0, kl: 0, rat: 0, bm: 1, ff: 1, wah: 2, dly: 2, rv: 2 };
+export const BB_ROW = { ts: 0, kl: 0, rat: 0, bb: 0, bm: 1, ff: 1, oct: 1, wah: 2, dly: 2, rv: 2, ch: 2, ph: 2 };
 export const BB_ROWS = ["Drive", "Fuzz", "Effects"];
 /* Stage look: each row has its own wave icon (soft clip, hard square, fading repeats) and its own colour and
    texture in CSS (.r0 .r1 .r2) */
@@ -110,7 +110,11 @@ const BB_POOL = {
   wah: [["sweep", "grow"], ["sweep", "tempo", "grow"], ["sweep"]],
   dly: [["echo", "tempo"], ["echo", "tempo", "reissue"], ["reissue"]],
   rat: [["boost", "wall"], ["wall", "squeal", "boost", "blowout"], ["blowout"]],
-  rv: [["grow", "clean"], ["grow", "clean", "echo"], ["grow"]]
+  rv: [["grow", "clean"], ["grow", "clean", "echo"], ["grow"]],
+  bb: [["lift", "clean"], ["lift", "boost", "clean", "encore"], ["clean"]],
+  oct: [["squeal", "first"], ["squeal", "first", "wall", "blowout"], ["squeal"]],
+  ch: [["echo", "grow"], ["echo", "grow", "clean", "tempo"], ["echo"]],
+  ph: [["sweep", "tempo"], ["sweep", "tempo", "grow"], ["sweep"]]
 };
 export const BB_AB = {};
 P.pedals.forEach(p => {
@@ -143,7 +147,10 @@ const BB_BANDS = [
   { id: "strut", n: "The Sunday Strut", lean: ["wah", "ts"], say: "Funky wah over a light drive." },
   { id: "ghosts", n: "The Tape Ghosts", lean: ["dly", "ff"], say: "Old fuzz through old tape echoes." },
   { id: "tide", n: "The Spring Tide", lean: ["rv", "dly"], say: "Spring reverb on everything, and echoes behind it." },
-  { id: "rats", n: "Basement Rats", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." }
+  { id: "rats", n: "Basement Rats", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." },
+  { id: "coast", n: "Coastline Tapes", lean: ["ch", "rv"], say: "Chorus on every chord, washed in reverb." },
+  { id: "orbit", n: "Orbit Nine", lean: ["ph", "oct"], say: "Phaser swooshes over a screaming octave fuzz." },
+  { id: "crown", n: "Crown Street Blues", lean: ["bb", "ts"], say: "Amp-like drives stacked high." }
 ];
 const bbPow = p => BB_POW[p.t];
 // a pedal and its parent or child on the same side (anywhere on the board, not just the same row)
@@ -548,7 +555,21 @@ export function battleUI() {
     "Maxon",
     "EarthQuaker Devices",
     "Blackout Effectors",
-    "Jen"
+    "Jen",
+    "Marshall",
+    "Analog Man",
+    "Chase Bliss",
+    "JHS",
+    "Keeley",
+    "Snouse",
+    "Roger Mayer",
+    "Tycobrahe",
+    "Univox",
+    "Foxx",
+    "Ampeg",
+    "TC Electronic",
+    "Mu-Tron",
+    "Pearl"
   ];
   const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
   const sname = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");

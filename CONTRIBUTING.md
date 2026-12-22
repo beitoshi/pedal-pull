@@ -80,7 +80,7 @@ Things to know:
 - **Rarity is fixed for the season.** Don't change a shipped pedal's `t` within a season.
 - **Every fact needs a source.** Write facts in your own words from the sources in `s`. Anything you couldn't confirm goes in `fl`, not in the history.
 - **Give it Board notes.** Add an entry for the id in `board-notes.js` (see below).
-- **Check the drawing.** The shape in `a.s` must be one that `js/pedal-art.js` draws. Open the pedal's card in light and dark mode, normal, foil and road-worn.
+- **Check the drawing.** The shape in `a.s` must be one that `js/pedal-art.js` draws. The `kit` shape draws a pedal from its own data (case, knobs, knob names, printed words, switches and lights), so a new pedal can often be drawn without new code; the comment above `kitArt` lists the fields. Open the pedal's card in light and dark mode, normal, foil and road-worn.
 
 ## Adding a family
 
@@ -88,7 +88,7 @@ A new family touches more than `data.js`. Add its id to each of these:
 
 - `data.js`: the family itself (`id`, `n`, `place`, `c`, `blurb`, `story`, `root`) and its season in `SEASON_OF` at the end of the file.
 - `js/battle.js`: its row in `BB_ROW` and its abilities by rarity in `BB_POOL`.
-- `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `delay` or `reverb`).
+- `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `chorus`, `phaser`, `delay` or `reverb`).
 - `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
 - `js/pedal-art.js`: drawings for its shapes.
 - `README.md`: the family lists and the counts of pedals.

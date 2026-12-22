@@ -13,7 +13,7 @@
 <link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=Cinzel:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=DM+Serif+Display:ital@0;1&family=Cinzel:wght@400;500;700&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#e4e5e1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,11 +23,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-21c">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-21c">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-21c">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-21c">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-21c">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-22b">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22b">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-22b">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22b">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22b">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -237,7 +237,7 @@
         <span class="hint" id="packHint">Tap the box to open it</span>
         <div class="sbar">
         <div class="seasons" id="seasons" role="radiogroup" aria-label="Which season's pedals the tin holds">
-          <button type="button" role="radio" data-season="0" aria-checked="true">All</button><button type="button" role="radio" data-season="1" aria-checked="false">Season 1</button><button type="button" role="radio" data-season="2" aria-checked="false">Season 2</button>
+          <button type="button" role="radio" data-season="0" aria-checked="true">All</button><button type="button" role="radio" data-season="1" aria-checked="false">Season 1</button><button type="button" role="radio" data-season="2" aria-checked="false">Season 2</button><button type="button" role="radio" data-season="3" aria-checked="false">Season 3</button>
         </div>
         <span class="snote small muted" id="seasonNote" aria-live="polite"></span>
         </div>
@@ -375,25 +375,25 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-21c"></script>
-<script src="board-notes.js?v=2026-12-21c"></script>
+<script src="data.js?v=2026-12-22b"></script>
+<script src="board-notes.js?v=2026-12-22b"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-21c",
-  "./js/sound.js": "./js/sound.js?v=2026-12-21c",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-21c",
-  "./js/box.js": "./js/box.js?v=2026-12-21c",
-  "./js/collection.js": "./js/collection.js?v=2026-12-21c",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-21c",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-21c",
-  "./js/shell.js": "./js/shell.js?v=2026-12-21c",
-  "./js/start.js": "./js/start.js?v=2026-12-21c",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-21c",
-  "./js/battle.js": "./js/battle.js?v=2026-12-21c",
-  "./js/board.js": "./js/board.js?v=2026-12-21c",
-  "./js/tester.js": "./js/tester.js?v=2026-12-21c"
+  "./js/core.js": "./js/core.js?v=2026-12-22b",
+  "./js/sound.js": "./js/sound.js?v=2026-12-22b",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22b",
+  "./js/box.js": "./js/box.js?v=2026-12-22b",
+  "./js/collection.js": "./js/collection.js?v=2026-12-22b",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-22b",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22b",
+  "./js/shell.js": "./js/shell.js?v=2026-12-22b",
+  "./js/start.js": "./js/start.js?v=2026-12-22b",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22b",
+  "./js/battle.js": "./js/battle.js?v=2026-12-22b",
+  "./js/board.js": "./js/board.js?v=2026-12-22b",
+  "./js/tester.js": "./js/tester.js?v=2026-12-22b"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-21c"></script>
+<script type="module" src="js/main.js?v=2026-12-22b"></script>
 </body>
 </html>

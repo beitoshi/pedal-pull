@@ -61,6 +61,8 @@ function faceEdge(a) {
       return () => [22, 178];
     case "bossc":
       return () => [58, 142];
+    case "kit":
+      return () => [(a.b || [58])[0] + 3, (a.b || [58])[0] + (a.b || [0, 0, 84])[2] - 3];
     case "tsbox":
       return a.v === "od808" ? () => [56, 144] : y => (y < 90 ? [58, 142] : [55, 145]);
     case "ts10":
@@ -4311,6 +4313,13 @@ export function art(p, dim, worn) {
       }
       break;
     }
+    case "kit": {
+      // Season 3 pedals: each one is described in data.js (a.b box, a.K knobs, a.L knob names, a.N printed
+      // words, footswitches, lights and buttons), drawn from photos or written descriptions of the real pedal.
+      // Makers' names, logos and people's names are left off on purpose (project rule).
+      ({ body, parts, extra } = kitArt(a, { id, dim, kc, metal, knob, sw, led }));
+      break;
+    }
     case "wedge":
       body = `<path d="M38 72 L162 48 L166 162 L34 162 Z"/>`;
       parts = row(a.k, 82, 68, 132, 10) + sw(100, 132, 11);
@@ -4542,6 +4551,182 @@ export function art(p, dim, worn) {
       : "") +
     `</svg>`
   );
+}
+
+/* ---------- the kit drawings (Season 3 families) ----------
+   One drawing routine for many pedals, steered by the pedal's own art data:
+   b [x, y, w, h, rx] the case, seen from above; sh "rect" (default), "boss" (the compact pedal with its hinged
+   plate and rubber pad), "wedge" (a raised ledge across the back), "rocket" (round front, two fins at the back)
+   or "round" (rounded ends); tp [x, y, w, h, colour] a top panel; R extra panels [x, y, w, h, colour, rx];
+   K knobs [x, y, r, cap colour]; L knob names in the order of K (Lb: the ones printed below their knob), lc their
+   colour; N printed words [text, x, y, size, { f font, c colour, it italic, w weight, mw widest }];
+   fs footswitches [x, y, r]; ld lights [x, y]; bt buttons [x, y, w, h, colour]; pd a ridged rubber pad
+   [x, y, w, h]; tg toggles [x, y]; jk side jacks ("l", "r", "t"); tx a finish: "velvet", "brushed" or "hammer". */
+function kitArt(a, o) {
+  const { id, dim, metal, knob, sw, led } = o;
+  const [bx, by, bw, bh, brx] = a.b || [58, 26, 84, 146, 7];
+  const sh = a.sh || "rect";
+  let body,
+    parts = "",
+    extra = "";
+  if (sh === "rocket") {
+    const r = bw / 2;
+    body =
+      `<path d="M${bx} ${by + 10} L${bx + 8} ${by} L${bx + 18} ${by + 12} H${bx + bw - 18} L${bx + bw - 8} ${by}` +
+      ` L${bx + bw} ${by + 10} V${by + bh - r} A${r} ${r} 0 0 1 ${bx} ${by + bh - r} Z"/>`;
+  } else if (sh === "round") {
+    body = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${Math.min(bw, bh) / 2}"/>`;
+  } else body = `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${brx ?? 7}"/>`;
+  const rect = (x, y, w, h, col, rx, more) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx ?? 2}" fill="${col}" ${more || ""}/>`;
+  const jack = s =>
+    s === "l"
+      ? rect(bx - 6, by + 30, 6, 9, metal, 1)
+      : s === "r"
+        ? rect(bx + bw, by + 30, 6, 9, metal, 1)
+        : rect(bx + bw / 2 - 18, by - 5, 9, 6, metal, 1) + rect(bx + bw / 2 + 9, by - 5, 9, 6, metal, 1);
+  parts += (a.jk || (sh === "boss" ? ["l", "r"] : [])).map(jack).join("");
+  if (!dim) {
+    if (a.tx === "velvet")
+      extra +=
+        `<pattern id="${id}v" width="4" height="4" patternUnits="userSpaceOnUse">` +
+        `<circle cx="1" cy="1" r=".7" fill="#fff" opacity=".16"/><circle cx="3" cy="3" r=".6" fill="#000" opacity=".2"/></pattern>`;
+    if (a.tx === "brushed")
+      extra +=
+        `<pattern id="${id}v" width="40" height="2.4" patternUnits="userSpaceOnUse">` +
+        `<rect y=".4" width="40" height=".4" fill="#fff" opacity=".22"/><rect x="9" y="1.6" width="20" height=".3" fill="#000" opacity=".08"/></pattern>`;
+    if (a.tx === "hammer")
+      extra +=
+        `<pattern id="${id}v" width="9" height="8" patternUnits="userSpaceOnUse">` +
+        `<circle cx="3" cy="3" r="2.4" fill="#fff" opacity=".1"/><circle cx="7.5" cy="6.5" r="2" fill="#000" opacity=".12"/></pattern>`;
+    if (a.tx) parts += body.replace(/\/>$/, ` fill="url(#${id}v)"/>`);
+    if (sh === "wedge") {
+      // the raised ledge across the back that guards the knobs
+      const lh = a.lh || 44;
+      parts +=
+        rect(bx, by, bw, lh, "#000", brx ?? 7, 'opacity=".28"') +
+        `<path d="M${bx + 2} ${by + lh} H${bx + bw - 2}" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>`;
+    }
+    if (sh === "boss") {
+      parts +=
+        `<path d="M${bx + 2} ${by + 74.5} H${bx + bw - 2}" stroke="#000" stroke-opacity=".45" stroke-width="1"/>` +
+        `<path d="M${bx + 2} ${by + 75.6} H${bx + bw - 2}" stroke="#fff" stroke-opacity=".18" stroke-width=".6"/>` +
+        rect(bx + 38, by + bh - 4, 14, 5.5, metal, 1.5);
+      if (!a.pd) a = { ...a, pd: [bx + 5, by + 110, bw - 10, 32] };
+    }
+    if (a.tp) parts += rect(a.tp[0], a.tp[1], a.tp[2], a.tp[3], a.tp[4], a.tp[5] ?? 3);
+    for (const r of a.R || []) parts += rect(r[0], r[1], r[2], r[3], r[4], r[5] ?? 2, r[6] || "");
+    if (a.pd) {
+      const [x, y, w, h] = a.pd;
+      parts += rect(x, y, w, h, "#1c1c1d", 3);
+      for (let yy = y + 6; yy < y + h - 2; yy += 5)
+        parts +=
+          `<line x1="${x + 3}" y1="${yy}" x2="${x + w - 3}" y2="${yy}" stroke="#000" stroke-width="1"/>` +
+          `<line x1="${x + 3}" y1="${yy + 1}" x2="${x + w - 3}" y2="${yy + 1}" stroke="#3a3a3d" stroke-width=".5"/>`;
+    }
+    for (const [x, y, w, h, col] of a.bt || [])
+      parts +=
+        rect(x, y, w, h, col || "#d8d8d4", 1.5) + rect(x + 1, y + h - 2, w - 2, 1.4, "#000", 0.6, 'opacity=".25"');
+    for (const [x, y] of a.tg || [])
+      parts +=
+        `<circle cx="${x}" cy="${y}" r="3.6" fill="${metal}"/>` +
+        `<rect x="${x - 1.1}" y="${y - 9}" width="2.2" height="9" rx="1" fill="#e4e6e9" stroke="#8b9096" stroke-width=".4"/>`;
+  }
+  for (const k of a.K || []) {
+    const [x, y, r, cap] = k;
+    parts += knob(x, y, r);
+    if (cap && !dim)
+      parts +=
+        `<circle cx="${x}" cy="${y}" r="${(r * 0.58).toFixed(1)}" fill="${cap}"/>` +
+        `<line x1="${x}" y1="${y}" x2="${x}" y2="${(y - r * 0.55).toFixed(1)}" stroke="${/^#(f|e|d)/i.test(cap) ? "#222" : "#fff"}" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+  for (const f of a.fs || []) parts += sw(f[0], f[1], f[2] || 10);
+  for (const l of a.ld || [])
+    parts += dim
+      ? ""
+      : `<circle class="ledg" cx="${l[0]}" cy="${l[1]}" r="4.5" fill="#ff3b3b" opacity=".22"/><circle class="led" cx="${l[0]}" cy="${l[1]}" r="2.3" fill="#ff3b3b"/>`;
+  if (!dim) {
+    // lettering: the app's own faces plus display faces that echo the real pedals' printed names (all loaded by
+    // index.html). wk is each face's rough width next to the bold sans, so a name can be fitted inside the face.
+    const fam = {
+      sans: [F_LAB, 1],
+      heavy: [F_HEAVY, 1.05],
+      serif: [F_SERIF, 0.9],
+      caps: [F_CAPS, 1.05],
+      script: [F_SCRIPT, 0.95],
+      mono: [F_MONO, 1],
+      shrikhand: ["Shrikhand, " + F_HEAVY, 1.2],
+      righteous: ["Righteous, " + F_LAB, 0.95],
+      bebas: ["'Bebas Neue', " + F_LAB, 0.62],
+      oswald: ["Oswald, " + F_LAB, 0.75],
+      barlow: ["'Barlow Condensed', " + F_LAB, 0.72],
+      kaushan: ["'Kaushan Script', " + F_SCRIPT, 0.85],
+      marker: ["'Permanent Marker', " + F_SCRIPT, 0.95],
+      yellowtail: ["Yellowtail, " + F_SCRIPT, 0.75],
+      lobster: ["Lobster, " + F_SCRIPT, 0.8],
+      audiowide: ["Audiowide, " + F_LAB, 1.2],
+      orbitron: ["Orbitron, " + F_LAB, 1.3],
+      russo: ["'Russo One', " + F_LAB, 1.1],
+      bungee: ["Bungee, " + F_HEAVY, 1.3],
+      monoton: ["Monoton, " + F_HEAVY, 1.45],
+      slab: ["'Alfa Slab One', " + F_SERIF, 1.15],
+      abril: ["'Abril Fatface', " + F_SERIF, 0.95],
+      fredoka: ["Fredoka, " + F_LAB, 0.95],
+      racing: ["'Racing Sans One', " + F_LAB, 0.95]
+    };
+    /* one printed word. Besides font (f), colour (c), italic (it), weight (w), letter spacing (ls) and widest (mw):
+       sx stretches it sideways (0.8 narrower, 1.2 wider), sk slants it by degrees, st and sw outline it, sh puts a
+       printed shadow under it (sd its offset), and wd sets the width of Archivo's letters (62 to 125). */
+    const T = (t, x, y, sz, op = {}) => {
+      const [ff, wk] = fam[op.f] || fam.sans,
+        mw = op.mw ?? bw - 10,
+        ls = op.ls || 0,
+        sx = op.sx || 1,
+        w = textW(t, sz, op.f === "serif" || op.f === "caps" ? "serif" : "sans", ls) * wk * sx,
+        s = w > mw ? (sz * mw) / w : sz;
+      const tf =
+          sx !== 1 || op.sk
+            ? ` transform="translate(${x} ${y})${op.sk ? ` skewX(${-op.sk})` : ""}${sx !== 1 ? ` scale(${sx} 1)` : ""}"`
+            : "",
+        X = tf ? 0 : x,
+        Y = tf ? 0 : y,
+        base =
+          ` text-anchor="${op.a || "middle"}" font-family="${ff}" font-size="${s.toFixed(2)}"` +
+          ` font-weight="${op.w || (op.f === "script" ? 400 : 800)}" font-style="${op.it ? "italic" : "normal"}"` +
+          (op.wd ? ` font-stretch="${op.wd}%" style="font-variation-settings:'wdth' ${op.wd}"` : "") +
+          (ls ? ` letter-spacing="${ls}"` : ""),
+        d = op.sd || 0.6;
+      return (
+        (op.sh
+          ? `<text x="${X + d}" y="${Y + d}"${tf}${base} fill="${op.sh}"${op.st ? ` stroke="${op.sh}" stroke-width="${op.sw || 1}" stroke-linejoin="round"` : ""}>${esc(t)}</text>`
+          : "") +
+        `<text x="${X}" y="${Y}"${tf}${base} fill="${op.c || a.ink || "#1b1b1b"}"` +
+        (op.st ? ` stroke="${op.st}" stroke-width="${op.sw || 1}" stroke-linejoin="round" paint-order="stroke"` : "") +
+        `>${esc(t)}</text>`
+      );
+    };
+    const K = a.K || [],
+      lb = a.Lb || [];
+    (a.L || []).forEach((t, i) => {
+      const k = K[i];
+      if (!k || !t) return;
+      const dn = lb.includes(i),
+        // each name may use the room up to halfway to the next knob on its row
+        near = K.filter((q, j) => j !== i && Math.abs(q[1] - k[1]) < 4).map(q => Math.abs(q[0] - k[0]));
+      const room = Math.min(near.length ? Math.min(...near) - 2 : 40, bw - 8);
+      // lf: the knob names' font (default the plain sans); lk true keeps their case as printed
+      parts += T(a.lk ? t : t.toUpperCase(), k[0], dn ? k[1] + k[2] + 5.2 : k[1] - k[2] - 2.6, a.lsz || 3.4, {
+        c: a.lc,
+        mw: room,
+        w: a.lw || 700,
+        ls: a.lf ? 0 : 0.2,
+        f: a.lf,
+        it: a.li
+      });
+    });
+    for (const n of a.N || []) parts += T(n[0], n[1], n[2], n[3], n[4] || {});
+  }
+  return { body, parts, extra };
 }
 
 /* road-worn art: copy 5 of a pedal scuffs its paint, the way a pedal looks after years on a gigging board.

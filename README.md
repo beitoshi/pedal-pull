@@ -10,7 +10,7 @@
 
 Pedal Pull is a web game where you open tins of guitar pedal cards and learn each pedal's history and lineage, with a link to see what it sells for on Reverb today.
 
-There are 137 pedals in two seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, and Season 2 has Klon, RAT, Big Muff and Reverb, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
+There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, Season 2 has Klon, RAT, Big Muff and Reverb, and Season 3 has Blues Breaker, Octave Fuzz, Chorus and Phaser, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
 
 <p align="center">
   <img src="docs/screenshots/box.jpg" alt="The pedal-shaped tin, ready to open by pushing the lid up" width="30%">
@@ -44,11 +44,11 @@ Each card has a 1 in 12 chance of being foil. Foil only changes the look, but ev
 
 The Board tab is a pedalboard builder. Put up to 5 of your pedals in a chain, guitar first, then tap a pedal or the cable between two pedals to read what that order does. The pedal picker shows a whole family at once, and the Board fits on one screen.
 
-Each of the 137 pedals has its own notes about where it sits in a chain, such as where it usually goes and, for many, whether it is true bypass or buffered. The cable between two pedals also shows a general note for that pair of pedal types. Every note links to the guides and makers' pages it comes from, and each one was checked against those pages. The pedal notes are in `board-notes.js`.
+Nearly every pedal has its own notes about where it sits in a chain, such as where it usually goes and, for many, whether it is true bypass or buffered. The cable between two pedals also shows a general note for that pair of pedal types. Every note links to the guides and makers' pages it comes from, and each one was checked against those pages. The pedal notes are in `board-notes.js`.
 
 ## Battle of the Bands
 
-Battle of the Bands is a card game against a made-up band, best of three rounds. You build a deck of 15 cards from your pedals and play them into three rows: Drive (Tube Screamer, Klon, RAT), Fuzz (Big Muff, Fuzz Face) and Effects (Wah, Delay, Reverb).
+Battle of the Bands is a card game against a made-up band, best of three rounds. You build a deck of 15 cards from your pedals and play them into three rows: Drive (Tube Screamer, Klon, RAT, Blues Breaker), Fuzz (Big Muff, Fuzz Face, Octave Fuzz) and Effects (Wah, Delay, Reverb, Chorus, Phaser).
 
 - **Power:** a card's number comes from its rarity, from 2 for a Common to 10 for a Legendary. A deck's power can add up to 100, so strong cards need cheaper ones beside them. The bands' decks fit the same budget.
 - **Abilities:** every card also has one ability, like adding 1 to the cards in its row, drawing a card, or knocking out one of the band's cards.
@@ -60,7 +60,7 @@ Winning battles moves you up the ranks, from Open mic to Headliner. The first 3 
 
 ## Gig Night
 
-Gig Night is a daily puzzle in the Play tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, or a delay and a reverb. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
+Gig Night is a daily puzzle in the Play tab. Each night three made-up bands each ask for a kind of sound, like a fuzz and a wah, a chorus and a reverb, or a phaser and a drive. You put up to four of your pedals on a board, guitar first, and play the set. No years, countries or model names to know.
 
 - **Tone:** each pedal adds points, more if it's the kind of pedal the band wants and more for rarer pedals. The pedals the band wants glow green, and each one shows the points it would add.
 - **Crowd:** the order changes a multiplier, with plain rules like a Fuzz Face first or a delay or reverb last, plus three secret combos to find. Having every kind of pedal the band asked for adds to it, and each pedal they didn't ask for takes 1 away, so the best board always follows the brief. Your score is Tone times Crowd. Tone shows as you build, and the crowd's reaction, the score and the stars come when you play the set.

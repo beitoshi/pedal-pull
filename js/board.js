@@ -32,12 +32,17 @@ export function boardUI() {
     ff: "fuzz",
     wah: "wah",
     dly: "delay",
-    rv: "reverb"
+    rv: "reverb",
+    bb: "Bluesbreaker-style drive",
+    oct: "octave fuzz",
+    ch: "chorus",
+    ph: "phaser"
   };
-  const PB_DIRT = { ts: 1, kl: 1, rat: 1, bm: 1, ff: 1 }; // families that add drive, fuzz or distortion
-  // the usual order: Fuzz Face first, wah, drives, Big Muff, delay, reverb last. Usual order sorts by this, and
-  // keeps pedals of the same rank in the order you placed them
-  const PB_RANK = { ff: 0, wah: 1, kl: 2, ts: 3, rat: 3.5, bm: 4, dly: 5, rv: 6 };
+  const PB_DIRT = { ts: 1, kl: 1, rat: 1, bm: 1, ff: 1, bb: 1, oct: 1 }; // families that add drive, fuzz or distortion
+  const PB_MOD = { ch: 1, ph: 1 }; // modulation: chorus and phaser
+  // the usual order: Fuzz Face first, wah, drives, Big Muff, octave fuzz, phaser and chorus, delay, reverb last.
+  // Usual order sorts by this, and keeps pedals of the same rank in the order you placed them
+  const PB_RANK = { ff: 0, wah: 1, kl: 2, bb: 2.5, ts: 3, rat: 3.5, bm: 4, oct: 4.5, ph: 4.7, ch: 4.8, dly: 5, rv: 6 };
   /* Every note says only what its sources say, checked against each source page in December 2026. Sources open from
      the note. */
   const PB_SRC = {
@@ -71,9 +76,53 @@ export function boardUI() {
     ],
     wkl: ["Wikipedia: Klon Centaur", "https://en.wikipedia.org/wiki/Klon_Centaur"],
     wbm: ["Wikipedia: Big Muff", "https://en.wikipedia.org/wiki/Big_Muff"],
-    wwah: ["Wikipedia: Wah-wah pedal", "https://en.wikipedia.org/wiki/Wah-wah_pedal"]
+    wwah: ["Wikipedia: Wah-wah pedal", "https://en.wikipedia.org/wiki/Wah-wah_pedal"],
+    bossch: [
+      "BOSS: pedal partners, combining chorus with other effects",
+      "https://articles.boss.info/pedal-partners-combining-chorus-with-other-effects/"
+    ],
+    bossph: [
+      "BOSS: pedal partners, combining phaser with other effects",
+      "https://articles.boss.info/pedal-partners-combining-phaser-with-other-effects/"
+    ],
+    sosoct: [
+      "Sound On Sound: Roger Mayer Purple Haze Octavia",
+      "https://www.soundonsound.com/reviews/roger-mayer-purple-haze-octavia"
+    ],
+    gcbb: [
+      "Guitar.com: Marshall Bluesbreaker review",
+      "https://guitar.com/reviews/effects-pedal/marshall-bluesbreaker-review"
+    ],
+    gpbb: [
+      "Guitar Player: Marshall's Bluesbreaker and Guv'nor reissues",
+      "https://guitarplayer.com/news/we-copied-them-exactly-marshalls-steve-smith-introduces-the-new-guvnor-bluesbreaker-drivemaster-and-shredmaster-reissues"
+    ]
   };
   const PB_ROLE = {
+    bb: {
+      t:
+        "A low-gain overdrive, inspired by Eric Clapton's sound on the 1966 Blues Breakers album. Guitar Player " +
+        "notes that at its lowest gain it is quieter than when it's switched off.",
+      s: ["gpbb"]
+    },
+    oct: {
+      t:
+        "A fuzz that adds a note an octave up. Sound On Sound says Hendrix put his Octavia after his fuzz and wah, " +
+        "and that with a fuzz in front its Octave control needs a lower setting.",
+      s: ["sosoct"]
+    },
+    ch: {
+      t:
+        "Copies your sound, detunes the copy slightly and mixes it back in. BOSS puts drives and distortions " +
+        "before modulation pedals like chorus, and delays and reverbs after them.",
+      s: ["bossch"]
+    },
+    ph: {
+      t:
+        "Sweeps notches through your sound for a swirling, swooshing effect. BOSS says overdrives and distortions " +
+        "should always go ahead of a phaser, and delays and reverbs after it.",
+      s: ["bossph"]
+    },
     ts: {
       t: "An overdrive known for pushing the middle of the sound, around 1kHz, which helps a guitar stand out.",
       s: ["gp"]
@@ -139,7 +188,21 @@ export function boardUI() {
     "Maxon",
     "EarthQuaker Devices",
     "Blackout Effectors",
-    "Jen"
+    "Jen",
+    "Marshall",
+    "Analog Man",
+    "Chase Bliss",
+    "JHS",
+    "Keeley",
+    "Snouse",
+    "Roger Mayer",
+    "Tycobrahe",
+    "Univox",
+    "Foxx",
+    "Ampeg",
+    "TC Electronic",
+    "Mu-Tron",
+    "Pearl"
   ];
   const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
   const sn = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");
@@ -154,6 +217,139 @@ export function boardUI() {
   function link(a, b) {
     const A = a.f,
       Bf = b.f;
+    // chorus and phaser (Season 3). Checked against BOSS's chorus and phaser pairing guides and Guitar Player.
+    // A Fuzz Face after one of them falls through to the Fuzz Face notes below.
+    if ((PB_MOD[A] || PB_MOD[Bf]) && Bf !== "ff") {
+      const ph = p => p.f === "ph",
+        modSrc = p => (ph(p) ? "bossph" : "bossch");
+      if (PB_MOD[A] && PB_MOD[Bf])
+        return {
+          v: "choice",
+          h: A === Bf ? `Two ${A === "ph" ? "phasers" : "choruses"}` : `${cap(nameOf(a))} into ${nameOf(b)}`,
+          t:
+            "The guides say little about two modulation pedals in a row. Guitar Player says modulation can " +
+            "go at various points in a chain, so judge it by ear.",
+          s: ["gp"]
+        };
+      if (PB_MOD[A] && Bf === "rv")
+        return ph(a)
+          ? {
+              v: "good",
+              h: "Phaser before the reverb",
+              t: "BOSS says phaser and reverb work in either order, and puts the phaser first for a gentler sound.",
+              s: ["bossph"]
+            }
+          : {
+              v: "good",
+              h: "Chorus before the reverb",
+              t: "BOSS says chorus and reverb work in either order. With the chorus first, the usual way round, the result is subtle.",
+              s: ["bossch", "gp"]
+            };
+      if (A === "rv")
+        return ph(b)
+          ? {
+              v: "choice",
+              h: "Reverb into phaser",
+              t: "BOSS says a phaser after the reverb gives a more extreme, phaser-focused sound.",
+              s: ["bossph"]
+            }
+          : {
+              v: "choice",
+              h: "Reverb into chorus",
+              t: "BOSS says this works too: with the chorus after the reverb, it moves the reverb tails and the guitar's decay.",
+              s: ["bossch"]
+            };
+      if (PB_MOD[A] && Bf === "dly")
+        return {
+          v: "good",
+          h: `${cap(nameOf(a))} before the delay`,
+          t: ph(a)
+            ? "BOSS says delays and reverbs should come after the phaser."
+            : "BOSS puts delays and reverbs after modulation pedals, and Guitar Player says chorus in front of a delay can lead to interesting results.",
+          s: ph(a) ? ["bossph"] : ["bossch", "gp"]
+        };
+      if (A === "dly")
+        return {
+          v: "choice",
+          h: `Delay into ${nameOf(b)}`,
+          t: `BOSS puts delays after modulation pedals. With the ${nameOf(b)} after the delay, it moves every echo as well as your notes, which is the less usual order.`,
+          s: [modSrc(b)]
+        };
+      if (A === "wah")
+        return {
+          v: "good",
+          h: `Wah before the ${nameOf(b)}`,
+          t: "Guitar Player says wahs usually go early in the chain and modulation works best near the end.",
+          s: ["gp"]
+        };
+      if (Bf === "wah")
+        return {
+          v: "choice",
+          h: `${cap(nameOf(a))} into wah`,
+          t: "Wahs usually go early, but Guitar Player says there's an argument for putting a wah with the modulation block.",
+          s: ["gp"]
+        };
+      if (PB_DIRT[A])
+        return ph(b)
+          ? {
+              v: "good",
+              h: `${cap(nameOf(a))} before the phaser`,
+              t:
+                "BOSS says overdrives and distortions should always go ahead of the phaser, and Guitar Player says " +
+                "a phaser benefits from coming after a drive or fuzz, which gives it more harmonics to work on.",
+              s: ["bossph", "gp"]
+            }
+          : {
+              v: "good",
+              h: `${cap(nameOf(a))} before the chorus`,
+              t: "BOSS says drives and distortions come before modulation pedals.",
+              s: ["bossch"]
+            };
+      return {
+        v: "odd",
+        h: `${cap(nameOf(a))} before the ${nameOf(b)}`,
+        t: ph(a)
+          ? "BOSS says overdrives and distortions should always go ahead of the phaser, so this is the unusual way round."
+          : "BOSS says drives and distortions come before modulation pedals, so this is the unusual way round.",
+        s: [modSrc(a)]
+      };
+    }
+    // octave fuzz (Season 3) next to other dirt. Checked against Sound On Sound's Octavia review.
+    if (PB_DIRT[A] && PB_DIRT[Bf] && (A === "oct" || Bf === "oct") && Bf !== "ff") {
+      if (A === "oct" && Bf === "oct")
+        return {
+          v: "choice",
+          h: "Two octave fuzzes",
+          t: "The guides say little about two octave fuzzes in a row. Expect a lot more gain, and judge it by ear.",
+          s: ["sosoct"]
+        };
+      if (Bf === "oct")
+        return A === "bm" || A === "ff"
+          ? {
+              v: "good",
+              h: `${cap(nameOf(a))}, then octave fuzz`,
+              t:
+                "Sound On Sound says Hendrix put his Octavia after his fuzz, and that with a fuzz in front the " +
+                "Octave control needs a lower setting.",
+              s: ["sosoct"]
+            }
+          : {
+              v: "choice",
+              h: `${cap(nameOf(a))} into octave fuzz`,
+              t:
+                "The guides say little about a drive straight into an octave fuzz. Sound On Sound says a fuzz in " +
+                "front calls for a lower Octave setting, so expect to set it by ear.",
+              s: ["sosoct"]
+            };
+      return {
+        v: "choice",
+        h: `Octave fuzz into ${nameOf(b)}`,
+        t:
+          "Sound On Sound says Hendrix put his Octavia after his fuzz, so an octave fuzz in front of more dirt " +
+          "is the less usual order. Judge it by ear.",
+        s: ["sosoct"]
+      };
+    }
     // reverb. Checked against Guitar Player, JustinGuitar and Fender.
     if (A === "rv" && Bf === "rv")
       return {
@@ -405,11 +601,11 @@ export function boardUI() {
     return {
       v: "good",
       h:
-        A === "rat" || Bf === "rat"
-          ? A === Bf
+        A !== Bf
+          ? `${cap(nameOf(a))} into ${nameOf(b)}`
+          : A === "rat"
             ? "Two distortions stacked"
-            : `${cap(nameOf(a))} into ${nameOf(b)}`
-          : `Two ${A === "kl" ? "Klon-style drives" : "overdrives"} stacked`,
+            : `Two ${A === "kl" ? "Klon-style drives" : A === "bb" ? "Bluesbreaker-style drives" : "overdrives"} stacked`,
       t:
         "Guitar Player says stacked drives tend to sound richer than one alone. Some players " +
         "run the lower-gain one first and others the reverse, says Reverb.",
@@ -455,7 +651,12 @@ export function boardUI() {
       "rv-rv2",
       "rv-rv3",
       "rv-rv5",
-      "rv-rv6"
+      "rv-rv6",
+      "ch-ce2",
+      "ch-ce3",
+      "ch-dc2",
+      "ph-ph1",
+      "ph-ph3"
     ],
     klon: ["klon-gold", "klon-silver"],
     ibz: ["ts808", "ts9", "st9", "ts10", "ts9-ri", "ts9dx", "ts808-ri"]

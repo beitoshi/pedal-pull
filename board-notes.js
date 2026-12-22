@@ -3862,3 +3862,1045 @@ window.PP_BOARD = {
 }
 }
 };
+/* Season 3 board notes, researched 2026-12-21: each note says only what its source says about that model. */
+Object.assign(window.PP_BOARD, {
+"bb-original": {
+"notes": [
+{
+"h": "Watch the volume at low gain",
+"t": "At minimal gain the pedal is quieter than bypass, so the Volume has to come up to match.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://guitarplayer.com/news/we-copied-them-exactly-marshalls-steve-smith-introduces-the-new-guvnor-bluesbreaker-drivemaster-and-shredmaster-reissues"
+}
+]
+}
+]
+},
+"bb-reissue": {
+"notes": [
+{
+"h": "Big box, tidy jacks",
+"t": "The jacks sit on the top end and the sides are smooth, so this large pedal can be packed tight beside others. Below about noon gain, Volume usually needs to be near full.",
+"s": [
+{
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/reviews/marshall-bluesbreaker-shredmaster-drivemaster-and-guvnor-review"
+}
+]
+},
+{
+"h": "Push the amp's front end",
+"t": "A low-gain drive best used for a little grit or to push an amp's front end further; unity gain sits around 3 o'clock on Volume.",
+"s": [
+{
+"n": "Guitar.com",
+"u": "https://guitar.com/reviews/effects-pedal/marshall-bluesbreaker-review"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/reviews/marshall-bluesbreaker-shredmaster-drivemaster-and-guvnor-review"
+}
+},
+"bb-bb2": {
+"notes": [
+{
+"h": "Boost mode for solos",
+"t": "The mode knob turns it into a hot boost for lifting solos, or a valve-like overdrive. It runs on a 9V battery and uses passive bypass.",
+"s": [
+{
+"n": "zZounds",
+"u": "https://www.zzounds.com/item--MSHBB2"
+}
+]
+}
+]
+},
+"bb-kot-early": {
+"notes": [
+{
+"h": "Low draw, Boss-style power",
+"t": "Runs on a battery or a Boss-style 9V adaptor and draws about 5-7mA; the on/off footswitch is true bypass.",
+"s": [
+{
+"n": "Analog Man",
+"u": "https://www.analogman.com/kotold.htm"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Analog Man",
+"u": "https://www.analogman.com/kotold.htm"
+}
+},
+"bb-kot": {
+"notes": [
+{
+"h": "Boost after or before the OD",
+"t": "With a clean-boost side after the overdrive you get more volume without much more dirt; put the boost first and you get more distortion.",
+"s": [
+{
+"n": "Analog Man",
+"u": "https://analogman.com/kingtone.htm"
+}
+]
+},
+{
+"h": "9 to 18 volts",
+"t": "Runs on a 9V battery or 9-18V adaptor at about 6-10mA. True bypass as standard, with an optional buffer that removes battery room.",
+"s": [
+{
+"n": "Analog Man",
+"u": "https://analogman.com/kingtone.htm"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Analog Man",
+"u": "https://analogman.com/kingtone.htm"
+}
+},
+"bb-pot": {
+"notes": [
+{
+"h": "More volts, more headroom",
+"t": "Uses about 6mA from a standard 9V centre-negative adaptor; 12V or 18V gives more headroom, and lower voltage gives a fuzzier sound.",
+"s": [
+{
+"n": "ChasingGuitars",
+"u": "https://chasingguitars.com/analog-man-prince-of-tone/"
+}
+]
+}
+]
+},
+"bb-dot": {
+"notes": [
+{
+"h": "Adaptor only, 18V welcome",
+"t": "No battery option; power it from an adaptor or brick. Dunlop says it stacks well with other gain pedals and gains headroom at 18V, especially in Boost.",
+"s": [
+{
+"n": "Dunlop",
+"u": "https://www.jimdunlop.com/mxr-duke-of-tone-overdrive/"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/news/mxr-analog-man-duke-of-tone"
+}
+},
+"bb-brothers": {
+"notes": [
+{
+"h": "Needs real current",
+"t": "Runs on 9V DC centre-negative at about 200mA, so give it a high-current outlet. Footswitches can be latching or momentary.",
+"s": [
+{
+"n": "Chase Bliss",
+"u": "https://www.chasebliss.com/brothers-am"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Chase Bliss",
+"u": "https://www.chasebliss.com/brothers-am"
+}
+},
+"bb-mg": {
+"notes": [
+{
+"h": "Remote boost, 9V",
+"t": "Standard 9V DC centre-negative at 43mA. Add the separate Red Remote to switch the boost from another footswitch mid-song.",
+"s": [
+{
+"n": "JHS Pedals",
+"u": "https://jhspedals.info/products/morning-glory"
+}
+]
+}
+]
+},
+"bb-pantheon": {
+"notes": [
+{
+"h": "Top jacks, 9-18V",
+"t": "Top-mounted jacks make it easy to fit on a board. Runs on a battery or 9-18V, drawing about 17-19mA; relay true bypass.",
+"s": [
+{
+"n": "Wampler",
+"u": "https://www.wamplerpedals.com/products/distortion-overdrive/pantheon-overdrive/"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Wampler",
+"u": "https://www.wamplerpedals.com/products/distortion-overdrive/pantheon-overdrive/"
+}
+},
+"bb-1962": {
+"notes": [
+{
+"h": "Standard 9V",
+"t": "Uses standard 9V centre-negative power and true bypass switching.",
+"s": [
+{
+"n": "zZounds",
+"u": "https://www.zzounds.com/item--KEE1962"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "zZounds",
+"u": "https://www.zzounds.com/item--KEE1962"
+}
+},
+"bb-1962x": {
+"notes": [
+{
+"h": "First drive in the chain",
+"t": "Best placed after a compressor as the first overdrive, before time-based effects. Side I/O jacks, DC jack on top, 9V centre-negative or battery.",
+"s": [
+{
+"n": "Long & McQuade",
+"u": "https://www.long-mcquade.com/112903/Guitars/Guitar-Effects/Keeley/1962X-2-Mode-Limited-British-Overdrive-Pedal.htm"
+}
+]
+}
+]
+},
+"oct-octavia": {
+"notes": [
+{
+"h": "After the fuzz and wah",
+"t": "Hendrix reportedly placed his Octavia after his fuzz and wah live; with a separate fuzz in front, the Octave control needs a lower setting.",
+"s": [
+{
+"n": "Sound On Sound",
+"u": "https://www.soundonsound.com/reviews/roger-mayer-purple-haze-octavia"
+}
+]
+},
+{
+"h": "Neck pickup, treble rolled off",
+"t": "Mayer's tip is the neck pickup with some treble rolled off to tame the upper harmonics; high notes on the plain strings work best.",
+"s": [
+{
+"n": "Sound On Sound",
+"u": "https://www.soundonsound.com/reviews/roger-mayer-purple-haze-octavia"
+}
+]
+}
+]
+},
+"oct-rocket": {
+"notes": [
+{
+"h": "Feed it fuzz and wah first",
+"t": "The product notes say Hendrix mostly put the Octavia after a fuzz and wah, and that how hard you drive its input changes the sound a lot.",
+"s": [
+{
+"n": "Guitar Village",
+"u": "https://guitarvillage.co.uk/product/roger-mayer-rocket-ship-octavia"
+}
+]
+},
+{
+"h": "Clean in for ring-mod tones",
+"t": "A clean guitar with the tone rolled off gives ring-modulated overtones; a fuzz in front gives the upper-octave double heard on Purple Haze.",
+"s": [
+{
+"n": "Guitar Village",
+"u": "https://guitarvillage.co.uk/product/roger-mayer-rocket-ship-octavia"
+}
+]
+}
+]
+},
+"oct-octavix": {
+"notes": [
+{
+"h": "Put it before the wah",
+"t": "Premier Guitar got the best results with the Octavix before a wah; after a wah, the octave can be filtered out.",
+"s": [
+{
+"n": "Premier Guitar",
+"u": "https://www.premierguitar.com/gear/electro-harmonix-octavix-review"
+}
+]
+},
+{
+"h": "9V sag or 24V bite",
+"t": "The 9V setting adds vintage sag; 24V tightens the octave and adds high-end detail.",
+"s": [
+{
+"n": "Premier Guitar",
+"u": "https://www.premierguitar.com/gear/electro-harmonix-octavix-review"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "MusicRadar",
+"u": "https://musicradar.com/news/guitars/electro-harmonix-reveals-octavix-octave-fuzz-pedal-615700"
+}
+},
+"oct-mxr": {
+"notes": [
+{
+"h": "Sips just 5mA",
+"t": "Runs on a 9V battery or 9V DC adapter and draws 5mA.",
+"s": [
+{
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/reviews/mxr-m267-octavio-fuzz-review"
+}
+]
+},
+{
+"h": "Low fuzz pushes a tube amp",
+"t": "With Fuzz low and Output high it can drive a tube amp for retro dirt.",
+"s": [
+{
+"n": "MusicRadar",
+"u": "https://www.musicradar.com/reviews/mxr-octavio"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/reviews/mxr-m267-octavio-fuzz-review"
+}
+},
+"oct-3699": {
+"notes": [
+{
+"h": "Adapter only, no battery",
+"t": "Power comes from a 9V DC adapter sold separately; there is no battery option.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/reviews/danelectro-3699-fuzz-review"
+}
+]
+},
+{
+"h": "Footswitches sit close",
+"t": "The bypass and octave footswitches are close together on the compact box, so it's easy to stomp both.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/reviews/danelectro-3699-fuzz-review"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "MusicRadar",
+"u": "https://musicradar.com/news/danelectro-gets-foxxy-again-with-its-new-3699-fuzz-pedal"
+}
+},
+"oct-shields": {
+"notes": [
+{
+"h": "Plan for 90mA",
+"t": "Runs on a 9V battery or a 9V centre-negative adapter and draws 90mA.",
+"s": [
+{
+"n": "Fender",
+"u": "https://www.fender.com/products/fender-shields-blender"
+}
+]
+},
+{
+"h": "Big board footprint",
+"t": "It is about 8.1 in wide and 4.5 in deep, with its jacks on top.",
+"s": [
+{
+"n": "Fender",
+"u": "https://www.fender.com/products/fender-shields-blender"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Fender",
+"u": "https://www.fender.com/products/fender-shields-blender"
+}
+},
+"oct-scrambler": {
+"notes": [
+{
+"h": "Rides your volume knob",
+"t": "It responds to the guitar's volume control; into an overdriven amp the note's attack dominates and the octave comes through as it decays.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/ampeg/scrambler"
+}
+]
+},
+{
+"h": "No on/off LED",
+"t": "True bypass, powered by a 9V battery or adapter, with no LED to show it's on.",
+"s": [
+{
+"n": "MusicRadar",
+"u": "https://www.musicradar.com/reviews/guitars/ampeg-scrambler-scp-od-24959"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "MusicRadar",
+"u": "https://www.musicradar.com/reviews/guitars/ampeg-scrambler-scp-od-24959"
+}
+},
+"oct-of2": {
+"notes": [
+{
+"h": "Fuzz mode cleans up",
+"t": "In fuzz-only mode it cleans up well when you back off the guitar's volume knob.",
+"s": [
+{
+"n": "Fulltone",
+"u": "https://tubesoundbcn.com/img/manual/OF-2_manual.pdf"
+}
+]
+}
+]
+},
+"ch-ce1": {
+"notes": [
+{
+"h": "Needs a wall socket",
+"t": "The CE-1 has a fixed mains cable and its own power switch, so it can't run from a pedal supply.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/gear/classic-gear-boss-ce-1-chorus-ensemble"
+}
+]
+},
+{
+"h": "Set the input switch",
+"t": "A high/low switch sets the input sensitivity (80 mV or 10 mV), so match it to what feeds it.",
+"s": [
+{
+"n": "Roland Support",
+"u": "https://support.roland.com/hc/en-us/articles/201927539-CE-1-Technical-Specifications"
+}
+]
+}
+]
+},
+"ch-ce2": {
+"notes": [
+{
+"h": "Clean or dirty both work",
+"t": "Guitar World says it suits clean and overdriven tones, and its slight level boost helps it sit forward in a mix.",
+"s": [
+{
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/gear/guitar-pedals/boss-ce-2-chorus-pedal-history"
+}
+]
+},
+{
+"h": "Plain 9V power",
+"t": "It runs on a 9V battery or adaptor and draws only 9 mA.",
+"s": [
+{
+"n": "Roland Support",
+"u": "https://support.roland.com/hc/en-us/articles/201927549-CE-2-Technical-Specifications"
+}
+]
+}
+]
+},
+"ch-ce3": {
+"notes": [
+{
+"h": "Two outputs for two amps",
+"t": "Outputs A and B let it feed two amps; the Stereo Mode switch picks a panning chorus or a vibrato-like spread.",
+"s": [
+{
+"n": "Roland Support",
+"u": "https://support.roland.com/hc/en-us/articles/201927559-CE-3-Technical-Specifications"
+},
+{
+"n": "Happy Mag",
+"u": "https://happymag.tv/a-decade-of-shimmer-the-history-of-boss-chorus-pedals-from-1975-to-1985"
+}
+]
+}
+]
+},
+"ch-ce5": {
+"notes": [
+{
+"h": "Clean front or amp loop",
+"t": "Bonedo found it subtle with no noise in front of a clean amp, and happy in the effects loop at higher gain.",
+"s": [
+{
+"n": "Bonedo",
+"u": "https://www.bonedo.de/artikel/boss-ce-5-chorus-ensemble-test/"
+}
+]
+},
+{
+"h": "Mono? Use Output A",
+"t": "Output A carries the effect and Output B the dry signal, so use A in mono or split A and B to two amps.",
+"s": [
+{
+"n": "Bonedo",
+"u": "https://www.bonedo.de/artikel/boss-ce-5-chorus-ensemble-test/"
+},
+{
+"n": "BOSS",
+"u": "https://www.boss.info/Us/products/ce-5/"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "BOSS",
+"u": "https://www.boss.info/Us/products/ce-5/"
+}
+},
+"ch-ch1": {
+"notes": [
+{
+"h": "Wet and dry to two amps",
+"t": "Its A/B outputs send separate wet and dry signals for a two-amp or stereo rig.",
+"s": [
+{
+"n": "BOSS",
+"u": "https://www.boss.info/US/products/ch-1/"
+}
+]
+},
+{
+"h": "Buffer helps long cables",
+"t": "Gearank notes its buffered bypass helps keep the signal strong with long cables or lots of patch leads.",
+"s": [
+{
+"n": "Gearank",
+"u": "https://www.gearank.com/node/2193"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "BOSS",
+"u": "https://www.boss.info/US/products/ch-1/"
+}
+},
+"ch-ce2w": {
+"notes": [
+{
+"h": "One wet, one dry",
+"t": "In every mode one output is effected and the other stays dry; in bypass both outputs get the same signal.",
+"s": [
+{
+"n": "Sound On Sound",
+"u": "https://www.soundonsound.com/reviews/boss-ce-2w-waza"
+}
+]
+},
+{
+"h": "Low current draw",
+"t": "It draws 25 mA, so it is easy to power from a 9V supply or battery.",
+"s": [
+{
+"n": "BOSS",
+"u": "https://www.boss.info/products/ce-2w/"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "BOSS",
+"u": "https://www.boss.info/products/ce-2w/"
+}
+},
+"ch-dc2": {
+"notes": [
+{
+"h": "Best in stereo",
+"t": "Effects Database says it sounds edgy and chimey in mono but wide and spacious in stereo.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/boss/compact/dc2"
+}
+]
+}
+]
+},
+"ch-smallclone": {
+"notes": [
+{
+"h": "Power and bypass",
+"t": "It is true bypass and runs on a 9V battery or a 9.6V EHX adaptor, drawing 12 mA.",
+"s": [
+{
+"n": "Electro-Harmonix",
+"u": "https://www.ehx.com/products/small-clone/"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Electro-Harmonix",
+"u": "https://www.ehx.com/products/small-clone/"
+}
+},
+"ch-analogman": {
+"notes": [
+{
+"h": "After your dirt pedals",
+"t": "Analog Man says to put the chorus after distortion pedals, or in the amp's effects loop if the amp makes the distortion.",
+"s": [
+{
+"n": "Analog Man",
+"u": "https://analogman.com/clone.htm"
+}
+]
+},
+{
+"h": "More volts, more headroom",
+"t": "It runs on 9V but Analog Man rates 15-16V as best for the mono version, up to 18V.",
+"s": [
+{
+"n": "Analog Man",
+"u": "https://analogman.com/clone.htm"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Analog Man",
+"u": "https://analogman.com/clone.htm"
+}
+},
+"ch-cs505": {
+"notes": [
+{
+"h": "Needs 18 volts",
+"t": "It takes an 18V adaptor or two 9V batteries, not a standard 9V supply.",
+"s": [
+{
+"n": "Crave Guitars",
+"u": "https://craveguitars.co.uk/home/features/effects/feature-1981-ibanez-cs-505-chorus"
+}
+]
+}
+]
+},
+"ch-cs9": {
+"notes": [
+{
+"h": "Either output works",
+"t": "Both outputs carry the chorus with a slightly different tone; using both gives an auto-pan stereo effect.",
+"s": [
+{
+"n": "Crave Guitars",
+"u": "https://craveguitars.co.uk/home/features/effects/feature-1984-ibanez-cs9-stereo-chorus"
+},
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/ibanez/9/cs9"
+}
+]
+}
+]
+},
+"ch-tc10": {
+"notes": [
+{
+"h": "9V and stereo",
+"t": "It runs on 9V DC at 20 mA and has Normal and Inverted outputs for stereo.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/ibanez/10/tc10"
+}
+]
+}
+]
+},
+"ch-sch1": {
+"notes": [
+{
+"h": "Mono or stereo switch",
+"t": "A side switch picks mono or stereo; Output A is the mono output, B the right channel.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/sakura/arion/sch1"
+}
+]
+},
+{
+"h": "Takes 9 to 12 volts",
+"t": "It runs on a 9V battery or a 9-12V centre-negative adaptor.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/sakura/arion/sch1"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/sakura/arion/sch1"
+}
+},
+"ch-scfgold": {
+"notes": [
+{
+"h": "Use input gain for level",
+"t": "Input gain makes up level lost at intense settings and can add grit and body.",
+"s": [
+{
+"n": "Sound On Sound",
+"u": "https://www.soundonsound.com/reviews/tc-electronic-scf-gold"
+},
+{
+"n": "Premier Guitar",
+"u": "https://www.premierguitar.com/gear/reviews/tc-electronic-scf-gold"
+}
+]
+},
+{
+"h": "Power, no battery",
+"t": "It needs a 9V supply of 150 mA and has no battery option.",
+"s": [
+{
+"n": "Sound On Sound",
+"u": "https://www.soundonsound.com/reviews/tc-electronic-scf-gold"
+}
+]
+}
+]
+},
+"ch-scf": {
+"notes": [
+{
+"h": "Mains powered",
+"t": "The original uses an attached power cable rather than a pedal supply.",
+"s": [
+{
+"n": "JHS Pedals",
+"u": "https://jhspedals.info/blogs/news/12-legendary-chorus-pedals"
+},
+{
+"n": "RetroFret",
+"u": "https://retrofret.com/products/tc-electronic-stereo-chorus-pitch-modulator-flanger-chorus-effect-1980-13520"
+}
+]
+}
+]
+},
+"ph-ps1": {
+"notes": [
+{
+"h": "Needs its foot controller",
+"t": "The PS-1 has no bypass switch of its own; the optional foot controller adds bypass plus slow, medium and fast buttons.",
+"s": [
+{
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/gear/guitar-pedals/maestro-phase-shifter"
+}
+]
+}
+]
+},
+"ph-minip": {
+"notes": [
+{
+"h": "Buffered, not true bypass",
+"t": "A seller's listing for an early unit describes it as a buffered-bypass design.",
+"s": [
+{
+"n": "MATRIXSYNTH",
+"u": "https://www.matrixsynth.com/2025/12/oberheim-phasor-p-100-pedal-aka-maestro.html"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "MATRIXSYNTH",
+"u": "https://www.matrixsynth.com/2025/12/oberheim-phasor-p-100-pedal-aka-maestro.html"
+}
+},
+"ph-p90script": {
+"notes": [
+{
+"h": "Not true bypass",
+"t": "Original MXR pedals kept the signal running through a buffer when off, which could cause tone suck.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/gear/mxr-phase-90-phaser-pedal"
+}
+]
+},
+{
+"h": "Straight into the amp",
+"t": "Van Halen ran his Phase 90 after his Flanger and plugged his pedals straight into the amp's input, not an effects loop.",
+"s": [
+{
+"n": "Guitar World",
+"u": "https://www.guitarworld.com/gear/eddie-van-halen-how-he-created-his-signature-sound-using-mxrs-phase-90-and-flanger-pedals"
+}
+]
+}
+]
+},
+"ph-p90block": {
+"notes": [
+{
+"h": "Not true bypass",
+"t": "Original MXR pedals kept the signal running through a buffer when off, which could cause tone suck.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/gear/mxr-phase-90-phaser-pedal"
+}
+]
+}
+]
+},
+"ph-p90": {
+"notes": [
+{
+"h": "Before or after drive",
+"t": "Before an overdrive it gives a rich, fat tone; after the overdrive the swoosh becomes the focus and pushes the drive harder in places.",
+"s": [
+{
+"n": "zZounds blog",
+"u": "https://blog.zzounds.com/2017/03/21/guitar-workbench-go-with-the-signal-flow/"
+}
+]
+}
+]
+},
+"ph-p90sri": {
+"notes": [
+{
+"h": "Battery or adapter",
+"t": "Runs on a 9V battery or a 9V adapter such as Dunlop's ECB003.",
+"s": [
+{
+"n": "Dunlop",
+"u": "https://jimdunlop.com/mxr-script-phase-90-led"
+}
+]
+}
+]
+},
+"ph-p45": {
+"notes": [
+{
+"h": "Battery only",
+"t": "The '75 Vintage reissue copies the original: battery only, no AC jack and no LED, so you judge on and off by ear.",
+"s": [
+{
+"n": "Premier Guitar",
+"u": "https://www.premierguitar.com/gear/mxr-75-vintage-phase-45-pedal-review"
+}
+]
+}
+]
+},
+"ph-smallstone": {
+"notes": [
+{
+"h": "True bypass today",
+"t": "EHX lists the current Small Stone as true bypass, running on a 9V battery or EHX adapter.",
+"s": [
+{
+"n": "Electro-Harmonix",
+"u": "https://shop.ehx.com/item/nsmall"
+}
+]
+}
+],
+"bp": "true bypass",
+"bs": {
+"n": "Electro-Harmonix",
+"u": "https://shop.ehx.com/item/nsmall"
+}
+},
+"ph-badstone": {
+"notes": [
+{
+"h": "Manual mode loves gain",
+"t": "Its Manual Shift mode sounds especially good with fuzz and high-gain overdrive, but can thin out clean tones.",
+"s": [
+{
+"n": "Premier Guitar",
+"u": "https://www.premierguitar.com/gear/electro-harmonix-bad-stone-review"
+}
+]
+},
+{
+"h": "Reissue is true bypass",
+"t": "EHX lists the reissued Bad Stone as true bypass.",
+"s": [
+{
+"n": "Electro-Harmonix",
+"u": "https://shop.ehx.com/item/badstone"
+}
+]
+}
+]
+},
+"ph-ap7": {
+"notes": [
+{
+"h": "Fuzz goes first",
+"t": "The Jet Phaser puts its fuzz before the phaser, unlike the common habit of running a phaser before fuzz; to copy it, plug an aggressive fuzz into a thick phaser.",
+"s": [
+{
+"n": "Guitar Player",
+"u": "https://www.guitarplayer.com/gear/Roland-Jet-Phaser-AP7"
+}
+]
+},
+{
+"h": "A spot effect",
+"t": "Bonedo calls it a pedal for solos, fills and intros rather than an always-on effect.",
+"s": [
+{
+"n": "Bonedo (German)",
+"u": "https://www.bonedo.de/artikel/vintage-kultobjekt-roland-jet-phaser-ap-7/"
+}
+]
+}
+]
+},
+"ph-ph1": {
+"notes": [
+{
+"h": "Old 12V Boss adapter",
+"t": "It runs on a 9V battery or Boss's old 12V ACA adapter.",
+"s": [
+{
+"n": "Crave Guitars",
+"u": "https://craveguitars.co.uk/home/features/effects/feature-1979-boss-ph-1-phaser"
+}
+]
+}
+]
+},
+"ph-ph3": {
+"notes": [
+{
+"h": "Drive before, delay after",
+"t": "Boss says overdrives and distortions should go ahead of the phaser, and delays and reverbs after it.",
+"s": [
+{
+"n": "BOSS Articles",
+"u": "https://articles.boss.info/pedal-partners-combining-phaser-with-other-effects/"
+}
+]
+}
+],
+"bp": "buffered",
+"bs": {
+"n": "BOSS",
+"u": "https://www.boss.info/US/products/ph-3/"
+}
+},
+"ph-mutron": {
+"notes": [
+{
+"h": "Plugs into the wall",
+"t": "The original has a built-in transformer and a two-prong mains cable rather than a 9V supply.",
+"s": [
+{
+"n": "RetroFret",
+"u": "https://retrofret.com/products/musitronics-mu-tron-phasor-ii-phase-pedal-effect-1978-12695"
+}
+]
+}
+]
+},
+"ph-pt909": {
+"notes": [
+{
+"h": "Battery only",
+"t": "The round-footswitch PT-909 runs only on a 9V battery, with no DC input.",
+"s": [
+{
+"n": "Crave Guitars",
+"u": "https://www.craveguitars.co.uk/home/features/effects/feature-197879-ibanez-pt-909-phase-tone/"
+}
+]
+}
+]
+},
+"ph-ph44": {
+"notes": [
+{
+"h": "Needs 18V",
+"t": "It runs on 18V from two 9V batteries or an adaptor, and a high Input setting can push it into overdrive.",
+"s": [
+{
+"n": "Effects Database",
+"u": "https://www.effectsdatabase.com/model/pearl/soundchoice/ph44"
+}
+]
+}
+]
+},
+"ph-ph7": {
+"notes": [
+{
+"h": "9V, low draw",
+"t": "It runs on a 9V battery or adapter and draws at most 27mA.",
+"s": [
+{
+"n": "zZounds",
+"u": "https://www.zzounds.com/item--IBATLPH7"
+}
+]
+}
+]
+}
+});
