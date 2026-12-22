@@ -27,14 +27,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22q">
-<link rel="stylesheet" href="css/8-backstage.css?v=2026-12-22q">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/7-picks.css?v=2026-12-22u">
+<link rel="stylesheet" href="css/8-backstage.css?v=2026-12-22u">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -273,11 +273,10 @@
       <div class="rinfo">
         <p class="rhint" id="rHint"></p>
         <p class="lore" id="rLore"></p>
-        <button class="btn ghost small" id="rRead" hidden>Read the story</button>
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
       <div class="join" id="rJoin" aria-live="polite" hidden></div>
-      <div class="row ractions"><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
+      <div class="row ractions"><button class="btn ghost" id="rRead" hidden>Read the story</button><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>
 
@@ -421,26 +420,26 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-22q"></script>
-<script src="board-notes.js?v=2026-12-22q"></script>
+<script src="data.js?v=2026-12-22u"></script>
+<script src="board-notes.js?v=2026-12-22u"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-22q",
-  "./js/sound.js": "./js/sound.js?v=2026-12-22q",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22q",
-  "./js/picks.js": "./js/picks.js?v=2026-12-22q",
-  "./js/box.js": "./js/box.js?v=2026-12-22q",
-  "./js/collection.js": "./js/collection.js?v=2026-12-22q",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-22q",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22q",
-  "./js/shell.js": "./js/shell.js?v=2026-12-22q",
-  "./js/start.js": "./js/start.js?v=2026-12-22q",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22q",
-  "./js/battle.js": "./js/battle.js?v=2026-12-22q",
-  "./js/board.js": "./js/board.js?v=2026-12-22q",
-  "./js/tester.js": "./js/tester.js?v=2026-12-22q"
+  "./js/core.js": "./js/core.js?v=2026-12-22u",
+  "./js/sound.js": "./js/sound.js?v=2026-12-22u",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-22u",
+  "./js/picks.js": "./js/picks.js?v=2026-12-22u",
+  "./js/box.js": "./js/box.js?v=2026-12-22u",
+  "./js/collection.js": "./js/collection.js?v=2026-12-22u",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-22u",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-22u",
+  "./js/shell.js": "./js/shell.js?v=2026-12-22u",
+  "./js/start.js": "./js/start.js?v=2026-12-22u",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-22u",
+  "./js/battle.js": "./js/battle.js?v=2026-12-22u",
+  "./js/board.js": "./js/board.js?v=2026-12-22u",
+  "./js/tester.js": "./js/tester.js?v=2026-12-22u"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-22q"></script>
+<script type="module" src="js/main.js?v=2026-12-22u"></script>
 </body>
 </html>

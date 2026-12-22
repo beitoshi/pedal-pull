@@ -663,7 +663,10 @@ function showReveal() {
   $("#doneBtn").hidden = true;
   $("#shareBest").hidden = true;
   $("#revealTitle").textContent = "Your pulls";
-  $("#rTray").innerHTML = "";
+  // the tray shows an empty slot for every card in the box, so each card flies to a place that is already there
+  $("#rTray").innerHTML = current
+    .map((x, i) => `<span class="tslot" data-s="${i}" aria-hidden="true"></span>`)
+    .join("");
   $("#rJoin").hidden = true;
   $("#rJoin").innerHTML = "";
   RW.classList.remove("finale");
@@ -777,12 +780,14 @@ function flipTop(dir = 0) {
 function thumb(i) {
   const x = current[i],
     p = byId[x.id];
-  $("#rTray").insertAdjacentHTML(
-    "beforeend",
+  const slot = $(`#rTray .tslot[data-s="${i}"]`);
+  (slot || $("#rTray")).insertAdjacentHTML(
+    slot ? "afterend" : "beforeend",
     `<button class="thumb${x.dup ? (x.unlock ? " isup" : "") : " isnew"}" data-i="${i}" data-read="${esc(p.id)}` +
       `" style="--g:var(--t${p.t})" aria-label="${esc(p.n)}, ${esc(TIERS[p.t])}${x.dup ? "" : ", new"}` +
       `">${art(p)}<span class="tn">${esc(p.n)}</span></button>`
   );
+  if (slot) slot.remove();
 }
 function advance() {
   thumb(rIdx);

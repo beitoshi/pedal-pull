@@ -953,9 +953,9 @@ pre,.scroll{overflow-x:auto}
   .stats .chip:not(:nth-child(2)){display:none}
 }
 /* reveal layout, fixed sizes: the face-up card always matches the card back exactly */
-.stack{--cw:min(64vw,270px,max(170px,calc((100vh - 470px) * .714)))}
+.stack{--cw:min(64vw,270px,max(170px,calc((100vh - 430px) * .714)))}
 @supports (height:100dvh) {
-  .stack{--cw:min(64vw,270px,max(170px,calc((100dvh - 470px) * .714)))}
+  .stack{--cw:min(64vw,270px,max(170px,calc((100dvh - 430px) * .714)))}
 }
 .stack{width:var(--cw);height:calc(var(--cw) * 1.4);aspect-ratio:auto}
 .stack .slot{top:0;left:0;right:auto;bottom:auto}

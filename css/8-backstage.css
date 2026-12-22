@@ -219,11 +219,9 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 .boxstage .sbar .seasons button[aria-checked="true"]::before{background:var(--brass);box-shadow:0 0 6px color-mix(in srgb,var(--brass) 60%,transparent)}
 
 /* ---------- cards ---------- */
-/* card stock: a stripe of the family colour along the top, an inner frame tinted with it, and the family's texture
-   behind the pedal */
-.card:not(.full):not(.miss){
-  background:linear-gradient(var(--fc),var(--fc)) top/100% 5px no-repeat,var(--sheen),var(--card);
-}
+/* card stock for cards you don't own yet: an inner frame tinted with the family colour and the family's texture
+   behind the pedal. Every card you own is full art (below). */
+.card:not(.full):not(.miss){background:var(--sheen),var(--card)}
 .card:not(.full):not(.miss)::before{border-color:color-mix(in srgb,var(--fc) 34%,transparent)}
 .card:not(.full):not(.miss) .art{
   --mot:color-mix(in srgb,var(--fc) 18%,transparent);
@@ -476,4 +474,82 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 @media(max-width:420px) {
   #bbArena .bbai{top:21px;left:auto;right:5px;transform:none;width:13px;height:13px;background:rgba(36,33,30,.75);color:#efe8dc}
   #bbArena .bbai svg{width:9px;height:9px}
+}
+
+/* ---------- card backs: cream card stock with dark ink in the light look (dark look keeps the dark enamel) ---------- */
+@media(prefers-color-scheme:light) {
+  .flip .back{
+    --bkA:#f4ead6;
+    --bkB:#ecdfc5;
+    --bkEdge:rgba(90,60,25,.32);
+    --bkRim:#e3d2b2;
+    --bkLine:rgba(42,29,16,.55);
+    --bkSeal:#fbf6ec;
+    --bkRing:#2a1d10;
+    --bkGlow:rgba(255,255,255,.55);
+    --bkInk:#2a1d10;
+  }
+}
+
+/* ---------- the reveal tray: an empty slot for each card in the box, filled as each card flies down ---------- */
+.tslot{
+  width:44px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);
+  background:color-mix(in srgb,var(--ink) 4%,transparent);
+}
+#revealWrap.summary .tslot{display:none}
+
+/* ---------- full-bleed cards: every card you own fills edge to edge with its own backdrop ----------
+   Commons sit on a circuit board, uncommons in a green studio, rares in blue sound waves, epics on a stage, an amp or
+   a pedalboard, legendaries in a gold burst (scene() in js/pedal-art.js). The family colour glows under the pedal.
+   Rarity also shows in the frame, which gets stronger with each tier, and in the badge on the glass spec plate. */
+.card.full .meta,.stack .face.front .card.full .meta{
+  margin:auto 7px 7px;
+  padding:7px 9px;
+  border-radius:10px;
+  align-items:center;
+  color:#fff;
+  background:rgba(16,14,12,.8);
+  border:1px solid color-mix(in srgb,var(--tc) 45%,rgba(255,255,255,.16));
+  box-shadow:0 6px 16px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+}
+.card.full .meta > span:last-child{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:3px;
+  min-width:0;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.card.full .meta .spec{
+  font:600 8px/1 var(--mono);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.66);
+  white-space:nowrap;
+  display:flex;
+  max-width:100%;
+}
+/* a long family name gives way first, so the set number always shows whole */
+.card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.card.full .tier{background:var(--tc);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.card.full.t4 .tier{background:var(--gold);color:#1c1916}
+.card.full.t0::before{box-shadow:inset 0 0 0 1.5px rgba(190,198,210,.45)}
+.card.full.t1::before{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 80%,transparent)}
+.card.full.t2::before{
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 85%,transparent),inset 0 0 0 4.5px color-mix(in srgb,var(--tc) 22%,transparent);
+}
+.card.full.t1{box-shadow:0 12px 28px -14px color-mix(in srgb,var(--tc) 55%,transparent),var(--shadow)}
+.card.full .art > .new,.stack .face.front .card.full .art > .new{bottom:60px}
+.card.full .art > .foiltag{bottom:60px}
+#inspect .icard .card.full .meta{padding:9px 12px}
+#inspect .icard .card.full .meta .spec{font-size:10px}
+/* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
+@media(max-width:520px) {
+  #grid .card.full .meta .sfam{display:none}
 }

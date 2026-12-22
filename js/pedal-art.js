@@ -4803,14 +4803,60 @@ export function scene(p) {
     c = p.a.c,
     W = 200,
     H = 280;
-  const kind = p.t >= 4 ? "burst" : ["stage", "amp", "board"][seedOf(p.id) % 3];
+  // every owned card is full art: commons sit on a circuit board, uncommons in a studio, rares in sound waves,
+  // epics on a stage, an amp or a pedalboard, legendaries in a gold burst. The family's colour glows under the pedal.
+  const kind =
+    p.t >= 4 ? "burst" : p.t === 3 ? ["stage", "amp", "board"][seedOf(p.id) % 3] : ["circuit", "studio", "wave"][p.t];
+  const fc = famCol(p.f);
   let g = "",
     defs = "";
   const spark = (x, y, s, o) =>
     `<path d="M${x} ${y - s}L${x + s * 0.28} ${y - s * 0.28}L${x + s} ${y}L${x + s * 0.28}` +
     ` ${y + s * 0.28}L${x} ${y + s}L${x - s * 0.28} ${y + s * 0.28}L${x - s} ${y}L${x - s * 0.28}` +
     ` ${y - s * 0.28}Z" fill="#fff" opacity="${o}" class="spk"/>`;
-  if (kind === "burst") {
+  if (kind === "circuit") {
+    defs =
+      `<radialGradient id="${id}b" cx=".5" cy=".46" r=".7"><stop offset="0" stop-color="${fc}" stop-opacity=".32"/>` +
+      `<stop offset="1" stop-color="${fc}" stop-opacity="0"/></radialGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="#1a1e24"/><rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
+    let tr = "";
+    for (let i = 0; i < 7; i++) {
+      const y = (20 + r() * 240).toFixed(0),
+        x0 = r() < 0.5 ? 0 : W,
+        x1 = (40 + r() * 50).toFixed(0),
+        d = (r() < 0.5 ? -1 : 1) * (8 + r() * 16);
+      const xa = x0 === 0 ? +x1 : W - +x1;
+      tr += `M${x0} ${y}H${xa}L${(xa + (x0 === 0 ? 14 : -14)).toFixed(0)} ${(+y + d).toFixed(0)}`;
+      g += `<circle cx="${(xa + (x0 === 0 ? 14 : -14)).toFixed(0)}" cy="${(+y + d).toFixed(0)}" r="2.6" fill="#fff" opacity=".16"/>`;
+    }
+    g += `<path d="${tr}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.2"/>`;
+    g += `<path d="M0 248H${W}" stroke="#fff" stroke-opacity=".07" stroke-dasharray="4 6"/>`;
+  } else if (kind === "studio") {
+    defs =
+      `<radialGradient id="${id}b" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#48c76f" stop-opacity=".42"/>` +
+      `<stop offset=".65" stop-color="#163621"/><stop offset="1" stop-color="#0b1a10"/></radialGradient>`;
+    g =
+      `<rect width="${W}" height="${H}" fill="url(#${id}b)"/><path d="M65 0H135L185 ${H}H15Z" fill="#fff" opacity=".06"/>` +
+      `<ellipse cx="100" cy="218" rx="95" ry="28" fill="${fc}" opacity=".22"/>`;
+    for (let i = 0; i < 10; i++)
+      g +=
+        `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * 190).toFixed(1)}" r="${(0.6 + r() * 1.3).toFixed(1)}` +
+        `" fill="#fff" opacity="${(0.08 + r() * 0.2).toFixed(2)}"/>`;
+  } else if (kind === "wave") {
+    defs =
+      `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="#5ca2ff" stop-opacity=".5"/>` +
+      `<stop offset=".55" stop-color="#143266"/><stop offset="1" stop-color="#09152b"/></radialGradient>`;
+    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
+    g += [46, 68, 90, 112]
+      .map(
+        rr =>
+          `<circle cx="100" cy="134" r="${rr}" fill="none" stroke="#85beff" stroke-opacity=".2" stroke-width="1.3"/>`
+      )
+      .join("");
+    g +=
+      `<path d="M0 140Q25 110 50 140T100 140T150 140T200 140" fill="none" stroke="#a6d0ff" stroke-opacity=".3" stroke-width="1.8"/>` +
+      `<ellipse cx="100" cy="222" rx="100" ry="26" fill="${fc}" opacity=".24"/>`;
+  } else if (kind === "burst") {
     defs =
       `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75">` +
       `<stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#f0b43a"/>` +
@@ -4944,21 +4990,25 @@ export function setNo(p) {
 const FAM_G = { ts: 0, kl: 0, rat: 0, bb: 0, bm: 1, ff: 1, oct: 1, wah: 2, dly: 2, rv: 2, ch: 2, ph: 2 };
 let FAM_C;
 const famCol = f => (FAM_C ||= Object.fromEntries(P.families.map(x => [x.id, x.c])))[f] || "#8a7a66";
+const famName = f => P.families.find(x => x.id === f)?.n || "";
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
-  const full = own && p.t >= 3,
+  const full = own,
     worn = own && !o.force && isWorn(p.id);
   return (
     `<div class="card t${p.t} g${FAM_G[p.f] ?? 2}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
     `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
-    `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : ""}<span class="setno">${setNo(p)}` +
-    `</span>${o.badge || ""}` +
+    `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
+    `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
     `${art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
     (o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : "") +
-    `${esc(p.y || "")}</span></div></div>`
+    `${esc(p.y || "")}` +
+    // the spec plate's second line: the family and the pedal's number in the set
+    (full ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span>${setNo(p)}</small>` : "") +
+    `</span></div></div>`
   );
 }
