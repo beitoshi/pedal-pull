@@ -429,7 +429,7 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 }
 .pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
 .pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
-.pstars small{font-size:10px;opacity:.8}
+.poster.pgig .pstars small{display:inline;max-width:none;font-size:10px;color:#ffd27a;opacity:.8}
 
 /* ---------- Gig Night: the same stage as Battle, with tickets printed on paper ---------- */
 #gigArena{background:var(--stagebg)}
