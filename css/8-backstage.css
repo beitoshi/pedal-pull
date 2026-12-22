@@ -547,6 +547,34 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 .card.full.t1{box-shadow:0 12px 28px -14px color-mix(in srgb,var(--tc) 55%,transparent),var(--shadow)}
 .card.full .art > .new,.stack .face.front .card.full .art > .new{bottom:60px}
 .card.full .art > .foiltag{bottom:60px}
+/* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
+.card .art > .cnt{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  z-index:2;
+  font:700 10px var(--mono);
+  letter-spacing:.04em;
+  padding:3px 7px;
+  border-radius:999px;
+  color:#fff;
+  background:rgba(16,14,12,.78);
+  box-shadow:0 0 0 1px rgba(255,255,255,.16);
+}
+.card.full .art > .cnt{bottom:60px}
+/* duplicates in the Collection: copies peek out from behind the card, a little askew, like a small stack */
+#grid .cardbtn > .stk{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:var(--r);
+  background:linear-gradient(160deg,#2a2c31,#17181b);
+  border:1px solid color-mix(in srgb,var(--tc) 50%,rgba(255,255,255,.14));
+  box-shadow:0 8px 16px -10px rgba(0,0,0,.6);
+}
+#grid .cardbtn > .stk.s1{transform:translateY(-5px) rotate(1.6deg)}
+#grid .cardbtn > .stk.s2{transform:translateY(-9px) rotate(-1.8deg) scale(.97);filter:brightness(.85)}
 #inspect .icard .card.full .meta{padding:9px 12px}
 #inspect .icard .card.full .meta .spec{font-size:10px}
 /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */

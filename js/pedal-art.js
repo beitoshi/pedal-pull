@@ -5003,9 +5003,10 @@ export function card(p, o = {}) {
     `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
+    // how many copies you hold: a tag across from the foil tag, so the plate keeps one height with or without it
+    (o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span>` : "") +
     `${art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
-    (o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span> ` : "") +
     `${esc(p.y || "")}` +
     // the spec plate's second line: the family and the pedal's number in the set
     (full ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span>${setNo(p)}</small>` : "") +

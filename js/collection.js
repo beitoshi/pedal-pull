@@ -69,10 +69,13 @@ export function renderCollection(cascade) {
   G.innerHTML = list.length
     ? list
         .map((p, i) => {
-          const nw = !!S.owned[p.id]?.nw;
+          const nw = !!S.owned[p.id]?.nw,
+            n = S.owned[p.id]?.n || 0,
+            // duplicates stand as a small stack: one card behind for a second copy, two for three or more
+            stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
           return (
             `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0;--i:${Math.min(i, 24)}` +
-            `" aria-label="${esc(p.n)}${nw ? ", new" : ""}">${card(p, { count: true, dot: nw })}</button>`
+            `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}${card(p, { count: true, dot: nw })}</button>`
           );
         })
         .join("")
