@@ -1635,8 +1635,8 @@ function ring(frac, txt) {
     `<svg class="ring knob" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` +
     `<path class="kk" d="${ticks}"/><path class="rt" d="${arc(17.5, -135, 135)}"/>` +
     (f ? `<path class="rf" d="${arc(17.5, -135, Math.max(end, -133))}"/>` : "") +
-    `<circle class="kc" cx="24" cy="24" r="12.5"/><circle class="kh" cx="21" cy="20.5" r="6"/>` +
-    `<path class="kp" d="M${pt(8.5, end)}L${pt(12, end)}"/>` +
+    `<circle class="kc" cx="24" cy="24" r="12.5"/>` +
+    `<circle class="kp" cx="${pt(10.4, end).split(" ")[0]}" cy="${pt(10.4, end).split(" ")[1]}" r="1.4"/>` +
     `<text x="24" y="27.6" text-anchor="middle">${txt}</text></svg>`
   );
 }
