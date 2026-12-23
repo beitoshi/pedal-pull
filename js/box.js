@@ -689,7 +689,8 @@ function showReveal() {
           (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
           `" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}` +
           `, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
-          `<div class="spin"><div class="face back"><span>Pedal Pull</span></div><div class="face front">` +
+          `<div class="spin"><div class="face back"><i class="bkmark" aria-hidden="true"></i><span>Pedal Pull</span>` +
+          `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front">` +
           card(p, { force: true, foil: x.foil, badge }) +
           `</div></div></div></div>`
         );
