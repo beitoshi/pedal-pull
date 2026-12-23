@@ -28,14 +28,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-23o">
-<link rel="stylesheet" href="css/8-look.css?v=2026-12-23o">
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/7-picks.css?v=2026-12-23q">
+<link rel="stylesheet" href="css/8-look.css?v=2026-12-23q">
 <script>
 /* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
    (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
@@ -241,6 +241,137 @@
     el.innerHTML = knob(i + 1, at[i][0], at[i][1], at[i][2], at[i][3]);
   });
 })();
+/* The footswitch, drawn the same way as the knobs so it stands up off the lid as much as they do: a chrome washer,
+   a hex nut with its six faces shaded, a threaded bushing and the domed plunger on top, all lit from the top left,
+   with the shadow falling to the right like the knobs'. Height is drawn as a shift up and to the left (U, the same
+   shift as the knobs' columns). The round switch is the default; the Season 1 tin has a rectangular pad like its
+   legendary's, drawn as a raised block with ridges. Both are drawn once; css/8-look.css shows the right one. */
+(function () {
+  var U = [-0.517, -0.797],
+    f = function (n) { return +n.toFixed(2); },
+    at = function (c, h) { return [c[0] + U[0] * h, c[1] + U[1] * h]; };
+  function hex(c, r) {
+    var p = [];
+    for (var k = 0; k < 6; k++) {
+      var a = (Math.PI / 3) * k + Math.PI / 6;
+      p.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
+    }
+    return p;
+  }
+  var pts = function (p) { return p.map(function (q) { return f(q[0]) + "," + f(q[1]); }).join(" "); };
+  // a cylinder from height h0 to h1: its far end, the band joining the ends, then the near end, in one fill
+  function cyl(c, r, h0, h1, fill) {
+    var a = at(c, h0), b = at(c, h1), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l * r, ny = dx / l * r;
+    return (
+      '<circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="' + r + '" fill="' + fill + '"/>' +
+      '<polygon points="' + pts([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]) + '" fill="' + fill + '"/>'
+    );
+  }
+  function round() {
+    var c = [22, 25], d = "";
+    d +=
+      '<defs><radialGradient id="fsh"><stop offset=".45" stop-color="#281c0c" stop-opacity=".42"/><stop offset="1" stop-color="#281c0c" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="fws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".5" stop-color="#a9aeb4"/><stop offset="1" stop-color="#5e6369"/></linearGradient>' +
+      '<linearGradient id="fnt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".55" stop-color="#b9bec4"/><stop offset="1" stop-color="#80858b"/></linearGradient>' +
+      '<linearGradient id="fsd" gradientUnits="userSpaceOnUse" x1="10" y1="30" x2="30" y2="14"><stop offset="0" stop-color="#e9ecef"/><stop offset=".25" stop-color="#ffffff"/><stop offset=".55" stop-color="#9ba0a6"/><stop offset=".85" stop-color="#5a5f65"/><stop offset="1" stop-color="#8d9298"/></linearGradient>' +
+      '<linearGradient id="fbs" gradientUnits="userSpaceOnUse" x1="12" y1="28" x2="28" y2="16"><stop offset="0" stop-color="#8a8f95"/><stop offset=".3" stop-color="#d3d7db"/><stop offset=".7" stop-color="#4f5459"/><stop offset="1" stop-color="#6c7177"/></linearGradient>' +
+      '<radialGradient id="fcp" cx=".38" cy=".34" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe2e6"/><stop offset=".75" stop-color="#959aa0"/><stop offset="1" stop-color="#b8bcc1"/></radialGradient></defs>';
+    // the shadow on the lid, falling to the right like the knobs'
+    d += '<circle cx="34" cy="18" r="19" fill="url(#fsh)" opacity=".55"/><circle cx="28" cy="22" r="17" fill="url(#fsh)"/>';
+    // the washer, flat on the lid
+    d += '<circle cx="22" cy="25" r="15.5" fill="url(#fws)" stroke="#3d4045" stroke-width=".7"/><circle cx="22" cy="25" r="13.6" fill="none" stroke="rgba(0,0,0,.25)" stroke-width=".6"/>';
+    // the hex nut: its bottom, each of its six faces shaded by which way it faces, then its top
+    var h0 = 0.6, h1 = 4.2, lo = hex(at(c, h0), 12.4), hi = hex(at(c, h1), 12.4);
+    for (var k = 0; k < 6; k++) {
+      var k2 = (k + 1) % 6, mx = (lo[k][0] + lo[k2][0]) / 2 - at(c, h0)[0], my = (lo[k][1] + lo[k2][1]) / 2 - at(c, h0)[1],
+        lit = (-mx - my) / Math.hypot(mx, my) / Math.SQRT2, // 1 facing the light (top left), -1 away from it
+        g = Math.round(150 + 85 * lit);
+      d += '<polygon points="' + pts([lo[k], lo[k2], hi[k2], hi[k]]) + '" fill="rgb(' + g + "," + (g + 3) + "," + (g + 7) + ')" stroke="rgba(0,0,0,.35)" stroke-width=".4"/>';
+    }
+    d += '<polygon points="' + pts(hi) + '" fill="url(#fnt)" stroke="rgba(0,0,0,.4)" stroke-width=".5"/>';
+    d += '<polygon points="' + pts(hex(at(c, h1), 10.8)) + '" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".6"/>';
+    // the threaded bushing, then the plunger with its domed cap
+    d += cyl(c, 8.2, h1, 6.4, "url(#fbs)");
+    for (var j = 0; j < 3; j++) {
+      var q = at(c, h1 + 0.6 + j * 0.6);
+      d += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="8.2" fill="none" stroke="rgba(0,0,0,.28)" stroke-width=".45"/>';
+    }
+    d += cyl(c, 9.6, 6.4, 11.5, "url(#fsd)");
+    var top = at(c, 11.5);
+    d +=
+      '<circle cx="' + f(top[0]) + '" cy="' + f(top[1]) + '" r="9.6" fill="url(#fcp)" stroke="rgba(0,0,0,.45)" stroke-width=".6"/>' +
+      '<circle cx="' + f(top[0]) + '" cy="' + f(top[1]) + '" r="6.6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".7"/>' +
+      '<circle cx="' + f(top[0]) + '" cy="' + f(top[1]) + '" r="6.1" fill="none" stroke="rgba(0,0,0,.18)" stroke-width=".5"/>' +
+      '<ellipse cx="' + f(top[0] - 3.4) + '" cy="' + f(top[1] - 3.6) + '" rx="3.4" ry="2.2" transform="rotate(-35 ' + f(top[0] - 3.4) + " " + f(top[1] - 3.6) + ')" fill="#fff" opacity=".75"/>';
+    return '<svg class="fsvg fr0" viewBox="0 0 52 46" aria-hidden="true" focusable="false">' + d + "</svg>";
+  }
+  // the Season 1 pad: a raised rectangular block on a dark frame, in the element's own pixels (40 by 26)
+  function pad() {
+    var W = 40, H = 26, h = 7, v = [U[0] * h, U[1] * h], d = "";
+    d +=
+      '<defs><linearGradient id="fpt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".5" stop-color="#c9cdd2"/><stop offset="1" stop-color="#959aa0"/></linearGradient>' +
+      '<linearGradient id="fpr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d8288"/><stop offset="1" stop-color="#4e5359"/></linearGradient>' +
+      '<linearGradient id="fpb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ca1a7"/><stop offset="1" stop-color="#666b71"/></linearGradient></defs>';
+    // the shadow, in three soft steps to the right
+    [[9, -4, 0.12], [6, -2.5, 0.16], [3.5, -1, 0.2]].forEach(function (s) {
+      d += '<rect x="' + s[0] + '" y="' + s[1] + '" width="' + W + '" height="' + H + '" rx="4" fill="#281c0c" opacity="' + s[2] + '"/>';
+    });
+    // the frame the pad sits in
+    d += '<rect x="-3.5" y="-3.5" width="' + (W + 7) + '" height="' + (H + 7) + '" rx="4" fill="#2c2e31"/><rect x="-2" y="-2" width="' + (W + 4) + '" height="' + (H + 4) + '" rx="3" fill="#6d7177"/>';
+    // the two sides you can see (the right and the bottom), then the top with its ridges
+    d += '<polygon points="' + pts([[W, 0], [W, H], [W + v[0], H + v[1]], [W + v[0], v[1]]]) + '" fill="url(#fpr)"/>';
+    d += '<polygon points="' + pts([[0, H], [W, H], [W + v[0], H + v[1]], [v[0], H + v[1]]]) + '" fill="url(#fpb)"/>';
+    d += '<rect x="' + f(v[0]) + '" y="' + f(v[1]) + '" width="' + W + '" height="' + H + '" rx="2.5" fill="url(#fpt)" stroke="rgba(0,0,0,.45)" stroke-width=".6"/>';
+    for (var y = 4; y < H - 2; y += 3.2)
+      d += '<line x1="' + f(v[0] + 4) + '" y1="' + f(v[1] + y) + '" x2="' + f(v[0] + W - 4) + '" y2="' + f(v[1] + y) + '" stroke="rgba(0,0,0,.2)" stroke-width=".7"/>' +
+        '<line x1="' + f(v[0] + 4) + '" y1="' + f(v[1] + y + 0.9) + '" x2="' + f(v[0] + W - 4) + '" y2="' + f(v[1] + y + 0.9) + '" stroke="rgba(255,255,255,.55)" stroke-width=".6"/>';
+    d += '<rect x="' + f(v[0] + 1) + '" y="' + f(v[1] + 1) + '" width="' + (W - 2) + '" height="4" rx="2" fill="#fff" opacity=".35"/>';
+    return '<svg class="fsvg fr1" viewBox="-14 -18 68 52" aria-hidden="true" focusable="false">' + d + "</svg>";
+  }
+  document.querySelectorAll("#boxbtn .lid .fsw").forEach(function (el) {
+    el.innerHTML = round() + pad();
+    el.classList.add("drawn");
+  });
+  /* the jacks on the sides: a flat washer, a hex nut and the threaded sleeve standing out of the wall, with the dark
+     socket in its end. Out of a side wall reads as a shift of J for each pixel it stands out (the side walls face a
+     different way to the lid, so the shift is not the lid's U); the light still comes from the top left. */
+  var J = [0.45, 0.55];
+  function jack() {
+    var c = [10, 10], o = function (h) { return [c[0] + J[0] * h, c[1] + J[1] * h]; }, d = "";
+    d +=
+      '<defs><radialGradient id="jsh"><stop offset=".4" stop-color="#1c1208" stop-opacity=".45"/><stop offset="1" stop-color="#1c1208" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="jws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f3f5"/><stop offset=".55" stop-color="#9da2a8"/><stop offset="1" stop-color="#5b6066"/></linearGradient>' +
+      '<linearGradient id="jnt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bfc3c8"/><stop offset="1" stop-color="#7b8086"/></linearGradient>' +
+      '<linearGradient id="jsl" gradientUnits="userSpaceOnUse" x1="4" y1="16" x2="16" y2="4"><stop offset="0" stop-color="#6f747a"/><stop offset=".3" stop-color="#e3e6e9"/><stop offset=".65" stop-color="#868b91"/><stop offset="1" stop-color="#4c5157"/></linearGradient>' +
+      '<radialGradient id="jho" cx=".6" cy=".62" r=".6"><stop offset="0" stop-color="#000"/><stop offset=".7" stop-color="#14120f"/><stop offset="1" stop-color="#3a3733"/></radialGradient></defs>';
+    var s = o(5);
+    d += '<circle cx="' + f(s[0] + 2.5) + '" cy="' + f(s[1] + 1.5) + '" r="11" fill="url(#jsh)"/>';
+    d += '<circle cx="10" cy="10" r="9.6" fill="url(#jws)" stroke="rgba(0,0,0,.45)" stroke-width=".5"/>';
+    var h0 = 0.4, h1 = 2.6, lo = hex(o(h0), 7.6), hi = hex(o(h1), 7.6);
+    for (var k = 0; k < 6; k++) {
+      var k2 = (k + 1) % 6, mx = (lo[k][0] + lo[k2][0]) / 2 - o(h0)[0], my = (lo[k][1] + lo[k2][1]) / 2 - o(h0)[1],
+        lit = (-mx - my) / Math.hypot(mx, my) / Math.SQRT2, g = Math.round(150 + 85 * lit);
+      d += '<polygon points="' + pts([lo[k], lo[k2], hi[k2], hi[k]]) + '" fill="rgb(' + g + "," + (g + 3) + "," + (g + 7) + ')" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>';
+    }
+    d += '<polygon points="' + pts(hi) + '" fill="url(#jnt)" stroke="rgba(0,0,0,.4)" stroke-width=".35"/>';
+    var dx = J[0] * 2.4, dy = J[1] * 2.4, l = Math.hypot(dx, dy);
+    var a = o(h1), b = o(h1 + 3.6), r = 5.2, nx = -(b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * r, ny = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]) * r;
+    d += '<circle cx="' + f(a[0]) + '" cy="' + f(a[1]) + '" r="' + r + '" fill="url(#jsl)"/>';
+    d += '<polygon points="' + pts([[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]]) + '" fill="url(#jsl)"/>';
+    for (var j = 0; j < 3; j++) {
+      var q = o(h1 + 0.8 + j * 0.9);
+      d += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="' + r + '" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".35"/>';
+    }
+    d += '<circle cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" r="' + r + '" fill="#c9cdd2" stroke="rgba(0,0,0,.45)" stroke-width=".4"/>';
+    d += '<circle cx="' + f(b[0]) + '" cy="' + f(b[1]) + '" r="3.3" fill="url(#jho)"/>';
+    d += '<path d="M' + f(b[0] - 4.2) + " " + f(b[1] - 1.6) + "a4.6 4.6 0 0 1 3.2 -2.8" + '" fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".8"/>';
+    return '<svg class="jsvg" viewBox="-6 -6 32 32" aria-hidden="true" focusable="false">' + d + "</svg>";
+  }
+  document.querySelectorAll("#boxbtn .jack").forEach(function (el) {
+    el.innerHTML = jack();
+    el.classList.add("drawn");
+  });
+})();
 </script>
         <span class="hint" id="packHint">Tap the box to open it</span>
         <button class="sarrow prev" id="sPrev" type="button" aria-label="Previous season"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -421,26 +552,26 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-23o"></script>
-<script src="board-notes.js?v=2026-12-23o"></script>
+<script src="data.js?v=2026-12-23q"></script>
+<script src="board-notes.js?v=2026-12-23q"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-23o",
-  "./js/sound.js": "./js/sound.js?v=2026-12-23o",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-23o",
-  "./js/picks.js": "./js/picks.js?v=2026-12-23o",
-  "./js/box.js": "./js/box.js?v=2026-12-23o",
-  "./js/collection.js": "./js/collection.js?v=2026-12-23o",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-23o",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-23o",
-  "./js/shell.js": "./js/shell.js?v=2026-12-23o",
-  "./js/start.js": "./js/start.js?v=2026-12-23o",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-23o",
-  "./js/battle.js": "./js/battle.js?v=2026-12-23o",
-  "./js/board.js": "./js/board.js?v=2026-12-23o",
-  "./js/tester.js": "./js/tester.js?v=2026-12-23o"
+  "./js/core.js": "./js/core.js?v=2026-12-23q",
+  "./js/sound.js": "./js/sound.js?v=2026-12-23q",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-23q",
+  "./js/picks.js": "./js/picks.js?v=2026-12-23q",
+  "./js/box.js": "./js/box.js?v=2026-12-23q",
+  "./js/collection.js": "./js/collection.js?v=2026-12-23q",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-23q",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-23q",
+  "./js/shell.js": "./js/shell.js?v=2026-12-23q",
+  "./js/start.js": "./js/start.js?v=2026-12-23q",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-23q",
+  "./js/battle.js": "./js/battle.js?v=2026-12-23q",
+  "./js/board.js": "./js/board.js?v=2026-12-23q",
+  "./js/tester.js": "./js/tester.js?v=2026-12-23q"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-23o"></script>
+<script type="module" src="js/main.js?v=2026-12-23q"></script>
 </body>
 </html>

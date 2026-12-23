@@ -1268,3 +1268,17 @@ dialog.sheet,dialog.sheet .entry{border-radius:14px}
 @media(max-width:760px) and (min-height:930px) {
   #v-packs{--big:1.4}
 }
+
+/* ---------- 7. the footswitch, raised like the knobs (Dec 23) ----------
+   The footswitch is a drawing now (the script after the knobs' in index.html): washer, hex nut, bushing and domed
+   plunger, or the Season 1 tin's ridged pad. The element itself goes clear, and its drawing sits over it, scaled to
+   its size the same way the knobs' drawings sit over theirs. */
+#boxbtn .lid .fsw.drawn{background:none;box-shadow:none;border-radius:0;overflow:visible}
+#boxbtn .lid .fsw .fsvg{position:absolute;pointer-events:none;overflow:visible}
+#boxbtn .lid .fsw .fr0{left:-23.33%;top:-33.33%;width:173.33%;height:153.33%}
+#boxbtn .lid .fsw .fr1{display:none;left:-14px;top:-18px;width:68px;height:52px}
+#boxbtn[data-tin="1"] .lid .fsw .fr0{display:none}
+#boxbtn[data-tin="1"] .lid .fsw .fr1{display:block}
+/* the jacks on the tin's sides, drawn the same way (the script after the knobs' in index.html) */
+#boxbtn .jack.drawn{background:none;box-shadow:none;overflow:visible}
+#boxbtn .jack .jsvg{position:absolute;left:-6px;top:-6px;width:32px;height:32px;overflow:visible;pointer-events:none}
