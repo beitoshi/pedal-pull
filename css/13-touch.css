@@ -73,3 +73,17 @@
 @media(min-width:900px) {
   .playhub .poster small{max-width:42ch;font-size:15px;line-height:1.4}
 }
+/* the Gig Night ticket on a wide screen: the Play button sits under the words, as on the Battle poster, so no
+   empty strip opens between them */
+@media(min-width:900px) {
+  .playhub .gigcta.poster.pgig{
+    display:grid;
+    grid-template-columns:74px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    align-items:end;
+  }
+  .playhub .poster.pgig .pstub{grid-row:1 / span 2}
+  .playhub .poster.pgig > span:not(.pstub):not(.btn){padding:18px 22px 12px}
+  .playhub .poster.pgig .btn{align-self:start;justify-self:start;margin:0 0 24px 22px}
+  .playhub .poster.pgig small{font-size:15px;line-height:1.4;max-width:42ch}
+}
