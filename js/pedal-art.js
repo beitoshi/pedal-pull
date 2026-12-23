@@ -4823,19 +4823,32 @@ export function scene(p) {
   // the field: paper, then the family ink as a flat tint; from uncommon up a halftone thickens toward the floor
   let g =
     `<rect width="${W}" height="${H}" fill="${paper}"/>` +
-    `<rect x="${dx}" y="${dy}" width="${W}" height="${H}" fill="${tint}"/>` +
+    // the ink runs a little past every edge, so the drift never leaves a strip of bare card down one side
+    `<rect x="${dx - 3}" y="${dy - 3}" width="${W + 6}" height="${H + 6}" fill="${tint}"/>` +
     (t >= 1
-      ? `<rect x="${dx}" y="${dy}" width="${W}" height="${H}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
+      ? `<rect x="${dx - 3}" y="${dy - 3}" width="${W + 6}" height="${H + 6}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
       : "");
   if (t >= 2 && t < 4) {
     // a third ink: a band of the family's bright colour behind the pedal's floor, printed slightly out of register
     const ink3 = t === 3 ? `url(#${id}s)` : fc;
     if (t === 3)
       defs +=
-        `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dde2"/>` +
-        `<stop offset=".45" stop-color="#8e949c"/><stop offset=".55" stop-color="#b9bec5"/>` +
-        `<stop offset="1" stop-color="#6f757d"/></linearGradient>`;
-    g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="${ink3}" opacity="${t === 3 ? 0.9 : 0.85}"/>`;
+        `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f3"/>` +
+        `<stop offset=".28" stop-color="#9ba1a9"/><stop offset=".46" stop-color="#f4f6f8"/>` +
+        `<stop offset=".6" stop-color="#868c95"/><stop offset=".82" stop-color="#c9cdd3"/>` +
+        `<stop offset="1" stop-color="#6c727a"/></linearGradient>` +
+        // brushed metal: fine light and dark hairlines along the band's slope
+        `<pattern id="${id}b" width="${W}" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-5.14)">` +
+        `<rect width="${W}" height=".6" fill="#fff" opacity=".32"/><rect y="1.7" width="${W}" height=".5" fill="#000" opacity=".1"/></pattern>`;
+    const band = `M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z`;
+    g += `<path d="${band}" fill="${ink3}" opacity="${t === 3 ? 1 : 0.85}"/>`;
+    if (t === 3)
+      // the brushed grain, a bright bevel on the top edge and a dark one underneath, like a pressed metal plate
+      g +=
+        `<path d="${band}" fill="url(#${id}b)"/>` +
+        `<path d="M0 ${168 + dy}L${W} ${150 + dy}" stroke="#fff" stroke-width="2" opacity=".85"/>` +
+        `<path d="M0 ${171 + dy}L${W} ${153 + dy}" stroke="#4a5058" stroke-width=".8" opacity=".35"/>` +
+        `<path d="M0 ${254 + dy}L${W} ${236 + dy}" stroke="#3e434a" stroke-width="2.2" opacity=".7"/>`;
   }
   if (t >= 4) {
     defs +=
@@ -5086,9 +5099,31 @@ const FIT = {
   "ph-ph44": [0, 24],
   "ph-ph7": [0, 10]
 };
+/* mini pedals are drawn as big as full-size ones, so on a card they shrink to roughly their real size next to the
+   full-size pedal of their family (measured drawing heights, scaled to the real length ratio):
+   TS Mini about three quarters the length of a TS808 (Ibanez calls it roughly half the size); Fuzz Face Minis "less
+   than one-third the overall size" of the original (Guitar World, 2014), about 0.6 across; Nano Big Muff 115 mm and
+   Little Big Muff 121 mm long against about 178 mm for a full Big Muff (EHX dealer specs); Cry Baby Mini about half
+   the size of a Cry Baby (Dunlop), drawn smaller already. */
+const SCALE = {
+  tsmini: 0.78,
+  ffm1: 0.77,
+  ffm2: 0.77,
+  ffm3: 0.77,
+  ffm4: 0.77,
+  ffm6: 0.77,
+  "nano-bm": 0.6,
+  "little-bm": 0.68,
+  "wah-cbm95": 0.9
+};
 const centred = (svg, id) => {
-  const f = FIT[id];
-  return f ? svg.replace('viewBox="0 0 200 200"', `viewBox="${f[0]} ${f[1]} 200 200"`) : svg;
+  const f = FIT[id] || [0, 0],
+    s = SCALE[id] || 1;
+  if (!FIT[id] && s === 1) return svg;
+  const w = +(200 / s).toFixed(2),
+    o = 100 - w / 2,
+    r = n => +n.toFixed(2);
+  return svg.replace('viewBox="0 0 200 200"', `viewBox="${r(o + f[0])} ${r(o + f[1])} ${w} ${w}"`);
 };
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
