@@ -48,7 +48,7 @@ The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add ste
 
 - Vanilla JavaScript modules, CSS and HTML only. No framework, no bundler and no build step, so the repo is the site.
 - JavaScript in `js/` is formatted with Prettier using `.prettierrc.json` (`npx prettier --write js`). `.editorconfig` sets the basics for every file.
-- The styles in `css/` load in number order (`6-home.css` is the Boxes screen and the two sheets, `7-picks.css` the Pick case, `8-backstage.css` the backstage look over everything), and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
+- The styles in `css/` load in number order (`6-home.css` is the Boxes screen and the two sheets, `7-picks.css` the Pick case, `8-look.css` the printed shop look over everything), and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
 - Picks live in `js/picks.js`, with the same house rules as pedals: every fact sourced in `src`, no makers' names, logos or people's names on the drawings, and `ph` for the photo a drawing follows. Never rename a pick id that has shipped, since saves key `picks` and `carry` by id. Keep each era to 8 picks or fewer, so the Pick case stays one row per era.
 - Comments say what a rule is for and why, in plain words. Name tuning numbers as constants with a comment, like the ones at the top of `js/core.js` and `js/battle.js`.
 

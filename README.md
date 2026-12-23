@@ -13,19 +13,19 @@ Pedal Pull is a web game where you open tins of guitar pedal cards and learn eac
 There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, Season 2 has Klon, RAT, Big Muff and Reverb, and Season 3 has Blues Breaker, Octave Fuzz, Chorus and Phaser, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
 
 <p align="center">
-  <img src="docs/screenshots/box.jpg" alt="The pedal-shaped tin, ready to open by pushing the lid up" width="30%">
+  <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the brushed-metal tin for all seasons, the Open a box button and three knob dials" width="30%">
   &nbsp;
-  <img src="docs/screenshots/legendary.jpg" alt="A legendary pull: the Arbiter Fuzz Face card in gold, with light rays behind it" width="30%">
+  <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the Arbiter Fuzz Face printed on gold foil stock, with its gold name strip" width="30%">
   &nbsp;
-  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Memory Man with a rainbow foil finish" width="30%">
+  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Memory Man, with the Foil sticker and a rainbow sheen" width="30%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/collection.jpg" alt="The collection screen, with epic and legendary cards from both seasons" width="30%">
+  <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves, each with its rarity, year and stamped set number" width="30%">
   &nbsp;
-  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a Tube Screamer and a delay in a chain, with the sourced note for the cable between them" width="30%">
+  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer and a Copicat in a chain, with the sourced note for the cable between drive and delay" width="30%">
   &nbsp;
-  <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: a round under way, with cards in the rows and the hand at the bottom" width="30%">
+  <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: the first round, with the rows in their inks and the hand at the bottom" width="30%">
 </p>
 
 Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, the credits and, with `?debug=1`, the tester tools.
@@ -112,7 +112,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/start.js`: starts the game.
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/tester.js`: tester tools, to delete before launch.
-- `css/1-base.css` to `css/8-backstage.css`: the styles, in the order they load. Later files override earlier ones. `8-backstage.css` is the backstage look over everything: the warm colours, the season-lit Boxes screen, the family card stock, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
+- `css/1-base.css` to `css/8-look.css`: the styles, in the order they load. Later files override earlier ones. `8-look.css` is the printed shop look over everything: the warm colours, the printed cards and card back, the pedal spec sheet, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.

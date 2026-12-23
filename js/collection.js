@@ -18,7 +18,7 @@ import {
   toast
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card, scene, setNo } from "./pedal-art.js";
+import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
 import { allFoils, burst, current, famFoil, FD, RM, RW, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
@@ -380,13 +380,8 @@ document.addEventListener("keydown", e => {
 });
 
 /* ---------- share a pull: the card drawn as a picture you can send or save ---------- */
-const SH = $("#share"),
-  SHARE_TC = ["#a7abb1", "#57c26e", "#6aa0ff", "#c08cff", "#f0c14b"];
+const SH = $("#share");
 const sh = { file: null, text: "", url: "", canFiles: false };
-const hexA = (h, a) => {
-  const n = parseInt(h.slice(1), 16);
-  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-};
 function svgImage(str, w, h) {
   const s = str.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);
   return new Promise((res, rej) => {
@@ -427,6 +422,28 @@ function wrapText(x, text, maxW, maxLines) {
   }
   return lines;
 }
+/* The share picture is the card as it is printed in the app: the name in its ink strip (the family's ink for a
+   common, black for uncommons and rares, brushed silver for an epic, gold foil for a legendary), the family's
+   printed stock with the pedal and its hard shadow, paper grain, and the cream plate with the rarity, its printed
+   squares, the year and the red stamped set number. It sits on dark tolex under a warm light, like a card held up
+   at the shop counter; the picture stays dark in light mode too. Only a legendary glows. */
+const SHARE_KEY = "#15110d",
+  SHARE_PAPER = "#efe6d3";
+const mixHex = (a, b, k) => {
+  const A = parseInt(a.slice(1), 16),
+    B = parseInt(b.slice(1), 16),
+    c = s => Math.round(((A >> s) & 255) * k + ((B >> s) & 255) * (1 - k));
+  return `rgb(${c(16)},${c(8)},${c(0)})`;
+};
+let grainImg = null;
+const loadGrain = () =>
+  (grainImg ||= new Promise(res => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => res(null);
+    setTimeout(() => res(null), 1500); // never hold the picture up for the grain: draw without it
+    im.src = "assets/paper-grain.png";
+  }));
 async function drawShare(p, best) {
   try {
     await document.fonts.ready;
@@ -437,178 +454,223 @@ async function drawShare(p, best) {
   cv.width = W;
   cv.height = H;
   const x = cv.getContext("2d"),
-    tc = SHARE_TC[p.t],
-    gold = "#f0c14b",
+    t = p.t,
+    fc = famColour(p),
     foil = !!S.owned[p.id]?.foil,
-    full = p.t >= 3;
-  const disp = `"Archivo","Plus Jakarta Sans",system-ui,sans-serif`,
-    mono = `"JetBrains Mono",ui-monospace,monospace`,
-    sans = `"Plus Jakarta Sans",system-ui,sans-serif`;
+    grainP = loadGrain(),
+    disp = `"Big Shoulders Display","Libre Franklin",system-ui,sans-serif`,
+    sans = `"Libre Franklin",system-ui,sans-serif`,
+    K = 720 / 172; // the card in the app is about 172px wide: everything below is the app's size times K
   const spacing = v => {
     if ("letterSpacing" in x) x.letterSpacing = v;
   };
-  x.fillStyle = "#141210";
+  const grainOver = (X, Y, w, h, alpha, scale) => {
+    if (!grain) return;
+    const pat = x.createPattern(grain, "repeat");
+    if (pat.setTransform) pat.setTransform(new DOMMatrix().scale(scale));
+    x.save();
+    x.globalCompositeOperation = "soft-light";
+    x.globalAlpha = alpha;
+    x.fillStyle = pat;
+    x.fillRect(X, Y, w, h);
+    x.restore();
+  };
+  // the counter: dark tolex, lit warm from above
+  x.fillStyle = "#1b1713";
   x.fillRect(0, 0, W, H);
-  let g = x.createRadialGradient(W / 2, H * 0.45, 40, W / 2, H * 0.45, W * 0.85);
-  g.addColorStop(0, hexA(tc, 0.42));
-  g.addColorStop(1, hexA(tc, 0));
+  const grain = await grainP;
+  grainOver(0, 0, W, H, 0.9, 2);
+  let g = x.createRadialGradient(W / 2, H * 0.36, 60, W / 2, H * 0.4, W * 0.8);
+  g.addColorStop(0, "rgba(255,196,120,.2)");
+  g.addColorStop(1, "rgba(255,196,120,0)");
   x.fillStyle = g;
   x.fillRect(0, 0, W, H);
-  if (p.t >= 3) {
-    x.save();
-    x.translate(W / 2, H * 0.47);
-    x.fillStyle = "rgba(255,240,200,.05)";
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * Math.PI * 2;
-      x.beginPath();
-      x.moveTo(0, 0);
-      x.lineTo(Math.cos(a) * 1400, Math.sin(a) * 1400);
-      x.lineTo(Math.cos(a + 0.045) * 1400, Math.sin(a + 0.045) * 1400);
-      x.closePath();
-      x.fill();
-    }
-    x.restore();
-  }
   x.textAlign = "center";
-  x.fillStyle = tc;
-  x.font = `700 30px ${mono}`;
-  spacing("6px");
-  x.fillText(best ? "MY BEST PULL" : "FROM MY COLLECTION", W / 2, 108);
+  x.fillStyle = "#d9b98b";
+  x.font = `800 26px ${sans}`;
+  spacing("7px");
+  x.fillText(best ? "MY BEST PULL" : "FROM MY COLLECTION", W / 2, 104);
   spacing("0px");
+
   const cw = 720,
     ch = 1008,
     cx = (W - cw) / 2,
     cy = 146,
-    R = 44;
+    R = 13 * K;
+  // the card's shadow on the counter, and a legendary's gold glow
   x.save();
-  x.shadowColor = hexA(tc, 0.7);
-  x.shadowBlur = 90;
   rrect(x, cx, cy, cw, ch, R);
-  x.fillStyle = "#24211d";
+  if (t >= 4) {
+    x.shadowColor = "rgba(233,190,90,.55)";
+    x.shadowBlur = 80;
+  } else {
+    x.shadowColor = "rgba(0,0,0,.6)";
+    x.shadowBlur = 50;
+    x.shadowOffsetY = 26;
+  }
+  x.fillStyle = SHARE_PAPER;
   x.fill();
   x.restore();
   x.save();
   rrect(x, cx, cy, cw, ch, R);
   x.clip();
-  if (full) x.drawImage(await svgImage(scene(p), cw, ch), cx, cy, cw, ch);
-  else {
-    g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
-    g.addColorStop(0, "#2c2924");
-    g.addColorStop(1, "#1f1c18");
-    x.fillStyle = g;
-    x.fillRect(cx, cy, cw, ch);
-    const ax = cx + 30,
-      ay = cy + 150,
-      aw = cw - 60,
-      ah = ch - 150 - 116;
-    rrect(x, ax, ay, aw, ah, 30);
-    g = x.createRadialGradient(W / 2, ay + ah * 0.45, 10, W / 2, ay + ah * 0.45, aw * 0.7);
-    g.addColorStop(0, hexA(tc, 0.3));
-    g.addColorStop(1, "rgba(255,255,255,.035)");
-    x.fillStyle = g;
-    x.fill();
-  }
-  const ps = full ? cw * 0.84 : cw * 0.74,
-    py = full ? cy + ch * 0.53 - ps / 2 + 20 : cy + 150 + (ch - 266) / 2 - ps / 2;
+
+  // the name strip, set first so the picture knows where the art begins
+  x.font = `800 ${Math.round(15 * K)}px ${disp}`;
+  const lines = wrapText(x, p.n.toUpperCase(), cw - 20 * K, 2),
+    lh = 15.3 * K,
+    sh = 15 * K + lines.length * lh,
+    plateH = 41 * K,
+    ay = cy + sh,
+    ah = ch - sh - plateH;
+  // the printed stock (the scene is drawn for the whole card, so the art window shows its middle, as in the app)
+  x.drawImage(await svgImage(scene(p), cw, ch), cx, ay - (ch - ah) / 2 + 0, cw, ch);
+  // the pedal, with its hard printed shadow to the right (lit from the left)
+  const ps = Math.min(cw * 0.84, ah);
   x.save();
-  x.shadowColor = "rgba(0,0,0,.55)";
-  x.shadowBlur = 40;
-  x.shadowOffsetY = 24;
-  x.drawImage(await svgImage(art(p, false), 600, 600), W / 2 - ps / 2, py, ps, ps);
+  x.shadowColor = "rgba(21,17,13,.26)";
+  x.shadowOffsetX = 5 * K;
+  x.shadowOffsetY = 3 * K;
+  x.drawImage(await svgImage(cardArt(p), 600, 600), W / 2 - ps / 2, ay + (ah - ps) / 2, ps, ps);
   x.restore();
-  if (full) {
-    g = x.createLinearGradient(0, cy, 0, cy + 240);
-    g.addColorStop(0, "rgba(0,0,0,.6)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    x.fillStyle = g;
-    x.fillRect(cx, cy, cw, 240);
-    g = x.createLinearGradient(0, cy + ch - 200, 0, cy + ch);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(0,0,0,.66)");
-    x.fillStyle = g;
-    x.fillRect(cx, cy + ch - 200, cw, 200);
-  }
+  grainOver(cx, ay, cw, ah, 0.55, K);
   if (foil) {
     x.save();
     x.globalCompositeOperation = "screen";
-    g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    g = x.createLinearGradient(cx, ay, cx + cw, ay + ah);
     [
       [0, "rgba(255,110,200,0)"],
-      [0.34, "rgba(255,110,200,.22)"],
-      [0.46, "rgba(255,255,255,.34)"],
-      [0.54, "rgba(110,215,255,.24)"],
-      [0.64, "rgba(255,235,120,.2)"],
-      [0.8, "rgba(255,235,120,0)"]
+      [0.36, "rgba(255,110,200,.14)"],
+      [0.47, "rgba(255,255,255,.22)"],
+      [0.55, "rgba(110,215,255,.15)"],
+      [0.66, "rgba(255,235,120,.12)"],
+      [0.82, "rgba(255,235,120,0)"]
     ].forEach(([o, c]) => g.addColorStop(o, c));
     x.fillStyle = g;
-    x.fillRect(cx, cy, cw, ch);
+    x.fillRect(cx, ay, cw, ah);
     x.restore();
-  }
-  x.textAlign = "left";
-  x.textBaseline = "alphabetic";
-  x.fillStyle = full ? "#fff" : "#f2ede4";
-  x.font = `700 54px ${disp}`;
-  if (full) {
-    x.shadowColor = "rgba(0,0,0,.6)";
-    x.shadowBlur = 8;
-  }
-  wrapText(x, p.n, cw - 90, 2).forEach((l, i) => x.fillText(l, cx + 44, cy + 84 + i * 60));
-  x.shadowBlur = 0;
-  x.textAlign = "right";
-  x.font = `600 24px ${mono}`;
-  x.fillStyle = full ? "rgba(255,255,255,.8)" : "#b1a99c";
-  x.fillText(setNo(p), cx + cw - 44, full ? cy + ch - 122 : cy + 188);
-  const tier = TIERS[p.t].toUpperCase();
-  x.font = `700 24px ${mono}`;
-  spacing("2px");
-  const tw = x.measureText(tier).width + 36,
-    ty = cy + ch - 92;
-  rrect(x, cx + 40, ty, tw, 46, 23);
-  x.fillStyle = p.t >= 4 ? gold : hexA(tc, 0.2);
-  x.fill();
-  x.fillStyle = p.t >= 4 ? "#1c1916" : tc;
-  x.textAlign = "left";
-  x.fillText(tier, cx + 58, ty + 32);
-  spacing("0px");
-  x.textAlign = "right";
-  x.font = `600 28px ${sans}`;
-  x.fillStyle = full ? "rgba(255,255,255,.88)" : "#b1a99c";
-  x.fillText([p.c, p.yr].filter(Boolean).join(" · "), cx + cw - 44, ty + 33);
-  if (foil) {
-    x.font = `700 22px ${mono}`;
-    spacing("3px");
-    const fw = x.measureText("FOIL").width + 30;
-    const fx = cx + 40 + tw + 14;
-    rrect(x, fx, ty + 4, fw, 38, 19);
+    // the Foil sticker, square-cornered and printed on foil
+    x.font = `800 ${Math.round(9.5 * K)}px ${sans}`;
+    spacing("2px");
+    const fw = x.measureText("Foil").width + 12 * K,
+      fh = 15 * K,
+      fx = cx + 8 * K,
+      fy = ay + ah - fh - 8 * K;
     g = x.createLinearGradient(fx, 0, fx + fw, 0);
-    g.addColorStop(0, "#ffb3e6");
-    g.addColorStop(0.5, "#b3ecff");
-    g.addColorStop(1, "#fff2a8");
+    g.addColorStop(0, "#ffd1ec");
+    g.addColorStop(0.45, "#c8f1ff");
+    g.addColorStop(1, "#fff0b3");
     x.fillStyle = g;
-    x.fill();
-    x.fillStyle = "#17181a";
+    x.fillRect(fx, fy, fw, fh);
+    x.strokeStyle = "rgba(21,17,13,.3)";
+    x.lineWidth = 3;
+    x.strokeRect(fx + 1.5, fy + 1.5, fw - 3, fh - 3);
+    x.fillStyle = SHARE_KEY;
     x.textAlign = "left";
-    x.fillText("FOIL", fx + 15, ty + 31);
+    x.textBaseline = "middle";
+    x.fillText("Foil", fx + 6 * K, fy + fh / 2 + 2);
     spacing("0px");
   }
-  x.restore();
-  rrect(x, cx, cy, cw, ch, R);
-  x.lineWidth = p.t >= 4 ? 6 : 4;
-  x.strokeStyle = p.t >= 4 ? gold : hexA(tc, 0.75);
-  x.stroke();
-  if (p.t >= 4) {
-    rrect(x, cx + 10, cy + 10, cw - 20, ch - 20, R - 10);
-    x.lineWidth = 2;
-    x.strokeStyle = hexA(gold, 0.4);
-    x.stroke();
+
+  // the name strip
+  if (t >= 4 || t === 3) {
+    g = x.createLinearGradient(cx, cy, cx + cw, cy + sh);
+    (t >= 4
+      ? [
+          [0, "#f6e3a6"],
+          [0.4, "#c99a3a"],
+          [0.6, "#ecd28a"],
+          [1, "#a7782a"]
+        ]
+      : [
+          [0, "#d9dde2"],
+          [0.45, "#9aa0a8"],
+          [0.55, "#c3c8ce"],
+          [1, "#848a92"]
+        ]
+    ).forEach(([o, c]) => g.addColorStop(o, c));
+    x.fillStyle = g;
+  } else x.fillStyle = t === 0 ? mixHex(fc, SHARE_KEY, 0.5) : SHARE_KEY;
+  x.fillRect(cx, cy, cw, sh);
+  if (t === 3) {
+    // brushed: fine hairlines across the silver
+    x.save();
+    x.globalAlpha = 0.08;
+    x.strokeStyle = "#fff";
+    x.lineWidth = 1;
+    for (let yy = cy + 2; yy < cy + sh; yy += 3) {
+      x.beginPath();
+      x.moveTo(cx, yy);
+      x.lineTo(cx + cw, yy - 18);
+      x.stroke();
+    }
+    x.restore();
   }
+  x.fillStyle = t >= 3 ? SHARE_KEY : SHARE_PAPER;
+  x.textAlign = "left";
+  x.textBaseline = "alphabetic";
+  x.font = `800 ${Math.round(15 * K)}px ${disp}`;
+  lines.forEach((l, i) => x.fillText(l, cx + 10 * K, cy + 7.5 * K + (i + 0.8) * lh));
+
+  // the cream plate, printed in the key ink
+  const py = cy + ch - plateH;
+  x.fillStyle = t >= 4 ? "#f3e2b0" : SHARE_PAPER;
+  x.fillRect(cx, py, cw, plateH);
+  x.fillStyle = SHARE_KEY;
+  x.fillRect(cx, py, cw, 1.5 * K);
+  const base = py + plateH / 2 + 4 * K;
+  x.font = `800 ${Math.round(9.5 * K)}px ${sans}`;
+  spacing("2px");
+  const tier = TIERS[t].toUpperCase(),
+    tw = x.measureText(tier).width;
+  x.fillText(tier, cx + 10 * K, base);
+  spacing("0px");
+  for (let i = 0; i <= t; i++) x.fillRect(cx + 10 * K + tw + 5 * K + i * 6 * K, base - 6.4 * K, 4 * K, 4 * K);
+  x.textAlign = "right";
+  x.font = `800 ${Math.round(15 * K)}px ${disp}`;
+  if (p.y) x.fillText(String(p.y), cx + cw - 10 * K, py + 19 * K);
+  // the family, then the set number in a crooked red stamp
+  x.font = `600 ${Math.round(9 * K)}px ${sans}`;
+  x.fillStyle = "rgba(21,17,13,.66)";
+  const sno = setNo(p);
+  x.save();
+  x.font = `800 ${Math.round(8.5 * K)}px ${sans}`;
+  spacing("2px");
+  const nw = x.measureText(sno).width + 6 * K,
+    nh = 12 * K,
+    nx = cx + cw - 10 * K - nw,
+    ny = py + 24 * K;
+  x.translate(nx + nw / 2, ny + nh / 2);
+  x.rotate((-2.5 * Math.PI) / 180);
+  x.globalAlpha = 0.88;
+  x.strokeStyle = x.fillStyle = "#b23a26";
+  x.lineWidth = K;
+  x.strokeRect(-nw / 2, -nh / 2, nw, nh);
   x.textAlign = "center";
-  x.fillStyle = "#f2ede4";
-  x.font = `800 48px ${disp}`;
-  x.fillText("Pedal Pull", W / 2, 1238);
-  x.fillStyle = "#b1a99c";
+  x.textBaseline = "middle";
+  x.fillText(sno, 0, 1.5);
+  x.restore();
+  x.textAlign = "right";
+  x.textBaseline = "middle";
+  x.fillText(famLabel(p), nx - 4 * K, ny + nh / 2 + 1);
+  x.textBaseline = "alphabetic";
+  x.restore();
+
+  // the card's edge: a thin dark line, silver for an epic, gold for a legendary
+  rrect(x, cx, cy, cw, ch, R);
+  x.lineWidth = t >= 3 ? 6 : 3;
+  x.strokeStyle = t >= 4 ? "#c99a3a" : t === 3 ? "#b9bec5" : "rgba(0,0,0,.45)";
+  x.stroke();
+
+  x.textAlign = "center";
+  x.fillStyle = "#f1e4cf";
+  x.font = `900 60px ${disp}`;
+  spacing("2px");
+  x.fillText("PEDAL PULL", W / 2, 1240);
+  spacing("0px");
+  x.fillStyle = "#b9a58a";
   x.font = `500 28px ${sans}`;
-  x.fillText(`${seasonOf(p)} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1284);
+  x.fillText(`${seasonOf(p)} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1286);
   return cv;
 }
 async function openShare(id, best) {

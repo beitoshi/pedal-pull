@@ -27,7 +27,7 @@
   color:var(--ink);
   box-shadow:inset 0 1px 0 var(--hi),0 1px 0 var(--lip),0 2px 6px -3px rgba(0,0,0,.3);
 }
-.playhub{display:grid;gap:12px;margin-top:14px}
+.playhub{display:grid;margin-top:14px}
 .playhub .gigcta{margin:0;padding:16px 18px;min-height:88px}
 .playhub .gigcta .pk{
   display:block;
@@ -137,21 +137,16 @@ dialog#entry[open]{animation:none}
 .pulls{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
 .pc{opacity:1}
 /* the cards fill the tin's well: 124 by 174 in a 140 by 200 tin leaves an even 8 to 13px all round; they ease a little smaller as they fan out so the fan still fits */
-.pc{width:124px;height:174px;left:-62px;top:-87px;border-radius:11px}
+.pc{border-radius:11px}
 .boxbtn.rise .pc{
   transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85);
 }
 /* the open tin: the inner walls now sit flush with the outer ones, so there's no open slot along the back rim;
    the lid's hinge edge is square so it meets the back wall along its whole length; and the stage has 30px more headroom
    so the open lid stays clear of the top bar */
-.i-back{transform:translateZ(calc(var(--D)/-2 + .5px))}
-.i-left{transform:translateX(calc(var(--W)/-2 + .5px)) rotateY(90deg)}
-.i-right{transform:translateX(calc(var(--W)/2 - .5px)) rotateY(-90deg)}
 .cube .lid{border-radius:3px 3px 12px 12px}
 .cube .lid-under{border-radius:12px 12px 3px 3px}
-.boxstage{min-height:430px}
-.boxstage{min-height:500px;padding-bottom:70px}
-.boxstage .hint{bottom:70px}
+.boxstage{min-height:500px}
 .boxbtn{height:390px}
 .scene,.liftzone{top:232px}
 .boxglow{top:188px}
@@ -486,7 +481,6 @@ dialog{
   overscroll-behavior:none;
   touch-action:none;
   color:var(--ink);
-  background:radial-gradient(ellipse 75% 55% at 50% 40%,rgba(255,255,255,.98),rgba(236,238,234,.98) 62%,rgba(217,219,214,.99));
   animation:rfade .3s var(--ease) both;
 }
 @media(prefers-color-scheme:dark) {
@@ -506,7 +500,6 @@ dialog{
     --t3:#c08cff;
     --t4:#f0c14b;
     --gold:#f0c14b;
-    background:radial-gradient(ellipse 75% 55% at 50% 40%,rgba(58,52,44,.97),rgba(22,20,18,.97) 62%,rgba(13,12,11,.98));
   }
 }
 #famDone.leaving{opacity:0;transition:opacity .24s var(--ease)}

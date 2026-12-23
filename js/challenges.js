@@ -59,7 +59,7 @@ export function renderPlay() {
   if (!el) return;
   const gs = window.gigSummary && window.gigSummary(),
     bs = window.battleSummary && window.battleSummary();
-  // two show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-backstage.css)
+  // two show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css)
   const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
     `<a class="gigcta poster pbattle" href="#battle">${bulbs}<span><span class="pk">Card battle</span>` +

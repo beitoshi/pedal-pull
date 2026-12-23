@@ -98,7 +98,6 @@ nav::-webkit-scrollbar{display:none}
 @media(max-width:600px) {
   .seg .full{display:none}
   .seg .short{display:inline}
-  .seg a{padding:0 9px;font-size:var(--fs-meta);min-height:38px}
 }
 @media(max-width:360px) {
   .seg a{padding:0 7px;font-size:var(--fs-caption)}
@@ -154,7 +153,7 @@ nav::-webkit-scrollbar{display:none}
 main{padding-block:28px 56px}
 [hidden]{display:none!important}
 section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
-.eyebrow{font:500 var(--fs-caption) var(--mono);color:var(--mute);letter-spacing:.02em;margin:0 0 10px}
+.eyebrow{margin:0 0 10px}
 .btn{
   position:relative;
   min-height:44px;
@@ -191,7 +190,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   position:relative;
   display:grid;
   place-items:center;
-  min-height:400px;
   user-select:none;
   -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
@@ -201,19 +199,16 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   display:grid;
   place-items:center;
   width:min(86vw,380px);
-  height:360px;
   border:0;
   background:none;
   padding:0;
   perspective:1100px;
   border-radius:28px;
-  transition:opacity .4s var(--ease),transform .5s var(--ease);
 }
 .boxbtn:disabled{cursor:default}
 .boxglow{
   position:absolute;
   left:50%;
-  top:44%;
   width:min(440px,100vw);
   height:min(440px,100vw);
   transform-origin:50% 50%;
@@ -222,13 +217,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   filter:blur(50px);
   opacity:0;
   transform:scale(.3) rotate(0deg);
-  transition:opacity .7s var(--ease),transform 1.4s var(--ease);
   pointer-events:none;
 }
 .boxshadow{
   position:absolute;
   left:50%;
-  top:76%;
   width:230px;
   height:38px;
   margin-left:-115px;
@@ -244,7 +237,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   height:0;
   transform-style:preserve-3d;
   transform:rotateX(-30deg) rotateY(var(--ry,-32deg));
-  transition:transform .7s var(--spring);
 }
 .bob,.cube,.pulls,.hinge{display:block;position:absolute;left:0;top:0;width:0;height:0}
 .bob{transform-style:preserve-3d;animation:bob 4s ease-in-out infinite}
@@ -313,13 +305,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 }
 .pc{
   position:absolute;
-  width:92px;
-  height:128px;
-  left:-46px;
-  top:-64px;
-  border-radius:9px;
   transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));
-  opacity:.55;
   transition:transform 1s var(--spring),opacity var(--dur-2);
 }
 .boxbtn .badge{
@@ -335,7 +321,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   box-shadow:0 6px 16px -4px rgba(0,0,0,.3);
   transition:transform .5s var(--spring);
 }
-.boxstage .hint{position:absolute;bottom:0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
 .boxbtn:not(:disabled):hover{--ry:-22deg}
 .boxbtn:not(:disabled):hover .badge{transform:scale(1.08)}
 .boxbtn:not(:disabled):active .cube{transform:scale(.96)}
@@ -345,7 +331,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .boxbtn.open .bob,.boxbtn.open .boxshadow{animation-play-state:paused}
 .boxbtn.rise .pc{
   opacity:1;
-  transform:translateY(calc(var(--H)/-2 - 96px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz));
 }
 .boxbtn.rise .pc:nth-child(2){transition-delay:.06s}
 .boxbtn.rise .pc:nth-child(3){transition-delay:.12s}
@@ -525,8 +510,8 @@ html.locked,html.locked body{overflow:hidden}
 }
 .flip .back{transform:translateZ(1px)}
 .flip .face.front{transform:rotateY(180deg) translateZ(1px)}
-.flip .back{display:grid;place-items:center;overflow:hidden;transition:box-shadow .4s}
-.flip .back::before{content:"";position:absolute;inset:0}
+.flip .back{place-items:center;overflow:hidden;transition:box-shadow .4s}
+.flip .back::before{content:"";position:absolute}
 .flip .back span{position:relative;font-weight:800}
 .flip .face.front{transition:box-shadow var(--glow-in) var(--ease)}
 /* the rarity glow sits on a flat layer behind the turning card, so the 3D face can't clip it into a box */
@@ -552,12 +537,9 @@ html.locked,html.locked body{overflow:hidden}
 }
 .tag{
   display:inline-block;
-  font:600 var(--fs-label) var(--mono);
-  border-radius:999px;
   padding:3px 9px;
   background:var(--pri);
   color:var(--priInk);
-  box-shadow:0 4px 12px -4px rgba(0,0,0,.35);
 }
 .tag.dup{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
 .burst{position:fixed;inset:0;pointer-events:none;z-index:50;display:grid;place-items:center;overflow:hidden}
@@ -597,9 +579,8 @@ html.locked,html.locked body{overflow:hidden}
   padding:4px;
   margin:4px 8px 0;
   border-radius:16px;
-  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%);
 }
-.card .art svg{width:88%;height:auto;max-height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.card .art svg{width:88%;height:auto;max-height:100%}
 .card .meta{
   display:flex;
   justify-content:space-between;
@@ -610,13 +591,7 @@ html.locked,html.locked body{overflow:hidden}
   align-items:center;
 }
 .card .tier{
-  font:600 10.5px var(--mono);
-  text-transform:uppercase;
-  letter-spacing:.04em;
   color:var(--tc);
-  background:color-mix(in srgb,var(--tc) 13%,transparent);
-  border-radius:999px;
-  padding:2px 8px;
 }
 /* cards are solid, so nothing behind them shows through; the glass stays on panels */
 .flip .face{background-color:var(--card)}
@@ -657,10 +632,9 @@ html.locked,html.locked body{overflow:hidden}
 .sechead h2{font-size:var(--fs-title)}
 .sechead > div:first-child{display:block}
 /* trees */
-.fams{display:inline-flex;gap:2px;flex-wrap:wrap;margin-block:18px;padding:4px;border-radius:24px}
+.fams{display:inline-flex;gap:2px;flex-wrap:wrap;margin-block:18px;padding:4px}
 .fams button{
   min-height:40px;
-  border-radius:999px;
   border:0;
   background:transparent;
   padding:6px 16px;
@@ -785,11 +759,9 @@ html.locked,html.locked body{overflow:hidden}
 }
 .quiz .opts button.ok{
   box-shadow:inset 0 0 0 2px var(--ok),0 8px 22px -10px var(--ok);
-  background:color-mix(in srgb,var(--ok) 14%,var(--surf2));
 }
 .quiz .opts button.no{
   box-shadow:inset 0 0 0 2px var(--red);
-  background:color-mix(in srgb,var(--red) 12%,var(--surf2));
   animation:shake var(--dur-3);
 }
 /* entry */
@@ -800,7 +772,6 @@ dialog{
   color:var(--ink);
   max-width:min(980px,100vw - 24px);
   width:100%;
-  max-height:calc(100% - 24px);
 }
 dialog[open]{animation:pop var(--dur-4) var(--spring)}
 dialog::backdrop{
@@ -843,7 +814,6 @@ dialog::backdrop{
   border-radius:14px;
   padding:11px 14px;
   font-size:var(--fs-body-s);
-  border-color:color-mix(in srgb,var(--warn) 40%,transparent);
 }
 /* sheet top bar: holds Close, stays put while the story scrolls under it, and shows the pedal's name once the big title has gone */
 #entry{border-radius:26px}

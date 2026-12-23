@@ -1697,6 +1697,8 @@ export function battleUI() {
   AR.addEventListener("click", onClick);
 
   window.renderBattle = () => render();
+  // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
+  if (location.hash === "#battle") render();
   window.battleSummary = () => (S ? { rank: BB_RANKS[bbState().rank], live: !!B.m } : null);
   window.resetBattle = () => {
     clear();

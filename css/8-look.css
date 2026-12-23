@@ -1,0 +1,1232 @@
+/* ---------- the printed shop look ----------
+   One file, loaded last, in six parts that used to be six files (merged on Dec 23, nothing changed in the look):
+   1. the backstage gear shop (cream and tolex, shelves, tins under light, posters, the pick case)
+   2. printed cards and type (family ink on cream, rarity as print cost)
+   3. the pedal page as a spec sheet
+   4. the printed card back
+   5. the rest of the look audit (Battle in inks, fewer glows, flatter panels, brushed epics)
+   6. one light, a little wear, room on desktop, the review fixes and a little stage light
+   Later parts override earlier ones, so the order matters. */
+
+
+/* ======================================== */
+/* Pedal Pull styles, part 8 of 8. The backstage look: the whole app takes the warmth of the Battle stage, as if it
+   were a boutique gear shop and the room behind the stage. It comes first in this file and after css/1-7; keep it
+   last in index.html.
+   - colour: warm amp-manual cream with espresso ink in light, dark tolex in dark, brass and signal orange as accents
+   - the Boxes screen: the tin sits under a spotlight tinted by its season, the big button takes the tin's enamel and
+     the three dials are drawn as amp knobs
+   - cards: commons, uncommons and rares get a card stock for their family (tweed for drives, grille dots for fuzzes,
+     ripples for the rest, as on the Battle rows) and a stripe in the family colour; every pedal has a lower side
+   - foil shines with a colour blend instead of a milky wash, so the drawing stays sharp under it
+   - the Collection stands on wooden shelves, the Pick case is a velvet tray, Play has two show posters, and Gig Night
+     plays on the Battle stage
+   - Battle hand cards keep their row letter, ability and power inside the card, so neighbours never overlap
+   Objects stay as they are in both looks: the tins, the pedals, card backs, cables and the share picture. */
+
+/* ---------- colour ---------- */
+:root{
+  --bg:#eee4d2;
+  --ink:#1f1913;
+  --mute:#695b4a;
+  --hair:rgba(70,45,20,.13);
+  --card:#fbf6ec;
+  --surf:#f8f1e4;
+  --surf2:#ece1cd;
+  --lip:rgba(80,50,20,.2);
+  --hi:rgba(255,252,244,.85);
+  --edge:rgba(80,50,20,.15);
+  --sheen:linear-gradient(180deg,rgba(255,251,242,.5),rgba(255,251,242,0) 42%);
+  --rim:rgba(255,251,242,.85);
+  --navglass:rgba(244,236,222,.72);
+  --navrim:rgba(255,251,242,.9);
+  --shadow:0 1px 1px rgba(60,35,15,.06),0 10px 22px -14px rgba(60,35,15,.4);
+  --shadowUp:0 2px 4px rgba(60,35,15,.09),0 26px 50px -18px rgba(60,35,15,.5);
+  --pill:#fffaf1;
+  --pri:#221a12;
+  --priInk:#f6ecda;
+  --priLip:#000;
+  --t0:#7a7164;
+  --meter:#b8742a;
+  --brass:#a87a2c;
+  --brassHi:#e9c983;
+  --signal:#e2672a;
+  --grid:rgba(110,80,40,.05);
+  --bink:31 25 19;
+  --boardbg:repeating-linear-gradient(180deg,#d7ccb8 0 3px,#e0d6c3 3px 18px);
+  --bwell:rgba(60,40,20,.07);
+  --bslot:rgba(60,40,20,.05);
+  --bpanel:rgba(251,246,236,.97);
+  --bveil:rgba(228,218,200,.84);
+  --bintro:radial-gradient(circle at 50% 48%,rgba(255,250,240,.6),rgba(222,210,188,.9) 70%);
+  /* the wood of shelves and trays, the same in both looks */
+  --wood:linear-gradient(180deg,#a8713f 0,#8a5a31 30%,#6e4526 70%,#55331b 100%);
+  --woodTop:#c48a52;
+}
+@media(prefers-color-scheme:dark) {
+  :root{
+    --bg:#16120e;
+    --ink:#f3e9d8;
+    --mute:#ad9d86;
+    --hair:rgba(255,232,196,.09);
+    --card:#272019;
+    --surf:#211b15;
+    --surf2:#2d251d;
+    --lip:rgba(0,0,0,.6);
+    --hi:rgba(255,230,190,.07);
+    --edge:rgba(255,226,182,.09);
+    --sheen:linear-gradient(180deg,rgba(255,226,182,.045),rgba(255,226,182,0) 42%);
+    --rim:rgba(255,226,182,.09);
+    --navglass:rgba(28,22,17,.68);
+    --navrim:rgba(255,226,182,.1);
+    --pill:#3b3128;
+    --pri:#f3e9d8;
+    --priInk:#16120e;
+    --priLip:#8e7f68;
+    --t0:#afa596;
+    --meter:#e3a650;
+    --brass:#d6ab5e;
+    --brassHi:#f2d79c;
+    --signal:#f07c3b;
+    --grid:rgba(255,226,182,.03);
+    --bink:243 233 216;
+    --boardbg:repeating-linear-gradient(180deg,#2c241d 0 3px,#251e18 3px 18px);
+    --bwell:rgba(0,0,0,.24);
+    --bslot:rgba(0,0,0,.2);
+    --bpanel:rgba(24,19,15,.95);
+    --bveil:rgba(0,0,0,.74);
+  }
+}
+
+/* the light look's few fixed colours, warmed to match */
+@media(prefers-color-scheme:light) {
+  #revealWrap{background:radial-gradient(ellipse 70% 55% at 50% 42%,#fffaf0,#efe5d3 58%,#ddd0b8)}
+}
+:root{--tgt:#221a12;--tgtink:#f6ecda;--tgtglow:rgba(34,26,18,.35)}
+@media(prefers-color-scheme:light) {
+  #share .sbg{background:rgba(236,226,208,.94)}
+  #share .sframe{background:#ece1cd;box-shadow:0 26px 50px -20px rgba(60,35,15,.45),0 0 0 1px rgba(60,35,15,.1)}
+  #share.making .sframe{background:linear-gradient(110deg,#ece1cd 30%,#f8f1e4 50%,#ece1cd 70%) 0 0/250% 100%}
+}
+@media(prefers-color-scheme:dark) {
+  :root{--tgt:#fff7ea;--tgtink:#16120e;--tgtglow:rgba(255,240,215,.45)}
+}
+
+/* the room: cream paper with a fine linen weave and a warm light from above; dark tolex in the dark look */
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(ellipse 120% 55% at 50% -10%,rgba(255,249,236,.95),rgba(255,249,236,0) 70%),
+    repeating-linear-gradient(0deg,rgba(110,78,40,.035) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(110,78,40,.03) 0 1px,transparent 1px 3px);
+  background-size:100% 900px,auto,auto;
+  background-repeat:no-repeat,repeat,repeat;
+}
+@media(prefers-color-scheme:dark) {
+  body{
+    background-image:
+      radial-gradient(ellipse 110% 50% at 50% -8%,rgba(255,180,100,.085),rgba(255,180,100,0) 70%),
+      repeating-linear-gradient(45deg,rgba(0,0,0,.2) 0 1px,transparent 1px 4px),
+      repeating-linear-gradient(-45deg,rgba(255,226,182,.022) 0 1px,transparent 1px 4px);
+    background-size:100% 900px,auto,auto;
+    background-repeat:no-repeat,repeat,repeat;
+  }
+}
+
+/* the name in the top bar gets a pilot light, like an amp's jewel lamp */
+.brand h1{display:flex;align-items:center;gap:10px}
+.brand h1::before{
+  content:"";
+  flex:none;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd9a8 0 18%,#f07a2c 45%,#a8380f 100%);
+  box-shadow:0 0 0 1.5px rgba(40,25,10,.55),0 0 9px 2px rgba(240,122,44,.55);
+}
+/* on a screen's own heading the label runs into a brass rule */
+section > .eyebrow{align-items:center;gap:10px}
+section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--brass) 55%,transparent),transparent)}
+/* meters glow amber, like a level meter */
+.progress i{background:linear-gradient(90deg,#c8822e,var(--meter) 60%,#f2be62)}
+@media(prefers-color-scheme:dark) {
+  .progress i{box-shadow:0 0 8px rgba(227,166,80,.45)}
+}
+/* panels get a brass hairline along the top, like the piping on an amp cab */
+.daily,.fams,.chal,.quiz,.famhead,.gigcta:not(.poster),.dial,.pkcarry{border-top-color:color-mix(in srgb,var(--brass) 38%,transparent)}
+
+/* ---------- the Boxes screen ---------- */
+#v-packs{--glow:255 170 80;--cta:#e2672a;--ctaHi:#f59a5c;--ctaLip:#8f3410;--ctaInk:#fff8ef}
+#v-packs:has(.boxbtn[data-tin="1"]){--glow:92 200 110;--cta:#2f8a46;--ctaHi:#5cb868;--ctaLip:#18512a;--ctaInk:#f4fbf2}
+#v-packs:has(.boxbtn[data-tin="2"]){--glow:236 196 96;--cta:#c9982d;--ctaHi:#ecd07a;--ctaLip:#7a5512;--ctaInk:#2a1a06}
+#v-packs:has(.boxbtn[data-tin="3"]){--glow:70 160 230;--cta:#2d6fb3;--ctaHi:#5da3e6;--ctaLip:#17395e;--ctaInk:#f2f8ff}
+/* the big button wears the tin's enamel, with a pilot light that glows when a box is ready */
+.home .btn.cta:not(:disabled){
+  background:linear-gradient(180deg,var(--ctaHi),var(--cta) 55%);
+  color:var(--ctaInk);
+  text-shadow:0 1px 0 rgba(0,0,0,.18);
+}
+.home .btn.cta:not(:disabled):active{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--ctaLip)}
+.home .btn.cta::before{
+  content:"";
+  position:absolute;
+  left:20px;
+  top:50%;
+  width:10px;
+  height:10px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3dc 0 20%,#ffb25e 50%,#d4570f 100%);
+  animation:ctalamp 2.4s ease-in-out infinite;
+}
+.home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
+@keyframes ctalamp {
+  50%{box-shadow:0 0 0 1.5px rgba(0,0,0,.28),0 0 4px 1px rgba(255,170,80,.45)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .home .btn.cta::before{animation:none}
+}
+/* the dials are a strip of amp knobs on a faceplate */
+.dial{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surf) 70%,#fff),var(--surf) 60%);
+  border-color:var(--edge);
+}
+@media(prefers-color-scheme:dark) {
+  .dial{background:linear-gradient(180deg,#2a221b,#1e1813)}
+}
+.ring.knob{width:52px;height:52px;margin-bottom:2px}
+.ring.knob .kk{fill:none;stroke:color-mix(in srgb,var(--ink) 38%,transparent);stroke-width:1.2;stroke-linecap:round}
+.ring.knob .rt,.ring.knob .rf{fill:none;stroke-width:3;stroke-linecap:round;transform:none}
+.ring.knob .rt{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.ring.knob .rf{stroke:#f0a040;filter:drop-shadow(0 0 2px rgba(240,160,64,.8))}
+.ring.knob .kc{fill:#1d1813;stroke:rgba(255,235,205,.14);stroke-width:1}
+.ring.knob .kp{fill:#f0a040;filter:drop-shadow(0 0 1.5px rgba(240,160,64,.9))}
+.ring.knob text{font:700 9.5px var(--mono);fill:#f3e9d8}
+.dial b{font-family:var(--display);font-stretch:108%}
+/* the season dots under the tin: the chosen one is a brass bar */
+.boxstage .sbar .seasons button[aria-checked="true"]::before{background:var(--brass)}
+
+/* ---------- cards ---------- */
+/* card stock for cards you don't own yet: an inner frame tinted with the family colour and the family's texture
+   behind the pedal. Every card you own is full art (below). */
+.card:not(.full):not(.miss){background:var(--sheen),var(--card)}
+.card:not(.full):not(.miss)::before{border-color:color-mix(in srgb,var(--fc) 34%,transparent)}
+.card:not(.full):not(.miss) .art{
+  --mot:color-mix(in srgb,var(--fc) 18%,transparent);
+  background:
+    radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 66%),
+    var(--motif,none),
+    color-mix(in srgb,var(--fc) 9%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 18%,transparent),inset 0 -10px 18px -12px rgba(0,0,0,.25);
+}
+@media(prefers-color-scheme:dark) {
+  .card:not(.full):not(.miss) .art{--mot:color-mix(in srgb,var(--fc) 30%,transparent)}
+}
+/* drives: tweed hatching */
+.card.g0{--motif:repeating-linear-gradient(45deg,var(--mot) 0 1.4px,transparent 1.4px 5px),repeating-linear-gradient(-45deg,var(--mot) 0 1.4px,transparent 1.4px 5px)}
+/* fuzzes: a speaker grille */
+.card.g1{--motif:radial-gradient(circle,var(--mot) 0 1.3px,transparent 1.9px) 0 0/7px 7px}
+/* the rest: ripples from a corner, like echoes */
+.card.g2{--motif:repeating-radial-gradient(circle at 100% 100%,transparent 0 8px,var(--mot) 8px 9.5px,transparent 9.5px 15px)}
+/* every pedal casts a firmer shadow now that it has a lower side */
+.card .art svg{filter:drop-shadow(0 7px 8px rgba(40,22,8,.28))}
+
+/* foil: a soft, narrow sheen that moves with your finger rather than a rainbow over the whole card.
+   On light card stock the rainbow takes the colour blend, which tints without lightening, so the drawing keeps
+   every line and shade under it; on dark stock (full art, and every card in the dark look) it takes colour-dodge with
+   fine foil lines, so it gleams like metal foil instead of fogging the art */
+.foil::after{
+  mix-blend-mode:color;
+  background:linear-gradient(115deg,transparent 33%,rgba(255,90,180,.3) 41%,rgba(110,170,255,.32) 49%,rgba(90,220,170,.3) 55%,rgba(255,210,90,.3) 61%,transparent 68%);
+  background-size:300% 300%;
+  background-position:var(--fx,50%) var(--fy,50%);
+  background-repeat:no-repeat;
+}
+.foil.full::after{
+  mix-blend-mode:color-dodge;
+  background:
+    linear-gradient(115deg,transparent 34%,rgba(255,120,190,.22) 42%,rgba(255,250,235,.34) 49%,rgba(120,200,255,.24) 55%,rgba(255,220,120,.2) 61%,transparent 67%),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 1px,rgba(255,255,255,0) 1px 3px);
+  background-size:300% 300%,auto;
+  background-position:var(--fx,50%) var(--fy,50%),0 0;
+  background-repeat:no-repeat,repeat;
+}
+@media(prefers-color-scheme:dark) {
+  .foil::after{
+    mix-blend-mode:color-dodge;
+    background:
+      linear-gradient(115deg,transparent 34%,rgba(255,120,190,.22) 42%,rgba(255,250,235,.34) 49%,rgba(120,200,255,.24) 55%,rgba(255,220,120,.2) 61%,transparent 67%),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 1px,rgba(255,255,255,0) 1px 3px);
+    background-size:300% 300%,auto;
+    background-position:var(--fx,50%) var(--fy,50%),0 0;
+    background-repeat:no-repeat,repeat;
+  }
+}
+/* the pedal itself sits above the rainbow, so it keeps its real colours; the rainbow runs over the card stock */
+.foil::after{z-index:1}
+.foil:not(.full) .art > svg{position:relative;z-index:2}
+.foil.full .art > svg:not(.scene-art){z-index:2}
+/* a small hot spot that follows your finger or the tilt */
+.foil .art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  border-radius:inherit;
+  background:radial-gradient(circle at var(--fx,40%) var(--fy,30%),rgba(255,255,255,.4),rgba(255,255,255,0) 34%);
+  mix-blend-mode:soft-light;
+  z-index:3;
+}
+
+/* ---------- Collection: the cards stand on wooden shelves ---------- */
+#grid{column-gap:12px;row-gap:26px;padding-bottom:12px}
+#grid .cardbtn{position:relative;isolation:isolate}
+#grid .cardbtn::after{
+  content:"";
+  position:absolute;
+  left:-6px;
+  right:-6px;
+  bottom:-12px;
+  height:11px;
+  z-index:-1;
+  border-radius:2px;
+  background:var(--wood);
+  box-shadow:inset 0 1px 0 var(--woodTop),0 6px 8px -3px rgba(40,22,8,.45);
+  pointer-events:none;
+}
+/* the sets row and the showcase read as labels on the shop wall */
+.sets .set{border-top-color:color-mix(in srgb,var(--brass) 38%,transparent)}
+
+/* ---------- Pick case: a velvet tray with a hollow for each pick ---------- */
+.pkera{
+  position:relative;
+  padding:9px 10px 11px;
+  border:0;
+  border-radius:14px;
+  color:#f1e4cf;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 0%,rgba(255,180,190,.12),rgba(0,0,0,0) 70%),
+    radial-gradient(circle,rgba(0,0,0,.22) 0 .6px,transparent 1px) 0 0/3px 3px,
+    linear-gradient(180deg,#5a1626,#3c0d18);
+  box-shadow:0 0 0 3px #7b5228,0 0 0 4px #4a2c15,inset 0 2px 6px rgba(0,0,0,.55),0 8px 16px -8px rgba(40,22,8,.6);
+}
+.pkera .pkeh{color:#f6e8d2}
+.pkera .pkeh b,.pkera .pkeh strong{font-family:var(--display)}
+.pkera .pkeh > :last-child{color:#d9b98b;font-family:var(--mono);font-size:var(--fs-caption)}
+.pkcase{gap:16px;padding:4px}
+.pkt{
+  background:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,.18),rgba(0,0,0,.34));
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,200,210,.12);
+  color:#f1e4cf;
+}
+.pkt.miss span{color:rgba(241,228,207,.55)}
+.pkt:not(.miss){box-shadow:inset 0 2px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,200,210,.12),inset 0 -3px 0 color-mix(in srgb,var(--tc) 80%,transparent)}
+.pkt.on{box-shadow:inset 0 0 0 2px var(--brassHi),inset 0 2px 4px rgba(0,0,0,.6)}
+.pkt.miss .pkart{opacity:.55}
+
+/* ---------- Play: two show posters ---------- */
+.playhub{gap:16px}
+.playhub .gigcta.poster{
+  position:relative;
+  overflow:hidden;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:center;
+  gap:12px;
+  min-height:200px;
+  padding:16px 20px;
+  border:0;
+  text-align:left;
+}
+.poster b{font:900 30px/1 var(--display);font-stretch:118%;letter-spacing:-.02em;text-transform:uppercase;margin:2px 0 6px}
+.poster small{display:block;max-width:34ch}
+.poster .btn{align-self:flex-start}
+/* the battle: a marquee on the club's stage, bulbs along the top and bottom */
+.poster.pbattle{
+  color:#f6ead6;
+  box-shadow:inset 0 0 0 2px #c99a2e,inset 0 0 0 5px #2a1d14,inset 0 0 0 6px rgba(201,154,46,.55),0 3px 0 rgba(0,0,0,.55),var(--shadow);
+}
+.poster.pbattle b{color:#ffd88a}
+.poster.pbattle .pk{color:#e3b866!important}
+.poster.pbattle small{color:rgba(246,234,214,.78)}
+.poster.pbattle .btn{background:#f6ead6;color:#1a130d;box-shadow:inset 0 1px 0 #fff,0 3px 0 #8a6a3a}
+.pbulbs{display:flex;justify-content:space-between;padding:0 4px}
+.pbulbs i{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  animation:pbulb 1.8s ease-in-out infinite;
+  animation-delay:calc(var(--k,0) * .2s);
+}
+.pbulbs i:nth-child(2n){--k:1}
+.pbulbs i:nth-child(3n){--k:2}
+@keyframes pbulb {
+  50%{opacity:.55;box-shadow:0 0 3px 1px rgba(255,190,90,.35)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .pbulbs i{animation:none}
+}
+/* Gig Night: a printed ticket with a stub you tear off */
+.playhub .gigcta.poster.pgig{
+  flex-direction:row;
+  align-items:center;
+  gap:0;
+  padding:0;
+  min-height:170px;
+  color:#2a1d10;
+  background:
+    radial-gradient(circle at 0 50%,var(--bg) 0 11px,transparent 11.5px),
+    radial-gradient(circle at 100% 50%,var(--bg) 0 11px,transparent 11.5px),
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f6ead2,#ecdcbd);
+  box-shadow:0 3px 0 rgba(90,60,25,.35),var(--shadow);
+}
+.poster.pgig > span:not(.pstub):not(.btn){flex:1;padding:18px 16px 18px 18px}
+.poster.pgig .btn{align-self:center;margin-right:20px;background:#2a1d10;color:#f6ead2;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000}
+.poster.pgig b{color:#a8321e}
+.poster.pgig .pk{color:#7a5a32!important}
+.poster.pgig small{color:#5a4630}
+.pstub{
+  flex:none;
+  align-self:stretch;
+  width:74px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-right:2px dashed rgba(90,60,25,.4);
+  background:linear-gradient(180deg,#a8321e,#7d2112);
+  color:#f6ead2;
+  font:700 10px var(--mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
+.pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+.poster.pgig .pstars small{display:inline;max-width:none;font-size:10px;color:#ffd27a;opacity:.8}
+
+/* ---------- Gig Night: the same stage as Battle, with tickets printed on paper ---------- */
+#gigArena{background:var(--stagebg)}
+.gticket{
+  color:#2a1d10;
+  background:
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f8eed9,#efe0c3)!important;
+  border:0!important;
+  box-shadow:inset 4px 0 0 #a8321e,0 3px 0 rgba(90,60,25,.35),var(--shadow)!important;
+}
+.gticket .gvenue{color:#7a5a32}
+.gticket .gsound{color:#5a4630}
+.gticket .gsound b,.gticket .gband{color:#2a1d10}
+.gticket::before,.gticket::after{box-shadow:none}
+.gticket .gstars i{background:rgba(42,29,16,.16)}
+.gticket .gstars i.on{background:#c8901c}
+/* a strip of gaffer tape holding each ticket to the wall */
+.gtix .gticket > :first-child::before{
+  content:"";
+  position:absolute;
+  top:-7px;
+  left:50%;
+  width:64px;
+  height:16px;
+  margin-left:-32px;
+  transform:rotate(-3deg);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px),rgba(58,54,50,.88);
+  box-shadow:0 1px 2px rgba(0,0,0,.3);
+  pointer-events:none;
+}
+
+/* ---------- Battle: everything on a hand card sits inside it ---------- */
+/* a strip along the top holds the row letter, the ability icon and the power, so the corners never reach the next card */
+#bbArena .bbh1{position:relative;padding:19px 3px 3px}
+#bbArena .bbh1 .gart{aspect-ratio:1/1}
+#bbArena .bbrp{top:3px;left:3px;min-width:15px;height:15px;padding:0 2px;font-size:9px;box-shadow:0 0 0 1.5px var(--rc)}
+#bbArena .bbhp{top:3px;right:3px;min-width:16px;height:15px;padding:0 3px;font-size:10px;box-shadow:none}
+#bbArena .bbai{top:3px;bottom:auto;left:50%;width:15px;height:15px;transform:translateX(-50%);border-radius:4px;background:rgba(36,33,30,.12);color:#24211e}
+#bbArena .bbai svg{width:11px;height:11px}
+#bbArena .bbloan{bottom:5px;right:5px}
+/* on narrow phones the ability icon moves into the drawing's top corner, so the strip keeps room for the other two */
+@media(max-width:420px) {
+  #bbArena .bbai{top:21px;left:auto;right:5px;transform:none;width:13px;height:13px;background:rgba(36,33,30,.75);color:#efe8dc}
+  #bbArena .bbai svg{width:9px;height:9px}
+}
+
+/* ---------- card backs: cream card stock with dark ink in the light look (dark look keeps the dark enamel) ---------- */
+@media(prefers-color-scheme:light) {
+  .flip .back{
+    --bkA:#f4ead6;
+    --bkB:#ecdfc5;
+    --bkEdge:rgba(90,60,25,.32);
+    --bkSeal:#fbf6ec;
+    --bkRing:#2a1d10;
+    --bkGlow:rgba(255,255,255,.55);
+  }
+}
+
+/* ---------- the reveal tray: an empty slot for each card in the box, filled as each card flies down ---------- */
+.tslot{
+  width:44px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);
+  background:color-mix(in srgb,var(--ink) 4%,transparent);
+}
+#revealWrap.summary .tslot{display:none}
+
+/* ---------- full-bleed cards: every card you own fills edge to edge with its own backdrop ----------
+   Commons sit on a circuit board, uncommons in a green studio, rares in blue sound waves, epics on a stage, an amp or
+   a pedalboard, legendaries in a gold burst (scene() in js/pedal-art.js). The family colour glows under the pedal.
+   Rarity also shows in the frame, which gets stronger with each tier, and in the badge on the glass spec plate. */
+.card.full .meta,.stack .face.front .card.full .meta{
+  align-items:center;
+}
+.card.full .meta > span:last-child{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  min-width:0;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.card.full .meta .spec{
+  white-space:nowrap;
+  display:flex;
+  max-width:100%;
+}
+/* a long family name gives way first, so the set number always shows whole */
+.card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.45em}
+.card.full .tier{background:var(--tc);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.card.full.t4 .tier{background:var(--gold);color:#1c1916}
+.card.full.t0::before{box-shadow:inset 0 0 0 1.5px rgba(190,198,210,.45)}
+.card.full.t1::before{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 80%,transparent)}
+.card.full.t2::before{
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 85%,transparent),inset 0 0 0 4.5px color-mix(in srgb,var(--tc) 22%,transparent);
+}
+.card.full.t1{box-shadow:0 12px 28px -14px color-mix(in srgb,var(--tc) 55%,transparent),var(--shadow)}
+.card.full .art > .new,.stack .face.front .card.full .art > .new{bottom:60px}
+.card.full .art > .foiltag{bottom:60px}
+/* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
+.card .art > .cnt{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  z-index:2;
+}
+.card.full .art > .cnt{bottom:60px}
+/* the pedal sits in the middle of the space between the name and the plate, as big as fits there whole.
+   The art box stays in the card's column; the backdrop and the tags still place themselves on the whole card. */
+.card.full .art{
+  position:static;
+  inset:auto;
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 0 8px;
+  overflow:visible;
+}
+.card.full .art > svg:not(.scene-art){width:84%;height:100%;max-height:100%;margin:0;z-index:1}
+/* duplicates in the Collection: copies peek out from behind the card, a little askew, like a small stack */
+#grid .cardbtn > .stk{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:var(--r);
+  background:linear-gradient(160deg,#2a2c31,#17181b);
+  border:1px solid color-mix(in srgb,var(--tc) 50%,rgba(255,255,255,.14));
+  box-shadow:0 8px 16px -10px rgba(0,0,0,.6);
+}
+#grid .cardbtn > .stk.s1{transform:translateY(-5px) rotate(1.6deg)}
+#grid .cardbtn > .stk.s2{transform:translateY(-9px) rotate(-1.8deg) scale(.97);filter:brightness(.85)}
+#inspect .icard .card.full .meta{padding:9px 12px}
+#inspect .icard .card.full .meta .spec{font-size:10px}
+/* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
+@media(max-width:520px) {
+  #grid .card.full .meta .sfam{display:none}
+}
+/* the plate on narrow cards (a wide screen's Collection grid, the showcase): the rarity badge keeps its whole word,
+   the year and set number keep their room, and the family name gives way first */
+.card.full .meta > .tier{flex:none}
+.card.full .meta > span:last-child{flex:0 1 auto}
+@container (max-width:200px) {
+  .card.full .meta .sfam{display:none}
+}
+@container (max-width:165px) {
+  .card.full .meta{gap:4px;padding-left:7px;padding-right:7px}
+  .card.full .meta > .tier{font-size:9px;letter-spacing:.02em;padding:2px 6px}
+}
+
+/* ======================================== */
+/* ---------- printed catalogue look ----------
+   Two changes from the audit of Dec 23:
+   1. Type: one condensed display face with character (Big Shoulders Display) and one plain text face from old
+      catalogues and ads (Libre Franklin). No monospace: numbers use the text face's tabular figures.
+      The small letter-spaced labels above headings go, and labels inside panels read as plain bold text.
+   2. Cards are printed stock: each family's ink on cream card (scene() in js/pedal-art.js). Rarity shows as print
+      cost: commons one flat ink, uncommons a halftone and a black name strip, rares a third ink, epics metallic
+      silver, legendaries gold foil. Only legendaries glow. */
+
+:root{
+  --sans:"Libre Franklin",system-ui,-apple-system,sans-serif;
+  --display:"Big Shoulders Display","Libre Franklin",system-ui,sans-serif;
+  --mono:"Libre Franklin",system-ui,sans-serif;
+  --paper:#efe6d3;
+  --key:#15110d;
+}
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3,.sechead h2{font-family:var(--display);font-weight:800;font-stretch:normal;letter-spacing:0}
+h2{line-height:.95}
+
+/* labels: the screen-level label above a heading goes; a label inside a panel is plain bold text */
+section > .eyebrow{display:none}
+.eyebrow{
+  font:700 var(--fs-caption)/1.3 var(--sans);
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--mute);
+}
+.eyebrow::after{content:none!important}
+
+/* pills become printed words: no capsule, no glow */
+.tag{
+  font:700 var(--fs-label)/1.2 var(--sans);
+  border-radius:3px;
+  box-shadow:none;
+  letter-spacing:0;
+}
+.card .tier{
+  font:800 11px/1 var(--display);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  background:none!important;
+  box-shadow:none!important;
+  border-radius:0;
+  padding:0!important;
+}
+
+/* ---------- the printed card ---------- */
+.card.full,.card.full:not(.miss){box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+.card.full::before{box-shadow:none!important}
+.card.full.t4:not(.miss){
+  box-shadow:0 0 0 1.5px #c99a3a,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important;
+}
+/* the name is printed in a solid strip of the family's deep ink; uncommons and rares use the black key ink,
+   an epic's strip is metallic silver and a legendary's is gold foil */
+.card.full .nm,.stack .face.front .card.full .nm{
+  font:800 15px/1.02 var(--display);
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  color:var(--paper);
+  text-shadow:none;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+  padding:8px 10px 7px;
+  margin:0;
+}
+.card.full.t1 .nm,.card.full.t2 .nm,.stack .face.front .card.full.t1 .nm,.stack .face.front .card.full.t2 .nm{background:var(--key)}
+.card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{
+  color:var(--key);
+  background:linear-gradient(100deg,#f6e3a6,#c99a3a 40%,#ecd28a 60%,#a7782a);
+}
+
+/* the plate is a cream strip printed in the key ink */
+.card.full .meta,.stack .face.front .card.full .meta{
+  margin:0;
+  padding:7px 10px 8px;
+  border-radius:0;
+  border:0;
+  border-top:1.5px solid var(--key);
+  background:var(--paper);
+  color:var(--key);
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{background:#f3e2b0}
+.card.full .tier,.card.full.t4 .tier,.card.full:not(.miss) .tier{color:var(--key)!important}
+.card.full .meta > span:last-child{font:800 15px/1 var(--display);gap:2px}
+.card.full .meta .spec{font:600 9px/1 var(--sans);letter-spacing:0;text-transform:none;color:rgba(21,17,13,.66)}
+
+/* tags on the art: printed stickers, square-cornered */
+.card .art > .cnt,.card .art > .foiltag,.card .art > .new{
+  font:800 11px/1 var(--display);
+  letter-spacing:.03em;
+  border-radius:2px;
+  box-shadow:none;
+  background:var(--key);
+  color:var(--paper);
+}
+/* duplicates behind a card are plain card backs, without the rarity edge */
+#grid .cardbtn > .stk{border-color:rgba(255,255,255,.12)}
+
+/* the remaining small capital labels in the interface are set in the display face, tightly spaced like the print on
+   a faceplate, instead of wide-spaced monospace. Print on the tins, the card backs and the tickets keeps its own
+   lettering. */
+.ebody h3,.bbgo,.node .ftag,.pbend,.gend,#famDone .eyebrow,.tester .tlabel,#bbArena .bbrow.target::after,.bbib .bbiv,
+.bbib small,.playhub .gigcta .pk,#bbArena .bbvenue small{
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+}
+
+/* ======================================== */
+/* ---------- pedal page as a printed spec sheet ----------
+   The pedal page reads like a page from an old gear catalogue: a family-ink band across the top, a
+   folio line, the facts as a ruled spec table instead of rounded tiles, section heads in the display face under a
+   heavy rule, lineage as a plain arrowed list and sources as numbered footnotes. Only #entry changes. */
+
+#entry .entry{
+  --rule:color-mix(in srgb,var(--ink) 22%,transparent);
+  --heavy:var(--ink);
+}
+/* a band of the family's ink across the top of the sheet, on the bar that holds Close */
+#entry .ebar{border-top:7px solid var(--fc)}
+
+/* folio: family on the left, catalogue number on the right, over a thin rule */
+#entry .folio{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 8px;
+  padding-bottom:5px;
+  border-bottom:1px solid var(--rule);
+  font:700 var(--fs-caption)/1.3 var(--sans);
+  color:var(--mute);
+}
+#entry .folio span:last-child{font-variant-numeric:tabular-nums}
+#entry .ehead h2{margin:2px 0 10px;font-size:clamp(30px,5.4vw,46px);line-height:.92}
+
+/* facts: a ruled spec table, label column and value column, no boxes */
+#entry .facts{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:0 28px;
+  margin-top:14px;
+  border-bottom:1px solid var(--rule);
+}
+@media(min-width:760px){#entry .facts{grid-template-columns:1fr 1fr}}
+#entry .facts div{
+  display:grid;
+  grid-template-columns:8.2em minmax(0,1fr);
+  align-items:baseline;
+  gap:10px;
+  padding:7px 0;
+  border:0;
+  border-top:1px solid var(--rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font-size:var(--fs-body-s);
+  line-height:1.35;
+}
+#entry .facts small{
+  margin:0;
+  font:800 var(--fs-caption)/1.25 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--mute);
+}
+/* the tier reads as a printed sticker in the same inks as the card's name strip */
+#entry .facts div span[style*="--t"]{
+  justify-self:start;
+  padding:2px 8px 1px;
+  font:800 var(--fs-caption)/1.4 var(--display);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--paper)!important;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+}
+#entry .entry:has(.ehead .card.t1) .facts div span[style*="--t"],
+#entry .entry:has(.ehead .card.t2) .facts div span[style*="--t"]{background:var(--key)}
+#entry .entry:has(.ehead .card.t3) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#eef0f2,#aab0b7)}
+#entry .entry:has(.ehead .card.t4) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#f6e2a0,#c99b3c)}
+
+/* in play: the same table under its own head */
+#entry .inplay{margin-top:18px}
+#entry .inplay .eyebrow{
+  margin:0;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .inplay .facts{margin-top:6px}
+#entry .inplay .facts div:first-child{border-top:0}
+
+/* section heads: display face under a heavy rule, like a catalogue column */
+#entry .ebody{gap:22px}
+#entry .ebody h3{
+  margin:0 0 8px;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .ebody > div > p:first-of-type:not(.small){max-width:68ch}
+
+/* lineage: a plain arrowed list, each name a link in the family ink */
+#entry .lineage{display:grid;gap:0;justify-items:start}
+#entry .lineage button{
+  min-height:34px;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font:600 var(--fs-body-s)/1.3 var(--sans);
+  color:var(--ink);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb,var(--fc) 70%,var(--ink));
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+#entry .lineage button::before{content:"→ ";text-decoration:none;display:inline-block;margin-right:4px;color:var(--mute)}
+#entry .lineage button:hover{transform:none;text-decoration-color:var(--ink)}
+
+/* copies and what they open: ruled rows, no boxes */
+#entry .copies .crow h3{border-top:0;padding-top:0;margin:0}
+#entry .copies{padding-top:6px;border-top:2px solid var(--heavy)}
+#entry .ulocks{gap:0;border-bottom:1px solid var(--rule)}
+#entry .ulock{
+  padding:9px 0;
+  border:0;
+  border-top:1px dashed var(--rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+#entry .ulock.open{border-top-style:solid}
+
+/* market and locked panels lose their box */
+#entry .price,#entry .locked{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#entry .flag{border-radius:0;border:0;border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:none}
+
+/* sources: numbered footnotes in small type */
+#entry .ebody > div:last-child ul{
+  list-style:none;
+  padding:0;
+  counter-reset:src;
+  display:grid;
+  gap:3px;
+  font-size:var(--fs-caption);
+  line-height:1.4;
+}
+#entry .ebody > div:last-child li{counter-increment:src;display:grid;grid-template-columns:1.8em 1fr}
+#entry .ebody > div:last-child li::before{content:counter(src) ".";color:var(--mute);font-variant-numeric:tabular-nums}
+#entry .ebody > div:last-child a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
+
+/* ======================================== */
+/* ---------- card back as printed card stock ----------
+   The back of every card reads like the back of an old printed trading card: plain stock with a fine
+   halftone screen, a double key-line frame, and a two-ink mark in the middle (a stompbox drawn in the header's red,
+   the name in the key ink, and a small line under it). No stripes, glow or pill seal. Dark stock in the dark look,
+   cream stock in the light look. The frame keeps the --bkRim and --bkLine names, so the rare-card edge tease still
+   works on top of it. */
+
+.flip .back{
+  --bkStock:#1d1a16;
+  --bkDot:rgba(233,223,204,.07);
+  --bkRim:#1d1a16;
+  --bkLine:rgba(233,223,204,.62);
+  --bkInk:#efe4cf;
+  --bkRed:#d0533a;
+  background:
+    radial-gradient(circle,var(--bkDot) 0 1px,transparent 1.4px) 0 0/6px 6px,
+    var(--bkStock)!important;
+  border:1px solid rgba(0,0,0,.45);
+  box-shadow:inset 0 0 0 6px var(--bkRim),inset 0 0 0 7.5px var(--bkLine);
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:8px;
+}
+@media(prefers-color-scheme:light){
+  .flip .back{
+    --bkStock:#f1e6cf;
+    --bkDot:rgba(90,60,25,.10);
+    --bkRim:#f1e6cf;
+    --bkLine:rgba(42,29,16,.7);
+    --bkInk:#2a1d10;
+    --bkRed:#b8402a;
+    border-color:rgba(90,60,25,.32);
+  }
+}
+/* the inner, finer rule of the frame */
+.flip .back::before{
+  inset:12px;
+  border:1px solid var(--bkLine);
+  border-radius:10px;
+  background:none;
+  opacity:.55;
+}
+/* the mark: a stompbox printed flat in red */
+.flip .back .bkmark{
+  position:relative;
+  width:46px;
+  height:58px;
+  background:var(--bkRed);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 58'%3E%3Cpath fill-rule='evenodd' d='M7 2h32a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM14 8.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zm18 0a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM8 27h30v2H8zm15 11a7 7 0 1 0 0 14a7 7 0 1 0 0-14z'/%3E%3Cpath d='M0 10h2v6H0zM44 10h2v6h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 58'%3E%3Cpath fill-rule='evenodd' d='M7 2h32a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM14 8.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zm18 0a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM8 27h30v2H8zm15 11a7 7 0 1 0 0 14a7 7 0 1 0 0-14z'/%3E%3Cpath d='M0 10h2v6H0zM44 10h2v6h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* the name: key ink, condensed, no seal */
+.flip .back span{
+  padding:0;
+  margin:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  color:var(--bkInk);
+  font:900 26px/.9 var(--display);
+  font-stretch:normal;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+}
+.flip .back small{
+  position:relative;
+  padding-top:5px;
+  border-top:1.5px solid var(--bkRed);
+  color:var(--bkInk);
+  opacity:.75;
+  font:700 10px/1.2 var(--sans);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+/* ======================================== */
+/* ---------- printed catalogue look, the rest of the audit ----------
+   Four changes from the audit of Dec 23:
+   1. Battle board in printed family inks: each row is a flat tint of its ink with a solid ink tab for its label,
+      totals printed in the ink, the venue as a printed ticket, no neon textures or glows.
+   2. The leftover glows go: the coloured spotlight behind the tin, the button and knob glows on the home screen,
+      the marquee bulbs on the Battle poster, and the neon edges of the family-complete fan.
+   3. Mini pedals are drawn smaller than full-size ones on the cards (the scale table in js/pedal-art.js).
+   4. Fewer rounded boxes: panels get small corners, a thin printed rule and no soft drop shadow. */
+
+:root{--prule:color-mix(in srgb,var(--ink) 16%,transparent)}
+
+/* ---------- 1. Battle board ---------- */
+#bbArena{
+  --rD:#a8641c;
+  --rF:#9b3d72;
+  --rE:#21789c;
+  --rlab:#fff8ec;
+  --vink:rgb(var(--bink));
+  background:var(--bg);
+}
+@media(prefers-color-scheme:dark) {
+  #bbArena{
+    --rD:#cf8a3d;
+    --rF:#c46b9b;
+    --rE:#4ea3c6;
+    --rlab:#16120e;
+    --rtint:17%;
+  }
+}
+#bbArena .bbrow,#bbArena .bbrow.r0,#bbArena .bbrow.r1,#bbArena .bbrow.r2{
+  --rtex:none;
+  border-radius:4px;
+  background-image:none;
+  background-color:color-mix(in srgb,var(--rc) var(--rtint,11%),var(--bwell));
+  outline:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent);
+}
+/* the label sits on a solid tab of the row's ink, like a printed index tab */
+#bbArena .bbrow{grid-template-columns:62px minmax(0,1fr) auto}
+#bbArena .bbrow::before{width:62px;border-radius:4px 0 0 4px}
+#bbArena .bbrl,#bbArena .bbrl > span,#bbArena .bbrl em{color:var(--rlab)}
+#bbArena .bbrl .bbri svg{stroke:var(--rlab)}
+#bbArena .bbrt{
+  min-width:28px;
+  border-radius:3px;
+  background:var(--rc);
+  color:var(--rlab);
+  text-shadow:none;
+  box-shadow:none;
+}
+#bbArena .bbrow.bent{outline:2px dashed var(--rc);outline-offset:-1px}
+#bbArena .bbrow.full{outline:2px solid var(--red);outline-offset:-1px}
+/* the row to tap: a heavy key line that thickens and thins, no halo */
+#bbArena .bbrow.target{
+  outline:2.5px solid var(--tgt);
+  outline-offset:-1px;
+  background-color:color-mix(in srgb,var(--tgt) 8%,color-mix(in srgb,var(--rc) 11%,var(--bwell)));
+  animation:bbtgtp .9s ease-in-out infinite alternate;
+}
+@keyframes bbtgtp {
+  from{box-shadow:inset 0 0 0 1px var(--tgt)}
+  to{box-shadow:inset 0 0 0 3px var(--tgt)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #bbArena .bbrow.target{animation:none;box-shadow:inset 0 0 0 2px var(--tgt)}
+}
+#bbArena .bbrow.target::after{border-radius:3px;box-shadow:none}
+/* the venue: a printed ticket with a double key line, the score in plain figures */
+#bbArena .bbvenue{
+  border-radius:4px;
+  background:var(--bwell);
+  box-shadow:inset 0 0 0 1.5px var(--vink),inset 0 0 0 4px var(--bwell),inset 0 0 0 5px color-mix(in srgb,var(--vink) 45%,transparent);
+}
+#bbArena .bbvenue small{color:var(--gold);text-shadow:none}
+#bbArena .bbtot{background:transparent;color:rgb(var(--bink));box-shadow:none;padding:3px 4px}
+#bbArena .bbtot small{color:rgb(var(--bink) / .6)}
+#bbArena .bbtot i{color:rgb(var(--bink) / .35)}
+#bbArena .bbtot b.me{color:var(--gold);text-shadow:none}
+#bbArena .bbside.ai,#bbArena .bbside.me{border-color:var(--prule)}
+/* hand cards: printed stock with the tier in its ink, no glow round the legendary */
+#bbArena .bbh1{border-radius:5px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 70%,transparent),0 2px 0 rgba(0,0,0,.35)}
+#bbArena .bbh1.leg{box-shadow:inset 0 0 0 2.5px var(--tc),0 2px 0 rgba(0,0,0,.35)}
+#bbArena .bbh1.sel{box-shadow:inset 0 0 0 2.5px var(--gold),3px 4px 0 rgba(0,0,0,.4)}
+#bbArena .bbh1 .gart{border-radius:3px}
+#bbArena .bbrp{border-radius:3px}
+#bbArena #bbPass.wins{animation:bbpassp 1.2s ease-in-out infinite alternate}
+@keyframes bbpassp {
+  to{background:color-mix(in srgb,var(--gold) 70%,#fff)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #bbArena #bbPass.wins{animation:none}
+}
+/* how-to-play rows use the same flat inks */
+.bbgv-rows span{background:color-mix(in srgb,var(--rc) 12%,var(--bwell2));box-shadow:inset 4px 0 0 var(--rc)}
+
+/* ---------- 2. leftover glows ---------- */
+/* the tin sits on the bench under plain light: no coloured spotlight, just its shadow */
+.home .btn.cta:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 4px 0 var(--ctaLip)}
+.home .btn.cta::before{box-shadow:0 0 0 1.5px rgba(0,0,0,.28);animation-name:ctalampp}
+@keyframes ctalampp {
+  50%{opacity:.5}
+}
+.ring.knob .rf,.ring.knob .kp{filter:none}
+.dial.ready::after{box-shadow:none}
+.boxstage .sbar .seasons button[aria-checked="true"]::before{box-shadow:none}
+.progress i{box-shadow:none!important}
+/* the Battle poster on Play: a printed show bill, the bulbs printed dots */
+.poster.pbattle{
+  border-radius:6px;
+}
+.poster.pbattle b{text-shadow:0 2px 0 #5c3a0e}
+.pbulbs i{animation-name:pbulbp}
+@keyframes pbulbp {
+  50%{opacity:.45}
+}
+/* family complete: a plain backdrop, and the fan's cards are printed stock with the tier as a strip of ink */
+#famDone{background:rgba(236,231,221,.98)}
+@media(prefers-color-scheme:dark) {
+  #famDone{background:rgba(20,18,16,.97)}
+}
+.fcard,#famDone .fcard{
+  border-radius:5px;
+  border:1.5px solid #15110d;
+  border-bottom:7px solid var(--g);
+  background:#efe6d3;
+  box-shadow:3px 4px 0 rgba(0,0,0,.3);
+}
+@media(prefers-color-scheme:dark) {
+  .fcard,#famDone .fcard{border-color:#0c0a08;border-bottom-color:var(--g);box-shadow:3px 4px 0 rgba(0,0,0,.55)}
+}
+
+/* ---------- 4. fewer rounded boxes ---------- */
+/* panels: small corners, a thin printed rule, no soft drop shadow. The pick case (.pkera) is left out: it is an
+   object, a velvet tray in a wooden frame (css/8-look.css), like the tins. */
+.daily,.chal,.quiz,.story,.goals,.shelf,.set,.dial,.node,.join,.flag,.ulock,.otable,#odds,.wcard,.gigcta,
+.bbrank,.bbdeckbar,.bbband,.bbtile,.bbsel,.bbhow,.bbguide,.bbgv,.bbbc,.bbib,.bbpeek,.bbinfo,.bbnote,.bbbanner,
+.gticket,.gday,.grules,.gbrief,.gscore,.gresult,.gtile,.gfound,.gabrief,.garb,.gahb,.gempty,
+.pbinfo,.pbsh,.pbtile,.pkcarry,.rpk{
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.dial{box-shadow:inset 0 0 0 1px var(--prule),0 2px 0 var(--lip)}
+.dial:active{box-shadow:inset 0 0 0 1px var(--prule)}
+.gtile .gart,.bbtile .gart,.bbbc .gart{border-radius:4px}
+.gslot,.pbslot{border-radius:5px}
+.btn,.btn.ghost{border-radius:8px}
+.btn.cta{border-radius:10px}
+.filters select,.filters input,.saleform input,.saleform select,.quiz .opts button{border-radius:6px}
+.entry,#entry{border-radius:12px}
+dialog.sheet,dialog.sheet .entry{border-radius:14px}
+@media(max-width:600px) {
+  dialog.sheet,dialog.sheet .entry{border-radius:14px 14px 0 0}
+}
+#bbArena .bbrt.ticking,#bbArena .bbtot b.ticking{text-shadow:none}
+.fams{border-radius:8px}
+.fams button{border-radius:5px}
+
+/* ---------- epic cards: real brushed silver, not a flat grey ---------- */
+/* the name strip is a pressed metal plate: brushed grain, a bright top bevel, a dark lower edge, and the name
+   stamped in with a light line under each letter */
+.card.full.t3 .nm,.stack .face.front .card.full.t3 .nm{
+  color:#1b1e22;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 .6px,rgba(0,0,0,0) .6px 1.7px,rgba(0,0,0,.07) 1.7px 2.3px,rgba(0,0,0,0) 2.3px 3px),
+    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#868c95 62%,#c9cdd3 82%,#737981);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
+}
+/* the plate under the art is silvered card, as a legendary's is gold */
+.card.full.t3 .meta,.stack .face.front .card.full.t3 .meta{
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 .6px,rgba(0,0,0,0) .6px 2px),linear-gradient(100deg,#e9ebee,#cfd3d8 50%,#e4e7ea);
+}
+.card.full.t3:not(.miss){box-shadow:0 0 0 1.5px #a3a9b1,0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+
+/* ======================================== */
+/* ---------- light, wear and room ----------
+   The three smaller ideas left from the audit of Dec 23:
+   1. One light: every drawing is lit from the left (the shared gradient in js/pedal-art.js), so the pedal's hard
+      shadow and its floor shadow fall to the right, and the card picture has a fine paper grain.
+   2. A little wear: the set number is rubber-stamped on the plate, the copies count is a price-gun sticker, and
+      about one card in seven has one corner rubbed by handling (always the same card and corner).
+   3. Room on a wide screen: Home's tin and dials grow to fill the stage, and Play's two posters sit side by side. */
+
+/* ---------- 1. light and grain ---------- */
+.card.full .art > svg:not(.scene-art){filter:drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important}
+.card.full .art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:url("../assets/paper-grain.png") 0 0/96px 96px;
+  mix-blend-mode:soft-light;
+  opacity:.55;
+}
+
+/* ---------- 2. wear ---------- */
+/* the set number, stamped in red ink, a little crooked */
+.card.full .meta .sno{
+  display:inline-block;
+  white-space:nowrap;
+  color:#b23a26;
+  border:1px solid currentColor;
+  border-radius:2px;
+  padding:1.5px 3px .5px;
+  transform:rotate(-2.5deg);
+  opacity:.88;
+}
+/* how many copies: a price-gun sticker with its red top stripe, stuck on at an angle */
+.card .art > .cnt{
+  font:700 10.5px/1 var(--sans);
+  letter-spacing:.02em;
+  color:#2a1d10;
+  background:linear-gradient(#d9472f 0 3px,#f7f0e2 3px);
+  border-radius:2px;
+  padding:6px 6px 3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 0 0 .5px rgba(42,29,16,.25);
+  transform:rotate(-4deg);
+}
+/* a corner rubbed by handling: the ink worn pale at the top, a little grime on the cream plate at the bottom */
+.card .wear{position:absolute;z-index:3;width:38px;height:38px;pointer-events:none}
+.card .wear.c0{top:0;left:0;background:radial-gradient(circle at 0 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px)}
+.card .wear.c1{top:0;right:0;background:radial-gradient(circle at 100% 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px)}
+.card .wear.c2{bottom:0;right:0;background:radial-gradient(circle at 100% 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px)}
+.card .wear.c3{bottom:0;left:0;background:radial-gradient(circle at 0 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px)}
+
+/* ---------- 3. room on a wide screen ---------- */
+@media(min-width:1000px) {
+  #v-packs .stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:calc(100vh - 170px)}
+  #v-packs .boxstage{min-height:600px}
+  #v-packs .boxbtn{scale:1.32}
+  /* the bigger tin gets more room between the arrows */
+  #v-packs .sarrow.prev{left:max(0px,calc(50% - 285px))}
+  #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
+  #v-packs .side{max-width:540px}
+  .home .btn.cta{min-height:66px;font-size:24px}
+  .home .ctasub{font-size:14px}
+  .dials{gap:14px;margin-top:22px}
+  .dial{min-height:156px;gap:6px}
+  .dial b{font-size:16px}
+  .dial > span{font-size:13px}
+  .ring.knob{width:74px;height:74px}
+}
+@media(min-width:900px) {
+  .playhub{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  .playhub .gigcta.poster{min-height:320px}
+  .poster b{font-size:40px}
+}
+@media(min-width:900px) {
+  .playhub .poster small{max-width:42ch;font-size:15px;line-height:1.4}
+}
+/* the Gig Night ticket on a wide screen: the Play button sits under the words, as on the Battle poster, so no
+   empty strip opens between them */
+@media(min-width:900px) {
+  .playhub .gigcta.poster.pgig{
+    display:grid;
+    grid-template-columns:74px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto;
+    align-items:end;
+  }
+  .playhub .poster.pgig .pstub{grid-row:1 / span 2}
+  .playhub .poster.pgig > span:not(.pstub):not(.btn){padding:18px 22px 12px}
+  .playhub .poster.pgig .btn{align-self:start;justify-self:start;margin:0 0 24px 22px}
+  .playhub .poster.pgig small{font-size:15px;line-height:1.4;max-width:42ch}
+}
+
+/* ---------- 4. fixes after the outside review of Dec 23 ---------- */
+/* a foil card keeps its moving hot spot (css/8-look.css) as well as the paper grain: both are on the same layer,
+   which the grain rule above had taken over. The hot spot is a little brighter here because the layer is at .55. */
+.card.full.foil .art::after{
+  z-index:3;
+  background:
+    radial-gradient(circle at var(--fx,40%) var(--fy,30%),rgba(255,255,255,.72),rgba(255,255,255,0) 34%),
+    url("../assets/paper-grain.png") 0 0/96px 96px;
+}
+/* the Foil sticker is square-cornered like the other printed stickers, but printed on foil, so it still stands out */
+.card .art > .foiltag{
+  color:var(--key);
+  background:linear-gradient(110deg,#ffd1ec,#c8f1ff 45%,#fff0b3);
+  box-shadow:inset 0 0 0 1px rgba(21,17,13,.3);
+}
+/* small print is set in bold Libre Franklin: the condensed display face gets thin and hard to read below 12px */
+.card .tier,.card .art > .foiltag,.card .art > .new{font:800 9.5px/1 var(--sans);letter-spacing:.05em}
+.card.full .meta .sno{font:800 8.5px/1 var(--sans);letter-spacing:.05em}
+/* rarity marks: a row of small printed squares after the rarity word, one for common up to five for legendary, so
+   uncommon and rare tell apart at a glance in a small grid */
+.card .tier{--n:1}
+.card.t1 .tier{--n:2}
+.card.t2 .tier{--n:3}
+.card.t3 .tier{--n:4}
+.card.t4 .tier{--n:5}
+.card .tier::after{
+  content:"";
+  display:inline-block;
+  width:calc(var(--n) * 6px - 2px);
+  height:4px;
+  margin-left:5px;
+  vertical-align:.08em;
+  background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 6px);
+}
+.card.miss .tier::after{content:none}
+
+/* ---------- 5. a little stage light (Dec 23) ----------
+   Cards, Collection and the pedal page stay plain print. The two stage moments get a little light back: the tin sits
+   under a soft spotlight in its season's colour (about half as strong as the old one), and the Battle poster's bulbs
+   are lit, with a faint warm wash from the top of the bill. */
+.boxstage{
+  background:
+    radial-gradient(ellipse 50% 44% at 50% 38%,rgb(var(--glow,255 196 120) / .2),rgb(var(--glow,255 196 120) / 0) 72%),
+    radial-gradient(ellipse 38% 9% at 50% 70%,rgba(60,35,15,.16),rgba(60,35,15,0) 72%);
+  transition:background .6s ease;
+}
+@media(prefers-color-scheme:dark) {
+  .boxstage{
+    background:
+      radial-gradient(ellipse 50% 44% at 50% 38%,rgb(var(--glow,255 196 120) / .18),rgb(var(--glow,255 196 120) / 0) 72%),
+      radial-gradient(ellipse 40% 10% at 50% 70%,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);
+  }
+}
+.poster.pbattle{
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%,rgba(255,196,120,.14),rgba(255,196,120,0) 70%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.22) 0 1px,rgba(0,0,0,0) 1px 52px),
+    #21170f;
+}
+.pbulbs i{
+  background:radial-gradient(circle at 35% 30%,#fff6dc 0 25%,#ffc760 55%,#c9861e 100%);
+  box-shadow:0 0 6px 1px rgba(255,190,90,.45);
+}

@@ -955,6 +955,8 @@ export function gigUI() {
     if (G.playing) return;
     render();
   };
+  // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
+  if (location.hash === "#gigs") window.renderGigs();
   window.gigSummary = () => {
     if (!S) return null;
     const d = gigDay();

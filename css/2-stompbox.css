@@ -19,8 +19,6 @@
   --fs-caption:12px;
   --fs-label:11px;
   --r:22px;
-  --sans:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
   /* motion: a press, then four steps for everything around the cards; three curves */
   --dur-press:.12s;
   --dur-1:.2s;
@@ -50,29 +48,8 @@
   --best-flash:.9s;
   --throw:.55s;
   --throw-ease:cubic-bezier(.3,.55,.4,1);
-  --bg:#e4e5e1;
-  --ink:#17181a;
-  --mute:#5d6066;
-  --hair:rgba(23,24,26,.12);
-  --card:#fbfbf8;
-  --surf:#f4f4f1;
-  --surf2:#ebebe7;
-  --lip:rgba(28,25,22,.16);
-  --hi:rgba(255,255,255,.75);
-  --edge:rgba(28,25,22,.13);
-  --sheen:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%);
-  --rim:rgba(255,255,255,.75);
-  --navglass:rgba(244,244,241,.62);
-  --navrim:rgba(255,255,255,.85);
-  --shadow:0 1px 1px rgba(28,25,22,.05),0 10px 22px -14px rgba(28,25,22,.35);
-  --shadowUp:0 2px 4px rgba(28,25,22,.08),0 26px 50px -18px rgba(28,25,22,.45);
-  --pill:#ffffff;
-  --pri:#17181a;
-  --priInk:#f4f4f1;
-  --priLip:#000;
   /* colour has one job each: tiers and gold mean rarity; red means new or wrong; amber means a caution; teal means right;
    family colours stay on the pedals; orange belongs to the box; everything else is ink and metal */
-  --t0:#6f747b;
   --t1:#2f8a46;
   --t2:#2563c9;
   --t3:#8a3ad1;
@@ -81,60 +58,23 @@
   --red:#e2483d;
   --warn:#f5a524;
   --ok:#13857a;
-  --meter:#3d4047;
-  --grid:rgba(52,72,104,.075);
-  --bink:23 24 26;
-  --boardbg:repeating-linear-gradient(180deg,#d2d5d0 0 3px,#dcdfda 3px 18px);
   --bedge:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(28,25,22,.16);
-  --bwell:rgba(23,24,26,.07);
   --bwell2:rgba(255,255,255,.55);
-  --bslot:rgba(23,24,26,.05);
   --bwellfull:rgba(255,255,255,.5);
-  --bpanel:rgba(251,251,248,.97);
-  --bveil:rgba(222,224,219,.82);
-  --bintro:radial-gradient(circle at 50% 48%,rgba(255,255,255,.55),rgba(214,216,211,.88) 70%);
-  --display:"Archivo","Plus Jakarta Sans",system-ui,sans-serif;
 }
 @media(prefers-color-scheme:dark) {
   :root{
-    --bg:#141312;
-    --ink:#f2ede4;
-    --mute:#a59d90;
-    --hair:rgba(255,255,255,.09);
-    --card:#24211d;
-    --surf:#1f1d1a;
-    --surf2:#292622;
-    --lip:rgba(0,0,0,.55);
-    --hi:rgba(255,255,255,.06);
-    --edge:rgba(255,255,255,.08);
-    --sheen:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%);
-    --rim:rgba(255,255,255,.08);
-    --navglass:rgba(28,26,23,.6);
-    --navrim:rgba(255,255,255,.1);
     --shadow:0 1px 1px rgba(0,0,0,.3),0 12px 26px -14px rgba(0,0,0,.8);
     --shadowUp:0 2px 4px rgba(0,0,0,.4),0 28px 56px -18px rgba(0,0,0,.9);
-    --pill:#3a3631;
-    --pri:#f2ede4;
-    --priInk:#141312;
-    --priLip:#8c857a;
-    --t0:#a7abb1;
     --t1:#57c26e;
     --t2:#6aa0ff;
     --t3:#c08cff;
     --t4:#f0c14b;
     --gold:#f0c14b;
     --ok:#3cc2ad;
-    --meter:#d8d2c6;
-    --grid:rgba(255,255,255,.035);
-    --bink:233 227 216;
-    --boardbg:repeating-linear-gradient(180deg,#2b2824 0 3px,#24211e 3px 18px);
     --bedge:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.4);
-    --bwell:rgba(0,0,0,.22);
     --bwell2:rgba(0,0,0,.25);
-    --bslot:rgba(0,0,0,.18);
     --bwellfull:rgba(255,255,255,.04);
-    --bpanel:rgba(22,20,18,.94);
-    --bveil:rgba(0,0,0,.72);
     --bintro:radial-gradient(circle at 50% 48%,rgba(20,18,16,.55),rgba(8,7,6,.82) 70%);
   }
 }
@@ -152,15 +92,6 @@
   --pT3:var(--t3);
   --pT4:var(--t4);
   --pGold:var(--gold);
-}
-/* still background: schematic grid on paper, a fine dot texture on the board */
-body{
-  background-color:var(--bg);
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px;
-}
-@media(prefers-color-scheme:dark) {
-  body{background-image:radial-gradient(var(--grid) 1px,transparent 1.6px);background-size:7px 7px}
 }
 /* lettering */
 h1,h2,h3{font-family:var(--display);font-weight:800;font-stretch:112%;letter-spacing:-.025em}
@@ -241,7 +172,6 @@ header{background:var(--navglass)}
 .boxbtn .badge{border-radius:10px}
 /* collection progress reads like a level meter */
 .progress{background:var(--surf2)}
-.progress i{background:var(--meter)}
 /* views slide in without blurring (blur is costly on phones) */
 @keyframes viewin {
   from{opacity:0;transform:translateY(12px)}
@@ -259,7 +189,6 @@ header{background:var(--navglass)}
 .lid{
   background:radial-gradient(120% 80% at 30% 20%,#f8f2e6,#e6dac2 70%);
   border-radius:12px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -6px 14px rgba(70,58,40,.14);
 }
 .flap{background:linear-gradient(180deg,#e4d8bf,#cdbf9f)}
 .inn,.lid-under,.cube .bottom{
@@ -270,7 +199,6 @@ header{background:var(--navglass)}
 .cube .front small,.cube .right > span,.cube .left > span,.lid .ctl,.lid .pname,.lid .pname small{
   color:#3a3126;
 }
-.cube .front small{opacity:.75}
 .lid .ctl{
   position:absolute;
   top:54px;
@@ -297,7 +225,7 @@ header{background:var(--navglass)}
   letter-spacing:.01em;
   text-transform:uppercase;
 }
-.lid .pname small{display:block;margin-top:5px;font:600 7px var(--mono);letter-spacing:.18em;opacity:.7}
+.lid .pname small{display:block;margin-top:5px;font:600 7px var(--mono);letter-spacing:.18em}
 .lid .led{
   position:absolute;
   left:50%;
@@ -306,8 +234,6 @@ header{background:var(--navglass)}
   height:9px;
   margin-left:-4.5px;
   border-radius:50%;
-  background:radial-gradient(circle at 40% 35%,#b5554c,#5a1712);
-  box-shadow:0 0 0 1.5px #2a2622;
   transition:background var(--dur-1),box-shadow var(--dur-2);
 }
 .boxbtn.shake .lid .led,.boxbtn.open .lid .led,.boxbtn.lifting .lid .led{
@@ -323,7 +249,6 @@ header{background:var(--navglass)}
   margin-left:-19px;
   border-radius:50%;
   background:radial-gradient(circle at 40% 34%,#ffffff,#c9ccd1 38%,#7c8187 70%,#babec4 86%);
-  box-shadow:0 0 0 3px #8d9197,0 0 0 4.5px #4c4f54,0 4px 6px rgba(0,0,0,.35);
 }
 @media(prefers-color-scheme:dark) {
   .cube .out,.cube .right,.lid,.flap{
@@ -346,9 +271,6 @@ header{background:var(--navglass)}
 }
 /* the closed box stays solid: its inside and the cards in it only show once the lid opens,
    and the inner walls sit a little in from the outer ones so the two never touch */
-.i-back{transform:translateZ(calc(var(--D)/-2 + 3px)) scale(.97)}
-.i-left{transform:translateX(calc(var(--W)/-2 + 3px)) rotateY(90deg) scale(.97)}
-.i-right{transform:translateX(calc(var(--W)/2 - 3px)) rotateY(-90deg) scale(.97)}
 .i-floor{transform:translateY(calc(var(--H)/2 - 3px)) rotateX(90deg) scale(.97)}
 .boxbtn:not(.open) .inn,.boxbtn:not(.open) .i-floor,.boxbtn:not(.open) .pulls{visibility:hidden}
 /* the lid swings open in view: both of its sides are always drawn, its underside is plain cardboard
@@ -357,7 +279,6 @@ header{background:var(--navglass)}
 .cube .lid-under{
   background:linear-gradient(180deg,#c9cdd2,#959ba2);
   border:1.5px solid rgba(40,44,50,.6);
-  border-radius:12px;
   box-shadow:inset 0 0 14px rgba(40,44,50,.3);
 }
 .hinge{transition:transform var(--box-lid) var(--box-lid-ease)}
@@ -408,10 +329,7 @@ header{background:var(--navglass)}
 }
 .set{
   position:relative;
-  display:flex;
-  justify-content:space-between;
   align-items:baseline;
-  gap:8px;
   padding:12px 14px 16px;
   border-radius:14px;
   border:1px solid var(--edge);
@@ -450,13 +368,6 @@ header{background:var(--navglass)}
   border-top:1px solid var(--hair);
 }
 /* foil: a clear tag, and a shine strong enough to see on the solid cards */
-.foil::after{
-  mix-blend-mode:normal;
-  z-index:3;
-  background:linear-gradient(115deg,transparent 28%,rgba(255,110,200,.30) 38%,rgba(255,255,255,.55) 46%,rgba(110,215,255,.34) 52%,rgba(255,235,120,.30) 60%,transparent 70%);
-  background-size:260% 260%;
-  background-position:var(--fx,50%) var(--fy,50%);
-}
 .card .art > .foiltag{
   position:absolute;
   left:8px;
@@ -465,33 +376,15 @@ header{background:var(--navglass)}
   font:700 10px var(--mono);
   letter-spacing:.08em;
   text-transform:uppercase;
-  color:#17181a;
   padding:3px 7px;
   border-radius:999px;
-  background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
 }
 /* card back: dark enamel with pinstripes and a knob-like seal */
-.flip .back{
-  background:repeating-linear-gradient(135deg,var(--bkA,#221f1b) 0 7px,var(--bkB,#2b2723) 7px 14px)!important;
-  border:1px solid var(--bkEdge,rgba(0,0,0,.4));
-  box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px var(--bkLine,rgba(233,223,204,.6));
-}
-.flip .back::before{
-  background:radial-gradient(circle at 50% 50%,var(--bkGlow,rgba(233,223,204,.14)),transparent 48%);
-}
 .flip .back span{
   /* the name sits on its own seal, a pill sized to the words, so the ring never runs through a letter */
-  padding:12px 18px 11px;
-  border-radius:999px;
-  background:var(--bkSeal,#3a3631);
-  box-shadow:0 0 0 2.5px var(--bkRing,#1a1815),0 0 0 4px var(--bkLine,rgba(233,223,204,.6));
   white-space:nowrap;
-  color:var(--bkInk,#e9dfcc);
   font-family:var(--display);
-  font-stretch:125%;
-  text-transform:uppercase;
   font-size:15px;
-  letter-spacing:.06em;
   margin-top:2px;
 }
 /* cards: printed stock with an inner frame and rarity pips */
@@ -742,15 +635,10 @@ header{background:var(--navglass)}
 /* ---------- polish batch 2: full-art cards, big card view, seal to open ---------- */
 /* full art: epic and legendary cards carry a whole-card scene */
 .card.full .art{
-  position:absolute;
-  inset:0;
   margin:0;
-  padding:0;
   border-radius:inherit;
   background:none!important;
-  display:grid;
   place-items:center;
-  overflow:hidden;
 }
 .card.full .art > svg.scene-art{
   position:absolute;
@@ -762,17 +650,12 @@ header{background:var(--navglass)}
 }
 .card.full .art > svg:not(.scene-art){
   position:relative;
-  width:84%;
-  max-height:none;
   margin-top:6%;
-  filter:drop-shadow(0 12px 16px rgba(0,0,0,.55));
 }
 .card.full .art::before{content:none!important}
 .card.full .nm,.stack .face.front .card.full .nm{
   position:relative;
   z-index:2;
-  color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.65);
   background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));
   padding-bottom:20px;
   min-height:0;
@@ -781,25 +664,19 @@ header{background:var(--navglass)}
   position:relative;
   z-index:2;
   margin-top:auto;
-  color:rgba(255,255,255,.86);
-  background:linear-gradient(0deg,rgba(0,0,0,.62),rgba(0,0,0,0));
   padding-top:22px;
 }
 .card.full .cnt{color:#fff}
-.card.full .tier{background:rgba(0,0,0,.45);color:color-mix(in srgb,var(--tc) 80%,#fff)}
-.card.full.t4 .tier{background:var(--gold);color:#1c1916}
 .card.full::before{
   inset:0;
   border:0;
   border-radius:inherit;
   z-index:3;
-  box-shadow:inset 0 0 0 2px var(--tc),inset 0 0 0 5px color-mix(in srgb,var(--tc) 28%,transparent);
 }
 .card.full.t4::before{
   box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px rgba(255,236,170,.55),inset 0 0 0 6px color-mix(in srgb,var(--gold) 40%,transparent);
 }
-.card.full .art > .new,.stack .face.front .card.full .art > .new{top:auto;bottom:50px;right:10px}
-.card.full .art > .foiltag{bottom:50px}
+.card.full .art > .new,.stack .face.front .card.full .art > .new{top:auto;right:10px}
 /* the tin: push the lid up with your thumb. It is stiff for the first few millimetres, pops free, then follows the thumb;
    let go past the line and it swings open, let go before it and it drops shut. Touches on the tin itself don't scroll the page. */
 .boxbtn{touch-action:pan-y}
@@ -965,9 +842,6 @@ header{background:var(--navglass)}
   background:var(--red);
   box-shadow:0 0 0 2px var(--navglass);
 }
-@media(max-width:600px) {
-  .seg a.dotted::after{top:6px;right:2px}
-}
 /* filtering deals the grid again: each card turns in, one after another; the rarity glow comes in once a card is facing you */
 .grid.cascade .cardbtn{animation:ppdeal .5s var(--ease) backwards;animation-delay:calc(var(--i,0) * 30ms)}
 @keyframes ppdeal {
@@ -1035,8 +909,6 @@ header{background:var(--navglass)}
   transition:opacity .7s var(--ease);
 }
 #inspect.lit .ibg::after{opacity:1}
-/* the foil shine never tiles, so no seam shows at the edges */
-.foil::after{background-repeat:no-repeat}
 /* share sheet: the picture of your pull, with ways to send or save it */
 #share{
   position:fixed;
@@ -1104,7 +976,6 @@ html.nosel,html.nosel *{-webkit-user-select:none!important;user-select:none!impo
   header{
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
-    background:color-mix(in srgb,var(--bg) 94%,transparent);
   }
   .top nav{
     position:fixed;
