@@ -29,7 +29,7 @@ import {
   ymd
 } from "./core.js";
 import { SFX } from "./sound.js";
-import { card } from "./pedal-art.js";
+import { card, setNo } from "./pedal-art.js";
 import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM } from "./box.js";
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
@@ -243,7 +243,7 @@ function inPlay(p) {
   return (
     `<div class="inplay"><p class="eyebrow">In play</p><div class="facts">` +
     `<div><small>Battle</small>${BB_ROWS[BB_ROW[p.f]]} row, power ${BB_POW[p.t]}</div>` +
-    `<div><small>Ability</small><b>${esc(ab.n)}</b>: ${esc(ab.t)}</div>` +
+    `<div><small>Ability</small><span><b>${esc(ab.n)}</b>: ${esc(ab.t)}</span></div>` +
     `<div><small>Gig Night</small>Counts as ${GIG_KN[GIG_KIND[p.f]].toLowerCase()}</div>` +
     `<div><small>Bypass</small>${bp ? esc(BYPASS_WORDS[bp] || bp) : "Not confirmed yet"}</div></div></div>`
   );
@@ -292,8 +292,8 @@ export function openEntry(id, fromEl) {
       `</ul></div>`
     : "";
   const head =
-    `<div class="ehead"><div>${card(p, { foil: S.owned[id]?.foil })}</div><div><span class="muted">${esc(f.n)}` +
-    ` family</span><h2>${esc(p.n)}</h2>` +
+    `<div class="ehead"><div>${card(p, { foil: S.owned[id]?.foil })}</div><div><p class="folio"><span>${esc(f.n)}` +
+    ` family</span><span>No. ${setNo(p)}</span></p><h2>${esc(p.n)}</h2>` +
     `<p style="margin:0">` +
     (own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story.") +
     `</p>` +
@@ -356,7 +356,7 @@ export function openEntry(id, fromEl) {
   const opening = !dlg.open;
   const grow = opening && fromEl && fromEl.isConnected && !RM.matches && !!dlg.animate;
   dlg.innerHTML =
-    `<div class="entry"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}` +
+    `<div class="entry" style="--fc:${esc(f.c)}"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}` +
     `</span><button class="ex" id="closeEntry" aria-label="Close">` +
     `<svg viewBox="0 0 16 16" aria-hidden="true">` +
     `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>` +

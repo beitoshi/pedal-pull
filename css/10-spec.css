@@ -1,0 +1,148 @@
+/* ---------- pedal page as a printed spec sheet (preview) ----------
+   Loads last. The pedal page reads like a page from an old gear catalogue: a family-ink band across the top, a
+   folio line, the facts as a ruled spec table instead of rounded tiles, section heads in the display face under a
+   heavy rule, lineage as a plain arrowed list and sources as numbered footnotes. Only #entry changes. */
+
+#entry .entry{
+  --rule:color-mix(in srgb,var(--ink) 22%,transparent);
+  --heavy:var(--ink);
+}
+/* a band of the family's ink across the top of the sheet, on the bar that holds Close */
+#entry .ebar{border-top:7px solid var(--fc)}
+
+/* folio: family on the left, catalogue number on the right, over a thin rule */
+#entry .folio{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 8px;
+  padding-bottom:5px;
+  border-bottom:1px solid var(--rule);
+  font:700 var(--fs-caption)/1.3 var(--sans);
+  color:var(--mute);
+}
+#entry .folio span:last-child{font-variant-numeric:tabular-nums}
+#entry .ehead h2{margin:2px 0 10px;font-size:clamp(30px,5.4vw,46px);line-height:.92}
+
+/* facts: a ruled spec table, label column and value column, no boxes */
+#entry .facts{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:0 28px;
+  margin-top:14px;
+  border-bottom:1px solid var(--rule);
+}
+@media(min-width:760px){#entry .facts{grid-template-columns:1fr 1fr}}
+#entry .facts div{
+  display:grid;
+  grid-template-columns:8.2em minmax(0,1fr);
+  align-items:baseline;
+  gap:10px;
+  padding:7px 0;
+  border:0;
+  border-top:1px solid var(--rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font-size:var(--fs-body-s);
+  line-height:1.35;
+}
+#entry .facts small{
+  margin:0;
+  font:800 var(--fs-caption)/1.25 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--mute);
+}
+/* the tier reads as a printed sticker in the same inks as the card's name strip */
+#entry .facts div span[style*="--t"]{
+  justify-self:start;
+  padding:2px 8px 1px;
+  font:800 var(--fs-caption)/1.4 var(--display);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--paper)!important;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+}
+#entry .entry:has(.ehead .card.t1) .facts div span[style*="--t"],
+#entry .entry:has(.ehead .card.t2) .facts div span[style*="--t"]{background:var(--key)}
+#entry .entry:has(.ehead .card.t3) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#eef0f2,#aab0b7)}
+#entry .entry:has(.ehead .card.t4) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#f6e2a0,#c99b3c)}
+
+/* in play: the same table under its own head */
+#entry .inplay{margin-top:18px}
+#entry .inplay .eyebrow{
+  margin:0;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .inplay .facts{margin-top:6px}
+#entry .inplay .facts div:first-child{border-top:0}
+
+/* section heads: display face under a heavy rule, like a catalogue column */
+#entry .ebody{gap:22px}
+#entry .ebody h3{
+  margin:0 0 8px;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .ebody > div > p:first-of-type:not(.small){max-width:68ch}
+
+/* lineage: a plain arrowed list, each name a link in the family ink */
+#entry .lineage{display:grid;gap:0;justify-items:start}
+#entry .lineage button{
+  min-height:34px;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font:600 var(--fs-body-s)/1.3 var(--sans);
+  color:var(--ink);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb,var(--fc) 70%,var(--ink));
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+#entry .lineage button::before{content:"→ ";text-decoration:none;display:inline-block;margin-right:4px;color:var(--mute)}
+#entry .lineage button:hover{transform:none;text-decoration-color:var(--ink)}
+
+/* copies and what they open: ruled rows, no boxes */
+#entry .copies .crow h3{border-top:0;padding-top:0;margin:0}
+#entry .copies{padding-top:6px;border-top:2px solid var(--heavy)}
+#entry .ulocks{gap:0;border-bottom:1px solid var(--rule)}
+#entry .ulock{
+  padding:9px 0;
+  border:0;
+  border-top:1px dashed var(--rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+#entry .ulock.open{border-top-style:solid}
+
+/* market and locked panels lose their box */
+#entry .price,#entry .locked{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#entry .flag{border-radius:0;border:0;border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:none}
+
+/* sources: numbered footnotes in small type */
+#entry .ebody > div:last-child ul{
+  list-style:none;
+  padding:0;
+  counter-reset:src;
+  display:grid;
+  gap:3px;
+  font-size:var(--fs-caption);
+  line-height:1.4;
+}
+#entry .ebody > div:last-child li{counter-increment:src;display:grid;grid-template-columns:1.8em 1fr}
+#entry .ebody > div:last-child li::before{content:counter(src) ".";color:var(--mute);font-variant-numeric:tabular-nums}
+#entry .ebody > div:last-child a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
