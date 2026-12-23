@@ -4538,11 +4538,13 @@ export function art(p, dim, worn) {
   }
   return (
     `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}` +
-    `" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="#fff" stop-opacity=".28"/>` +
-    `<stop offset=".45" stop-color="#fff" stop-opacity="0"/>` +
-    `<stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>${extra}</defs>` +
-    `<ellipse cx="108" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
+    // one light, from the left and a little above, like a lamp beside the bench: the left side catches it, the
+    // right side falls into shade, and the floor shadow falls to the right
+    `" x1="0" y1=".3" x2="1" y2=".7">` +
+    `<stop offset="0" stop-color="#fff" stop-opacity=".3"/>` +
+    `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
+    `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${extra}</defs>` +
+    `<ellipse cx="114" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
     // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
     (dim
       ? ""
@@ -5129,11 +5131,14 @@ export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
   const full = own,
-    worn = own && !o.force && isWorn(p.id);
+    worn = own && !o.force && isWorn(p.id),
+    wseed = seedOf(p.id + "/wear");
   return (
     `<div class="card t${p.t} g${FAM_G[p.f] ?? 2}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
     `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
+    // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
+    (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
     `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
@@ -5144,7 +5149,9 @@ export function card(p, o = {}) {
     // a pedal with no known year keeps an empty line, so the plate is the same height on every card
     `${esc(p.y || "") || "&nbsp;"}` +
     // the spec plate's second line: the family and the pedal's number in the set
-    (full ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span>${setNo(p)}</small>` : "") +
+    (full
+      ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`
+      : "") +
     `</span></div></div>`
   );
 }

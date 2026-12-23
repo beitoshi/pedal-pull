@@ -1,0 +1,75 @@
+/* ---------- light, wear and room (preview) ----------
+   Loads last. The three smaller ideas left from the audit of Dec 23:
+   1. One light: every drawing is lit from the left (the shared gradient in js/pedal-art.js), so the pedal's hard
+      shadow and its floor shadow fall to the right, and the card picture has a fine paper grain.
+   2. A little wear: the set number is rubber-stamped on the plate, the copies count is a price-gun sticker, and
+      about one card in seven has one corner rubbed by handling (always the same card and corner).
+   3. Room on a wide screen: Home's tin and dials grow to fill the stage, and Play's two posters sit side by side. */
+
+/* ---------- 1. light and grain ---------- */
+.card.full .art > svg:not(.scene-art){filter:drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important}
+.card.full .art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:url("../assets/paper-grain.png") 0 0/96px 96px;
+  mix-blend-mode:soft-light;
+  opacity:.55;
+}
+
+/* ---------- 2. wear ---------- */
+/* the set number, stamped in red ink, a little crooked */
+.card.full .meta .sno{
+  display:inline-block;
+  font:800 9.5px/1 var(--display);
+  letter-spacing:.06em;
+  white-space:nowrap;
+  color:#b23a26;
+  border:1px solid currentColor;
+  border-radius:2px;
+  padding:1.5px 3px .5px;
+  transform:rotate(-2.5deg);
+  opacity:.88;
+}
+/* how many copies: a price-gun sticker with its red top stripe, stuck on at an angle */
+.card .art > .cnt{
+  font:700 10.5px/1 var(--sans);
+  letter-spacing:.02em;
+  color:#2a1d10;
+  background:linear-gradient(#d9472f 0 3px,#f7f0e2 3px);
+  border-radius:2px;
+  padding:6px 6px 3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 0 0 .5px rgba(42,29,16,.25);
+  transform:rotate(-4deg);
+}
+/* a corner rubbed by handling: the ink worn pale at the top, a little grime on the cream plate at the bottom */
+.card .wear{position:absolute;z-index:3;width:38px;height:38px;pointer-events:none}
+.card .wear.c0{top:0;left:0;background:radial-gradient(circle at 0 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px)}
+.card .wear.c1{top:0;right:0;background:radial-gradient(circle at 100% 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px)}
+.card .wear.c2{bottom:0;right:0;background:radial-gradient(circle at 100% 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px)}
+.card .wear.c3{bottom:0;left:0;background:radial-gradient(circle at 0 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px)}
+
+/* ---------- 3. room on a wide screen ---------- */
+@media(min-width:1000px) {
+  #v-packs .stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:calc(100vh - 170px)}
+  #v-packs .boxstage{min-height:600px}
+  #v-packs .boxbtn{scale:1.32}
+  #v-packs .side{max-width:540px}
+  .home .btn.cta{min-height:66px;font-size:24px}
+  .home .ctasub{font-size:14px}
+  .dials{gap:14px;margin-top:22px}
+  .dial{min-height:156px;gap:6px}
+  .dial b{font-size:16px}
+  .dial > span{font-size:13px}
+  .ring.knob{width:74px;height:74px}
+}
+@media(min-width:900px) {
+  .playhub{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  .playhub .gigcta.poster{min-height:320px}
+  .poster b{font-size:40px}
+}
+@media(min-width:900px) {
+  .playhub .poster small{max-width:42ch;font-size:15px;line-height:1.4}
+}
