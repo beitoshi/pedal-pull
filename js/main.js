@@ -10,6 +10,7 @@ import "./pedal-page.js";
 import "./shell.js";
 import "./start.js";
 import "./gig-night.js";
+import "./crate.js";
 import "./battle.js";
 import "./board.js";
 import "./tester.js";

@@ -91,6 +91,7 @@ export const fresh = () => ({
   clean: {},
   dq: null,
   gig: null,
+  cd: null,
   bb: null,
   season: 0,
   dc: null,

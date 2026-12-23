@@ -288,8 +288,8 @@ $("#theme").addEventListener("click", () => {
   toast(next === "system" ? "The look now follows your phone." : `Pedal Pull now stays ${next}.`);
 });
 themeBtn();
-const VIEWS = ["packs", "collection", "families", "picks", "board", "play", "battle", "gigs", "challenges"];
-const NAV_OF = { families: "collection", picks: "collection", battle: "play", gigs: "play" }; // views that live under another tab
+const VIEWS = ["packs", "collection", "families", "picks", "board", "play", "battle", "gigs", "crate", "challenges"];
+const NAV_OF = { families: "collection", picks: "collection", battle: "play", gigs: "play", crate: "play" }; // views that live under another tab
 const seg = $(".seg"),
   lens = $(".lens");
 function moveLens() {
@@ -348,6 +348,7 @@ export function renderView() {
   if (v === "challenges") renderChallenges();
   if (v === "play") renderPlay();
   if (v === "gigs" && window.renderGigs) window.renderGigs();
+  if (v === "crate" && window.renderCrate) window.renderCrate();
   if (v === "battle" && window.renderBattle) window.renderBattle();
   if (v === "board" && window.renderBoard) window.renderBoard();
   stats();

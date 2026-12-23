@@ -58,8 +58,9 @@ export function renderPlay() {
   const el = $("#playHub");
   if (!el) return;
   const gs = window.gigSummary && window.gigSummary(),
-    bs = window.battleSummary && window.battleSummary();
-  // two show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css)
+    bs = window.battleSummary && window.battleSummary(),
+    cs = window.crateSummary && window.crateSummary();
+  // three show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css) and a crate label
   const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
     `<a class="gigcta poster pbattle" href="#battle">${bulbs}<span><span class="pk">Card battle</span>` +
@@ -69,7 +70,12 @@ export function renderPlay() {
     `<span class="pstars">\u2605 ${gs ? gs.stars : 0}<small>/9</small></span></span>` +
     `<span><span class="pk">Daily puzzle</span>` +
     `<b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}` +
-    `</small></span><span class="btn small">Play</span></a>`;
+    `</small></span><span class="btn small">Play</span></a>` +
+    // Crate Dig: a stencilled label on a wooden crate (css/9-crate.css)
+    `<a class="gigcta poster pcrate" href="#crate">` +
+    `<span><span class="pk">Daily history</span><b>Crate Dig</b>` +
+    `<small>Put today's crate in order by year.${cs ? ` \u2605 ${cs.stars} of 3 today.` : ""}</small></span>` +
+    `<span class="btn small">${cs && cs.done ? "Practice" : cs && cs.live ? "Resume" : "Play"}</span></a>`;
 }
 export function renderChallenges() {
   renderRot();
@@ -141,7 +147,9 @@ const ROT_DAY = [
     k: "newp",
     goal: 1,
     ok: () => ownedList().length < P.pedals.length
-  }
+  },
+  // the Crate Dig challenges join the rotation once a player has opened Crate Dig (S.cd)
+  { id: "crate1", n: "Dig a crate", d: "Play today's Crate Dig.", k: "crate", goal: 1, ok: () => !!S.cd }
 ];
 const ROT_WEEK = [
   { id: "wopen3", n: "Open 3 boxes", k: "open", goal: 3 },
@@ -155,7 +163,8 @@ const ROT_WEEK = [
   },
   { id: "wquiz5", n: "Get 5 lineage questions right", k: "quiz", goal: 5, ok: () => ownedList().length >= 1 },
   { id: "wbattle", n: "Play a Battle of the Bands match", k: "battle", goal: 1 },
-  { id: "wtree4", n: "Look at 4 family trees", k: "tree", goal: 4 }
+  { id: "wtree4", n: "Look at 4 family trees", k: "tree", goal: 4 },
+  { id: "wcrate", n: "Get 3 stars in Crate Dig", k: "crate3", goal: 1, ok: () => !!S.cd }
 ];
 export const rotById = Object.fromEntries([...ROT_DAY, ...ROT_WEEK].map(c => [c.id, c]));
 // days since a fixed Monday, so the rotation moves on by one challenge a day (and one set a week)

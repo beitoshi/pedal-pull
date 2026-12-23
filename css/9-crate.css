@@ -1,0 +1,316 @@
+/* ---------- Crate Dig (js/crate.js) ----------
+   The Play poster is a paper label stuck on a wooden crate. The game plays on the Gig Night stage: the card in your
+   hand at the top, and below it a wooden shelf of printed labels, oldest at the top, with a slot between each pair.
+   Wood, cream labels and red stamp ink are objects, so they look the same in the light and dark looks. */
+
+/* ---------- the Play poster ---------- */
+.playhub .gigcta.poster.pcrate{
+  flex-direction:row;
+  align-items:center;
+  gap:12px;
+  min-height:0;
+  padding:12px 16px 12px 12px;
+  color:#2a1d10;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 33px,rgba(30,16,6,.55) 33px 35px),
+    repeating-linear-gradient(90deg,rgba(255,220,170,.05) 0 2px,rgba(0,0,0,.04) 2px 7px),
+    var(--wood);
+  box-shadow:inset 0 1px 0 var(--woodTop),inset 0 0 0 3px rgba(40,22,8,.35),0 3px 0 rgba(40,22,8,.5),var(--shadow);
+}
+.poster.pcrate > span:not(.btn){
+  flex:1;
+  min-width:0;
+  padding:9px 12px 10px;
+  border-radius:3px;
+  transform:rotate(-.8deg);
+  background:
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f6ead2,#ebdbbc);
+  box-shadow:0 1px 0 rgba(40,22,8,.35),0 4px 8px -4px rgba(40,22,8,.6);
+}
+.poster.pcrate b{font-size:26px;color:#2a1d10;margin:1px 0 3px}
+.poster.pcrate .pk{color:#8a5a26!important}
+.poster.pcrate small{color:#5a4630;max-width:none;line-height:1.3}
+.poster.pcrate .btn{align-self:center;background:#2a1d10;color:#f6ead2;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000}
+/* three posters still fit one phone screen */
+@media(max-width:899px) {
+  .playhub{gap:12px}
+  .playhub .gigcta.poster.pbattle{min-height:184px;gap:10px}
+  .playhub .gigcta.poster.pgig{min-height:150px}
+}
+@media(max-height:700px) and (max-width:899px) {
+  .playhub .gigcta.poster.pbattle{min-height:0;padding-block:12px}
+  .playhub .gigcta.poster.pgig{min-height:0}
+  .poster.pgig > span:not(.pstub):not(.btn){padding-block:12px}
+  .poster b{font-size:26px}
+}
+@media(min-width:900px) {
+  .playhub .gigcta.poster.pcrate{grid-column:1 / -1;min-height:0;padding:14px 22px 14px 14px}
+  .playhub .poster.pcrate small{font-size:15px}
+  .poster.pcrate > span:not(.btn){flex:0 1 620px;margin-right:auto}
+}
+
+/* ---------- the intro: a crate with today's cards peeking out ---------- */
+#crate .sechead p{max-width:44ch}
+.cdcrate{position:relative;height:210px;max-width:420px;margin:8px auto 0}
+.cdlip{position:absolute;left:12%;right:12%;top:0;height:90px}
+.cdlip i{
+  position:absolute;
+  bottom:0;
+  left:calc(var(--i) * 9.4%);
+  width:15%;
+  height:84px;
+  border-radius:5px 5px 0 0;
+  background:
+    linear-gradient(180deg,var(--fc) 0 9px,transparent 9px),
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f6ead2,#e8d7b6);
+  box-shadow:0 -1px 0 rgba(255,255,255,.4) inset,1px 0 0 rgba(40,22,8,.25),-2px 0 6px -2px rgba(40,22,8,.4);
+  transform:translateY(calc(var(--i) * -1.5px + 6px)) rotate(var(--r));
+  transform-origin:50% 100%;
+}
+.cdbox{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:136px;
+  display:grid;
+  place-items:center;
+  border-radius:6px;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 43px,rgba(30,16,6,.6) 43px 46px),
+    repeating-linear-gradient(90deg,rgba(255,220,170,.05) 0 2px,rgba(0,0,0,.05) 2px 8px),
+    var(--wood);
+  box-shadow:inset 0 1px 0 var(--woodTop),inset 0 0 0 4px rgba(40,22,8,.35),0 10px 18px -8px rgba(40,22,8,.7);
+}
+/* metal corners */
+.cdbox::before,.cdbox::after{
+  content:"";
+  position:absolute;
+  top:6px;
+  bottom:6px;
+  width:16px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#8e8a82,#cfcac0 45%,#7c776e);
+  box-shadow:0 1px 2px rgba(0,0,0,.5);
+  opacity:.85;
+}
+.cdbox::before{left:6px}
+.cdbox::after{right:6px}
+.cdstencil{
+  font:900 30px/1 var(--display);
+  font-stretch:118%;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  text-align:center;
+  color:rgba(28,14,4,.78);
+  text-shadow:0 1px 0 rgba(255,220,170,.18);
+}
+.cdstencil small{display:block;margin-top:6px;font:700 11px var(--mono);letter-spacing:.24em}
+.cdtoday{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 12px}
+#crate .cdbtns{justify-content:center}
+.cdbtns{display:flex;gap:10px;flex-wrap:wrap}
+.cdnote{text-align:center;max-width:40ch;margin:12px auto 0}
+
+/* ---------- the game: the same stage as Gig Night ---------- */
+body.cdon{overflow:hidden}
+#cdArena{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  color:rgb(var(--bink));
+  background:var(--stagebg);
+  overscroll-behavior:none;
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+#cdArena[hidden]{display:none}
+.cdin{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+#cdArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
+#cdArena .btn.ghost{color:rgb(var(--bink));background:rgb(var(--bink) / .1);border:1px solid rgb(var(--bink) / .25);box-shadow:none}
+.cdtop{flex:none;display:flex;align-items:center;gap:10px}
+.cdcount{margin-left:auto;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
+/* the picks you have left */
+.cdlives{display:flex;gap:6px;margin-left:6px}
+.cdlives i{width:20px;height:23px;display:block;transition:transform .3s,opacity .3s}
+.cdlives svg{width:100%;height:100%;display:block}
+.cdlives path{fill:#c9452c;stroke:rgba(0,0,0,.35);stroke-width:1}
+.cdlives i.lost{opacity:.35}
+.cdlives i.lost path{fill:none;stroke:rgb(var(--bink) / .5);stroke-width:1.5;stroke-dasharray:3 2}
+.cdlives i.drop{animation:cdpdrop .7s .35s cubic-bezier(.3,.7,.4,1) backwards}
+@keyframes cdpdrop {
+  from{opacity:1;transform:scale(1.25)}
+  45%{opacity:1;transform:translateY(-5px) rotate(-24deg) scale(1.1)}
+}
+.cdlives i.drop path{animation:cdpfill .7s .35s step-end backwards}
+@keyframes cdpfill {
+  from{fill:#c9452c;stroke:rgba(0,0,0,.35);stroke-dasharray:none}
+}
+
+/* the card in your hand */
+.cdhand{flex:none;display:flex;gap:14px;align-items:center;padding:10px;border-radius:14px;background:var(--bwell)}
+.cdcard{flex:none;width:clamp(120px,19vh,176px);animation:cdin .34s cubic-bezier(.2,.8,.2,1) both}
+.cdcard .card{container-type:inline-size;box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
+.cdq{font-style:normal;opacity:.6}
+/* the hand card's plate keeps only its rarity and the hidden year */
+.cdcard .card .meta .spec{display:none}
+@keyframes cdin {
+  from{transform:translateY(-14px) rotate(-3deg);opacity:0}
+}
+.cdhtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cdhtxt small{font:600 10px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--bink) / .6)}
+.cdhtxt > b{font:800 21px/1.05 var(--display);letter-spacing:-.01em}
+.cdfam{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:rgb(var(--bink) / .7)}
+.cdfam::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;background:var(--fc)}
+.cdsay{margin:4px 0 0;font-size:13.5px;line-height:1.3;color:rgb(var(--bink) / .85)}
+.cdsay.ok b{color:var(--ok)}
+.cdsay.bad b{color:#e0533a}
+
+/* the shelf: wood, with a printed label for each pedal */
+/* the shelf is as tall as what's on it, in the middle of the stage, and grows as the crate empties */
+.cdshelf{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding-top:10px}
+.cdend{flex:none;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--bink) / .6);padding-left:4px}
+.cdend:first-child::after{content:" \2191"}
+.cdend:last-child::after{content:" \2193"}
+.cdrows{
+  flex:0 1 auto;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:6px 8px;
+  border-radius:10px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,220,170,.04) 0 2px,rgba(0,0,0,.06) 2px 8px),
+    linear-gradient(180deg,#4a2d17,#3a2312);
+  box-shadow:0 0 0 3px #7b5228,0 0 0 4px #4a2c15,inset 0 2px 8px rgba(0,0,0,.6),0 8px 16px -8px rgba(40,22,8,.6);
+  cursor:pointer;
+}
+.cdrow{
+  position:relative;
+  flex:0 1 46px;
+  min-height:20px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 8px 0 4px;
+  border-radius:4px;
+  color:#2a1d10;
+  background:
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f8eedb,#ecdcbd);
+  box-shadow:inset 4px 0 0 var(--fc),0 2px 0 rgba(0,0,0,.4);
+  text-align:left;
+  border:0;
+  font:inherit;
+}
+.cdart{flex:none;height:calc(100% - 6px);max-height:40px;aspect-ratio:1;margin-left:4px}
+.cdart svg{width:100%;height:100%;display:block}
+.cdnm{flex:1;min-width:0;font:600 13px/1.1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdnm small{display:block;font:500 10px var(--mono);color:#7a6248;margin-top:1px}
+/* the year, rubber-stamped in red ink like the set number on a card */
+.cdyr{
+  flex:none;
+  font:800 12.5px/1 var(--mono);
+  color:#b23a26;
+  border:1.5px solid currentColor;
+  border-radius:2px;
+  padding:2px 4px 1px;
+  transform:rotate(-2.5deg);
+  opacity:.9;
+}
+.cdrow.stamp .cdyr{animation:cdstamp .34s .22s cubic-bezier(.3,1.6,.5,1) both}
+.cdrow.stamp.miss .cdyr{animation-delay:.6s}
+@keyframes cdstamp {
+  from{transform:rotate(-12deg) scale(2.2);opacity:0}
+  60%{opacity:1}
+}
+.cdrow.miss{box-shadow:inset 4px 0 0 var(--fc),inset 0 0 0 2px #c23b26,0 2px 0 rgba(0,0,0,.4)}
+/* a miss: a red cross beside the stamp */
+.cdx{flex:none;position:relative;width:12px;height:12px;margin-left:-2px}
+.cdx::before,.cdx::after{content:"";position:absolute;left:5px;top:-1px;width:2.5px;height:14px;border-radius:1px;background:#c23b26;transform:rotate(45deg)}
+.cdx::after{transform:rotate(-45deg)}
+/* a slot between rows: a brass line and a small label; the whole shelf takes taps (the nearest slot wins) */
+.cdslot{
+  position:relative;
+  flex:0 1 22px;
+  min-height:9px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+}
+.cdslot::before{
+  content:"";
+  position:absolute;
+  left:10px;
+  right:10px;
+  top:50%;
+  border-top:1.5px dashed rgba(233,201,131,.45);
+}
+.cdslot span{
+  position:relative;
+  font:700 8.5px/1 var(--mono);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#e9c983;
+  background:#3a2312;
+  padding:2px 7px;
+  border-radius:99px;
+  opacity:.75;
+}
+.cdslot.hov::before,.cdslot:focus-visible::before{border-top:2px solid #f2d79c}
+.cdslot.hov span,.cdslot:focus-visible span{opacity:1;background:#f2d79c;color:#2a1d10}
+.cdslot:focus-visible{outline:none}
+/* a full shelf packs tighter */
+.cdshelf.dense .cdrow{flex-basis:32px}
+.cdshelf.dense .cdslot{flex-basis:13px}
+.cdshelf.dense .cdnm{font-size:12.5px}
+
+/* the result */
+.cdin.end{gap:10px}
+.cdres{flex:none;text-align:center;padding:10px 12px;border-radius:14px;background:var(--bwell)}
+.cdresb{display:flex;align-items:center;justify-content:center;gap:12px}
+.cdres .gstars i{width:28px;height:28px;background:rgb(var(--bink) / .2)}
+.cdres .gstars i.on{background:var(--gold)}
+.cdresb b{font:900 30px/1 var(--display);font-stretch:118%}
+.cdres p{margin:6px 0 0;font-size:14px}
+.cdres .pkgot{margin:8px auto 0;text-align:left}
+.cdshelf.done .cdrows{cursor:default;gap:3px;justify-content:flex-start}
+.cdshelf.done .cdrow{flex:0 1 34px;cursor:pointer}
+.cdwish{flex:none;display:flex;font-size:13px;align-items:center;justify-content:space-between;gap:10px;color:rgb(var(--bink) / .8)}
+.cdwish .btn{flex:none;white-space:nowrap}
+.cdin.end .cdbtns{flex:none}
+.cdin.end .cdbtns .btn{flex:1}
+
+/* short phones */
+@media(max-height:720px) {
+  .cdcard{width:96px}
+  .cdcard .card .nm,.cdcard .card .meta > span:last-child{display:none}
+  .cdhand{padding:8px;gap:12px}
+  .cdhtxt > b{font-size:18px}
+  .cdsay{font-size:12.5px}
+  .cdrow{flex-basis:28px}
+  .cdshelf.dense .cdrow{flex-basis:24px}
+  .cdshelf.dense .cdslot{flex-basis:10px}
+  .cdslot span{font-size:7.5px;padding:1px 6px}
+  .cdres .gstars i{width:22px;height:22px}
+  .cdresb b{font-size:24px}
+  .cdshelf.done .cdrow{flex-basis:28px}
+  .cdnm small{display:none}
+}
+/* a computer: a bigger card in hand */
+@media(min-width:900px) and (min-height:760px) {
+  .cdcard{width:120px}
+  .cdhtxt > b{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cdcard,.cdrow.stamp .cdyr,.cdlives i.drop,.cdlives i.drop path{animation:none}
+}
