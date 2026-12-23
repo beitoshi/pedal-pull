@@ -1,0 +1,97 @@
+/* Pedal Pull styles, part 14. The Battle tour at Headliner: the tour ticket on the Battle screen, the twist tag on
+   the board's venue, the small +2 tags on hand cards it changes, and its line in the round intro.
+   Loads last. The ticket is printed paper like the Gig Night tickets, in both looks. */
+
+/* ---------- the tour ticket, in place of the rank card ---------- */
+.bbtour{
+  position:relative;
+  margin-top:16px;
+  display:flex;
+  align-items:stretch;
+  color:#2a1d10;
+  border-radius:6px;
+  background:
+    repeating-linear-gradient(0deg,rgba(110,78,40,.05) 0 1px,transparent 1px 4px),
+    linear-gradient(180deg,#f8eed9,#efe0c3);
+  box-shadow:inset 4px 0 0 #a8321e,0 3px 0 rgba(90,60,25,.35),var(--shadow);
+}
+.bbtk{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:14px 14px 13px 20px}
+.bbtk small{font:700 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#7a5a32}
+.bbtk .bbtkc{font-size:26px;font-weight:900;line-height:1.05;letter-spacing:-.01em;color:#2a1d10;margin-top:2px}
+.bbtk .bbtkv{font:600 13px var(--mono);color:#7a5a32}
+.bbtk .bbtkt{margin:8px 0 0;font-size:14px;line-height:1.35;color:#3b2a18}
+.bbtk .bbtkt b{display:inline-block;margin-right:4px;padding:0 6px;border-radius:3px;background:#2a1d10;color:#f8eed9;
+  font:700 11px/18px var(--mono);letter-spacing:.04em;text-transform:uppercase;vertical-align:1px}
+.bbtk .bbtkf{color:#5a4630;margin-top:6px}
+/* the encore meter: six printed lamps, lit by full-pay tour wins */
+.bbenc{display:flex;align-items:center;gap:9px;margin-top:9px;color:#3b2a18}
+.bbencl{display:flex;gap:4px;flex:none}
+.bbencl i{width:13px;height:13px;border-radius:50%;background:rgba(42,29,16,.14);box-shadow:inset 0 1px 1px rgba(42,29,16,.25)}
+.bbencl i.on{background:#c8901c;box-shadow:inset 0 -1px 0 rgba(90,50,0,.35),0 0 0 1.5px rgba(200,144,28,.3)}
+/* the stub: tour wins so far, behind a perforated line */
+.bbtks{
+  flex:none;
+  width:64px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  border-left:2px dashed rgba(90,60,25,.3);
+  color:#2a1d10;
+}
+.bbtks span{font-size:30px;font-weight:900;line-height:1}
+.bbtks small{max-width:50px;font:700 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7a5a32;text-align:center}
+/* the round notches where the stub tears off */
+.bbtour::before,.bbtour::after{
+  content:"";
+  position:absolute;
+  right:56px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  background:var(--bg);
+}
+.bbtour::before{top:-8px}
+.bbtour::after{bottom:-8px}
+
+/* ---------- on the board ---------- */
+#bbArena .bbvenue small .bbtwc{
+  display:inline-block;
+  margin-left:6px;
+  padding:0 5px;
+  border-radius:3px;
+  font:700 9.5px/15px var(--mono);
+  font-style:normal;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  background:#f3e6cc;
+  color:#2a1d10;
+  vertical-align:1px;
+}
+/* a hand card that tonight's twist changes */
+#bbArena .bbtw,.bbtw{
+  position:absolute;
+  left:3px;
+  bottom:3px;
+  min-width:16px;
+  padding:0 3px;
+  border-radius:3px;
+  font:800 9px/13px var(--mono);
+  text-align:center;
+  background:#c8901c;
+  color:#1c1408;
+  pointer-events:none;
+}
+#bbArena .bbtw.neg{background:#5a4630;color:#f3e6cc}
+/* the round intro: tonight's city and twist under the venue */
+.bbib .bbitw{
+  font:600 12px var(--mono);
+  max-width:260px;
+  margin-top:6px;
+  padding:3px 9px;
+  border-radius:4px;
+  background:#f3e6cc;
+  color:#2a1d10;
+  animation:bbirise .4s .44s both;
+}

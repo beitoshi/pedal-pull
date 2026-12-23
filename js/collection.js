@@ -536,6 +536,9 @@ async function drawShare(p, best) {
   // the counter: dark tolex, lit warm from above
   x.fillStyle = "#1b1713";
   x.fillRect(0, 0, W, H);
+  // both drawings load together, while the counter and the name strip are set
+  const sceneP = svgImage(scene(p), 720, 1008),
+    artP = svgImage(cardArt(p), 600, 600);
   const grain = await grainP;
   grainOver(0, 0, W, H, 0.9, 2);
   let g = x.createRadialGradient(W / 2, H * 0.36, 60, W / 2, H * 0.4, W * 0.8);
@@ -582,14 +585,14 @@ async function drawShare(p, best) {
     ay = cy + sh,
     ah = ch - sh - plateH;
   // the printed stock (the scene is drawn for the whole card, so the art window shows its middle, as in the app)
-  x.drawImage(await svgImage(scene(p), cw, ch), cx, ay - (ch - ah) / 2 + 0, cw, ch);
+  x.drawImage(await sceneP, cx, ay - (ch - ah) / 2 + 0, cw, ch);
   // the pedal, with its hard printed shadow to the right (lit from the left)
   const ps = Math.min(cw * 0.84, ah);
   x.save();
   x.shadowColor = "rgba(21,17,13,.26)";
   x.shadowOffsetX = 5 * K;
   x.shadowOffsetY = 3 * K;
-  x.drawImage(await svgImage(cardArt(p), 600, 600), W / 2 - ps / 2, ay + (ah - ps) / 2, ps, ps);
+  x.drawImage(await artP, W / 2 - ps / 2, ay + (ah - ps) / 2, ps, ps);
   x.restore();
   grainOver(cx, ay, cw, ah, 0.55, K);
   if (foil) {
@@ -739,6 +742,22 @@ async function openShare(id, best) {
   img.alt = `${p.n}, ${TIERS[p.t]}`;
   SH.hidden = false;
   SH.classList.add("making");
+  // the card itself shows at once while its picture is made, and the card view's words under the sheet are hidden
+  $("#share .shprev")?.remove();
+  // (a copy of the card view's card when it is open on this pedal, so nothing is drawn twice)
+  const pv = document.createElement("div"),
+    shown =
+      (insp.id === id && ICARD && ICARD.querySelector(".card")) ||
+      document.querySelector(`#grid .cardbtn[data-id="${id}"] .card`) ||
+      [...document.querySelectorAll("#revealWrap .face.front .card")].find(
+        c => c.querySelector(".nm")?.textContent === p.n
+      );
+  pv.className = "shprev";
+  pv.setAttribute("aria-hidden", "true");
+  // with no card on screen to copy, the soft light sweep alone shows while the picture is made
+  if (shown) pv.append(shown.cloneNode(true));
+  img.before(pv);
+  document.documentElement.classList.add("sharing");
   document.documentElement.classList.add("locked");
   $("#shHint").textContent = "Making your picture";
   try {
@@ -747,7 +766,9 @@ async function openShare(id, best) {
       cv.toBlob(b => (b ? res(b) : rej(new Error("no image"))), "image/png")
     );
     if (SH.hidden) return;
-    sh.url = cv.toDataURL("image/png");
+    // the PNG is made once: the picture, Save and Share all use the same file
+    if (sh.url) URL.revokeObjectURL(sh.url);
+    sh.url = URL.createObjectURL(blob);
     img.src = sh.url;
     sh.file = new File([blob], `pedal-pull-${p.id}.png`, { type: "image/png" });
     sh.text =
@@ -764,6 +785,7 @@ async function openShare(id, best) {
       ? "Press and hold the picture to save it"
       : "You can also right-click the picture to copy it";
     SH.classList.remove("making");
+    $("#share .shprev")?.remove();
     SFX.shimmer();
     buzz(8);
   } catch (e) {
@@ -775,8 +797,12 @@ const TOUCH = matchMedia("(hover:none)").matches;
 function closeShare() {
   if (SH.hidden) return;
   SH.hidden = true;
+  document.documentElement.classList.remove("sharing");
+  $("#share .shprev")?.remove();
   sh.file = null;
+  if (sh.url) URL.revokeObjectURL(sh.url);
   sh.url = "";
+  $("#shImg").removeAttribute("src");
   // the card view under it doesn't need the lock
   if (RW.hidden && FD.hidden) document.documentElement.classList.remove("locked");
 }

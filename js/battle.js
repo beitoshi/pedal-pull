@@ -13,7 +13,7 @@
 
    The rules are plain functions on a match object m (bbNew makes one): bbScore counts a side, bbPlay plays one
    card, bbThink picks the band's move. battleUI below draws the screens and calls them. */
-import { $, byId, esc, famById, P, S, save, stats, TIERS, toast, today } from "./core.js";
+import { $, byId, esc, famById, P, parseYmd, S, save, stats, TIERS, toast, today } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -153,6 +153,103 @@ const BB_BANDS = [
   { id: "orbit", n: "Orbit Nine", lean: ["ph", "oct"], say: "Phaser swooshes over a screaming octave fuzz." },
   { id: "crown", n: "Crown Street Blues", lean: ["bb", "ts"], say: "Amp-like drives stacked high." }
 ];
+/* ---------- the Tour: what Battle becomes once you reach Headliner ----------
+   Each day you play is one tour date in the next city on the list. The date has one twist that holds for the whole
+   match, for both sides, on top of each round's venue. The twists only read data every card already has: its family,
+   the year it was first made, its rarity or its row. Every BB_ENC full-pay tour wins add an encore box, at most one
+   every BB_ENC_DAYS days. The cities are real, the clubs are made up. s is the short label shown on the board.
+   A twist that takes power away skips legendaries and Clean signal rows, like the venue rules. */
+const BB_ENC = 6,
+  BB_ENC_DAYS = 2;
+const BB_TOUR = [
+  { city: "Manchester", club: "The Mill Room", n: "Hometown crowd", fam: 1, add: 2 },
+  {
+    city: "Austin",
+    club: "Lone Star Hall",
+    n: "New sounds",
+    t: "Pedals first made in 2000 or later get +2.",
+    s: "2000 on +2",
+    y0: 2000,
+    add: 2
+  },
+  {
+    city: "Tokyo",
+    club: "Basement Nine",
+    n: "Commons night",
+    t: "Common cards get +2.",
+    s: "Commons +2",
+    tiers: [0],
+    add: 2
+  },
+  {
+    city: "Memphis",
+    club: "The Riverside",
+    n: "Family tree",
+    t: `A parent and child on the same side get +4 each, not +${BB_KIN}.`,
+    s: "Kin +4",
+    kin: 2
+  },
+  {
+    city: "Berlin",
+    club: "Hall Eleven",
+    n: "Quiet neighbours",
+    t: "Fuzz cards get 2 less. Legendaries and Clean signal rows keep theirs.",
+    s: "Fuzz −2",
+    row: 1,
+    add: -2
+  },
+  {
+    city: "Nashville",
+    club: "The Porch",
+    n: "Seventies night",
+    t: "Pedals first made in the 1970s get +2.",
+    s: "1970s +2",
+    y0: 1970,
+    y1: 1979,
+    add: 2
+  },
+  {
+    city: "Glasgow",
+    club: "The Tin Shed",
+    n: "Deep cuts",
+    t: "Uncommon cards get +2.",
+    s: "Uncommons +2",
+    tiers: [1],
+    add: 2
+  },
+  {
+    city: "Melbourne",
+    club: "Laneway Hall",
+    n: "Legends night",
+    t: "Legendaries get +3.",
+    s: "Legendaries +3",
+    tiers: [4],
+    add: 3
+  }
+];
+/* tour date number k (1 is the first): its stop and twist. Hometown crowd picks a family for each date, so the
+   crowd changes from one tour lap to the next */
+function bbStop(k) {
+  const st = { ...BB_TOUR[(k - 1) % BB_TOUR.length], k };
+  if (st.fam) {
+    const fams = P.families.map(f => f.id);
+    st.fam = fams[seedOf("bb:tour:" + k) % fams.length];
+    st.t = `${famById[st.fam].n} cards get +${st.add}.`;
+    st.s = `${famById[st.fam].n} +${st.add}`;
+  }
+  return st;
+}
+// what a date's twist adds to one card in row r (kin is handled with the family bonus in bbScore)
+function bbTwist(tw, p, r) {
+  if (!tw || !tw.add) return 0;
+  if (tw.fam && p.f !== tw.fam) return 0;
+  if (tw.y0 && !(p.y && p.y >= tw.y0 && p.y <= (tw.y1 || 9999))) return 0;
+  if (tw.tiers && !tw.tiers.includes(p.t)) return 0;
+  if (tw.row !== undefined && BB_ROW[p.f] !== tw.row) return 0;
+  return tw.add;
+}
+// whole days from date a to date b (both "YYYY-MM-DD")
+const bbDays = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
 const bbPow = p => BB_POW[p.t];
 // a pedal and its parent or child on the same side (anywhere on the board, not just the same row)
 const bbKin = (id, ids) => {
@@ -167,7 +264,7 @@ const bbKin = (id, ids) => {
    Order of steps, which matters:
    1. base power + b, then the card's own bonuses: First in, Stack and the family bonus (BB_KIN);
    2. Boost and Lift, which add to other cards, measured on the values from step 1 so they don't stack up;
-   3. the venue: Vintage night +2, then a flat rule (cards count 1) that skips legendaries and Clean signal rows,
+   3. the venue: Vintage night +2, the tour date's twist (v.tw, see BB_TOUR), then a flat rule (cards count 1) that skips legendaries and Clean signal rows,
       then a doubled row. No card goes below 0. */
 function bbScore(side, v) {
   const ids = side.flat().map(c => c.id),
@@ -181,7 +278,7 @@ function bbScore(side, v) {
       let x = bbPow(p) + c.b;
       if (a === "first" && i === 0) x += 3;
       if (a === "stack") x += 2 * row.filter(o => o !== c && byId[o.id].f === p.f).length;
-      if (bbKin(c.id, ids)) x += BB_KIN;
+      if (bbKin(c.id, ids)) x += BB_KIN + ((v.tw && v.tw.kin) || 0);
       return x;
     });
     const x = pre.slice();
@@ -207,6 +304,8 @@ function bbScore(side, v) {
       let y = x[i];
       // legendaries and Clean signal only dodge the rule that takes power away (flat); boosts reach them too
       if (v.vintage && p.y && p.y < 1980) y += 2;
+      const tw = bbTwist(v.tw, p, r);
+      if (tw > 0 || (tw < 0 && !leg && !clean)) y += tw; // the tour date's twist (only on tour)
       if (v.flat === r && !leg && !clean) y = 1;
       if (v.dbl === r) y *= 2;
       y = Math.max(0, y);
@@ -430,8 +529,27 @@ function bbState() {
     b.rebuilt = 1;
   }
   if (!b.pd || b.pd.d !== today()) b.pd = { d: today(), n: 0 };
+  // the tour (Headliner only): wins on tour, full-pay wins toward the encore box, the day of the last encore box,
+  // tour dates played and the day of the last one
+  // (added on reaching Headliner, so saves below it don't change)
+  const t = b.tour && typeof b.tour === "object" ? b.tour : null;
+  if (t || b.rank === 4)
+    b.tour = {
+      w: (t && t.w) || 0,
+      e: Math.min(BB_ENC, (t && t.e) || 0),
+      ed: (t && t.ed) || "",
+      n: (t && t.n) || 0,
+      ld: (t && t.ld) || ""
+    };
   return b;
 }
+// today's tour date at Headliner: the date you're on today, or the next one if you haven't played yet today
+function bbDate() {
+  const t = bbState().tour;
+  return bbStop(t.ld === today() ? Math.max(1, t.n) : t.n + 1);
+}
+// can an encore box be added today? (at most one every BB_ENC_DAYS days)
+const bbEncOk = t => !t.ed || bbDays(t.ed, today()) >= BB_ENC_DAYS;
 // the strongest deck you can make: rarest first, then oldest, within the budget and the legendary limit
 function bbBest() {
   const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => b.t - a.t || (a.y || 9999) - (b.y || 9999));
@@ -491,11 +609,13 @@ function bbVenues() {
    end screen. used keeps each side's cards from earlier rounds, for Reissue. */
 function bbNew(band) {
   const b = bbState(),
-    mine = bbDeck();
+    mine = bbDeck(),
+    tour = b.rank === 4 ? bbDate() : null; // on tour, the date's twist rides along on every round's venue
   const m = {
     band,
     rank: b.rank,
-    venues: bbVenues(),
+    tour,
+    venues: bbVenues().map(v => (tour ? { ...v, tw: tour } : v)),
     round: 0,
     turn: "me",
     phase: "swap",
@@ -615,7 +735,7 @@ export function battleUI() {
     const full = Math.max(0, BB_FULL_WINS - b.pd.n);
     const toNext =
       (b.rank < 4
-        ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}.`
+        ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}.` + " The tour opens at Headliner."
         : `Top rank. Each win pays ${BB_WIN_PARTS[4]} parts.`) +
       ` ` +
       (full
@@ -627,18 +747,20 @@ export function battleUI() {
       `<h2>Battle of the Bands</h2>` +
       `<p class="muted">Play your pedals against a band, best of three rounds. ` +
       `Higher total wins the round. Pass to save your cards for later.</p></div>` +
-      `<div class="bbrank"><div><small>Your rank</small><b>${BB_RANKS[b.rank]}</b><span class="small muted">${toNext}` +
-      `</span></div>` +
-      `<div class="bbsteps" aria-hidden="true">` +
-      BB_RANKS.map((_, i) => `<i class="${i < b.rank ? "done" : i === b.rank ? "now" : ""}"></i>`).join("") +
-      `</div></div>` +
+      (b.rank === 4
+        ? ticketHTML(b, full)
+        : `<div class="bbrank"><div><small>Your rank</small><b>${BB_RANKS[b.rank]}</b><span class="small muted">${toNext}` +
+          `</span></div>` +
+          `<div class="bbsteps" aria-hidden="true">` +
+          BB_RANKS.map((_, i) => `<i class="${i < b.rank ? "done" : i === b.rank ? "now" : ""}"></i>`).join("") +
+          `</div></div>`) +
       `<button class="bbhow" id="bbHow"><b>New here? How to play</b>` +
       `<span class="small muted">Five quick pages, about a minute</span></button>` +
       `<div class="bbdeckbar"><span><b>Your deck</b> · ${d.ids.length} cards` +
       (d.loan.length ? `, ${d.loan.length} on loan` : "") +
       ` · power ${bbPower(d.ids)} of ${BB_BUDGET}</span>` +
       `<button class="btn ghost small" id="bbDeck">Change deck</button></div>` +
-      `<h3 class="bbh">Bands at your rank</h3><div class="bbbands">` +
+      `<h3 class="bbh">${b.rank === 4 ? "Bands on tonight's bill" : "Bands at your rank"}</h3><div class="bbbands">` +
       bands
         .map(
           x =>
@@ -651,6 +773,35 @@ export function battleUI() {
       `</div>` +
       rules();
   }
+  /* the tour ticket, in place of the rank card at Headliner: tonight's city and club, the twist, and the encore
+     box meter (BB_ENC lamps, lit by full-pay tour wins) */
+  function ticketHTML(b, full) {
+    const t = b.tour,
+      st = bbDate(),
+      nx = bbStop(st.k + 1),
+      held = t.e >= BB_ENC; // all lamps lit, but the last encore box was too recent
+    const wait = BB_ENC_DAYS - bbDays(t.ed || today(), today());
+    const enc = !held
+      ? `${t.e} of ${BB_ENC} full-pay wins to an encore box`
+      : bbEncOk(t)
+        ? "Encore box waiting. It comes with your next full-pay win."
+        : `Encore box waiting. It comes with your first full-pay win ${wait > 1 ? `in ${wait} days` : "tomorrow"}.`;
+    return (
+      `<div class="bbtour" role="group" aria-label="Tour date ${st.k}: ${esc(st.city)}">` +
+      `<div class="bbtk"><small>Headliner tour · date ${st.k}</small>` +
+      `<b class="bbtkc">${esc(st.city)}</b><span class="bbtkv">${esc(st.club)}</span>` +
+      `<p class="bbtkt"><b>${esc(st.n)}</b> ${esc(st.t)} Counts for you and the band all match long.</p>` +
+      `<div class="bbenc"><span class="bbencl" aria-hidden="true">` +
+      Array.from({ length: BB_ENC }, (_, i) => `<i class="${i < t.e ? "on" : ""}"></i>`).join("") +
+      `</span><span class="small">${enc}</span></div>` +
+      `<span class="small bbtkf">` +
+      (full
+        ? `${full} of today's ${BB_FULL_WINS} full-pay wins left.`
+        : `Today's full-pay wins are used; more wins pay ${BB_LATE_PARTS} parts.`) +
+      ` Next stop: ${esc(nx.city)}.</span></div>` +
+      `<div class="bbtks" aria-hidden="true"><span>${t.w}</span><small>tour wins</small></div></div>`
+    );
+  }
   function rules() {
     return (
       `<details class="grules bbrules"><summary><b>All the rules</b><span class="small muted">${b0()}` +
@@ -662,6 +813,9 @@ export function battleUI() {
       ` can add up to ${BB_BUDGET} power, borrowed cards included. Your first ${BB_FULL_WINS}` +
       ` wins each day pay full parts; after that a win pays ${BB_LATE_PARTS}. A parent and child on your side both get +${BB_KIN}` +
       `. Each round's venue bends one rule. A rule that takes power away skips legendaries, but a boost helps them too.</p>` +
+      `<p>At Headliner you go on tour. Each day is a tour date in a new city with one twist that holds all match` +
+      ` for both sides, on top of the venues. Every ${BB_ENC} full-pay tour wins add an encore box, at most one` +
+      ` every ${BB_ENC_DAYS} days.</p>` +
       `<p>When you pass, you're out of that round and the band can keep playing. ` +
       `Win two rounds to win. You draw ${BB_DRAW[1]} more cards after round 1 and ${BB_DRAW[2]}` +
       ` after round 2, so cards you save count later.</p><ul>` +
@@ -944,7 +1098,9 @@ export function battleUI() {
       [2, 1, 0].map(r => rowHTML("ai", r, ai.rows[r], v)).join("") +
       `<div class="bbvenue${B.flip ? " bbvflip" : ""}` +
       (lastR === "me" ? " won" : lastR === "ai" ? " lost" : "") +
-      `"><span><small>${esc(v.n)}</small>${esc(v.t)}</span><span class="bbtot">` +
+      `"><span><small>${esc(v.n)}` +
+      (m.tour ? `<em class="bbtwc" title="${esc(m.tour.n)}: ${esc(m.tour.t)}">${esc(m.tour.s)}</em>` : "") +
+      `</small>${esc(v.t)}</span><span class="bbtot">` +
       `<small>Them</small><b>${ai.total}</b><i>·</i><small>You</small><b class="me">${me.total}` +
       `</b></span></div>` +
       [0, 1, 2]
@@ -968,6 +1124,7 @@ export function battleUI() {
             `<span class="gart">${art(p)}</span><b class="bbrp r${BB_ROW[p.f]}">${BB_ROWS[BB_ROW[p.f]][0]}` +
             `</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}` +
             (m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : "") +
+            twChip(p) +
             `</button>`
           );
         })
@@ -980,6 +1137,17 @@ export function battleUI() {
     B.dealt = null;
     if (B.fx) playFx();
   }
+  /* what tonight's tour twist does to a card, as "+2" or "−2", or "" when it doesn't touch it (a twist that takes
+     power away skips legendaries) */
+  function twTag(p) {
+    const m = B.m,
+      a = m && m.tour ? bbTwist(m.tour, p, BB_ROW[p.f]) : 0;
+    return !a || (a < 0 && p.t === 4) ? "" : `${a > 0 ? "+" : "−"}${Math.abs(a)}`;
+  }
+  const twChip = p => {
+    const x = twTag(p);
+    return x ? `<span class="bbtw${x[0] === "+" ? "" : " neg"}" aria-hidden="true">${x}</span>` : "";
+  };
   function infoHTML(sel, full, myTurn, status, hint) {
     const m = B.m,
       mine = m.board.me.flat().map(c => c.id);
@@ -993,6 +1161,7 @@ export function battleUI() {
         `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}` +
         (kin ? ` Kin on your side: both get +${BB_KIN}.` : "") +
         (sel.t === 4 ? " Venue rules that take power away skip it." : "") +
+        (twTag(sel) ? ` ${esc(m.tour.n)}: ${twTag(sel)} tonight.` : "") +
         `</small></div>` +
         (m.phase === "swap"
           ? `<button class="btn small" id="bbSwap">Swap</button>`
@@ -1016,7 +1185,8 @@ export function battleUI() {
     `</span>`;
   function rowHTML(who, r, tot, v, glow = "") {
     const row = B.m.board[who][r],
-      tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : ""].filter(Boolean).join(" ");
+      tw = v.tw && v.tw.row === r && v.flat !== r ? `${v.tw.add > 0 ? "+" : "−"}${Math.abs(v.tw.add)}` : "",
+      tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : "", tw].filter(Boolean).join(" ");
     return (
       `<div class="bbrow r${r}${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}` +
       `><span class="bbrl">${bbRicon(r)}<span>${BB_ROWS[r]}</span>${tag ? `<em>${tag}</em>` : ""}` +
@@ -1058,6 +1228,14 @@ export function battleUI() {
       `</b>` +
       `<span>Rounds ${m.wins.me} to ${m.wins.ai}.${r.parts ? ` +${r.parts} parts.` : ""}` +
       (r.up ? ` You're now at ${BB_RANKS[r.up]}, and that earned you a box.` : "") +
+      (r.up === 4 ? " Now you go on tour: each day brings a new city and a twist." : "") +
+      (r.encore
+        ? ` That's ${BB_ENC} tour wins, so an encore box is waiting on the Boxes tab.`
+        : r.tour
+          ? r.tour.e >= BB_ENC
+            ? " All six lamps are lit. Your encore box comes with your next full-pay win from tomorrow."
+            : ` Tour: ${r.tour.e} of ${BB_ENC} wins to an encore box.`
+          : "") +
       (!r.win && !r.draw ? " Nothing lost. Try passing earlier to save cards." : "") +
       `</span>` +
       pickGot(r.pick) +
@@ -1403,6 +1581,7 @@ export function battleUI() {
       (last ? "Final round" : `Round ${m.round + 1}`) +
       `</b>` +
       `<span class="bbiv">${esc(v.n)}</span><span class="bbit2">${esc(v.t)}</span>` +
+      (m.tour ? `<span class="bbitw">${esc(m.tour.city)} · ${esc(m.tour.n)}: ${esc(m.tour.t)}</span>` : "") +
       `<i>` +
       (first === "me" ? "You go first" : `${esc(m.band.n)} goes first`) +
       `</i><span class="bbiskip">Tap to skip</span></div></div>`
@@ -1438,11 +1617,32 @@ export function battleUI() {
     const r = { win, draw, parts: 0, up: 0 };
     b.played++;
     bump("battle");
+    if (m.tour && b.tour.ld !== today()) {
+      // the first match of the day on tour plays this date: the next city comes tomorrow
+      b.tour.n = m.tour.k;
+      b.tour.ld = today();
+    }
     if (win) {
       b.won++;
       // the day's first wins also give a pick; a 2 to 0 win rolls one rarity higher
       if (b.pd.n < BB_FULL_WINS) r.pick = earnPick("battle", { up: m.wins.ai === 0 ? 1 : 0 });
       r.parts = b.pd.n < BB_FULL_WINS ? BB_WIN_PARTS[b.rank] : BB_LATE_PARTS;
+      if (m.tour) {
+        // a tour win: full-pay wins light a lamp toward the encore box, which is added once all are lit and the
+        // last one came at least BB_ENC_DAYS days ago
+        const t = b.tour;
+        t.w++;
+        if (b.pd.n < BB_FULL_WINS) {
+          t.e = Math.min(BB_ENC, t.e + 1);
+          if (t.e >= BB_ENC && bbEncOk(t)) {
+            t.e = 0;
+            t.ed = today();
+            S.packs += 1;
+            r.encore = 1;
+          }
+          r.tour = { e: t.e };
+        }
+      }
       b.pd.n++;
       if (b.rank < 4) {
         b.w++;
