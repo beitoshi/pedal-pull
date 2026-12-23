@@ -1230,3 +1230,41 @@ dialog.sheet,dialog.sheet .entry{border-radius:14px}
   background:radial-gradient(circle at 35% 30%,#fff6dc 0 25%,#ffc760 55%,#c9861e 100%);
   box-shadow:0 0 6px 1px rgba(255,190,90,.45);
 }
+
+/* ---------- 6. a bigger tin on tall phones (Dec 23) ----------
+   On a tall phone the Boxes screen had empty space under the dials. There the tin grows to fill the space above the
+   button, centred with its season name, and the button and dials sit lower, nearer your thumb. The whole tin button
+   is scaled (as on a computer), so the lid, the lift and the box count all scale with it; it is drawn narrower by
+   the same amount, so it still fits between the arrows, and its margins make room for its bigger size. The taller
+   the phone, the bigger the tin. A shorter phone is already full and keeps the plain layout. */
+@media(max-width:760px) and (min-height:800px) {
+  #v-packs{--big:1.2}
+  #v-packs .stage{
+    display:flex;
+    flex-direction:column;
+    min-height:calc(100svh - 61px - 69px - 76px);
+  }
+  #v-packs .boxstage{
+    flex:1;
+    align-self:stretch;
+    min-height:340px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding-bottom:0;
+  }
+  #v-packs .boxstage .sbar{position:static;margin-top:4px}
+  #v-packs .boxbtn{
+    scale:var(--big);
+    width:calc(min(86vw,380px) / var(--big));
+    margin-block:calc((var(--big) - 1) * 128px);
+  }
+  #v-packs .side{margin-top:auto;width:100%}
+}
+@media(max-width:760px) and (min-height:870px) {
+  #v-packs{--big:1.3}
+}
+@media(max-width:760px) and (min-height:930px) {
+  #v-packs{--big:1.4}
+}
