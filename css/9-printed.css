@@ -1,0 +1,116 @@
+/* ---------- printed catalogue look (preview) ----------
+   Loads last. Two changes from the audit of Dec 23:
+   1. Type: one condensed display face with character (Big Shoulders Display) and one plain text face from old
+      catalogues and ads (Libre Franklin). No monospace: numbers use the text face's tabular figures.
+      The small letter-spaced labels above headings go, and labels inside panels read as plain bold text.
+   2. Cards are printed stock: each family's ink on cream card (scene() in js/pedal-art.js). Rarity shows as print
+      cost: commons one flat ink, uncommons a halftone and a black name strip, rares a third ink, epics metallic
+      silver, legendaries gold foil. Only legendaries glow. */
+
+:root{
+  --sans:"Libre Franklin",system-ui,-apple-system,sans-serif;
+  --display:"Big Shoulders Display","Libre Franklin",system-ui,sans-serif;
+  --mono:"Libre Franklin",system-ui,sans-serif;
+  --paper:#efe6d3;
+  --key:#15110d;
+}
+body{font-variant-numeric:tabular-nums}
+h1,h2,h3,.sechead h2{font-family:var(--display);font-weight:800;font-stretch:normal;letter-spacing:0}
+h2{line-height:.95}
+
+/* labels: the screen-level label above a heading goes; a label inside a panel is plain bold text */
+section > .eyebrow{display:none}
+.eyebrow{
+  font:700 var(--fs-caption)/1.3 var(--sans);
+  letter-spacing:0;
+  text-transform:none;
+  color:var(--mute);
+}
+.eyebrow::after{content:none!important}
+
+/* pills become printed words: no capsule, no glow */
+.tag{
+  font:700 var(--fs-label)/1.2 var(--sans);
+  border-radius:3px;
+  box-shadow:none;
+  letter-spacing:0;
+}
+.card .tier{
+  font:800 11px/1 var(--display);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  background:none!important;
+  box-shadow:none!important;
+  border-radius:0;
+  padding:0!important;
+}
+
+/* ---------- the printed card ---------- */
+.card.full,.card.full:not(.miss){box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+.card.full::before{box-shadow:none!important}
+.card.full.t4:not(.miss){
+  box-shadow:0 0 0 1.5px #c99a3a,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important;
+}
+/* the name is printed in a solid strip of the family's deep ink; uncommons and rares use the black key ink,
+   an epic's strip is metallic silver and a legendary's is gold foil */
+.card.full .nm,.stack .face.front .card.full .nm{
+  font:800 15px/1.02 var(--display);
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  color:var(--paper);
+  text-shadow:none;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+  padding:8px 10px 7px;
+  margin:0;
+}
+.card.full.t1 .nm,.card.full.t2 .nm,.stack .face.front .card.full.t1 .nm,.stack .face.front .card.full.t2 .nm{background:var(--key)}
+.card.full.t3 .nm,.stack .face.front .card.full.t3 .nm{
+  color:var(--key);
+  background:linear-gradient(100deg,#d9dde2,#9aa0a8 45%,#c3c8ce 55%,#848a92);
+}
+.card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{
+  color:var(--key);
+  background:linear-gradient(100deg,#f6e3a6,#c99a3a 40%,#ecd28a 60%,#a7782a);
+}
+/* the pedal casts a hard printed shadow, offset like an old catalogue cut-out, not a soft glow */
+.card.full .art > svg:not(.scene-art){filter:drop-shadow(3px 4px 0 rgba(21,17,13,.28))!important}
+
+/* the plate is a cream strip printed in the key ink */
+.card.full .meta,.stack .face.front .card.full .meta{
+  margin:0;
+  padding:7px 10px 8px;
+  border-radius:0;
+  border:0;
+  border-top:1.5px solid var(--key);
+  background:var(--paper);
+  color:var(--key);
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{background:#f3e2b0}
+.card.full .tier,.card.full.t4 .tier,.card.full:not(.miss) .tier{color:var(--key)!important}
+.card.full .meta > span:last-child{font:800 15px/1 var(--display);gap:2px}
+.card.full .meta .spec{font:600 9px/1 var(--sans);letter-spacing:0;text-transform:none;color:rgba(21,17,13,.66)}
+
+/* tags on the art: printed stickers, square-cornered */
+.card .art > .cnt,.card .art > .foiltag,.card .art > .new{
+  font:800 11px/1 var(--display);
+  letter-spacing:.03em;
+  border-radius:2px;
+  box-shadow:none;
+  background:var(--key);
+  color:var(--paper);
+}
+/* duplicates behind a card are plain card backs, without the rarity edge */
+#grid .cardbtn > .stk{border-color:rgba(255,255,255,.12)}
+
+/* the remaining small capital labels in the interface are set in the display face, tightly spaced like the print on
+   a faceplate, instead of wide-spaced monospace. Print on the tins, the card backs and the tickets keeps its own
+   lettering. */
+.ebody h3,.bbgo,.node .ftag,.pbend,.gend,#famDone .eyebrow,.tester .tlabel,#bbArena .bbrow.target::after,.bbib .bbiv,
+.bbib small,.playhub .gigcta .pk,#bbArena .bbvenue small{
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+}

@@ -4798,173 +4798,71 @@ export const rng = seed => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 export function scene(p) {
+  /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
+     as light: commons are one flat ink, uncommons add a halftone screen (and a black name strip, in
+     css/9-printed.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
+     gold foil (the only card that glows). */
   const id = "s" + ++uid,
-    r = rng(seedOf(p.id)),
-    c = p.a.c,
     W = 200,
-    H = 280;
-  // every owned card is full art: commons sit on a circuit board, uncommons in a studio, rares in sound waves,
-  // epics on a stage, an amp or a pedalboard, legendaries in a gold burst. The family's colour glows under the pedal.
-  const kind =
-    p.t >= 4 ? "burst" : p.t === 3 ? ["stage", "amp", "board"][seedOf(p.id) % 3] : ["circuit", "studio", "wave"][p.t];
-  const fc = famCol(p.f);
-  let g = "",
-    defs = "";
-  const spark = (x, y, s, o) =>
-    `<path d="M${x} ${y - s}L${x + s * 0.28} ${y - s * 0.28}L${x + s} ${y}L${x + s * 0.28}` +
-    ` ${y + s * 0.28}L${x} ${y + s}L${x - s * 0.28} ${y + s * 0.28}L${x - s} ${y}L${x - s * 0.28}` +
-    ` ${y - s * 0.28}Z" fill="#fff" opacity="${o}" class="spk"/>`;
-  if (kind === "circuit") {
-    defs =
-      `<radialGradient id="${id}b" cx=".5" cy=".46" r=".7"><stop offset="0" stop-color="${fc}" stop-opacity=".32"/>` +
-      `<stop offset="1" stop-color="${fc}" stop-opacity="0"/></radialGradient>`;
-    g = `<rect width="${W}" height="${H}" fill="#1a1e24"/><rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
-    let tr = "";
-    for (let i = 0; i < 7; i++) {
-      const y = (20 + r() * 240).toFixed(0),
-        x0 = r() < 0.5 ? 0 : W,
-        x1 = (40 + r() * 50).toFixed(0),
-        d = (r() < 0.5 ? -1 : 1) * (8 + r() * 16);
-      const xa = x0 === 0 ? +x1 : W - +x1;
-      tr += `M${x0} ${y}H${xa}L${(xa + (x0 === 0 ? 14 : -14)).toFixed(0)} ${(+y + d).toFixed(0)}`;
-      g += `<circle cx="${(xa + (x0 === 0 ? 14 : -14)).toFixed(0)}" cy="${(+y + d).toFixed(0)}" r="2.6" fill="#fff" opacity=".16"/>`;
-    }
-    g += `<path d="${tr}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.2"/>`;
-    g += `<path d="M0 248H${W}" stroke="#fff" stroke-opacity=".07" stroke-dasharray="4 6"/>`;
-  } else if (kind === "studio") {
-    defs =
-      `<radialGradient id="${id}b" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#48c76f" stop-opacity=".42"/>` +
-      `<stop offset=".65" stop-color="#163621"/><stop offset="1" stop-color="#0b1a10"/></radialGradient>`;
-    g =
-      `<rect width="${W}" height="${H}" fill="url(#${id}b)"/><path d="M65 0H135L185 ${H}H15Z" fill="#fff" opacity=".06"/>` +
-      `<ellipse cx="100" cy="218" rx="95" ry="28" fill="${fc}" opacity=".22"/>`;
-    for (let i = 0; i < 10; i++)
-      g +=
-        `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * 190).toFixed(1)}" r="${(0.6 + r() * 1.3).toFixed(1)}` +
-        `" fill="#fff" opacity="${(0.08 + r() * 0.2).toFixed(2)}"/>`;
-  } else if (kind === "wave") {
-    defs =
-      `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75"><stop offset="0" stop-color="#5ca2ff" stop-opacity=".5"/>` +
-      `<stop offset=".55" stop-color="#143266"/><stop offset="1" stop-color="#09152b"/></radialGradient>`;
-    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
-    g += [46, 68, 90, 112]
-      .map(
-        rr =>
-          `<circle cx="100" cy="134" r="${rr}" fill="none" stroke="#85beff" stroke-opacity=".2" stroke-width="1.3"/>`
-      )
-      .join("");
-    g +=
-      `<path d="M0 140Q25 110 50 140T100 140T150 140T200 140" fill="none" stroke="#a6d0ff" stroke-opacity=".3" stroke-width="1.8"/>` +
-      `<ellipse cx="100" cy="222" rx="100" ry="26" fill="${fc}" opacity=".24"/>`;
-  } else if (kind === "burst") {
-    defs =
-      `<radialGradient id="${id}b" cx=".5" cy=".46" r=".75">` +
-      `<stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#f0b43a"/>` +
-      `<stop offset="1" stop-color="#5a2e08"/></radialGradient>`;
-    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
-    let rays = "";
-    const n = 28;
-    for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * Math.PI * 2,
-        a1 = a0 + Math.PI / n,
-        R = 260;
-      rays +=
-        `M100 130L${(100 + Math.cos(a0) * R).toFixed(1)} ${(130 + Math.sin(a0) * R).toFixed(1)}` +
-        `L${(100 + Math.cos(a1) * R).toFixed(1)} ${(130 + Math.sin(a1) * R).toFixed(1)}Z`;
-    }
-    g += `<path class="srays" d="${rays}" fill="#fff6d6" opacity=".22"/>`;
-    g +=
-      `<circle cx="100" cy="130" r="78" fill="none" stroke="#fff3c4" stroke-opacity=".45" stroke-width="1.5"/><circle ` +
-      `cx="100" cy="130" r="92" fill="none" stroke="#fff3c4" stroke-opacity=".25" stroke-width="1" stroke-dasharray="2 5"/>`;
-    for (let i = 0; i < 14; i++)
-      g += spark(
-        (r() * W).toFixed(1),
-        (r() * H * 0.9).toFixed(1),
-        (2 + r() * 5).toFixed(1),
-        (0.35 + r() * 0.55).toFixed(2)
-      );
-  } else if (kind === "stage") {
-    defs =
-      `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="#1b1030"/><stop offset=".7" stop-color="#2a1747"/>` +
-      `<stop offset="1" stop-color="#0c0814"/></linearGradient>` +
-      `<linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="#fff" stop-opacity=".55"/>` +
-      `<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
-    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
-    const xs = [30 + r() * 30, 100, 140 + r() * 30];
-    xs.forEach((x, i) => {
-      const sp = 34 + r() * 24,
-        tx = 70 + i * 30 + (r() - 0.5) * 30;
-      g +=
-        `<path d="M${x - 5} 0L${x + 5} 0L${tx + sp} 230L${tx - sp} 230Z" fill="url(#${id}l)" opacity="${i === 1 ? 0.55 : 0.32}` +
-        `"/>`;
-    });
-    g +=
-      `<rect x="18" y="120" width="44" height="96" rx="4" fill="#0d0b10" opacity=".85"/>` +
-      `<rect x="22" y="126" width="36" height="40" rx="2" fill="#1e1a24"/><rect x="22" ` +
-      `y="170" width="36" height="40" rx="2" fill="#1e1a24"/>` +
-      `<rect x="138" y="132" width="46" height="84" rx="4" fill="#0d0b10" opacity=".85"/><rect ` +
-      `x="142" y="138" width="38" height="72" rx="2" fill="#1e1a24"/>`;
-    g +=
-      `<ellipse cx="100" cy="226" rx="120" ry="26" fill="${c}" opacity=".28"/><rect y="226" width="${W}` +
-      `" height="54" fill="#08060b" opacity=".75"/>`;
-    for (let i = 0; i < 18; i++)
-      g +=
-        `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * 200).toFixed(1)}" r="${(0.6 + r() * 1.6).toFixed(1)}` +
-        `" fill="#fff" opacity="${(0.12 + r() * 0.3).toFixed(2)}"/>`;
-  } else if (kind === "amp") {
-    // the backline: two amp stacks stand at the edges, a spotlight falls on the pedal, and nothing sits behind the name
-    defs =
-      `<pattern id="${id}w" width="6" height="6" patternUnits="userSpaceOnUse">` +
-      `<rect width="6" height="6" fill="#3b3226"/>` +
-      `<path d="M0 3H6M3 0V6" stroke="#58493a" stroke-width="1.3"/></pattern>` +
-      `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/>` +
-      `<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
-    const cab = (x, y) =>
-      `<rect x="${x}" y="${y}" width="58" height="80" rx="4" fill="#1d1a17" stroke="#c9a45c" stroke-opacity=".6"/>` +
-      `<rect x="${x + 5}" y="${y + 6}" width="48" height="68" rx="2" fill="url(#${id}w)"/>`;
-    g =
-      `<rect width="${W}" height="${H}" fill="#120f0d"/>` +
-      cab(-18, 70) +
-      cab(-18, 154) +
-      cab(160, 70) +
-      cab(160, 154) +
-      `<path d="M80 0H120L175 236H25Z" fill="url(#${id}s)"/>` +
-      `<rect x="0" y="234" width="${W}" height="46" fill="#0f0d0c"/>` +
-      `<ellipse cx="100" cy="218" rx="80" ry="16" fill="${fc}" opacity=".24"/>`;
-  } else {
-    defs =
-      `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">` +
-      `<stop offset="0" stop-color="#26292e"/><stop offset="1" stop-color="#121418"/></linearGradient>`;
-    g = `<rect width="${W}" height="${H}" fill="url(#${id}b)"/>`;
-    for (let y = 18; y < H; y += 34)
-      g +=
-        `<rect x="0" y="${y}" width="${W}" height="24" fill="#3a3e45"/><rect x="0" y="${y}" width="${W}` +
-        `" height="2" fill="#4c5159"/>`;
-    const cols = ["#e8622a", "#6aa0ff", "#f0c14b", "#57c26e", "#e0e0e0", "#c08cff"];
-    for (let i = 0; i < 4; i++) {
-      const y0 = 30 + r() * 220,
-        y1 = 30 + r() * 220,
-        col = cols[Math.floor(r() * cols.length)];
-      g +=
-        `<path d="M-10 ${y0.toFixed(0)}C${(40 + r() * 40).toFixed(0)} ${(y0 + 60).toFixed(0)},${(120 + r() * 40).toFixed(0)}` +
-        ` ${(y1 - 60).toFixed(0)},210 ${y1.toFixed(0)}" fill="none" stroke="${col}" ` +
-        `stroke-width="4" stroke-linecap="round" opacity=".75"/>`;
-    }
-    g +=
-      `<rect x="10" y="40" width="42" height="64" rx="5" fill="#5b5f66" opacity=".7"/><rect ` +
-      `x="150" y="190" width="40" height="60" rx="5" fill="#5b5f66" opacity=".7"/>` +
-      `<circle cx="31" cy="58" r="5" fill="#222"/><circle cx="170" cy="206" r="5" fill="#222"/>`;
+    H = 280,
+    t = p.t,
+    fc = famCol(p.f),
+    paper = t >= 4 ? "#e9d39a" : "#efe6d3",
+    deep = mix(fc, "#15110d", 0.5),
+    tint = mix(fc, paper, t >= 4 ? 0.82 : 0.66),
+    // a small shift between inks, like a press that is a hair out of register; each card drifts its own way
+    sd = seedOf(p.id),
+    dx = (((sd >> 3) % 5) - 2) * 0.35,
+    dy = (((sd >> 7) % 5) - 2) * 0.35;
+  let defs =
+    `<pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
+    `<circle cx="2.5" cy="2.5" r="1.25" fill="${deep}"/></pattern>` +
+    `<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/>` +
+    `<stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>` +
+    `<mask id="${id}m"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>`;
+  // the field: paper, then the family ink as a flat tint; from uncommon up a halftone thickens toward the floor
+  let g =
+    `<rect width="${W}" height="${H}" fill="${paper}"/>` +
+    `<rect x="${dx}" y="${dy}" width="${W}" height="${H}" fill="${tint}"/>` +
+    (t >= 1
+      ? `<rect x="${dx}" y="${dy}" width="${W}" height="${H}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
+      : "");
+  if (t >= 2 && t < 4) {
+    // a third ink: a band of the family's bright colour behind the pedal's floor, printed slightly out of register
+    const ink3 = t === 3 ? `url(#${id}s)` : fc;
+    if (t === 3)
+      defs +=
+        `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dde2"/>` +
+        `<stop offset=".45" stop-color="#8e949c"/><stop offset=".55" stop-color="#b9bec5"/>` +
+        `<stop offset="1" stop-color="#6f757d"/></linearGradient>`;
+    g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="${ink3}" opacity="${t === 3 ? 0.9 : 0.85}"/>`;
   }
-  g += `<rect width="${W}" height="${H}" fill="url(#${id}v)"/>`;
-  defs +=
-    `<radialGradient id="${id}v" cx=".5" cy=".5" r=".75">` +
-    `<stop offset=".55" stop-color="#000" stop-opacity="0"/>` +
-    `<stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>`;
+  if (t >= 4) {
+    defs +=
+      `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/>` +
+      `<stop offset=".4" stop-color="#c99a3a"/><stop offset=".6" stop-color="#ecd28a"/>` +
+      `<stop offset="1" stop-color="#a7782a"/></linearGradient>`;
+    g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="url(#${id}g)"/>`;
+  }
   return (
     `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
     `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`
+  );
+}
+// mixes two #rrggbb colours: a share of the first, the rest of the second
+function mix(a, b, k) {
+  const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const x = h(a),
+    y = h(b);
+  return (
+    "#" +
+    x
+      .map((v, i) =>
+        Math.round(v * k + y[i] * (1 - k))
+          .toString(16)
+          .padStart(2, "0")
+      )
+      .join("")
   );
 }
 
