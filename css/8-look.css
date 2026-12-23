@@ -899,6 +899,9 @@ section > .eyebrow{display:none}
   text-transform:uppercase;
   white-space:nowrap;
 }
+/* on a small card the name and the line under it shrink with the card, so they stay inside the printed frame */
+.stack .flip .back span{font-size:min(26px,calc(var(--cw) * .12))}
+.stack .flip .back small{font-size:min(10px,calc(var(--cw) * .044));letter-spacing:min(.8px,calc(var(--cw) * .0032))}
 
 /* ======================================== */
 /* ---------- printed catalogue look, the rest of the audit ----------
@@ -1255,6 +1258,8 @@ dialog.sheet,dialog.sheet .entry{border-radius:14px}
     padding-bottom:0;
   }
   #v-packs .boxstage .sbar{position:static;margin-top:4px}
+  /* the first-box hint sits in the column between the tin and its season name, not on top of the name */
+  #v-packs .boxstage .hint{position:static;margin:2px 0 0;text-align:center}
   #v-packs .boxbtn{
     scale:var(--big);
     width:calc(min(86vw,380px) / var(--big));
@@ -1282,3 +1287,10 @@ dialog.sheet,dialog.sheet .entry{border-radius:14px}
 /* the jacks on the tin's sides, drawn the same way (the script after the knobs' in index.html) */
 #boxbtn .jack.drawn{background:none;box-shadow:none;overflow:visible}
 #boxbtn .jack .jsvg{position:absolute;left:-6px;top:-6px;width:32px;height:32px;overflow:visible;pointer-events:none}
+
+/* ---------- Collection speed ---------- */
+/* cards off screen skip style, layout and paint until they scroll near. It sits on the card itself, not its
+   button: the card already clips to its rounded edge, while the button's shelf and the copies peeking behind
+   reach outside it and would be cut off. The remembered size keeps the scroll bar steady. */
+#grid .cardbtn > .card{content-visibility:auto;contain-intrinsic-size:auto 172px auto 241px}
+@media (min-width:900px){#grid .cardbtn > .card{contain-intrinsic-size:auto 152px auto 213px}}

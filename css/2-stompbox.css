@@ -348,6 +348,13 @@ header{background:var(--navglass)}
 .set i{position:absolute;left:0;bottom:0;height:4px;background:var(--meter);border-radius:0 4px 4px 0}
 .set.done .setn{color:var(--ink);font-weight:700}
 .set.done .setn::before{content:"\2713  "}
+/* on a phone the twelve family boxes sit three to a row, so the cards start near the top of the page */
+@media(max-width:600px) {
+  .sets{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .set{padding:8px 8px 11px;font-size:13px;border-radius:12px}
+  .set .setnm{font-size:min(1em,13.4cqi)}
+  .set .setn,.set .setf{font-size:11px}
+}
 @keyframes foilsweep {
   from{background-position:0% 30%}
   to{background-position:100% 70%}
@@ -428,9 +435,12 @@ header{background:var(--navglass)}
 }
 .card.t4:not(.miss) .tier{background:var(--gold);color:#1c1916}
 /* the stage keeps its layout when a card turns: the story line and its button keep their room while hidden */
-#revealWrap .lore{min-height:calc(2em * 1.45)}
-/* Read the story sits beside Reveal all and shows once a card is face up */
-#revealWrap #rRead[hidden]{display:none}
+#revealWrap .lore{height:calc(2em * 1.45)}
+/* Read the story sits beside Reveal all and shows once a card is face up; while hidden it keeps its room, so the
+   stage never recentres when a card turns */
+#revealWrap #rRead{transition:opacity .25s var(--ease),transform var(--dur-3) var(--spring)}
+#revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important;visibility:hidden;opacity:0}
+#revealWrap:not(.summary) .ractions{min-height:48px}
 /* the reveal plays on a dark stage with a spotlight, in both themes */
 /* the dark stage: the reveal, the big card view and the share sheet all use these tokens, in both themes */
 /* the stages go dark only in dark mode; in light mode they take the page's own light tokens */
@@ -502,6 +512,8 @@ header{background:var(--navglass)}
 #revealWrap.finale::after{opacity:1}
 #revealWrap .rhead,#revealWrap .tray,#revealWrap .ractions{transition:opacity .7s var(--ease)}
 #revealWrap.finale .tray,#revealWrap.finale .ractions{opacity:.22}
+/* once the best pull is face up, Read the story and the tray come back to full strength so nothing looks disabled */
+#revealWrap.finale.landed .tray,#revealWrap.finale.landed .ractions{opacity:1;transition-duration:.35s}
 #revealWrap.finale .rhead:not(.banner){opacity:.45}
 @keyframes charge {
   0%,100%{transform:translateY(-8px) scale(1.035)}

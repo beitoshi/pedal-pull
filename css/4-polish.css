@@ -283,11 +283,18 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   background:var(--surf2);
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
 }
-#welcome.in[open] .wsteps li{animation:wrise .5s var(--spring) both}
+/* the steps, the line under them and the button rise a little, one after another, so no line slides over the next */
+@keyframes wstep {
+  from{opacity:0;transform:translateY(10px)}
+}
+#welcome.in[open] .wsteps li,#welcome.in[open] .wfoot,#welcome.in[open] #wGo{animation:wstep .4s var(--ease) backwards}
 #welcome.in[open] .wsteps li:nth-child(1){animation-delay:.12s}
 #welcome.in[open] .wsteps li:nth-child(2){animation-delay:.2s}
 #welcome.in[open] .wsteps li:nth-child(3){animation-delay:.28s}
-.wfoot{margin:18px 0 14px}
+#welcome.in[open] .wfoot{animation-delay:.36s}
+#welcome.in[open] #wGo{animation-delay:.44s}
+#wTitle{text-wrap:balance}
+.wfoot{margin:18px 0 14px;text-wrap:pretty}
 #wGo{width:100%}
 @media(max-width:600px) {
   dialog#welcome{margin:auto auto 12px}

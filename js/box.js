@@ -668,7 +668,7 @@ function showReveal() {
     .join("");
   $("#rJoin").hidden = true;
   $("#rJoin").innerHTML = "";
-  RW.classList.remove("finale");
+  RW.classList.remove("finale", "landed");
   $("#reveal").className = "stack";
   $(".rhead").classList.remove("banner");
   $(".rhead").style.removeProperty("--g");
@@ -715,6 +715,7 @@ function setStack() {
   const n = current.length,
     top = slots()[rIdx];
   RW.classList.toggle("finale", n > 1 && rIdx === n - 1);
+  RW.classList.remove("landed");
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
   $("#rHint").textContent =
     rIdx === n - 1
@@ -757,8 +758,10 @@ function flipTop(dir = 0) {
       () => {
         f.classList.add("glow");
         SFX.tier(p.t);
-        if (last) payoff(p);
-        else {
+        if (last) {
+          payoff(p);
+          RW.classList.add("landed"); // the buttons come back to full strength once the best pull is face up
+        } else {
           if (p.t >= 3) burst(`var(--t${p.t})`);
           if (p.t >= 2) buzz([20, 40, 20]);
         }
@@ -1009,7 +1012,7 @@ function finished() {
   $("#nextPack").hidden = S.packs < 1;
   $("#doneBtn").hidden = false;
   $("#shareBest").hidden = false;
-  RW.classList.remove("finale");
+  RW.classList.remove("finale", "landed");
   try {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
@@ -1576,7 +1579,8 @@ function renderGoals() {
       `%"></i></div></div>` +
       `<button class="btn small${S.parts >= cost ? "" : " ghost"}" data-wish="${w.id}">${S.parts >= cost ? "Make it" : "View"}` +
       `</button></div>`;
-  } else {
+  } else if (P.pedals.some(p => !S.owned[p.id])) {
+    // with every pedal found there is nothing left to pin, so the row stays out
     h +=
       `<div class="goal"><div class="etext"><span class="eyebrow">Wishlist</span>` +
       `<span class="small muted">Pin a missing pedal from its page, and your parts will count toward it here.</span>` +

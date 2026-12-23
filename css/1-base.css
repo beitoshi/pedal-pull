@@ -152,7 +152,7 @@ nav::-webkit-scrollbar{display:none}
 }
 main{padding-block:28px 56px}
 [hidden]{display:none!important}
-section:not([hidden]){animation:viewin var(--dur-4) var(--ease)}
+section:not([hidden]){animation:viewin var(--dur-3) var(--ease)}
 .eyebrow{margin:0 0 10px}
 .btn{
   position:relative;
@@ -920,6 +920,15 @@ pre,.scroll{overflow-x:auto}
 }
 /* phones: one chip. The tin already shows how many boxes you have, so the chip shows Parts, which you spend everywhere */
 @media(max-width:520px) {
+  .stats .chip:not(:nth-child(2)){display:none}
+}
+/* computers: the chips keep to one row beside the gear. On a narrower screen the Boxes chip goes (the tin shows it),
+   and on a small one only Parts stays, as on phones */
+.stats{flex-wrap:nowrap}
+@media(min-width:521px) and (max-width:1400px) {
+  .stats .chip:first-child{display:none}
+}
+@media(min-width:521px) and (max-width:1180px) {
   .stats .chip:not(:nth-child(2)){display:none}
 }
 /* reveal layout, fixed sizes: the face-up card always matches the card back exactly */

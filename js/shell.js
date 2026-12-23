@@ -319,8 +319,14 @@ document.fonts &&
     lens.classList.add("instant");
     moveLens();
   });
+/* each screen opens at its top, so a tab never lands part way down the page (or on an anchor with the same name as
+   the screen); Collection alone comes back to where you left it, as a shelf you browse. */
+let lastView;
+const SCROLL = {};
 export function renderView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "packs";
+  const changed = v !== lastView;
+  if (changed && lastView) SCROLL[lastView] = scrollY;
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
   // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/6-home.css)
   document.documentElement.classList.toggle("homeon", v === "packs");
@@ -347,8 +353,18 @@ export function renderView() {
   stats();
   rotDot();
   renderSeason();
+  if (changed) {
+    scrollTo({ top: v === "collection" ? SCROLL[v] || 0 : 0, behavior: "instant" });
+    lastView = v;
+  }
 }
 window.addEventListener("hashchange", renderView);
+// tapping the tab you are on takes that screen back to its top
+document.querySelectorAll("nav a, .colseg a").forEach(a =>
+  a.addEventListener("click", () => {
+    if (a.getAttribute("href") === "#" + lastView && scrollY) scrollTo({ top: 0, behavior: "smooth" });
+  })
+);
 
 export async function connect() {
   const C = window.claude;

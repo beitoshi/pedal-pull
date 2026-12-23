@@ -66,20 +66,7 @@ export function renderCollection(cascade) {
     casc = cascade === true && !RM.matches;
   G.classList.remove("cascade");
   if (casc) void G.offsetWidth;
-  G.innerHTML = list.length
-    ? list
-        .map((p, i) => {
-          const nw = !!S.owned[p.id]?.nw,
-            n = S.owned[p.id]?.n || 0,
-            // duplicates stand as a small stack: one card behind for a second copy, two for three or more
-            stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
-          return (
-            `<button class="cardbtn" data-id="${p.id}" style="border:0;background:none;padding:0;--i:${Math.min(i, 24)}` +
-            `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}${card(p, { count: true, dot: nw })}</button>`
-          );
-        })
-        .join("")
-    : `<p class="muted">No pedals match these filters.</p>`;
+  placeGrid(G, list);
   if (casc && list.length) {
     G.classList.add("cascade");
     SFX.fan();
@@ -88,9 +75,72 @@ export function renderCollection(cascade) {
   }
   navDot();
 }
+/* the grid keeps one button per pedal and builds a card again only when something that changes its look changes
+   (owned, copies, foil, the new dot, wear). A visit, a filter or a search only puts the kept buttons in order. */
+const gridCache = new Map();
+const gridKey = p => {
+  const o = S.owned[p.id],
+    n = o?.n || 0;
+  return `${o ? 1 : 0}|${n}|${o?.foil ? 1 : 0}|${o?.nw ? 1 : 0}|${n >= 5 && !(S.clean && S.clean[p.id]) ? 1 : 0}`;
+};
+const gridStyle = i => `border:0;background:none;padding:0;--i:${Math.min(i, 24)}`;
+function gridHTML(p, i) {
+  const nw = !!S.owned[p.id]?.nw,
+    n = S.owned[p.id]?.n || 0,
+    // duplicates stand as a small stack: one card behind for a second copy, two for three or more
+    stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
+  return (
+    `<button class="cardbtn" data-id="${p.id}" style="${gridStyle(i)}` +
+    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}${card(p, { count: true, dot: nw })}</button>`
+  );
+}
+function placeGrid(G, list) {
+  if (!list.length) {
+    G.innerHTML = `<p class="muted">No pedals match these filters.</p>`;
+    return;
+  }
+  // build every card that is new or changed in one go
+  const miss = [];
+  list.forEach((p, i) => {
+    const c = gridCache.get(p.id),
+      k = gridKey(p);
+    if (!c || c.key !== k) miss.push([p, i, k]);
+  });
+  if (miss.length) {
+    const T = document.createElement("template");
+    T.innerHTML = miss.map(([p, i]) => gridHTML(p, i)).join("");
+    const els = T.content.children;
+    miss.forEach(([p, i, k], j) => {
+      const old = gridCache.get(p.id);
+      gridCache.set(p.id, { key: k, el: els[j], i: Math.min(i, 24) });
+      if (old) old.el.remove();
+    });
+  }
+  const want = list.map((p, i) => {
+    const c = gridCache.get(p.id),
+      ii = Math.min(i, 24);
+    if (c.i !== ii) {
+      c.el.setAttribute("style", gridStyle(i));
+      c.i = ii;
+    }
+    return c.el;
+  });
+  const keep = new Set(want);
+  for (const el of [...G.childNodes]) if (!keep.has(el)) el.remove();
+  let ref = G.firstChild;
+  for (const el of want) {
+    if (el === ref) ref = ref.nextSibling;
+    else G.insertBefore(el, ref);
+  }
+}
 // filters re-deal the grid with a quick cascade of flips; typing in the search box stays still
 for (const id of ["#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", () => renderCollection(true));
-$("#fq").addEventListener("input", () => renderCollection());
+// typing waits for a short pause before the grid is sorted again
+let fqT = 0;
+$("#fq").addEventListener("input", () => {
+  clearTimeout(fqT);
+  fqT = setTimeout(() => renderCollection(), 150);
+});
 /* showcase shelf (up to three favourite pulls) and a checklist of each family's set */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
@@ -176,6 +226,7 @@ function inspect(id, fromEl) {
   insp.rx = insp.ry = insp.vx = insp.vy = insp.tx = insp.ty = 0;
   insp.t0 = performance.now();
   ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
+  insp.foil = ICARD.querySelector(".foil");
   $("#iName").textContent = `${p.n} · ${TIERS[p.t]}`;
   $("#iHint").textContent =
     p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
@@ -228,14 +279,20 @@ function inspStep(now) {
   ICARD.style.setProperty("--gx", gx.toFixed(1) + "%");
   ICARD.style.setProperty("--gy", gy.toFixed(1) + "%");
   // the shine stays inside its band, so its edges never show however far the card turns
-  const f = ICARD.querySelector(".foil"),
+  const f = insp.foil,
     c01 = v => Math.max(0, Math.min(100, v));
   if (f) {
     f.style.setProperty("--fx", c01(50 + insp.ry * 1.55).toFixed(1) + "%");
     f.style.setProperty("--fy", c01(50 - insp.rx * 1.9).toFixed(1) + "%");
   }
+  // with reduced motion there is no sway: once the card has settled flat the loop sleeps until it is touched
+  const still = v => Math.abs(v) < 0.005;
+  if (RM.matches && !insp.drag && still(insp.rx) && still(insp.ry) && still(insp.vx) && still(insp.vy)) return;
   insp.raf = requestAnimationFrame(inspStep);
 }
+const inspWake = () => {
+  if (!insp.raf && !IN.hidden && !IN.classList.contains("leaving")) insp.raf = requestAnimationFrame(inspStep);
+};
 /* a legendary can be switched on like a stompbox: hold still on it and the footswitch clicks, the LED lights and
    the art comes alive */
 const HOLD_MS = 600;
@@ -271,6 +328,7 @@ ISTAGE.addEventListener("pointerdown", e => {
     ISTAGE.setPointerCapture(e.pointerId);
   } catch (err) {}
   ICARD.classList.add("held");
+  inspWake();
   holdCancel();
   const p = byId[insp.id];
   if (p && p.t >= 4) {
