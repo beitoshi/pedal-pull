@@ -562,6 +562,20 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
   box-shadow:0 0 0 1px rgba(255,255,255,.16);
 }
 .card.full .art > .cnt{bottom:60px}
+/* the pedal sits in the middle of the space between the name and the plate, as big as fits there whole.
+   The art box stays in the card's column; the backdrop and the tags still place themselves on the whole card. */
+.card.full .art{
+  position:static;
+  inset:auto;
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 0 8px;
+  overflow:visible;
+}
+.card.full .art > svg:not(.scene-art){width:84%;height:100%;max-height:100%;margin:0;z-index:1}
 /* duplicates in the Collection: copies peek out from behind the card, a little askew, like a small stack */
 #grid .cardbtn > .stk{
   position:absolute;
