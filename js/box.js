@@ -174,8 +174,9 @@ function applyTin(n) {
 }
 /* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
    it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
-   changes while it is out of view, and the edges of the tin's area fade (class "sliding") so it slides out of sight
-   rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays 3D.
+   changes while it is out of view, and the tin's area clips it at its sides (css/5-goals-board-tin.css), so it slides
+   out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays
+   3D, and nothing else on the tin changes for a slide (switching a mask on for it made the page shake on iPhone).
    Opening the tin, or switching again, ends a slide at once. Reduced motion swaps the tin with no slide. */
 const SLIDE = { out: 230, in: 430, turn: 18 };
 let slide = null;
@@ -183,7 +184,6 @@ function endSlide() {
   if (!slide) return;
   slide.anims.forEach(a => a.cancel());
   slide = null;
-  boxbtn.classList.remove("sliding");
   applyTin(S.season || 0);
 }
 function slideTin(dir) {
@@ -193,7 +193,6 @@ function slideTin(dir) {
   if (RM.matches || !scene || !scene.animate) return applyTin(S.season || 0);
   const d = Math.round(boxbtn.clientWidth / 2 + 150),
     me = (slide = { anims: [] });
-  boxbtn.classList.add("sliding");
   const go = (from, to, ms, easing) =>
     [scene, shadow].filter(Boolean).map((el, i) => {
       const k = [from, to].map(([x, r]) =>

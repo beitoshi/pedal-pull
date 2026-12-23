@@ -732,13 +732,12 @@ html.debug .tester{display:block}
    tin stays brushed metal (assets/tin-metal.png) with three bars on the front in the season tins' colours; the season
    tins are painted, with a fine metal flake (assets/tin-flake.png). The tins are objects, so they look the same in light
    and dark mode. tools for this live in the task notes (spec.py, gen.py). */
-/* switching season: while the tin slides out and the next one slides in (js/box.js slideTin), the left and right edges
-   of the tin's area fade, so the tin slides out of sight instead of over the page. The mask sits on the button, not the
-   3D scene, so the tin stays 3D. */
-.boxbtn.sliding{
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);
-}
+/* switching season: the tin slides out to one side and the next one in from the other (js/box.js slideTin). The
+   tin's area clips it at its left and right edges, so it goes out of sight instead of over the page. This used to be
+   a fading mask switched on the tin button for each slide; on iPhone switching it on and off redrew the whole tin and
+   the page shook, so the clip now stays put and nothing on the tin changes for a slide. The clip is only sideways,
+   so the lid can still rise above the tin's area. */
+.boxstage{overflow-x:clip}
 .boxbtn{--led-hi:#ffd2c8;--led-on:#ff4433;--led-glow:rgba(255,68,51,.65);--led-off1:#b5554c;--led-off2:#5a1712}
 .lid .led{background:radial-gradient(circle at 40% 35%,var(--led-off1),var(--led-off2))}
 .boxbtn.shake .lid .led,.boxbtn.open .lid .led,.boxbtn.lifting .lid .led,.boxbtn.refill .lid .led,.boxbtn.nudge .lid .led{

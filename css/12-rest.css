@@ -135,11 +135,12 @@
 }
 
 /* ---------- 4. fewer rounded boxes ---------- */
-/* panels: small corners, a thin printed rule, no soft drop shadow */
+/* panels: small corners, a thin printed rule, no soft drop shadow. The pick case (.pkera) is left out: it is an
+   object, a velvet tray in a wooden frame (css/8-backstage.css), like the tins. */
 .daily,.chal,.quiz,.story,.goals,.shelf,.set,.dial,.node,.join,.flag,.ulock,.otable,#odds,.wcard,.gigcta,
 .bbrank,.bbdeckbar,.bbband,.bbtile,.bbsel,.bbhow,.bbguide,.bbgv,.bbbc,.bbib,.bbpeek,.bbinfo,.bbnote,.bbbanner,
 .gticket,.gday,.grules,.gbrief,.gscore,.gresult,.gtile,.gfound,.gabrief,.garb,.gahb,.gempty,
-.pbinfo,.pbsh,.pbtile,.pkera,.pkcarry,.rpk{
+.pbinfo,.pbsh,.pbtile,.pkcarry,.rpk{
   border-radius:6px;
   box-shadow:inset 0 0 0 1px var(--prule);
 }
