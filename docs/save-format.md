@@ -57,11 +57,12 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 
 | Field | Type | What it holds |
 | --- | --- | --- |
-| `claimed` | object | `{ challengeId: 1 }` for each lasting challenge paid out |
+| `claimed` | object | `{ challengeId: 1 }` for each lasting challenge paid out. The collection milestones are lasting challenges too: `own50`, `own80`, `own110`, `own150` and `ownall` (every pedal) |
 | `quiz` | number | Quiz questions answered right in all |
 | `dq` | object or null | Today's quiz: `{ d, n, ok, res, seen, q }`: the day, questions answered, answered right, each answer's result (1 right, 0 wrong), question keys already asked, and the question on screen |
 | `dc` | object or null | Today's challenge: `{ d, id, c, seen, got }`: the day, which challenge, counts by kind, what has already counted (so a page counts once), and whether it paid |
 | `wc` | object or null | This week's challenges: `{ w, ids, c, seen, got }`: the week's first day, the three challenge ids, then as for `dc` |
+| `sl` | object or null | Tonight's set list on Challenges: `{ d, got, seen }`: the day, whether its parts were claimed (4 of its 5 ticks pay 25 parts once a day), and the ticks that have already played their tick animation. The ticks themselves are read from `dc`, `gig`, `cd`, `dq` and `bb`, so nothing else is stored. A save without `sl`, or from another day, starts a new list |
 
 ### Games
 

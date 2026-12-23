@@ -4,6 +4,7 @@
 import {
   $,
   byId,
+  closeAnimated,
   CONDITIONS,
   CRAFT_COST,
   CURRENCIES,
@@ -252,6 +253,7 @@ export function openEntry(id, fromEl) {
   const p = byId[id];
   if (!p) return;
   markSeen(id);
+  dlg.classList.remove("leaving");
   entryId = id;
   sampleOn = false;
   const own = !!S.owned[id],
@@ -541,7 +543,7 @@ function drawChart(svg, l, cur) {
 }
 dlg.addEventListener("click", async e => {
   if (e.target === dlg || e.target.closest("#closeEntry")) {
-    dlg.close();
+    closeAnimated(dlg);
     return;
   }
   const go = e.target.closest("[data-go]");

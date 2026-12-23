@@ -51,8 +51,39 @@ export const CHALLENGES = [
     goal: 3,
     cur: () => S.quiz,
     r: 2
-  }
+  },
+  /* collection milestones (ms): they fill the long gaps between family bonuses. The Challenges tab shows them as one
+     card, the next one up, with a strip of all five */
+  ...[
+    [50, "Fifty on the shelf", 1],
+    [80, "Eighty on the shelf", 1],
+    [110, "A full wall", 2],
+    [150, "The stock room", 2],
+    [P.pedals.length, "Every pedal", 3]
+  ].map(([goal, n, r]) => ({
+    id: goal === P.pedals.length ? "ownall" : "own" + goal,
+    n,
+    d: goal === P.pedals.length ? `Own all ${goal} pedals.` : `Own ${goal} different pedals.`,
+    goal,
+    cur: () => Object.keys(S.owned).length,
+    r,
+    ms: 1
+  }))
 ];
+/* the time left until midnight, when every daily reward comes back, as "6h 10m" (the same as the Boxes countdown) */
+const untilMidnight = () => {
+  const m = new Date();
+  m.setHours(24, 0, 0, 0);
+  return m - Date.now();
+};
+export function resetIn() {
+  const mins = Math.max(1, Math.ceil(untilMidnight() / 60000)),
+    h = Math.floor(mins / 60);
+  return h ? `${h}h ${String(mins % 60).padStart(2, "0")}m` : `${mins}m`;
+}
+// a poster's line once that game's paid play is used up for the day: it says so, and when it comes back
+const doneLine = what =>
+  `<span class="pdone">Done for tonight</span> ${what} in <span class="pcd">${resetIn()}</span>.`;
 /* the Play tab: one card for each game, with where you stand in it */
 export function renderPlay() {
   const el = $("#playHub");
@@ -60,42 +91,189 @@ export function renderPlay() {
   const gs = window.gigSummary && window.gigSummary(),
     bs = window.battleSummary && window.battleSummary(),
     cs = window.crateSummary && window.crateSummary();
+  // each game is done for the day once its daily rewards are used: Battle's full-pay wins, Gig Night's 9 stars and
+  // the day's first crate. Replays still work, they just pay little or nothing
+  const bDone = bs && bs.paidLeft === 0 && !bs.live,
+    gDone = gs && gs.stars >= 9,
+    cDone = cs && cs.done && !cs.live;
   // three show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css) and a crate label
   const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
-    `<a class="gigcta poster pbattle" href="#battle">${bulbs}<span><span class="pk">Card battle</span>` +
-    `<b>Battle of the Bands</b><small>Play your pedals against a band, best of three rounds.${bs ? ` Rank: ${esc(bs.rank)}.` : ""}` +
-    `</small></span><span class="btn small">${bs && bs.live ? "Resume" : "Play"}</span>${bulbs}</a>` +
-    `<a class="gigcta poster pgig" href="#gigs"><span class="pstub" aria-hidden="true"><span>Admit one</span>` +
-    `<span class="pstars">\u2605 ${gs ? gs.stars : 0}<small>/9</small></span></span>` +
-    `<span><span class="pk">Daily puzzle</span>` +
-    `<b>Gig Night</b><small>Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}` +
-    `</small></span><span class="btn small">Play</span></a>` +
+    `<a class="gigcta poster pbattle${bDone ? " pdoneday" : ""}" href="#battle">${bulbs}<span>` +
+    `<span class="pk">Card battle</span><b>Battle of the Bands</b><small>` +
+    (bDone
+      ? doneLine("Paid wins are back")
+      : `Play your pedals against a band, best of three rounds.${bs ? ` Rank: ${esc(bs.rank)}.` : ""}`) +
+    `</small></span><span class="btn small">${bs && bs.live ? "Resume" : bDone ? "Practice" : "Play"}</span>${bulbs}</a>` +
+    `<a class="gigcta poster pgig${gDone ? " pdoneday" : ""}" href="#gigs"><span class="pstub" aria-hidden="true">` +
+    `<span>Admit one</span><span class="pstars">\u2605 ${gs ? gs.stars : 0}<small>/9</small></span></span>` +
+    `<span><span class="pk">Daily puzzle</span><b>Gig Night</b><small>` +
+    (gDone
+      ? doneLine("New bands")
+      : `Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}`) +
+    `</small></span><span class="btn small">${gDone ? "Replay" : "Play"}</span></a>` +
     // Crate Dig: a stencilled label on a wooden crate (css/9-crate.css)
-    `<a class="gigcta poster pcrate" href="#crate">` +
-    `<span><span class="pk">Daily history</span><b>Crate Dig</b>` +
-    `<small>Put today's crate in order by year.${cs ? ` \u2605 ${cs.stars} of 3 today.` : ""}</small></span>` +
+    `<a class="gigcta poster pcrate${cDone ? " pdoneday" : ""}" href="#crate">` +
+    `<span><span class="pk">Daily history</span><b>Crate Dig</b><small>` +
+    (cDone
+      ? doneLine(`\u2605 ${cs.stars} of 3 today. A new crate`)
+      : `Put today's crate in order by year.${cs ? ` \u2605 ${cs.stars} of 3 today.` : ""}`) +
+    `</small></span>` +
     `<span class="btn small">${cs && cs.done ? "Practice" : cs && cs.live ? "Resume" : "Play"}</span></a>`;
 }
-export function renderChallenges() {
-  renderRot();
-  rotDot();
-  $("#chals").innerHTML = CHALLENGES.map(c => {
-    const v = Math.min(c.cur(), c.goal),
-      got = S.claimed[c.id],
-      ready = v >= c.goal && !got;
+// keep the "back in 6h 10m" lines on the Play posters and the set list current while they're on screen
+function tickReset() {
+  const s = resetIn();
+  document.querySelectorAll("#playHub .pcd, #rot .pcd").forEach(e => {
+    if (e.textContent !== s) e.textContent = s;
+  });
+}
+setInterval(tickReset, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tickReset();
+});
+
+/* ---------- tonight's set list ----------
+   Five small things to do once a day, one in each part of the game. Ticking any 4 of them lets the player claim
+   SET_PARTS parts, once a day. Every tick reads what the game already records for today, so nothing new is counted;
+   S.sl only keeps whether today's parts were claimed (got) and which ticks have already played their animation
+   (seen), so a tick animates once, the first time it shows. */
+export const SET_PARTS = 25,
+  SET_NEED = 4;
+const SET = [
+  { id: "box", n: "Open a box", done: () => (dayChal().c.open || 0) >= 1 },
+  {
+    id: "gig",
+    n: "Play a gig",
+    done: () => !!(S.gig && S.gig.d === today() && (S.gig.best || []).some(x => x > 0))
+  },
+  { id: "crate", n: "Dig a crate", done: () => !!(S.cd && S.cd.d === today() && S.cd.done) },
+  { id: "quiz", n: "Do the quiz", done: () => !!(S.dq && S.dq.d === today() && S.dq.n >= QUIZ_DAILY) },
+  { id: "win", n: "Win a battle", done: () => !!(S.bb && S.bb.pd && S.bb.pd.d === today() && S.bb.pd.n >= 1) }
+];
+export function setList() {
+  if (!S.sl || S.sl.d !== today()) S.sl = { d: today(), got: 0, seen: [] };
+  if (!Array.isArray(S.sl.seen)) S.sl.seen = [];
+  return S.sl;
+}
+const setCount = () => SET.filter(t => t.done()).length;
+export const setReady = () => !setList().got && setCount() >= SET_NEED;
+// the tick shapes: a small printed square with a hand-drawn check
+const TICK = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.4L15.6 6" pathLength="1"/></svg>`;
+function renderSet() {
+  const sl = setList(),
+    n = setCount(),
+    vis = !$("#v-challenges").hidden,
+    fresh = [];
+  const cells = SET.map(t => {
+    const ok = t.done(),
+      isNew = ok && !sl.seen.includes(t.id);
+    if (isNew && vis) fresh.push(t.id);
     return (
-      `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p>` +
-      `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div>` +
-      `<div class="row" style="justify-content:space-between"><span class="small muted">${v}` +
-      ` of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
-      (got
-        ? `<span class="tag dup">Claimed</span>`
-        : `<button class="btn" data-claim="${c.id}" ${ready ? "" : "disabled"}>Claim</button>`) +
-      `</div></div>`
+      `<li class="${ok ? "ok" : ""}${isNew && vis ? " new" : ""}"><span class="sltick">${TICK}</span>` +
+      `<span class="slname">${t.n}</span></li>`
     );
   }).join("");
+  const ready = !sl.got && n >= SET_NEED;
+  const sub = sl.got
+    ? `Paid for tonight. A new list in <span class="pcd">${resetIn()}</span>.`
+    : ready
+      ? `${n} of 5 done. Your ${SET_PARTS} parts are ready.`
+      : `Any ${SET_NEED} of these 5 pay ${SET_PARTS} parts.${n ? ` ${n} done.` : ""}`;
+  return {
+    html:
+      `<div class="chal setl${sl.got ? " paid" : ""}${ready ? " ready" : ""}"><div class="slhead"><div>` +
+      `<p class="eyebrow" style="margin:0">Tonight's set list</p><p class="small muted slsub">${sub}</p></div>` +
+      (sl.got
+        ? `<span class="tag dup">Claimed</span>`
+        : `<button class="btn small" data-set="1" ${ready ? "" : "disabled"}>Claim</button>`) +
+      `</div><ul class="sllist" aria-label="${n} of 5 done">${cells}</ul></div>`,
+    fresh
+  };
+}
+// a fresh tick pops in with a soft click, one after another; once seen it stays still
+function playTicks(fresh) {
+  if (!fresh.length) return;
+  const sl = setList();
+  sl.seen = [...new Set([...sl.seen, ...fresh])];
+  save();
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet ? 0 : 480 + i * 220));
+  // the stagger is in CSS (--i); this only sets each fresh tick's place in the line
+  document.querySelectorAll("#rot .sllist li.new").forEach((li, i) => li.style.setProperty("--i", String(i)));
+}
+function claimSet() {
+  if (!setReady()) return;
+  setList().got = 1;
+  S.parts += SET_PARTS;
+  save();
+  stats();
+  SFX.tier(2);
+  toast(`${SET_PARTS} parts added. That's tonight's set list done.`);
+  rotDot();
+}
+// one-time challenges: the milestones (ms) show as one card, the rest one card each; claimed ones go to the end
+function chalCard(c) {
+  const v = Math.min(c.cur(), c.goal),
+    got = S.claimed[c.id],
+    ready = v >= c.goal && !got;
+  return (
+    `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p>` +
+    `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div>` +
+    `<div class="row" style="justify-content:space-between"><span class="small muted">${v}` +
+    ` of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
+    (got
+      ? `<span class="tag dup">Claimed</span>`
+      : `<button class="btn" data-claim="${c.id}" ${ready ? "" : "disabled"}>Claim</button>`) +
+    `</div></div>`
+  );
+}
+function milestoneCard() {
+  const ms = CHALLENGES.filter(c => c.ms),
+    have = ms[0].cur(),
+    next = ms.find(c => !S.claimed[c.id]);
+  const strip =
+    `<ol class="msstrip" aria-label="Collection milestones">` +
+    ms
+      .map(
+        c =>
+          `<li class="${S.claimed[c.id] ? "got" : have >= c.goal ? "ready" : ""}${c === next ? " next" : ""}">` +
+          `<b>${c.goal}</b><span class="small">${c.r} box${c.r > 1 ? "es" : ""}</span></li>`
+      )
+      .join("") +
+    `</ol>`;
+  if (!next)
+    return {
+      done: true,
+      html:
+        `<div class="chal mscard"><p class="eyebrow" style="margin:0">Collection milestones</p>` +
+        `<h3>All five claimed</h3><p style="margin:0">You own every pedal in the game.</p>${strip}</div>`
+    };
+  const v = Math.min(have, next.goal),
+    ready = v >= next.goal;
+  return {
+    done: false,
+    html:
+      `<div class="chal mscard"><p class="eyebrow" style="margin:0">Collection milestones</p>` +
+      `<h3>${next.n}</h3><p style="margin:0">${next.d}</p>${strip}` +
+      `<div class="progress${ready ? " full" : ""}"><i style="width:${(v / next.goal) * 100}%"></i></div>` +
+      `<div class="row" style="justify-content:space-between"><span class="small muted">${v} of ${next.goal}` +
+      ` · reward ${next.r} box${next.r > 1 ? "es" : ""}</span>` +
+      `<button class="btn" data-claim="${next.id}" ${ready ? "" : "disabled"}>Claim</button></div></div>`
+  };
+}
+export function renderChallenges() {
+  const set = renderSet();
+  renderRot(set.html);
+  rotDot();
+  const plain = CHALLENGES.filter(c => !c.ms),
+    ms = milestoneCard(),
+    open = plain.filter(c => !S.claimed[c.id]),
+    shut = plain.filter(c => S.claimed[c.id]);
+  $("#chals").innerHTML =
+    open.map(chalCard).join("") + (ms.done ? "" : ms.html) + shut.map(chalCard).join("") + (ms.done ? ms.html : "");
   renderQuiz();
+  playTicks(set.fresh);
 }
 $("#chals").addEventListener("click", e => {
   const b = e.target.closest("[data-claim]");
@@ -234,11 +412,11 @@ export const weekReady = () => {
 export function rotDot() {
   const a = document.querySelector('.seg a[href="#challenges"]');
   if (!a) return;
-  const on = dayReady() || weekReady() || CHALLENGES.some(c => !S.claimed[c.id] && c.cur() >= c.goal);
+  const on = dayReady() || weekReady() || setReady() || CHALLENGES.some(c => !S.claimed[c.id] && c.cur() >= c.goal);
   a.classList.toggle("dotted", on);
   a.setAttribute("aria-label", on ? "Challenges, something to claim" : "Challenges");
 }
-function renderRot() {
+function renderRot(top = "") {
   const ds = dayChal(),
     dc = rotById[ds.id],
     dv = rotVal(ds, dc),
@@ -248,6 +426,7 @@ function renderRot() {
     wAll = wDone === ws.ids.length;
   const wl = Math.max(1, Math.round((parseYmd(ws.w) - parseYmd(today())) / 864e5) + 7);
   $("#rot").innerHTML =
+    top +
     `<div class="chal rotc"><p class="eyebrow" style="margin:0">Today</p><h3>${dc.n}</h3><p style="margin:0">${dc.d}` +
     `</p>` +
     `<div class="progress${dDone ? " full" : ""}"><i style="width:${(dv / dc.goal) * 100}%"></i></div>` +
@@ -288,6 +467,11 @@ function renderRot() {
     `.</p></div>`;
 }
 $("#rot").addEventListener("click", e => {
+  if (e.target.closest("[data-set]")) {
+    claimSet();
+    renderChallenges();
+    return;
+  }
   const b = e.target.closest("[data-rot]");
   if (!b) return;
   claimRot(b.dataset.rot);

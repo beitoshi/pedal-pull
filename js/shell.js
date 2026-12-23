@@ -271,6 +271,7 @@ $("#gear").addEventListener("click", () => {
     ft = document.querySelector("footer .wrap");
   if (ab && ft) ab.innerHTML = ft.innerHTML;
   const d = $("#settings");
+  d.classList.remove("leaving");
   if (d.open) return;
   try {
     d.showModal();

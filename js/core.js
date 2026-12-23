@@ -96,6 +96,7 @@ export const fresh = () => ({
   season: 0,
   dc: null,
   wc: null,
+  sl: null,
   foilDone: {},
   board: [],
   picks: {},
@@ -193,6 +194,36 @@ export function toast(t) {
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove("on"), 3200);
 }
+/* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/10-motion.css, .leaving) instead of
+   vanishing. Opening it again in that time keeps it open. Reduced motion closes at once. */
+const QUIET = matchMedia("(prefers-reduced-motion: reduce)");
+export const EXIT_MS = 210;
+export function closeAnimated(d) {
+  if (!d || !d.open) return;
+  if (QUIET.matches || d.classList.contains("leaving")) {
+    if (QUIET.matches) d.close();
+    return;
+  }
+  d.classList.add("leaving");
+  setTimeout(() => {
+    if (!d.classList.contains("leaving")) return;
+    d.classList.remove("leaving");
+    if (!d.classList.length) d.removeAttribute("class");
+    d.close();
+  }, EXIT_MS);
+}
+// Escape on a sheet, the pedal page or the odds plays the same exit
+document.addEventListener(
+  "cancel",
+  e => {
+    const d = e.target;
+    if (d instanceof HTMLDialogElement && (d.classList.contains("sheet") || d.id === "entry" || d.id === "odds")) {
+      e.preventDefault();
+      closeAnimated(d);
+    }
+  },
+  true
+);
 function setStat(sel, v) {
   const el = $(sel),
     s = String(v);

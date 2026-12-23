@@ -5,6 +5,7 @@ import {
   $,
   BONUS_EVERY,
   byId,
+  closeAnimated,
   CRAFT_COST,
   DAILY_BANK,
   DAY_PARTS,
@@ -454,7 +455,17 @@ export const RM = matchMedia("(prefers-reduced-motion: reduce)");
    so a change to a beat here usually wants its partner there. */
 export const TIMING = {
   // shake, lid, rise, reveal
-  box: { tap: [0, 420, 1050, 1900], lifted: [0, 0, 620, 1480], reduced: [0, 0, 0, 250], fadeBefore: 300 },
+  // again: "Open another" skips the shake, so a run of boxes gets to the cards sooner
+  box: {
+    tap: [0, 420, 1050, 1900],
+    lifted: [0, 0, 620, 1480],
+    again: [0, 0, 380, 1000],
+    reduced: [0, 0, 0, 250],
+    fadeBefore: 180, // the tin starts fading this long before the reveal fades in over it, so the two overlap
+    reset: 380 // the tin goes back to shut once the reveal covers it
+  },
+  hush: 90, // lights out before an epic or legendary best pull lands
+  leave: 210, // the reveal fades out on Done or Open another
   swipeWait: 0,
   tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
   faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
@@ -485,11 +496,18 @@ function tear(lifted) {
   boxbtn.disabled = true;
   $("#openBtn").disabled = true;
   renderSeason();
+  const again = lifted === "again";
   lifted = lifted === true;
   // a lid lifted by hand skips the shake: it is already on its way open
-  const steps = RM.matches ? TIMING.box.reduced : lifted ? TIMING.box.lifted : TIMING.box.tap;
+  const steps = RM.matches
+    ? TIMING.box.reduced
+    : lifted
+      ? TIMING.box.lifted
+      : again
+        ? TIMING.box.again
+        : TIMING.box.tap;
   const at = (ms, fn) => setTimeout(fn, ms);
-  if (!lifted)
+  if (!lifted && !again)
     at(steps[0], () => {
       boxbtn.classList.add("shake");
       SFX.thud();
@@ -512,7 +530,12 @@ function tear(lifted) {
   });
   at(steps[3], () => {
     tearing = false;
-    boxbtn.className = "boxbtn";
+    // the reveal fades in over the fading tin; the tin shuts again only once it is covered
+    const shut = () => {
+      if (!tearing) boxbtn.className = "boxbtn";
+    };
+    if (RM.matches) shut();
+    else setTimeout(shut, TIMING.box.reset);
     renderSeason();
     try {
       openPack();
@@ -639,9 +662,20 @@ boxbtn.addEventListener("pointercancel", liftEnd);
 export const RW = $("#revealWrap");
 let rIdx = 0,
   rBusy = false;
+let leaveT = 0;
 function showStage() {
-  RW.hidden = true;
-  RW.classList.remove("summary");
+  // the reveal fades out over the Boxes screen instead of vanishing
+  clearTimeout(leaveT);
+  if (!RW.hidden && !RM.matches) {
+    RW.classList.add("leaving");
+    leaveT = setTimeout(() => {
+      RW.hidden = true;
+      RW.classList.remove("leaving", "summary");
+    }, TIMING.leave);
+  } else {
+    RW.hidden = true;
+    RW.classList.remove("summary");
+  }
   if (FD.hidden) document.documentElement.classList.remove("locked");
   if (famQueue.length && FD.hidden) celebrateSoon(150);
   $("#stage").hidden = false;
@@ -654,7 +688,11 @@ function showReveal() {
   rIdx = 0;
   rBusy = false;
   SFX.deal();
-  RW.classList.remove("summary");
+  clearTimeout(leaveT);
+  // where the cards left the tin, so the stack is dealt up out of it rather than from below the screen
+  const src = boxbtn.querySelector(".pc:nth-child(3)") || boxbtn.querySelector(".scene"),
+    sr = src && !$("#stage").hidden ? src.getBoundingClientRect() : null;
+  RW.classList.remove("summary", "leaving", "hush");
   RW.hidden = false;
   document.documentElement.classList.add("locked");
   $("#revealAll").hidden = S.opened <= 1;
@@ -696,6 +734,18 @@ function showReveal() {
       })
       .join("");
   setStack();
+  const st = $("#reveal");
+  st.style.removeProperty("--dx");
+  st.style.removeProperty("--dy");
+  st.style.removeProperty("--ds");
+  if (sr && sr.width) {
+    const r = st.getBoundingClientRect();
+    if (r.width) {
+      st.style.setProperty("--dx", (sr.left + sr.width / 2 - (r.left + r.width / 2)).toFixed(0) + "px");
+      st.style.setProperty("--dy", (sr.top + sr.height / 2 - (r.top + r.height / 2)).toFixed(0) + "px");
+      st.style.setProperty("--ds", Math.max(0.3, Math.min(0.8, sr.width / r.width)).toFixed(3));
+    }
+  }
   stats();
 }
 function slots() {
@@ -730,7 +780,7 @@ function setStack() {
       top.querySelector(".flip").focus({ preventScroll: true });
     } catch (e) {}
 }
-function flipTop(dir = 0) {
+function flipTop(dir = 0, ms = 0) {
   const slot = slots()[rIdx];
   if (!slot || rBusy) return;
   if (slot.dataset.state === "done") {
@@ -749,13 +799,22 @@ function flipTop(dir = 0) {
   const quick = p.t === 0 && !last; // commons turn and settle faster, so the slow build is kept for the rarer pulls
   slot.classList.toggle("quick", quick);
   slot.classList.toggle("slow", last);
+  // a swiped card finishes its turn at the speed of the thumb; the best pull keeps its slow turn
+  const spin = f.querySelector(".spin"),
+    swung = ms > 0 && !last && !RM.matches;
+  if (swung) spin.style.transition = `transform ${ms}ms cubic-bezier(.2,.9,.3,1.12)`;
+  // lights out for a moment before an epic or legendary best pull lands
+  const hush = last && p.t >= 3 && !RM.matches ? TIMING.hush : 0;
   setTimeout(() => {
     if (dir) f.style.setProperty("--a", dir * 180);
     else f.style.removeProperty("--a");
     f.classList.add("flipped");
     SFX.flip();
+    if (hush) setTimeout(() => RW.classList.add("hush"), TIMING.faceUp.best);
     setTimeout(
       () => {
+        if (swung) spin.style.transition = "";
+        RW.classList.remove("hush");
         f.classList.add("glow");
         SFX.tier(p.t);
         if (last) {
@@ -776,7 +835,7 @@ function flipTop(dir = 0) {
         $("#rHint").textContent =
           rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
       },
-      quick ? TIMING.faceUp.common : last ? TIMING.faceUp.best : TIMING.faceUp.normal
+      swung ? ms + 60 : quick ? TIMING.faceUp.common : last ? TIMING.faceUp.best + hush : TIMING.faceUp.normal
     );
   }, wait);
 }
@@ -1299,7 +1358,12 @@ function endDrag(e) {
   const ang = drag.ang || 0,
     fling = Math.abs(drag.v) > 0.7 && Math.sign(drag.v) === Math.sign(ang) && Math.abs(ang) > 30;
   if (Math.abs(ang) > 90 || fling) {
-    flipTop(Math.sign(ang) || 1);
+    // the rest of the turn takes as long as the thumb's speed says, from 180 to 800ms
+    const held = performance.now() - drag.t > 90,
+      rate = held ? 0 : (Math.abs(drag.v) * 180) / (drag.w * 0.9), // degrees per ms
+      rest = 180 - Math.min(180, Math.abs(ang)),
+      ms = Math.round(Math.max(180, Math.min(800, (rest / 180) * 900, rate > 0.02 ? (rest * 2) / rate : 800)));
+    flipTop(Math.sign(ang) || 1, ms);
     return;
   }
   slot.classList.remove("dragging");
@@ -1391,7 +1455,7 @@ document.addEventListener("keydown", e => {
 });
 $("#nextPack").addEventListener("click", () => {
   showStage();
-  setTimeout(tear, 60);
+  setTimeout(() => tear("again"), 60);
 });
 $("#doneBtn").addEventListener("click", showStage);
 
@@ -1681,7 +1745,9 @@ $("#dials").addEventListener("click", e => {
 });
 /* the bottom sheets (progress and settings): Close, a tap on the backdrop, or following a link inside closes them */
 export function openSheet(d) {
-  if (!d || d.open) return;
+  if (!d) return;
+  d.classList.remove("leaving");
+  if (d.open) return;
   try {
     d.showModal();
   } catch (e) {
@@ -1691,7 +1757,7 @@ export function openSheet(d) {
 }
 document.querySelectorAll("dialog.sheet").forEach(d =>
   d.addEventListener("click", e => {
-    if (e.target === d || e.target.closest("[data-close]") || e.target.closest('a[href^="#"]')) d.close();
+    if (e.target === d || e.target.closest("[data-close]") || e.target.closest('a[href^="#"]')) closeAnimated(d);
   })
 );
 $("#setOdds").addEventListener("click", () => {
@@ -1804,7 +1870,7 @@ function openOdds() {
   }
 }
 OD.addEventListener("click", e => {
-  if (e.target === OD || e.target.closest("#closeOdds")) OD.close();
+  if (e.target === OD || e.target.closest("#closeOdds")) closeAnimated(OD);
 });
 OD.addEventListener(
   "scroll",

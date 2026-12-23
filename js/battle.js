@@ -1699,7 +1699,9 @@ export function battleUI() {
   window.renderBattle = () => render();
   // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
   if (location.hash === "#battle") render();
-  window.battleSummary = () => (S ? { rank: BB_RANKS[bbState().rank], live: !!B.m } : null);
+  // paidLeft: today's full-pay wins still to play, so the Play poster can say when they're used up
+  window.battleSummary = () =>
+    S ? { rank: BB_RANKS[bbState().rank], live: !!B.m, paidLeft: Math.max(0, BB_FULL_WINS - bbState().pd.n) } : null;
   window.resetBattle = () => {
     clear();
     B.m = null;
