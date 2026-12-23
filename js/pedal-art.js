@@ -4914,28 +4914,25 @@ export function scene(p) {
         `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * 200).toFixed(1)}" r="${(0.6 + r() * 1.6).toFixed(1)}` +
         `" fill="#fff" opacity="${(0.12 + r() * 0.3).toFixed(2)}"/>`;
   } else if (kind === "amp") {
+    // the backline: two amp stacks stand at the edges, a spotlight falls on the pedal, and nothing sits behind the name
     defs =
       `<pattern id="${id}w" width="6" height="6" patternUnits="userSpaceOnUse">` +
       `<rect width="6" height="6" fill="#3b3226"/>` +
       `<path d="M0 3H6M3 0V6" stroke="#58493a" stroke-width="1.3"/></pattern>` +
-      `<pattern id="${id}t" width="4" height="4" patternUnits="userSpaceOnUse">` +
-      `<rect width="4" height="4" fill="#191614"/>` +
-      `<path d="M0 4L4 0" stroke="#262220" stroke-width="1"/></pattern>` +
-      `<radialGradient id="${id}g" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${c}` +
-      `" stop-opacity=".45"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+      `<linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/>` +
+      `<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;
+    const cab = (x, y) =>
+      `<rect x="${x}" y="${y}" width="58" height="80" rx="4" fill="#1d1a17" stroke="#c9a45c" stroke-opacity=".6"/>` +
+      `<rect x="${x + 5}" y="${y + 6}" width="48" height="68" rx="2" fill="url(#${id}w)"/>`;
     g =
-      `<rect width="${W}" height="${H}" fill="url(#${id}t)"/>` +
-      `<rect x="14" y="40" width="172" height="196" rx="10" fill="url(#${id}w)" stroke="#c9a45c" stroke-width="2.5"/>` +
-      `<rect x="14" y="40" width="172" height="196" rx="10" fill="url(#${id}g)"/>` +
-      `<rect x="78" y="14" width="44" height="14" rx="3" fill="#c9a45c"/><text x="100" ` +
-      `y="24.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" ` +
-      `font-weight="800" font-size="9" fill="#2a2016">PP</text>` +
-      `<rect x="0" y="246" width="${W}" height="34" fill="#0f0d0c"/>` +
-      [30, 56, 82, 118, 144, 170]
-        .map(
-          x => `<circle cx="${x}" cy="262" r="5" fill="#d8d3c8"/><circle cx="${x}" cy="262" r="2.2" fill="#1a1714"/>`
-        )
-        .join("");
+      `<rect width="${W}" height="${H}" fill="#120f0d"/>` +
+      cab(-18, 70) +
+      cab(-18, 154) +
+      cab(160, 70) +
+      cab(160, 154) +
+      `<path d="M80 0H120L175 236H25Z" fill="url(#${id}s)"/>` +
+      `<rect x="0" y="234" width="${W}" height="46" fill="#0f0d0c"/>` +
+      `<ellipse cx="100" cy="218" rx="80" ry="16" fill="${fc}" opacity=".24"/>`;
   } else {
     defs =
       `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">` +
@@ -5211,7 +5208,8 @@ export function card(p, o = {}) {
     (o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span>` : "") +
     `${full ? centred(art(p, !own, worn), p.id) : art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
-    `${esc(p.y || "")}` +
+    // a pedal with no known year keeps an empty line, so the plate is the same height on every card
+    `${esc(p.y || "") || "&nbsp;"}` +
     // the spec plate's second line: the family and the pedal's number in the set
     (full ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span>${setNo(p)}</small>` : "") +
     `</span></div></div>`

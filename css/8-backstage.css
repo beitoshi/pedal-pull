@@ -595,3 +595,14 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 @media(max-width:520px) {
   #grid .card.full .meta .sfam{display:none}
 }
+/* the plate on narrow cards (a wide screen's Collection grid, the showcase): the rarity badge keeps its whole word,
+   the year and set number keep their room, and the family name gives way first */
+.card.full .meta > .tier{flex:none}
+.card.full .meta > span:last-child{flex:0 1 auto}
+@container (max-width:200px) {
+  .card.full .meta .sfam{display:none}
+}
+@container (max-width:165px) {
+  .card.full .meta{gap:4px;padding-left:7px;padding-right:7px}
+  .card.full .meta > .tier{font-size:9px;letter-spacing:.02em;padding:2px 6px}
+}
