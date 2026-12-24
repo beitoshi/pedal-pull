@@ -977,12 +977,14 @@ export function boardUI() {
   }
   /* the builder fills the space between the header and the tab bar, so the board, the note and your pedals are all
      in view */
+  const PB_ROW = 100; // px: about one row of pedals in the picker
   function fit() {
     const el = $("#pbFit");
     if (!el || $("#v-board").hidden) return;
     const nav = document.querySelector(".top nav"),
       bottomNav = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().height : 0;
-    const top = el.getBoundingClientRect().top + scrollY,
+    const y = scrollY,
+      top = el.getBoundingClientRect().top + y,
       h = innerHeight - top - bottomNav - 10;
     // the Board screen is locked to one screen (no page scrolling, no footer); only the pedal picker scrolls inside
     document.documentElement.classList.add("pbon");
@@ -992,6 +994,17 @@ export function boardUI() {
     // a family too big for the space left scrolls up and down inside the picker; the tiles never shrink below a
     // readable size
     const g = $("#pbGrid");
+    // a short phone: the picker takes the room that is left above the tab bar, and when that is less than a row of
+    // pedals the page scrolls instead, so every pedal can still be reached
+    if (g) {
+      const room = innerHeight - bottomNav - 10 - g.getBoundingClientRect().top;
+      if (room < PB_ROW) {
+        el.classList.remove("fit");
+        el.style.height = "";
+        document.documentElement.classList.remove("pbon");
+        scrollTo({ top: y, behavior: "instant" });
+      } else if (room < 150) g.style.minHeight = room + "px";
+    }
     if (g) g.classList.toggle("scrolls", g.scrollHeight > g.clientHeight + 2);
     const ib = $("#pbInfo"),
       mb = $("#pbMore");

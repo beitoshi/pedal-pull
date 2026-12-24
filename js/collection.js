@@ -960,7 +960,12 @@ export function renderFamilies() {
       `</li>`
     );
   };
-  $("#tree").innerHTML = node(f.root);
+  // drawn again only when something in it changed, so closing a pedal's page doesn't blink the whole tree
+  const now = curFam + all.map(p => (S.owned[p.id] ? (S.owned[p.id].foil ? 2 : 1) : 0)).join(""),
+    tree = $("#tree");
+  if (tree.dataset.now === now) return;
+  tree.innerHTML = node(f.root);
+  tree.dataset.now = now;
 }
 $("#fams").addEventListener("click", e => {
   const b = e.target.closest("[data-f]");
