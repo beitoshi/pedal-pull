@@ -1,7 +1,7 @@
 // Plays one scripted session of Pedal Pull in jsdom (a browser page without a screen), with a fake clock
 // and seeded dice so every run is the same, and records the page and the save after every step.
 // You normally run it through check.cjs (npm test), which runs every session and compares the results.
-// usage: node tests/harness.cjs <scenario: main|returning|art> <out.json>
+// usage: node tests/harness.cjs <scenario: main|returning|art|presses> <out.json>
 const { JSDOM, VirtualConsole } = require("jsdom");
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
 const [scen = "main", outFile = "out.json"] = process.argv.slice(2);
@@ -118,7 +118,7 @@ function snap(w, label) {
     for (const f of fs.readdirSync(path.join(dir, "js"))) { const m = await import(pathToFileURL(path.join(dir, "js", f)).href); if (typeof m[name] === "function") return m[name]; }
   };
   const rec = (label, data) => snaps.push({ label, hash: "", html: norm(data), root: "", ls: {}, errors: errors.splice(0) });
-  await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, rec, setNow: t => { now = t; } });
+  await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
   fs.writeFileSync(outFile, JSON.stringify(snaps));
   console.log(scen, snaps.length, "snapshots; errors:", snaps.reduce((a, s) => a + s.errors.length, 0));
   process.exit(0);

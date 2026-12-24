@@ -315,7 +315,7 @@ export function openEntry(id, fromEl) {
   const lin =
     `<div><h3>Lineage</h3>` +
     (parent
-      ? `<p style="margin:0 0 8px">A ${esc(p.r)} of:</p><div class="lineage"><button data-go="${parent.id}` +
+      ? `<p style="margin:0 0 8px">${/^[aeiou]/i.test(p.r) ? "An" : "A"} ${esc(p.r)} of:</p><div class="lineage"><button data-go="${parent.id}` +
         `">${esc(parent.n)}</button></div>`
       : `<p style="margin:0 0 8px">The root of the ${esc(f.n)} tree.</p>`) +
     (ch.length
@@ -370,7 +370,12 @@ export function openEntry(id, fromEl) {
   if (own) {
     body =
       `<div><h3>History</h3><p style="margin:0">${esc(p.h)}</p></div>` +
-      (p.v ? `<div><h3>Versions</h3><ul>${p.v.map(v => `<li>${esc(v)}</li>`).join("")}</ul></div>` : "") +
+      (p.v?.length
+        ? `<div><h3>Versions</h3><ul>${[]
+            .concat(p.v)
+            .map(v => `<li>${esc(v)}</li>`)
+            .join("")}</ul></div>`
+        : "") +
       (p.u ? `<div><h3>Who made it famous</h3><p style="margin:0">${esc(p.u)}</p></div>` : "") +
       (p.tip
         ? `<div><h3>When buying</h3><p style="margin:0">${esc(p.tip)}</p>` +

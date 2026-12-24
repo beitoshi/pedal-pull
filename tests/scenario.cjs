@@ -110,3 +110,31 @@ module.exports.art = async ({ load, fn, rec }) => {
     rec("art " + p.id, art(p) + "\n" + art(p, true) + "\n" + art(p, false, true) + "\n" + scene(p) + "\n" + card(p, { force: true }) + "\n" + card(p, { force: true, foil: true, dot: true, count: true }) + "\n" + card(p));
   }
 };
+
+// every pedal in every family tree pressed for real, first as a new player and then with every pedal owned: each
+// press must open that pedal's own page and the close button must close it again. A press that does nothing fails.
+module.exports.presses = async ({ load, tick, snap, fail }) => {
+  const w = await load(url + "?debug=1");
+  const t = tools(w, tick);
+  await tick(2000); await t.click("#wGo", 600);
+  const openPage = () => t.$$("dialog").find(x => x.open);
+  for (const who of ["new player", "every pedal"]) {
+    if (who === "every pedal") { await t.click("#testAll", 40); await t.click("#testAll", 400); }
+    await t.go("#families", 300);
+    let n = 0;
+    for (const key of t.$$("#fams [data-f]")) {
+      await t.click(key, 60);
+      for (const id of t.$$("#tree [data-id]").map(b => b.dataset.id)) {
+        const b = t.$(`#tree [data-id="${id}"]`), name = b.querySelector("b").textContent;
+        await t.click(b.querySelector("svg *") || b, 200);
+        const title = openPage()?.querySelector(".ehead h2")?.textContent;
+        if (title !== name) fail(`${who}: pressing ${id} in Family trees opened ${title || "nothing"}`);
+        await t.click("#closeEntry", 700);
+        if (openPage()) fail(`${who}: the page of ${id} didn't close`);
+        n++;
+      }
+    }
+    if (n !== w.PP.pedals.length) fail(`${who}: ${n} of ${w.PP.pedals.length} pedals are in the family trees`);
+    snap(w, "pressed every pedal, " + who);
+  }
+};

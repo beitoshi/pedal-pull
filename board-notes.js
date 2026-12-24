@@ -3901,7 +3901,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Guitar World",
 "u": "https://www.guitarworld.com/reviews/marshall-bluesbreaker-shredmaster-drivemaster-and-guvnor-review"
@@ -3934,7 +3934,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Analog Man",
 "u": "https://www.analogman.com/kotold.htm"
@@ -3963,7 +3963,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Analog Man",
 "u": "https://analogman.com/kingtone.htm"
@@ -3996,7 +3996,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Guitar World",
 "u": "https://www.guitarworld.com/news/mxr-analog-man-duke-of-tone"
@@ -4015,7 +4015,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Chase Bliss",
 "u": "https://www.chasebliss.com/brothers-am"
@@ -4048,7 +4048,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Wampler",
 "u": "https://www.wamplerpedals.com/products/distortion-overdrive/pantheon-overdrive/"
@@ -4067,7 +4067,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "zZounds",
 "u": "https://www.zzounds.com/item--KEE1962"
@@ -4158,7 +4158,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "MusicRadar",
 "u": "https://musicradar.com/news/guitars/electro-harmonix-reveals-octavix-octave-fuzz-pedal-615700"
@@ -4187,7 +4187,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Guitar World",
 "u": "https://www.guitarworld.com/reviews/mxr-m267-octavio-fuzz-review"
@@ -4216,7 +4216,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "MusicRadar",
 "u": "https://musicradar.com/news/danelectro-gets-foxxy-again-with-its-new-3699-fuzz-pedal"
@@ -4245,7 +4245,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Fender",
 "u": "https://www.fender.com/products/fender-shields-blender"
@@ -4274,7 +4274,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "MusicRadar",
 "u": "https://www.musicradar.com/reviews/guitars/ampeg-scrambler-scp-od-24959"
@@ -4478,7 +4478,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Electro-Harmonix",
 "u": "https://www.ehx.com/products/small-clone/"
@@ -4507,7 +4507,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Analog Man",
 "u": "https://analogman.com/clone.htm"
@@ -4760,7 +4760,7 @@ Object.assign(window.PP_BOARD, {
 ]
 }
 ],
-"bp": "true bypass",
+"bp": "true",
 "bs": {
 "n": "Electro-Harmonix",
 "u": "https://shop.ehx.com/item/nsmall"

@@ -30,11 +30,12 @@ npm install
 npm test
 ```
 
-`npm test` plays three scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays four scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
 - **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, then uses the tester tools.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
 - **art:** every pedal drawn in every look.
+- **presses:** every pedal in every family tree is pressed, unowned and owned, and has to open its page.
 
 It takes about 20 seconds. The same check runs on every pull request.
 
@@ -80,7 +81,7 @@ Pedals live in `data.js`. The comment at the top lists every field. The ones you
 | `c` | Country |
 | `t` | Rarity: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary |
 | `p` / `r` | Parent pedal id and how it relates, or `null` and `""` for a family's root |
-| `lore` / `h` / `v` / `tip` / `u` | Reveal line, history, versions, collector tip, notable users |
+| `lore` / `h` / `v` / `tip` / `u` | Reveal line, history, versions (a list, even for one), collector tip, notable users |
 | `fl` | Facts the sources didn't confirm |
 | `s` | Source ids, defined in `sources` |
 | `a` | The drawing: `s` shape, `v` variant, `c` colour, `k` knobs and the rest read by `js/pedal-art.js` |

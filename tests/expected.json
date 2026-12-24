@@ -319,5 +319,9 @@
   {"step":"art ph-pt909","hash":"ad4469c4e94870f7"},
   {"step":"art ph-ph44","hash":"c53f8f4bff5a2c83"},
   {"step":"art ph-ph7","hash":"4f3ebc8b2ba178f2"}
+ ],
+ "presses": [
+  {"step":"pressed every pedal, new player","hash":"62ef71fc66c37978"},
+  {"step":"pressed every pedal, every pedal","hash":"0833d92cd32c876b"}
  ]
 }
