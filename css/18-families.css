@@ -41,7 +41,10 @@
   --lift:1px;
   transform:translateY(3px);
 }
-.picked .plate:not([aria-pressed=true]){filter:saturate(.62) brightness(.86)}
+/* how every button that isn't the picked one steps back: here, on Family trees and the Board, and at Gig Night
+   (css/19-parts.css) */
+:root{--stepback:saturate(.62) brightness(.86)}
+.picked .plate:not([aria-pressed=true]){filter:var(--stepback)}
 .plate[aria-pressed=true]::after{
   content:"";
   position:absolute;

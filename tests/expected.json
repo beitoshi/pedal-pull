@@ -69,7 +69,7 @@
   {"step":"quiz 3","hash":"e1ab13bd920d3a49"},
   {"step":"quiz answered","hash":"f8afe25d71edb6ca"},
   {"step":"claims","hash":"e090a259ed834afc"},
-  {"step":"gig open","hash":"c2b613e6f5858a81"},
+  {"step":"gig open","hash":"c2a02774abda2f69"},
   {"step":"gig board","hash":"3f46bc11eedc2ec1"},
   {"step":"gig played","hash":"fda26fab84b8571f"},
   {"step":"gig back","hash":"a3fc21c6c7f5ace5"},
@@ -325,13 +325,13 @@
   {"step":"pressed every pedal, every pedal","hash":"57602166b0906c78"}
  ],
  "snags": [
-  {"step":"snags","hash":"a3695e31d72e58b0"}
+  {"step":"snags","hash":"4b103835264ba66a"}
  ],
  "loans": [
   {"step":"loans deck","hash":"4a2d19d6cd9da2a7"},
   {"step":"loans dealt","hash":"a15bf6f3c68bc0f8"}
  ],
  "zoom": [
-  {"step":"zoom","hash":"156206594abf4c32"}
+  {"step":"zoom","hash":"9e9f276724b2cb7f"}
  ]
 }

@@ -609,7 +609,7 @@ export function gigUI() {
       }).join("") +
       `</div></div>` +
       `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
-      `<div class="gafams"><button data-fam="want" class="${G.fam === "want" ? "on" : ""}" ${wanted.length ? "" : "disabled"}` +
+      `<div class="gafams${G.fam === "all" ? "" : " picked"}"><button data-fam="want" class="${G.fam === "want" ? "on" : ""}" ${wanted.length ? "" : "disabled"}` +
       `>Wanted <b>${wanted.length}</b></button><button data-fam="all" class="${G.fam === "all" ? "on" : ""}` +
       `">All</button>` +
       kinds.map(k => `<button data-fam="${k}" class="${G.fam === k ? "on" : ""}">${GIG_KN[k]}</button>`).join("") +
