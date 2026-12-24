@@ -179,6 +179,13 @@ function shelfHTML(R, o = {}) {
     h += row(R, id, i, o);
   });
   if (!o.tap) h += slot(R.shelf.length);
+  // while you play, the shelf is full height from the first card: a faint empty place for each card still in the
+  // crate, half above and half below the labels, and each one goes as a card is shelved (taps there still count)
+  if (!o.tap && R.hand.length) {
+    const g = n => `<i class="cdgap" aria-hidden="true"></i>`.repeat(n),
+      up = Math.floor(R.hand.length / 2);
+    h = g(up) + h + g(R.hand.length - up);
+  }
   return (
     `<div class="cdshelf${o.tap ? " done" : ""}${R.shelf.length > 7 ? " dense" : ""}" style="--n:${R.shelf.length}">` +
     `<span class="cdend">Oldest</span><div class="cdrows">${h}</div><span class="cdend">Newest</span></div>`

@@ -27,7 +27,7 @@ export const PICK_EARN = {
   quiz: "for a perfect quiz",
   day: "for today's challenge",
   fam: "for a finished family",
-  crate: "for a perfect crate"
+  crate: "for a three-star crate"
 };
 // the pick era a family's sound comes from, by the first year of its pedals: 1 celluloid, 2 nylon, 3 modern plastics
 export const PICK_ERA_OF = year => (year < 1961 ? 1 : year < 1981 ? 2 : 3);
@@ -905,7 +905,7 @@ export function pickGot(x) {
   const p = pickById[x.id];
   return (
     `<button type="button" class="rpk pkgot t${p.t}" data-pkid="${p.id}" aria-label="You earned a pick: ${esc(p.n)}. Read its story.">` +
-    `<span class="rpka">${pickArt(p)}</span><span class="rpkt"><small>A ${TIERS[p.t].toLowerCase()} pick ${esc(PICK_EARN[x.src] || "")}` +
+    `<span class="rpka">${pickArt(p)}</span><span class="rpkt"><small>${/^[aeiou]/i.test(TIERS[p.t]) ? "An" : "A"} ${TIERS[p.t].toLowerCase()} pick ${esc(PICK_EARN[x.src] || "")}` +
     `</small><b>${esc(p.n)}</b><span>` +
     (x.dup
       ? `You have this one, so +${x.parts} parts.`
@@ -1001,6 +1001,7 @@ export function openPick(id) {
       `.</p>`
     : `<div class="psart">${pickArt(p, true)}</div><p>${esc(PICK_ERAS[p.e].n)} · ${TIERS[p.t]}</p>` +
       `<p class="muted">Earn picks by playing: Battle wins, three-star gigs and crates, a perfect quiz, today's challenge and finished families.</p>`;
+  d.classList.remove("leaving");
   try {
     if (!d.open) d.showModal();
   } catch (e) {

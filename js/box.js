@@ -1853,6 +1853,7 @@ function openOdds() {
     ` parts for each right answer.</li></ul></div>` +
     `<p class="small muted" style="margin:0">Pedal Pull is free. ` +
     `Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
+  OD.classList.remove("leaving");
   if (!OD.open) {
     try {
       OD.showModal();

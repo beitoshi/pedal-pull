@@ -65,6 +65,7 @@
 }
 @media(prefers-color-scheme:dark) {
   :root{
+    --bintro:radial-gradient(circle at 50% 48%,rgba(20,18,16,.55),rgba(8,7,6,.82) 70%);
     --bg:#16120e;
     --ink:#f3e9d8;
     --mute:#ad9d86;

@@ -925,7 +925,7 @@ pre,.scroll{overflow-x:auto}
 /* computers: the chips keep to one row beside the gear. On a narrower screen the Boxes chip goes (the tin shows it),
    and on a small one only Parts stays, as on phones */
 .stats{flex-wrap:nowrap}
-@media(min-width:521px) and (max-width:1400px) {
+@media(min-width:521px) and (max-width:1560px) {
   .stats .chip:first-child{display:none}
 }
 @media(min-width:521px) and (max-width:1180px) {

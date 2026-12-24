@@ -24,3 +24,15 @@ gigUI();
 battleUI();
 
 boardUI();
+
+/* opening the page straight on a game screen starts at its top: Battle, Board and Gig Night draw after the first
+   screen, so the browser would otherwise jump to the element that shares the screen's name */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+addEventListener(
+  "load",
+  () =>
+    requestAnimationFrame(() => {
+      if (location.hash && location.hash !== "#collection") scrollTo({ top: 0, behavior: "instant" });
+    }),
+  { once: true }
+);
