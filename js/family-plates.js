@@ -256,7 +256,9 @@ export const PLATE_SIDE = {
   ch: "#2a7685",
   ph: "#86390f",
   drive: "#8a6410",
-  fuzz: "#43225a"
+  fuzz: "#43225a",
+  want: "#0a443c",
+  all: "#a08c66"
 };
 export const plateArt = fid =>
   `<svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">${PLATES[fid] ? PLATES[fid]() : bg("#7a6a55")}</svg>`;
@@ -347,6 +349,22 @@ const NAMES = {
     () =>
       T("FUZZ", 10, 18.5, 20.5, 80, "'Alfa Slab One', " + HEAVY, "#f6e9cf") +
       wave("M8 25.5V21.8h12v7.4h12v-7.4h12v7.4h12v-7.4h12v7.4h12v-7.4h12v3.7", "#f6e9cf")
+  ],
+  /* and the two of its buttons that are no sound: Wanted, in the green that marks what the band wants and underlined
+     with a marker, and All, with a stripe for each of the seven sounds in the colours of their plates */
+  want: [
+    "#14796b",
+    () =>
+      T("WANTED", 5, 20, 24, 90, "'Big Shoulders Display', " + HEAVY, "#fbf1da", `font-weight="900"`) +
+      `<path d="M6 26.6C28 23.6 62 23.4 94 24.8C74 25.4 52 26.6 34 28.6" fill="none" stroke="#fbf1da" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`
+  ],
+  all: [
+    "#f1e7d1",
+    () =>
+      T("ALL", 24, 18.5, 21.5, 52, HEAVY, "#1f1913", `font-weight="900" style="font-stretch:125%"`) +
+      ["drive", "fuzz", "wah", "ch", "ph", "dly", "rv"]
+        .map((k, i) => `<rect x="${8 + i * 12}" y="22" width="12" height="6.5" fill="${NAMES[k][0]}"/>`)
+        .join("")
   ]
 };
 let nid = 0;
@@ -355,11 +373,11 @@ const look = fid => {
   return { css: `--face:${c};--side:${PLATE_SIDE[fid] || "#4a3d2e"}`, name: name("fp-n" + ++nid) };
 };
 // a small key: the name, a light, and a strip of tape for a count. The screen that draws it adds the state
-export const keyHTML = (fid, attrs) => {
+export const keyHTML = (fid, attrs, count = "") => {
   const l = look(fid);
   return (
     `<button class="fkey" ${attrs} style="${l.css}"><svg viewBox="0 0 100 30" aria-hidden="true" focusable="false">${l.name}</svg>` +
-    `<i class="fkl" aria-hidden="true"></i><small aria-hidden="true"></small></button>`
+    `<i class="fkl" aria-hidden="true"></i><small aria-hidden="true">${count}</small></button>`
   );
 };
 export const nameHTML = (fid, label) => {

@@ -619,9 +619,13 @@ export function gigUI() {
       `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
       `<div class="gafams${G.fam === "all" ? "" : " picked"}" role="group" aria-label="Kind of pedal">` +
       keyRows([
-        `<button class="gkey" data-fam="want" aria-pressed="${G.fam === "want"}" ${wanted.length ? "" : "disabled"}>` +
-          `Wanted <b>${wanted.length}</b></button>`,
-        `<button class="gkey" data-fam="all" aria-pressed="${G.fam === "all"}">All</button>`,
+        keyHTML(
+          "want",
+          `data-fam="want" aria-pressed="${G.fam === "want"}" aria-label="Wanted by the band, ${wanted.length}" ` +
+            (wanted.length ? "" : "disabled"),
+          wanted.length
+        ),
+        keyHTML("all", `data-fam="all" aria-pressed="${G.fam === "all"}" aria-label="All"`),
         ...kinds.map(k =>
           keyHTML(GIG_PLATE[k], `data-fam="${k}" aria-pressed="${G.fam === k}" aria-label="${GIG_KN[k]}"`)
         )

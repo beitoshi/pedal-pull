@@ -108,7 +108,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
-- `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive and Fuzz (`css/18-families.css` and `css/19-parts.css` style them).
+- `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/18-families.css` and `css/19-parts.css` style them).
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
 - `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
