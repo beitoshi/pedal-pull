@@ -661,7 +661,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 }
 @media (max-width:760px) and (min-height:800px) {
   #v-packs{--big:1.2}
-  #v-packs .stage{display:flex;flex-direction:column;min-height:calc(100svh - 61px - 69px - 76px)}
+  #v-packs .stage{display:flex;flex-direction:column;min-height:calc(100svh - 61px - 12px - 88px)}
   #v-packs .boxstage{
     flex:1;
     align-self:stretch;

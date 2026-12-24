@@ -281,6 +281,8 @@ html.zoomed *{touch-action:manipulation!important}
 }
 @media (max-width:600px) {
   main{padding-bottom:calc(56px + 76px)}
+  /* the Boxes screen ends just above the tab bar */
+  main:has(> #v-packs:not([hidden])){padding-bottom:calc(12px + 76px)}
 }
 @media (display-mode:standalone) and (prefers-color-scheme:light) {
   body::after{
