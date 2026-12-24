@@ -987,6 +987,7 @@ export function openPick(id) {
   if (o && o.nw) {
     delete o.nw;
     save();
+    document.querySelectorAll(`[data-pick="${id}"] .ndot`).forEach(x => x.remove());
   }
   $("#psTitle").textContent = o ? p.n : "A pick still to find";
   $("#psBody").innerHTML = o

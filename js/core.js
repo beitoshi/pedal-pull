@@ -129,11 +129,21 @@ export let writing = false,
   writeTimer = 0;
 /* write the save after any change: to this browser at once, and to the account save (if any) 0.7 s after the last
    change, so a run of quick changes is one write. Also refreshes the header counters and the Collection dot. */
+let saveFailed = false;
 export function save() {
   S.savedAt = Date.now();
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
-  } catch (e) {}
+    if (saveFailed && !saveDoc) note("Progress is saved in this browser.");
+    saveFailed = false;
+  } catch (e) {
+    // storage full or switched off: say it once, so nobody plays on thinking it is kept
+    if (!saveFailed && !saveDoc) {
+      saveFailed = true;
+      note("This browser isn't letting Pedal Pull save, so progress is lost when you close it.");
+      toast("Your progress can't be saved in this browser right now.");
+    }
+  }
   if (saveDoc) {
     clearTimeout(writeTimer);
     writeTimer = setTimeout(flush, 700);
@@ -194,6 +204,16 @@ export function toast(t) {
   el.classList.add("on");
   clearTimeout(toastT);
   toastT = setTimeout(() => el.classList.remove("on"), 3200);
+}
+/* The page behind stops scrolling only while something covers it: the reveal (while the Boxes screen shows), the
+   family celebration or the share view. Worked out afresh each time, so leaving a screen part way never leaves the
+   next one stuck. */
+export function syncLock() {
+  const up = id => $(id) && !$(id).hidden;
+  document.documentElement.classList.toggle(
+    "locked",
+    !!((up("#revealWrap") && up("#v-packs")) || up("#famDone") || up("#share"))
+  );
 }
 /* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/10-motion.css, .leaving) instead of
    vanishing. Opening it again in that time keeps it open (every opener removes .leaving, and the wait below then does

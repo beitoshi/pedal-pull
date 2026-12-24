@@ -1033,6 +1033,9 @@ export function boardUI() {
   addEventListener("hashchange", () => {
     SHEET.hidden = true;
   });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") SHEET.hidden = true;
+  });
   addEventListener("resize", () => {
     if (location.hash === "#board") fit();
   });

@@ -185,7 +185,8 @@ function guess(id) {
 // the end of a set: the day's first one pays parts, and a pick for 3 stars
 function finish(R) {
   R.over = 1;
-  const D = mpDay(),
+  // the set's own day, not a new one: a set that runs past midnight still ends and pays for its day
+  const D = S.mp,
     pts = R.got.reduce((a, b) => a + (b || 0), 0),
     stars = starsFor(pts);
   R.pts = pts;

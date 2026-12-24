@@ -1,10 +1,26 @@
 /* Pedal Pull: the parts around every screen.
    Tabs, the foil shine that follows your thumb or the phone's tilt, the light and dark button,
    the account save and the first-visit welcome. */
-import { $, flush, fresh, KEY, note, P, S, save, saveDoc, setSaveDoc, setState, stats, toast } from "./core.js";
+import {
+  $,
+  flush,
+  fresh,
+  KEY,
+  note,
+  P,
+  S,
+  save,
+  saveDoc,
+  setSaveDoc,
+  setState,
+  stats,
+  syncLock,
+  toast,
+  today
+} from "./core.js";
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
-import { renderCollection, renderFamilies, renderShelf } from "./collection.js";
+import { closeCardViews, renderCollection, renderFamilies, renderShelf } from "./collection.js";
 import { renderChallenges, renderPlay, rotDot } from "./challenges.js";
 import { linkSales } from "./pedal-page.js";
 import { renderPicks } from "./picks.js";
@@ -341,15 +357,18 @@ document.fonts &&
   });
 /* each screen opens at its top, so a tab never lands part way down the page (or on an anchor with the same name as
    the screen); Collection alone comes back to where you left it, as a shelf you browse. */
-let lastView;
+let lastView,
+  drawnDay = today();
 const SCROLL = {};
 export function renderView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "packs";
   const changed = v !== lastView;
+  drawnDay = today();
   if (changed && lastView) SCROLL[lastView] = scrollY;
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
   // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/6-home.css)
   document.documentElement.classList.toggle("homeon", v === "packs");
+  syncLock();
   const tab = NAV_OF[v] || v;
   document.querySelectorAll("nav a").forEach(a => {
     if (a.getAttribute("href") === "#" + tab) a.setAttribute("aria-current", "page");
@@ -380,7 +399,27 @@ export function renderView() {
     lastView = v;
   }
 }
-window.addEventListener("hashchange", renderView);
+window.addEventListener("hashchange", () => {
+  // a sheet belongs to the screen it was opened on, so going back takes it away too (one that is already closing
+  // finishes by itself, and the welcome is looked after by renderView)
+  document.querySelectorAll("dialog[open]:not(#welcome):not(.leaving)").forEach(d => d.close());
+  closeCardViews();
+  renderView();
+});
+/* An app left open overnight: when the day has changed, the screens that show today's things are drawn again. A game
+   in progress is left alone; each one looks after its own new day. */
+function newDay() {
+  if (document.hidden || today() === drawnDay) return;
+  const v = lastView;
+  if (
+    /^(packs|challenges|play|gigs)$/.test(v) ||
+    (/^(crate|mystery)$/.test(v) && !document.body.matches(".cdon,.mpon"))
+  )
+    renderView();
+  else rotDot();
+}
+setInterval(newDay, 15000);
+document.addEventListener("visibilitychange", newDay);
 // tapping the tab you are on takes that screen back to its top
 document.querySelectorAll("nav a, .colseg a").forEach(a =>
   a.addEventListener("click", () => {

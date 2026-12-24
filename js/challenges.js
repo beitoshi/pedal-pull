@@ -368,7 +368,7 @@ function weekStart() {
    "next challenge" offset) and starts its count at 0 */
 export function dayChal() {
   const t = today();
-  if (!S.dc || S.dc.d !== t) {
+  if (!S.dc || S.dc.d !== t || !rotById[S.dc.id] || !S.dc.c || !S.dc.seen) {
     const pool = ROT_DAY.filter(c => !c.ok || c.ok()),
       n = dayNum(t) + (S.rotOff || 0);
     S.dc = {
@@ -384,7 +384,7 @@ export function dayChal() {
 // this week's three challenges, kept in S.wc, picked the same way from the week number
 export function weekChal() {
   const w = weekStart();
-  if (!S.wc || S.wc.w !== w) {
+  if (!S.wc || S.wc.w !== w || !S.wc.ids?.every?.(id => rotById[id]) || !S.wc.c || !S.wc.seen) {
     const pool = ROT_WEEK.filter(c => !c.ok || c.ok()),
       n = Math.floor(dayNum(w) / 7) + (S.rotOff || 0),
       ids = [];
@@ -608,7 +608,7 @@ function quizAsk(q) {
 function quizWhy(q) {
   if (q.k === "pfirst" || q.k === "pera") return pickWhy(q);
   const p = byId[q.id];
-  if (q.k === "parent") return `The ${esc(p.n)} is listed as a ${esc(p.r)} of the ${esc(byId[q.ans].n)}.`;
+  if (q.k === "parent") return `The ${esc(p.n)} comes from the ${esc(byId[q.ans].n)}: ${esc(p.r)}.`;
   if (q.k === "first") {
     const a = byId[q.ans],
       b = byId[q.ans === q.id ? q.id2 : q.id];

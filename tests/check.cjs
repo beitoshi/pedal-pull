@@ -1,4 +1,4 @@
-// Pedal Pull's checks: plays four scripted sessions in a browser page without a screen and makes sure every
+// Pedal Pull's checks: plays five scripted sessions in a browser page without a screen and makes sure every
 // screen and every save looks exactly as recorded in tests/expected.json.
 //
 //   npm test             compare with tests/expected.json (this is what runs on every pull request)
@@ -9,13 +9,14 @@
 //
 // The sessions are in scenario.cjs: "main" (a new player opens boxes, visits every tab, plays Gig Night, the Board
 // and a whole Battle, then uses the tester tools), "returning" (an older save from tests/oldsave.json comes back)
-// "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree opens). The clock and the dice are fixed, so a run only changes when the
+// "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree
+// opens) and "snags" (things that once broke: leaving part way, midnight, odd saves). The clock and the dice are fixed, so a run only changes when the
 // game does.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs"), path = require("path");
 
-const SCENARIOS = ["main", "returning", "art", "presses"];
+const SCENARIOS = ["main", "returning", "art", "presses", "snags"];
 const here = __dirname, outDir = path.join(here, "out"), expectedFile = path.join(here, "expected.json");
 const mode = process.argv[2] || "";
 if (!["", "--update", "--base"].includes(mode)) { console.log("usage: node tests/check.cjs [--update|--base]"); process.exit(2); }

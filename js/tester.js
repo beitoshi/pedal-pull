@@ -183,6 +183,8 @@ $("#testDay").addEventListener("click", () => {
   if (S.dq) S.dq.d = back(S.dq.d);
   if (S.dc) S.dc.d = back(S.dc.d);
   if (S.gig && S.gig.d) S.gig.d = back(S.gig.d);
+  for (const x of [S.cd, S.mp, S.sl, S.bb && S.bb.pd]) if (x && x.d) x.d = back(x.d);
+  if (S.bb && S.bb.tour) for (const k of ["ld", "ed"]) if (S.bb.tour[k]) S.bb.tour[k] = back(S.bb.tour[k]);
   clearQuiz();
   save();
   SFX.click();

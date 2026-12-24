@@ -106,7 +106,8 @@ function place(slot) {
 // the end of a crate: the day's first one pays parts, and a pick for 3 stars
 function finish(R) {
   R.over = 1;
-  const D = cdDay(),
+  // the crate's own day, not a new one: a crate that runs past midnight still ends and pays for its day
+  const D = S.cd,
     stars = starsFor(R.ok);
   R.stars = stars;
   R.res = { pay: 0, pick: null };
@@ -346,7 +347,8 @@ function onHover(e) {
   const sh = e.target.closest(".cdrows");
   hoverSlot(sh ? nearestSlot(e.clientY) : null);
 }
-let busy = false;
+let busy = false,
+  placedAt = -1e4;
 function onArena(e) {
   if (e.target.closest("#cdPractice")) {
     newRun(true);
@@ -363,7 +365,8 @@ function onArena(e) {
   }
   const o = e.target.closest("[data-open]");
   if (o) return openEntry(o.dataset.open, o);
-  if (view !== "run" || busy) return;
+  // a second tap while the card is still landing would shelve the next one unseen
+  if (view !== "run" || busy || performance.now() - placedAt < 300) return;
   const rows = e.target.closest(".cdrows");
   if (!rows) return;
   const s = e.target.closest(".cdslot") || nearestSlot(e.clientY);
@@ -379,6 +382,7 @@ function shelve(slot, slotEl) {
   A.querySelectorAll(".cdrow").forEach(r => (before[r.dataset.id] = r.getBoundingClientRect().top));
   const res = place(slot);
   if (!res) return;
+  placedAt = performance.now();
   SFX.deal();
   if (!res.ok) buzz(15);
   if (R.over) {

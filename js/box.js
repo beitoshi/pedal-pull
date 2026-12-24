@@ -31,6 +31,7 @@ import {
   S,
   save,
   stats,
+  syncLock,
   TIERS,
   toast,
   today,
@@ -379,7 +380,7 @@ function celebrate() {
   FD.classList.remove("leaving");
   FD.hidden = false;
   FD.dataset.f = f.id;
-  document.documentElement.classList.add("locked");
+  syncLock();
   SFX.tier(3);
   buzz([20, 40, 30]);
   if (!RM.matches) {
@@ -412,13 +413,15 @@ function closeFam(toStory) {
     FD.hidden = true;
     FD.classList.remove("leaving");
     FD.innerHTML = "";
-    if (RW.hidden) document.documentElement.classList.remove("locked");
+    syncLock();
     if (toStory) {
       setCurFam(id);
       if (!RW.hidden) showStage();
       if (location.hash === "#families") renderFamilies();
       else location.hash = "#families";
       scrollTo({ top: 0 });
+      // a card that finished the family and its foil set too: the foil moment follows once the story is on screen
+      if (famQueue.length) celebrateSoon(1200);
     } else if (famQueue.length) celebrateSoon(250);
     else if (!RW.hidden) {
       try {
@@ -440,7 +443,7 @@ FD.addEventListener("click", e => {
 document.addEventListener(
   "keydown",
   e => {
-    if (e.key === "Escape" && !FD.hidden) {
+    if (e.key === "Escape" && !FD.hidden && !document.querySelector("dialog[open]")) {
       e.stopImmediatePropagation();
       closeFam(false);
     }
@@ -679,6 +682,7 @@ function showStage() {
     RW.hidden = true;
     RW.classList.remove("summary");
   }
+  // the reveal is on its way out (it fades), so the page behind may scroll already
   if (FD.hidden) document.documentElement.classList.remove("locked");
   if (famQueue.length && FD.hidden) celebrateSoon(150);
   $("#stage").hidden = false;
@@ -697,7 +701,7 @@ function showReveal() {
     sr = src && !$("#stage").hidden ? src.getBoundingClientRect() : null;
   RW.classList.remove("summary", "leaving", "hush");
   RW.hidden = false;
-  document.documentElement.classList.add("locked");
+  syncLock();
   $("#revealAll").hidden = S.opened <= 1;
   $("#nextPack").hidden = true;
   $("#doneBtn").hidden = true;
@@ -1427,7 +1431,7 @@ $("#rTray").addEventListener("click", e => {
   if (r && RW.classList.contains("summary")) openEntry(r.dataset.read, r);
 });
 $("#revealAll").addEventListener("click", () => {
-  if (rBusy) return;
+  if (rBusy || rIdx >= current.length) return;
   $("#revealAll").hidden = true;
   const left = current.length - rIdx;
   for (let k = 0; k < left; k++)
@@ -1452,7 +1456,9 @@ $("#revealAll").addEventListener("click", () => {
   );
 });
 document.addEventListener("keydown", e => {
-  if (RW.hidden || $("#entry").open) return;
+  if (RW.hidden || $("#v-packs").hidden || $("#entry").open) return;
+  // Space on a focused button presses that button
+  if (e.key === " " && document.activeElement?.closest?.("button,a")) return;
   if (
     (e.key === "ArrowRight" || e.key === " ") &&
     !RW.classList.contains("summary") &&
@@ -1552,9 +1558,9 @@ export function renderPacks() {
   $("#ctaSub").textContent = ready
     ? !empty
       ? `${inTinTxt}today's daily box is waiting`
-      : toBonus() === 1
+      : toBonus() <= waiting
         ? "This one brings a bonus box"
-        : `Free box every day · bonus in ${toBonus()} days`
+        : `Free box every day · bonus in ${toBonus() - waiting} day${toBonus() - waiting === 1 ? "" : "s"}`
     : empty
       ? "Or earn one now from a challenge"
       : `${inTinTxt}bonus box in ${toBonus()} day${toBonus() === 1 ? "" : "s"}`;
@@ -1782,6 +1788,8 @@ $("#goals").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("[data-miss]")) {
+    // every pedal still to find, whatever was last picked or typed in Collection
+    for (const id of ["#ff", "#ft", "#fq"]) $(id).value = "";
     $("#fo").value = "miss";
     return;
   }

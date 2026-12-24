@@ -138,3 +138,48 @@ module.exports.presses = async ({ load, tick, snap, fail }) => {
     snap(w, "pressed every pedal, " + who);
   }
 };
+
+// things that once broke, each played again: leaving a screen part way, midnight with a game open, odd saves.
+module.exports.snags = async ({ load, tick, snap, fail, setNow }) => {
+  const anim = () => { const a = { cancel() {}, finished: null }; a.finished = new Promise(r => w.setTimeout(() => { r(a); a.onfinish?.(); }, 300)); return a; };
+  const old = { v: 1, welcomed: true, packs: 3, opened: 5, owned: {}, dc: { d: "2026-12-21", id: "gone", c: {}, seen: {}, got: 0 }, wc: { w: "2026-12-21", ids: ["gone"], c: {}, seen: {}, got: 0 } };
+  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify(old) });
+  const t = tools(w, tick), S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  w.Element.prototype.animate = anim;
+  const locked = () => w.document.documentElement.classList.contains("locked");
+  const midnight = async day => { setNow(new Date(2026, 11, day, 23, 59, 50).getTime()); await tick(0); };
+  await tick(2000);
+  if (!w.PP || !t.$("#rot").innerHTML) { await t.go("#challenges", 300); if (!t.$("#rot").innerHTML) fail("a challenge that no longer exists leaves Challenges blank"); }
+  // leaving Boxes during a reveal must not leave the next screen stuck
+  await t.go("#packs", 300); await t.click("#openBtn", 2600);
+  if (!locked()) fail("the page behind an open reveal can scroll");
+  await t.go("#collection", 300); if (locked()) fail("Collection can't scroll after leaving a reveal part way");
+  await t.go("#packs", 300); if (!locked()) fail("coming back to the reveal lets the page behind scroll");
+  await t.click("#revealAll", 2500); await t.click("#doneBtn", 2500); if (locked()) fail("Boxes stays stuck after a reveal");
+  // going back takes an open sheet with it
+  await t.click("#gear", 300); await t.go("#play", 300);
+  if (t.$$("dialog").some(x => x.open)) fail("a sheet stays open over the next screen");
+  await t.click("#testAll", 40); await t.click("#testAll", 400);
+  // a curly quote from a phone's keyboard finds the same pedals as a straight one
+  await t.go("#collection", 300);
+  const find = async q => { t.$("#fq").value = q; t.$("#fq").dispatchEvent(new w.Event("input", { bubbles: true })); await tick(500); return t.$$("#grid [data-id]:not([hidden])").length; };
+  const a = await find("ram's"), b = await find("ram\u2019s"); await find("");
+  if (!a || a !== b) fail(`searching ram's finds ${a}, with a curly quote ${b}`);
+  // midnight part way through each daily game
+  await midnight(21); await t.go("#crate", 200); await t.click("#cdGo", 400);
+  await tick(20000);
+  for (let i = 0; i < 12 && S().cd.run && !S().cd.run.over; i++) await t.click(".cdslot", 1500);
+  if (!S().cd?.run?.over || !t.$("#cdPractice")) fail("a crate that runs past midnight never ends");
+  await t.go("#play", 200); await midnight(22); await t.go("#mystery", 200); await t.click("#mpGo", 400);
+  await tick(20000);
+  for (let i = 0; i < 30 && !S().mp.run?.over; i++) {
+    const next = t.$("#mpNext"); if (next) { await t.click(next, 900); continue; }
+    const R = S().mp.run; await t.click(t.$(`[data-guess="${R.ids[R.i]}"]`), 1200);
+  }
+  if (!S().mp?.run?.over) fail("a mystery set that runs past midnight never ends");
+  await t.go("#play", 200); await midnight(23); await t.go("#gigs", 200); await t.click('[data-gig="0"]', 200); await t.click(".gtile", 100);
+  await tick(20000);
+  if (!t.$("#gigArena").hidden) await t.click("#gPlay", 300);
+  if (!t.$("#gigArena").hidden || !t.$("[data-gig]")) fail("Gig Night left open past midnight doesn't bring tonight's gigs");
+  snap(w, "snags");
+};

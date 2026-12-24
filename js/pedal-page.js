@@ -127,7 +127,7 @@ function dupFile(p) {
       ? `Leads to ${ch.length} pedal${ch.length === 1 ? "" : "s"} in this set.`
       : "No pedal in this set comes after it in the tree."
   );
-  if (p.c && !/,| and /.test(p.c) && !p.fl.some(x => /countr/i.test(x))) {
+  if (p.c && !/,| and |\(/.test(p.c) && !p.fl.some(x => /countr/i.test(x))) {
     const n = P.pedals.filter(x => x.c === p.c).length;
     out.push(
       n > 1
@@ -315,8 +315,8 @@ export function openEntry(id, fromEl) {
   const lin =
     `<div><h3>Lineage</h3>` +
     (parent
-      ? `<p style="margin:0 0 8px">${/^[aeiou]/i.test(p.r) ? "An" : "A"} ${esc(p.r)} of:</p><div class="lineage"><button data-go="${parent.id}` +
-        `">${esc(parent.n)}</button></div>`
+      ? `<p style="margin:0 0 8px">Comes from:</p><div class="lineage"><button data-go="${parent.id}` +
+        `">${esc(parent.n)}</button></div><p class="small muted" style="margin:6px 0 0">${esc(p.r[0].toUpperCase() + p.r.slice(1))}</p>`
       : `<p style="margin:0 0 8px">The root of the ${esc(f.n)} tree.</p>`) +
     (ch.length
       ? `<p style="margin:12px 0 8px">Leads to:</p><div class="lineage">` +
@@ -333,8 +333,11 @@ export function openEntry(id, fromEl) {
         .join("") +
       `</ul></div>`
     : `<div><h3>Sources</h3><p style="margin:0" class="muted">Not yet checked against a source.</p></div>`;
-  const fl = p.fl.length
-    ? `<div class="flag"><b>Not confirmed yet:</b><ul style="margin:6px 0 0">${p.fl.map(x => `<li>${esc(x)}</li>`).join("")}` +
+  // how the drawing was made is a note, not an open question
+  const open = p.fl.filter(x => !/^The drawing follows/.test(x)),
+    drawn = p.fl.find(x => /^The drawing follows/.test(x));
+  const fl = open.length
+    ? `<div class="flag"><b>Not confirmed yet:</b><ul style="margin:6px 0 0">${open.map(x => `<li>${esc(x)}</li>`).join("")}` +
       `</ul></div>`
     : "";
   const head =
@@ -385,7 +388,8 @@ export function openEntry(id, fromEl) {
       unlockSections(p) +
       fl +
       priceSection() +
-      src;
+      src +
+      (drawn ? `<p class="small muted" style="margin:0">${esc(drawn)}</p>` : "");
   } else {
     const cost = CRAFT_COST[p.t];
     body =

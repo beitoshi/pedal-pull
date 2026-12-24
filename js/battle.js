@@ -97,11 +97,11 @@ export const BB_ABS = {
   first: { n: "First in", t: "Gets 3 while it's the first card in its row." },
   squeal: { n: "Squeal", t: "Takes 2 off every band card in the same row." },
   grow: { n: "Swell", t: "Gets 1 each time you play another card this round." },
-  blowout: { n: "Blow out", t: "Knocks out the band's strongest card in the same row, unless it's a legendary." },
+  blowout: { n: "Blow out", t: "Knocks out the band's strongest card in the same row. Legendaries are safe." },
   sweep: { n: "Sweep", t: "Doubles the base power of your strongest card on the board." },
   echo: { n: "Echo", t: "Copies the base power of the last card you played this round." },
   tempo: { n: "Tap tempo", t: "The next card you play this round gets +3." },
-  reissue: { n: "Reissue", t: "Brings back a card you played in an earlier round." }
+  reissue: { n: "Reissue", t: "Brings back a card you played in an earlier round, unless it was knocked out." }
 };
 /* by family: [Common and Uncommon, Rare and Epic, Legendary]. Each pedal gets one ability from its list, picked
    from a hash of its id, so a pedal's ability never changes between visits (and changes if its id does). */
@@ -615,6 +615,7 @@ function bbNew(band) {
     tour = b.rank === 4 ? bbDate() : null; // on tour, the date's twist rides along on every round's venue
   const m = {
     band,
+    day: today(),
     rank: b.rank,
     tour,
     venues: bbVenues().map(v => (tour ? { ...v, tw: tour } : v)),
@@ -844,7 +845,7 @@ export function battleUI() {
       `</span></div>` +
       `<div class="sechead"><h2>Your deck</h2>` +
       `<p class="muted">Tap a pedal to take it out or put it in. A deck's power can add up to ${BB_BUDGET}` +
-      `, so strong cards need cheaper ones beside them. Empty places are filled with borrowed commons` +
+      `, so strong cards need cheaper ones beside them. Empty places are filled with borrowed commons and uncommons` +
       (d.loan.length ? ` (${d.loan.length} right now)` : "") +
       `, which count too. Pedals marked kin have a parent or child in the deck.</p></div>` +
       (rebuilt
@@ -923,11 +924,7 @@ export function battleUI() {
       h: "Tap a card, then its row",
       v: () =>
         `<div class="bbgv bbgv-rows">${BB_ROWS.map(
-          (r, i) =>
-            `<span class="r${i}"><b>${bbRicon(i)}${r}</b>${Object.keys(BB_ROW)
-              .filter(f => BB_ROW[f] === i)
-              .map(f => esc(famName(f)))
-              .join(" and ")}</span>`
+          (r, i) => `<span class="r${i}"><b>${bbRicon(i)}${r}</b>${bbRowFams(i)}</span>`
         ).join("")}</div>`,
       t:
         `Each card in your hand shows its row (D, F or E) and a small icon for its ability. ` +
@@ -1187,7 +1184,7 @@ export function battleUI() {
     return (
       `<div class="bbbig" id="bbBig"><div class="bbbc t${p.t}"><span class="gart">${art(p)}` +
       `</span><b>${esc(p.n)}</b>` +
-      `<span>${TIERS[p.t]} · ${esc(famName(p.f))} · ${p.y || ""}</span><span class="bbbp">Power ${bbPow(p)}` +
+      `<span>${TIERS[p.t]} · ${esc(famName(p.f))}${p.y ? ` · ${p.y}` : ""}</span><span class="bbbp">Power ${bbPow(p)}` +
       ` · ${BB_ROWS[BB_ROW[p.f]]} row</span>` +
       `<small><b>${esc(bbAbOf(p).n)}:</b> ${esc(bbAbOf(p).t)}</small>` +
       `<span class="small muted">Tap anywhere to close</span></div></div>`
@@ -1214,7 +1211,7 @@ export function battleUI() {
       `<div class="bbbanner${mq}${r.win ? " win" : r.draw ? "" : " lose"}"><b>` +
       (r.win ? "You win the battle" : r.draw ? "The battle is a draw" : `${esc(m.band.n)} won`) +
       `</b>` +
-      `<span>Rounds ${m.wins.me} to ${m.wins.ai}.${r.parts ? ` +${r.parts} parts.` : ""}` +
+      `<span>Rounds ${m.wins.me} to ${m.wins.ai}.${r.parts ? ` +${r.parts} part${r.parts === 1 ? "" : "s"}.` : ""}` +
       (r.up ? ` You're now at ${BB_RANKS[r.up]}, and that earned you a box.` : "") +
       (r.up === 4 ? " Now you go on tour: each day brings a new city and a twist." : "") +
       (r.encore
@@ -1605,10 +1602,10 @@ export function battleUI() {
     const r = { win, draw, parts: 0, up: 0 };
     b.played++;
     bump("battle");
-    if (m.tour && b.tour.ld !== today()) {
+    if (m.tour && b.tour.ld !== m.day) {
       // the first match of the day on tour plays this date: the next city comes tomorrow
       b.tour.n = m.tour.k;
-      b.tour.ld = today();
+      b.tour.ld = m.day; // the day it started, so a match past midnight doesn't hold the city for another day
     }
     if (win) {
       b.won++;
@@ -1690,6 +1687,7 @@ export function battleUI() {
     B.m = bbNew(band);
     B.sel = -1;
     B.busy = false;
+    B.quit = false;
     B.fresh = null;
     say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`);
     SFX.deal();
@@ -1898,6 +1896,7 @@ export function battleUI() {
     B.big = null;
     B.sel = -1;
     B.busy = false;
+    B.quit = false;
     arena(false);
   };
   /* thumb through the hand: hold and slide; the card under your thumb is picked, shown large, and its row lights up */

@@ -88,12 +88,23 @@ async function keepLatin(css) {
   );
 }
 
+/* Keep a new index.html only once every ?v= file it names is kept too, and only then delete the old version's files:
+   the kept copy is always one whole version, so an offline launch never gets a new page without its scripts. If a file
+   can't be fetched the old copy stays, and the next launch tries again. */
+async function keepPage(html, res, tidy = true) {
+  const app = await caches.open(APP),
+    need = linked(html).filter(u => u.startsWith(SCOPE) && new URL(u).searchParams.has("v"));
+  await Promise.all(need.map(async u => (await app.match(u)) || put(APP, u, await fetch(u))));
+  for (const u of need) if (!(await app.match(u))) return;
+  await put(APP, PAGE_KEY, res);
+  if (tidy) await prune(html);
+}
+
 // copy the page and everything it links to, so a launch after one visit works offline
 async function keepShell() {
   const res = await fetch(SCOPE, { cache: "no-cache" });
   if (!res.ok) return;
   const html = await res.clone().text();
-  await put(APP, PAGE_KEY, res);
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
   // images that only the stylesheets use, so the first card drawn offline still has its paper grain
@@ -112,7 +123,7 @@ async function keepShell() {
       } catch (e) {}
     })
   );
-  await prune(html);
+  await keepPage(html, res);
 }
 
 self.addEventListener("install", e => {
@@ -166,6 +177,7 @@ self.addEventListener("message", e => {
 // index.html: network first, the kept copy after NAV_TIMEOUT_MS or on failure
 function page(e) {
   const net = fetch(e.request);
+  let servedKept = false;
   // the fresh copy is kept (and old ?v= files deleted) after the page is answered, so this never slows a launch
   e.waitUntil(
     net
@@ -174,8 +186,8 @@ function page(e) {
         // both copies are taken at once, before the page starts reading the answer
         const keep = res.clone(),
           html = await res.clone().text();
-        await put(APP, PAGE_KEY, keep);
-        await prune(html);
+        // while the old copy is on screen its files stay, as it may still ask for them; the next launch tidies up
+        await keepPage(html, keep, !servedKept);
       })
       .catch(() => {})
   );
@@ -188,7 +200,14 @@ function page(e) {
         resolve(r);
       }
     };
-    const t = setTimeout(() => kept().then(finish), NAV_TIMEOUT_MS);
+    const t = setTimeout(
+      () =>
+        kept().then(r => {
+          if (r && !done) servedKept = true;
+          finish(r);
+        }),
+      NAV_TIMEOUT_MS
+    );
     net.then(
       async r => {
         clearTimeout(t);

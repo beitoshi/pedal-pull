@@ -387,7 +387,7 @@ export function gigUI() {
   GA.setAttribute("role", "region");
   GA.setAttribute("aria-label", "Gig");
   document.body.appendChild(GA);
-  const G = { open: -1, pick: -1, playing: false, res: null, help: false, fam: "", t: [] };
+  const G = { open: -1, pick: -1, playing: false, res: null, help: false, fam: "", t: [], day: "" };
   function arena(on) {
     GA.hidden = !on;
     document.body.classList.toggle("gigon", on);
@@ -479,8 +479,16 @@ export function gigUI() {
   const crowdFmt = x => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
 
   /* the list of tonight's three gigs: one short screen */
+  // left open past midnight: last night's gig closes and tonight's three are shown
+  function newNight() {
+    if (G.playing || !G.day || G.day === today()) return false;
+    clearTimers();
+    Object.assign(G, { open: -1, pick: -1, res: null, help: false, fam: "", day: today() });
+    return true;
+  }
   function render() {
     if (!GV) return;
+    if (!newNight()) G.day = today();
     gigDay();
     if (G.open >= 0) return renderGig();
     arena(false);
@@ -531,7 +539,8 @@ export function gigUI() {
       i = G.open,
       ch = (S.gig.ch[i] = (S.gig.ch[i] || []).filter(id => S.owned[id]).slice(0, gigMax(v)));
     arena(true);
-    const lines = starLines(g, v),
+    // a result keeps the marks it was played for: the pick it just won can raise the next ones
+    const lines = G.res?.lines || starLines(g, v),
       top = lines[2] * 1.15,
       r = scoreChain(ch, g, v, !!g.pk && carryFeel(g.pk)),
       live = !G.playing && !G.res;
@@ -740,6 +749,12 @@ export function gigUI() {
   };
   const onClick = e => {
     const t = e.target;
+    if (newNight()) {
+      render();
+      scrollTo({ top: 0 });
+      toast("It's past midnight: three new gigs tonight.");
+      return;
+    }
     if (t.closest("#gBack")) {
       clearTimers();
       G.open = -1;
@@ -769,7 +784,7 @@ export function gigUI() {
       }
       return;
     }
-    if (t.closest("#gHelp")) {
+    if (t.closest("#gHelp") && !G.playing) {
       G.help = true;
       SFX.click();
       keepScroll(renderGig);
@@ -935,6 +950,7 @@ export function gigUI() {
     G.playing = false;
     G.res = {
       r,
+      lines,
       stars,
       pay,
       encore,

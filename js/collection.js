@@ -14,13 +14,14 @@ import {
   S,
   save,
   seasonOf,
+  syncLock,
   TIERS,
   toast
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
 import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
-import { allFoils, burst, current, famFoil, FD, RM, RW, TIMING } from "./box.js";
+import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
 import { askTiltPermission, needsTiltAsk } from "./shell.js";
@@ -32,8 +33,10 @@ $("#ff").innerHTML =
 $("#ft").innerHTML =
   `<option value="">All tiers</option>` + TIERS.map((t, i) => `<option value="${i}">${t}</option>`).join("");
 export const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
+// phones type curly quotes, and the names use straight ones
+const plain = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 export function renderCollection(cascade) {
-  const q = $("#fq").value.trim().toLowerCase(),
+  const q = plain($("#fq").value.trim()),
     f = $("#ff").value,
     t = $("#ft").value,
     o = $("#fo").value,
@@ -48,7 +51,7 @@ export function renderCollection(cascade) {
           : o === "nofoil"
             ? !!S.owned[p.id] && !S.owned[p.id].foil
             : (o === "own") === !!S.owned[p.id])) &&
-      (!q || (p.n + " " + p.m).toLowerCase().includes(q))
+      (!q || plain(p.n + " " + p.m).includes(q))
   );
   const yr = p => p.y || 9999;
   const sorters = {
@@ -762,9 +765,11 @@ async function drawShare(p, best) {
   x.fillText(`${seasonOf(p)} · ${Object.keys(S.owned).length} of ${P.pedals.length} collected`, W / 2, 1286);
   return cv;
 }
+let shareNo = 0; // which share is on screen: a picture that finishes after its sheet was closed is dropped
 async function openShare(id, best) {
   const p = byId[id];
   if (!p || !S.owned[id]) return;
+  const no = ++shareNo;
   const img = $("#shImg");
   img.removeAttribute("src");
   img.alt = `${p.n}, ${TIERS[p.t]}`;
@@ -786,14 +791,14 @@ async function openShare(id, best) {
   if (shown) pv.append(shown.cloneNode(true));
   img.before(pv);
   document.documentElement.classList.add("sharing");
-  document.documentElement.classList.add("locked");
+  syncLock();
   $("#shHint").textContent = "Making your picture";
   try {
     const cv = await drawShare(p, best);
     const blob = await new Promise((res, rej) =>
       cv.toBlob(b => (b ? res(b) : rej(new Error("no image"))), "image/png")
     );
-    if (SH.hidden) return;
+    if (SH.hidden || no !== shareNo) return;
     // the PNG is made once: the picture, Save and Share all use the same file
     if (sh.url) URL.revokeObjectURL(sh.url);
     sh.url = URL.createObjectURL(blob);
@@ -817,6 +822,7 @@ async function openShare(id, best) {
     SFX.shimmer();
     buzz(8);
   } catch (e) {
+    if (no !== shareNo) return;
     closeShare();
     toast("The picture couldn't be made just now.");
   }
@@ -832,7 +838,15 @@ function closeShare() {
   sh.url = "";
   $("#shImg").removeAttribute("src");
   // the card view under it doesn't need the lock
-  if (RW.hidden && FD.hidden) document.documentElement.classList.remove("locked");
+  syncLock();
+}
+// leaving a screen by the browser's back button takes the card view and the share view with it
+export function closeCardViews() {
+  closeShare();
+  if (IN.hidden) return;
+  if (insp.from) insp.from.style.visibility = "";
+  insp.from = null;
+  closeInspect(false);
 }
 $("#shGo").addEventListener("click", async () => {
   try {
