@@ -1066,6 +1066,13 @@ function finished() {
   // re-wrapping mid-move)
   const thumbs = [...document.querySelectorAll("#rTray .thumb")],
     from = thumbs.map(t => t.getBoundingClientRect());
+  // the small drawings in the tray become the printed cards themselves, for the shelf
+  thumbs.forEach(t => {
+    const x = current[t.dataset.i];
+    t.innerHTML =
+      `<span class="mcard">${card(byId[x.id], { force: true, foil: !!x.foil })}</span>` +
+      (x.dup ? (x.unlock ? `<span class="mtape">Unlocked</span>` : "") : `<span class="mtape">New</span>`);
+  });
   RW.classList.add("summary");
   SFX.fan();
   $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
@@ -1207,17 +1214,17 @@ function joinCollection() {
           markFiled(x);
           return;
         }
-        // the card stays (it's what you tap to read), so only its "New" tag travels: it lifts off the
-        // card's corner, shrinks into a dot and lands at the end of the bar, and the card's corner turns to
-        // "Added".
+        // the card stays (it's what you tap to read), and so does the "New" tape on it: a copy of the tape lifts
+        // off, shrinks into a dot and lands at the end of the bar
         const a = th.getBoundingClientRect(),
           f = fill.getBoundingClientRect();
         const tok = document.createElement("span");
         tok.className = "jtoken";
         tok.textContent = "New";
         tok.style.setProperty("--g", `var(--t${byId[x.id].t})`);
-        const sx = a.right - 8,
-          sy = a.top + 2;
+        const tp = th.querySelector(".mtape")?.getBoundingClientRect() || a;
+        const sx = tp.left + tp.width / 2,
+          sy = tp.top + tp.height / 2;
         Object.assign(tok.style, { left: sx + "px", top: sy + "px" });
         document.body.appendChild(tok);
         th.classList.add("filing");

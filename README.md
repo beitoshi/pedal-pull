@@ -108,7 +108,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
-- `js/family-plates.js`: the drawing on each family button, a faceplate per family (`css/18-families.css` styles them).
+- `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster (`css/18-families.css` and `css/19-parts.css` style them).
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
 - `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
@@ -116,6 +116,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/tester.js`: tester tools, to delete before launch.
 - `css/1-base.css` to `css/8-look.css`: the styles, in the order they load. Later files override earlier ones. `8-look.css` is the printed shop look over everything: the warm colours, the printed cards and card back, the pedal spec sheet, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
+- `css/19-parts.css`: loaded last: the shared parts every screen is built from (keys, lamps, slots, meters, selectors, tape), the railed pedalboard, the Battle marquee and the shelf after a tin.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.

@@ -31,7 +31,7 @@
 .poster.pcrate b{font-size:26px;color:#2a1d10;margin:1px 0 3px}
 .poster.pcrate .pk{color:#8a5a26!important}
 .poster.pcrate small{color:#5a4630;max-width:none;line-height:1.3}
-.poster.pcrate .btn{align-self:center;background:#2a1d10;color:#f6ead2;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000}
+.poster.pcrate .btn{align-self:center}
 /* three posters still fit one phone screen */
 @media(max-width:899px) {
   .playhub{gap:12px}
@@ -131,7 +131,6 @@ body.cdon{overflow:hidden}
 #cdArena[hidden]{display:none}
 .cdin{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 #cdArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
-#cdArena .btn.ghost{color:rgb(var(--bink));background:rgb(var(--bink) / .1);border:1px solid rgb(var(--bink) / .25);box-shadow:none}
 .cdtop{flex:none;display:flex;align-items:center;gap:10px}
 .cdcount{margin-left:auto;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
 /* the picks you have left */

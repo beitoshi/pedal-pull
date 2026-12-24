@@ -154,7 +154,7 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
   .progress i{box-shadow:0 0 8px rgba(227,166,80,.45)}
 }
 /* panels get a brass hairline along the top, like the piping on an amp cab */
-.daily,.fams,.chal,.quiz,.famhead,.gigcta:not(.poster),.dial,.pkcarry{border-top-color:color-mix(in srgb,var(--brass) 38%,transparent)}
+.daily,.chal,.quiz,.famhead,.gigcta:not(.poster),.dial,.pkcarry{border-top-color:color-mix(in srgb,var(--brass) 38%,transparent)}
 
 /* ---------- the Boxes screen ---------- */
 #v-packs{--glow:255 170 80;--cta:#e2672a;--ctaHi:#f59a5c;--ctaLip:#8f3410;--ctaInk:#fff8ef}
@@ -167,7 +167,7 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
   color:var(--ctaInk);
   text-shadow:0 1px 0 rgba(0,0,0,.18);
 }
-.home .btn.cta:not(:disabled):active{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--ctaLip)}
+.home .btn.cta:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--ctaLip)!important}
 .home .btn.cta::before{
   content:"";
   position:absolute;
@@ -349,7 +349,6 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
 .poster.pbattle b{color:#ffd88a}
 .poster.pbattle .pk{color:#e3b866!important}
 .poster.pbattle small{color:rgba(246,234,214,.78)}
-.poster.pbattle .btn{background:#f6ead6;color:#1a130d;box-shadow:inset 0 1px 0 #fff,0 3px 0 #8a6a3a}
 .pbulbs{display:flex;justify-content:space-between;padding:0 4px}
 .pbulbs i{
   width:9px;
@@ -382,7 +381,7 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
   box-shadow:0 3px 0 rgba(90,60,25,.35),var(--shadow);
 }
 .poster.pgig > span:not(.pstub):not(.btn){flex:1;padding:18px 16px 18px 18px}
-.poster.pgig .btn{align-self:center;margin-right:20px;background:#2a1d10;color:#f6ead2;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 3px 0 #000}
+.poster.pgig .btn{align-self:center;margin-right:20px}
 .poster.pgig b{color:#a8321e}
 .poster.pgig .pk{color:#7a5a32!important}
 .poster.pgig small{color:#5a4630}
@@ -664,7 +663,7 @@ section > .eyebrow{display:none}
 /* the remaining small capital labels in the interface are set in the display face, tightly spaced like the print on
    a faceplate, instead of wide-spaced monospace. Print on the tins, the card backs and the tickets keeps its own
    lettering. */
-.ebody h3,.bbgo,.node .ftag,.pbend,.gend,#famDone .eyebrow,.tester .tlabel,#bbArena .bbrow.target::after,.bbib .bbiv,
+.ebody h3,.node .ftag,.pbend,.gend,#famDone .eyebrow,.tester .tlabel,#bbArena .bbrow.target::after,.bbib .bbiv,
 .bbib small,.playhub .gigcta .pk,#bbArena .bbvenue small{
   font-family:var(--display)!important;
   font-weight:800!important;
@@ -1038,7 +1037,7 @@ section > .eyebrow{display:none}
 /* panels: small corners, a thin printed rule, no soft drop shadow. The pick case (.pkera) is left out: it is an
    object, a velvet tray in a wooden frame (css/8-look.css), like the tins. */
 .daily,.chal,.quiz,.story,.goals,.shelf,.dial,.node,.join,.flag,.ulock,.otable,#odds,.wcard,.gigcta,
-.bbrank,.bbdeckbar,.bbband,.bbtile,.bbsel,.bbhow,.bbguide,.bbgv,.bbbc,.bbib,.bbpeek,.bbinfo,.bbnote,.bbbanner,
+.bbtile,.bbsel,.bbguide,.bbgv,.bbbc,.bbib,.bbpeek,.bbinfo,.bbnote,.bbbanner,
 .gticket,.gday,.grules,.gbrief,.gscore,.gresult,.gtile,.gfound,.gabrief,.garb,.gahb,.gempty,
 .pbinfo,.pbsh,.pbtile,.pkcarry,.rpk{
   border-radius:6px;
@@ -1057,8 +1056,6 @@ dialog.sheet,dialog.sheet .entry{border-radius:14px}
   dialog.sheet,dialog.sheet .entry{border-radius:14px 14px 0 0}
 }
 #bbArena .bbrt.ticking,#bbArena .bbtot b.ticking{text-shadow:none}
-.fams{border-radius:8px}
-.fams button{border-radius:5px}
 
 /* ---------- epic cards: real brushed silver, not a flat grey ---------- */
 /* the name strip is a pressed metal plate: brushed grain, a bright top bevel, a dark lower edge, and the name

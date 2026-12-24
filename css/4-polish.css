@@ -168,7 +168,6 @@ dialog#entry[open]{animation:none}
 .erow .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .erow .etext b{font-size:var(--fs-body-s)}
 .erow .progress{margin-top:6px}
-.erow.ready .progress i{background:var(--ok)}
 .erow .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
 #claimDaily.glow{animation:claimglow 1.8s ease-in-out infinite}
 @keyframes claimglow {
@@ -302,29 +301,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 @media(prefers-reduced-motion:reduce) {
   .wled{animation:none}
 }
-/* End of box: the card stays put; its New tag flies into the bar and the corner turns to Added */
-/* these need the same #revealWrap weight as the New tag's own rule, or the tag came back unchanged.
-   Once filed, the corner shows a small green tick instead of a second pill. */
-#revealWrap.summary .thumb.isnew::after{transition:opacity .2s,transform .3s var(--spring)}
-#revealWrap.summary .thumb.filing::after{opacity:0;transform:scale(.6)}
-#revealWrap.summary .thumb.filed::after{
-  content:"\2713";
-  background:var(--ok);
-  opacity:1;
-  transform:none;
-  width:20px;
-  height:20px;
-  padding:0;
-  display:grid;
-  place-items:center;
-  font:800 12px/1 var(--sans, system-ui);
-  top:-8px;
-  right:-8px;
-  animation:addedin .42s var(--spring);
-}
-@keyframes addedin {
-  from{opacity:0;transform:scale(.4)}
-}
+/* End of box: the card stays put; a copy of its New tape flies into the bar */
 .jtoken{
   position:fixed;
   z-index:60;

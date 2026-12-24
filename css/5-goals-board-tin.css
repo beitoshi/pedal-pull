@@ -19,10 +19,6 @@
 .goal .eyebrow{margin:0}
 .goal .etext b{font-size:var(--fs-body-s)}
 .goal .progress{margin-top:8px;height:6px}
-.goal .progress.pity i{
-  background:linear-gradient(90deg,color-mix(in srgb,var(--t4) 55%,var(--meter)),var(--t4));
-}
-.goal .progress.full i{background:var(--ok)}
 .goal .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
 .wthumb{
   flex:none;
@@ -53,22 +49,6 @@
 }
 .tag.up{background:var(--t4);color:#1a1405}
 .card .new.up + .nm{padding-right:120px}
-#revealWrap.summary .thumb.isup{position:relative}
-#revealWrap.summary .thumb.isup::after{
-  content:"\2605";
-  position:absolute;
-  top:-7px;
-  right:-7px;
-  width:20px;
-  height:20px;
-  display:grid;
-  place-items:center;
-  font:700 11px/1 var(--mono);
-  border-radius:999px;
-  background:var(--t4);
-  color:#1a1405;
-  box-shadow:0 2px 6px rgba(0,0,0,.4);
-}
 /* copies and their unlocks on the pedal sheet */
 .copies .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cdots{display:inline-flex;gap:5px}
@@ -158,21 +138,6 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
 .otable tbody th{font-weight:800}
 /* ---------- foil sets ---------- */
-.foilrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px;margin-top:14px}
-.foilrow .foilbar{grid-column:1/-1;margin-top:2px;height:6px}
-.foilbar i{background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)!important}
-.foilrow.done b{color:var(--ink)}
-.fams button.fdone::after{
-  content:"";
-  display:inline-block;
-  width:8px;
-  height:8px;
-  margin-left:7px;
-  border-radius:50%;
-  vertical-align:1px;
-  background:linear-gradient(135deg,#ffb3e6,#b3ecff,#fff2a8);
-  box-shadow:0 0 0 1px rgba(0,0,0,.25);
-}
 .node .ftag{
   font:700 9.5px var(--mono);
   letter-spacing:.06em;
@@ -492,34 +457,6 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .pb.fit .pbhead .eyebrow{display:none}
 .pb.fit .pbslot{max-height:96px}
 .pb.fit .pbtray{flex:1 1 0;min-height:0}
-.pbfams{
-  display:flex;
-  flex-wrap:nowrap;
-  gap:6px;
-  overflow-x:auto;
-  scrollbar-width:none;
-  padding:1px 1px 3px;
-  flex:none;
-}
-.pbfams::-webkit-scrollbar{display:none}
-.pbfams button{flex:none}
-.pbfams button{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  min-height:32px;
-  padding:4px 11px;
-  border-radius:999px;
-  font-size:var(--fs-meta);
-  font-weight:600;
-  color:var(--mute);
-  background:var(--surf2);
-  border:1px solid var(--edge);
-  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
-}
-.pbfams button small{font:600 10px var(--mono);opacity:.75}
-.pbfams button.on{background:var(--pri);color:var(--priInk);border-color:transparent}
-.pbfams button.used:not(.on)::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .pbgrid{
   display:grid;
   grid-template-columns:repeat(auto-fill,minmax(76px,1fr));

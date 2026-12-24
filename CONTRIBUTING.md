@@ -48,7 +48,7 @@ The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add ste
 
 - Vanilla JavaScript modules, CSS and HTML only. No framework, no bundler and no build step, so the repo is the site.
 - JavaScript in `js/` is formatted with Prettier using `.prettierrc.json` (`npx prettier --write js`). `.editorconfig` sets the basics for every file.
-- The styles in `css/` load in number order (`6-home.css` is the Boxes screen and the two sheets, `7-picks.css` the Pick case, `8-look.css` the printed shop look over everything), and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode.
+- The styles in `css/` load in number order (`6-home.css` is the Boxes screen and the two sheets, `7-picks.css` the Pick case, `8-look.css` the printed shop look over everything, `19-parts.css` the shared parts), and later files override earlier ones. Put a new rule in the file for its area, and check light and dark mode. Build new controls from the shared parts in `19-parts.css` (a raised key to press, a lamp for on or done, a slot or groove for a choice or a meter, tape for a count) instead of drawing a new kind of button.
 - Picks live in `js/picks.js`, with the same house rules as pedals: every fact sourced in `src`, no makers' names, logos or people's names on the drawings, and `ph` for the photo a drawing follows. Never rename a pick id that has shipped, since saves key `picks` and `carry` by id. Keep each era to 8 picks or fewer, so the Pick case stays one row per era.
 - Comments say what a rule is for and why, in plain words. Name tuning numbers as constants with a comment, like the ones at the top of `js/core.js` and `js/battle.js`.
 
@@ -103,7 +103,7 @@ A new family touches more than `data.js`. Add its id to each of these:
 - `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `chorus`, `phaser`, `delay` or `reverb`).
 - `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
 - `js/pedal-art.js`: drawings for its shapes.
-- `js/family-plates.js`: its button in the Collection (`PLATES`) and the colour of the button's side (`PLATE_SIDE`).
+- `js/family-plates.js`: its faceplate (`PLATES`), the colour of the button's side (`PLATE_SIDE`) and its name as lettered on the plate (`NAMES`). Keep the family's `c` in `data.js` close to the plate's colour, so its cards match.
 - `README.md`: the family lists and the counts of pedals.
 
 Then run `npm test`, look at every tab, and update `tests/expected.json`.

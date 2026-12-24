@@ -74,7 +74,6 @@
 }
 .gstars i.on{background:var(--gold)}
 .gday{margin-top:18px;border-radius:var(--r);padding:16px 18px}
-.gday .progress i{background:var(--gold)}
 .grules{margin-top:18px;border-radius:var(--r);padding:4px 18px}
 .grules summary{
   cursor:pointer;
@@ -402,33 +401,11 @@
   .gbrief h2{font-size:26px}
 }
 /* ---------- Battle of the Bands ---------- */
-.bbrank,.bbdeckbar,.bbband,.bbtile,.bbsel,.bbh1{
+.bbtile,.bbsel,.bbh1{
   background:var(--sheen),var(--surf);
   border:1px solid var(--edge);
   box-shadow:inset 0 1px 0 var(--hi),0 3px 0 var(--lip),var(--shadow);
 }
-.bbrank{
-  margin-top:16px;
-  border-radius:var(--r);
-  padding:16px 18px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:14px;
-  flex-wrap:wrap;
-}
-.bbrank > div:first-child{display:flex;flex-direction:column;gap:2px}
-.bbrank small{font:500 var(--fs-caption) var(--mono);color:var(--mute)}
-.bbrank b{font-size:22px}
-.bbsteps{display:flex;gap:6px}
-.bbsteps i{
-  width:26px;
-  height:8px;
-  border-radius:999px;
-  background:color-mix(in srgb,var(--mute) 25%,transparent);
-}
-.bbsteps i.done{background:var(--gold)}
-.bbsteps i.now{background:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 0 0 1.5px var(--gold)}
 .bbbudget{
   height:6px;
   border-radius:999px;
@@ -445,20 +422,7 @@
   background:color-mix(in srgb,var(--gold, #c9a227) 14%,var(--surf));
   color:var(--ink);
 }
-.bbdeckbar{
-  margin-top:10px;
-  border-radius:var(--r);
-  padding:10px 12px 10px 18px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  flex-wrap:wrap;
-  font-size:var(--fs-body-s);
-}
-.bbdeckbar .btn.small,.ghead .btn.small{min-height:38px;padding:6px 14px}
-.bbh{margin:22px 0 10px;font-size:var(--fs-body)}
-.bbbands{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ghead .btn.small{min-height:38px;padding:6px 14px}
 .bbband{
   display:flex;
   flex-direction:column;
@@ -473,19 +437,7 @@
   transition:transform var(--dur-2) var(--spring);
 }
 .bbband:active{transform:scale(.97);transition-duration:var(--dur-press)}
-.bbbn{font-weight:800;font-size:18px}
 .bbfams{display:flex;gap:6px;flex-wrap:wrap}
-.bbfams .chip{padding:3px 9px;background:color-mix(in srgb,var(--mute) 12%,transparent)}
-.bbgo{
-  margin-top:4px;
-  font:700 12px var(--mono);
-  text-transform:uppercase;
-  letter-spacing:.05em;
-  padding:6px 14px;
-  border-radius:999px;
-  background:var(--pri);
-  color:var(--priInk);
-}
 .bbrules ul{margin-top:2px}
 .bbtray{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .bbtile{
@@ -752,24 +704,6 @@
   background:var(--mute);
   color:var(--surf);
 }
-.bbhow{
-  margin-top:12px;
-  width:100%;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:2px;
-  padding:14px 18px;
-  border-radius:var(--r);
-  text-align:left;
-  font:inherit;
-  color:var(--priInk);
-  background:var(--pri);
-  border:0;
-  cursor:pointer;
-  box-shadow:0 3px 0 var(--lip),var(--shadow);
-}
-.bbhow .muted{color:inherit;opacity:.8}
 .ghead #bbHelp{margin-left:auto}
 .bbguide{
   margin-top:14px;
@@ -876,13 +810,6 @@ body.bbon{overflow:hidden}
 }
 #bbArena[hidden]{display:none}
 #bbArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
-#bbArena .btn.ghost{
-  color:rgb(var(--bink));
-  background:rgb(var(--bink) / .1);
-  border:1px solid rgb(var(--bink) / .25);
-  box-shadow:none;
-}
-#bbArena .btn:disabled{opacity:.4}
 .bbtop{display:flex;align-items:center;gap:8px;flex:none}
 .bbrd{
   flex:1;
@@ -1662,13 +1589,6 @@ body.gigon{overflow:hidden}
 }
 #gigArena[hidden]{display:none}
 #gigArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
-#gigArena .btn.ghost{
-  color:rgb(var(--bink));
-  background:rgb(var(--bink) / .1);
-  border:1px solid rgb(var(--bink) / .25);
-  box-shadow:none;
-}
-#gigArena .btn:disabled{opacity:.4}
 .gatop{flex:none;display:flex;align-items:center;gap:8px}
 .gard{
   flex:1;

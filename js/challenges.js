@@ -170,7 +170,7 @@ export function setList() {
 }
 const setCount = () => SET.filter(t => t.done()).length;
 export const setReady = () => !setList().got && setCount() >= SET_NEED;
-// the tick shapes: a small printed square with a hand-drawn check
+// a pilot lamp for each thing on the list: dark until it is done, then lit with a check drawn on the lens
 const TICK = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.4L15.6 6" pathLength="1"/></svg>`;
 function renderSet() {
   const sl = setList(),
@@ -195,7 +195,7 @@ function renderSet() {
   return {
     html:
       `<div class="chal setl${sl.got ? " paid" : ""}${ready ? " ready" : ""}"><div class="slhead"><div>` +
-      `<p class="eyebrow" style="margin:0">Tonight's set list</p><p class="small muted slsub">${sub}</p></div>` +
+      `<h3>Tonight's set list</h3><p class="small muted slsub">${sub}</p></div>` +
       (sl.got
         ? `<span class="tag dup">Claimed</span>`
         : `<button class="btn small" data-set="1" ${ready ? "" : "disabled"}>Claim</button>`) +
@@ -230,14 +230,13 @@ function chalCard(c) {
     got = S.claimed[c.id],
     ready = v >= c.goal && !got;
   return (
-    `<div class="chal"><h3>${c.n}</h3><p style="margin:0">${c.d}</p>` +
+    `<div class="chal once${got ? " got" : ""}"><div class="etext"><h3>${c.n}</h3><p>${c.d}</p>` +
     `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div>` +
-    `<div class="row" style="justify-content:space-between"><span class="small muted">${v}` +
-    ` of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span>` +
+    `<span class="small muted">${v} of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span></div>` +
     (got
       ? `<span class="tag dup">Claimed</span>`
       : `<button class="btn" data-claim="${c.id}" ${ready ? "" : "disabled"}>Claim</button>`) +
-    `</div></div>`
+    `</div>`
   );
 }
 function milestoneCard() {
@@ -460,7 +459,7 @@ function renderRot(top = "") {
           v = rotVal(ws, c),
           ok = v >= c.goal;
         return (
-          `<li class="${ok ? "ok" : ""}"><span class="wtick" aria-hidden="true"></span>` +
+          `<li class="${ok ? "ok" : ""}"><span class="wtick lamp" aria-hidden="true"></span>` +
           `<span class="etext"><b>${c.n}</b><span class="small muted">${ok ? "Done" : `${v} of ${c.goal}`}` +
           `</span>` +
           `<span class="progress${ok ? " full" : ""}"><i style="width:${(v / c.goal) * 100}%">` +

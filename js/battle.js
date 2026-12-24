@@ -13,6 +13,7 @@
 
    The rules are plain functions on a match object m (bbNew makes one): bbScore counts a side, bbPlay plays one
    card, bbThink picks the band's move. battleUI below draws the screens and calls them. */
+import { nameHTML } from "./family-plates.js";
 import { $, byId, esc, famById, P, parseYmd, S, save, stats, TIERS, toast, today } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
@@ -734,49 +735,42 @@ export function battleUI() {
       d = bbDeck(),
       bands = bbBands(b.rank);
     const full = Math.max(0, BB_FULL_WINS - b.pd.n);
-    const toNext =
-      (b.rank < 4
-        ? `${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}.` + " The tour opens at Headliner."
-        : `Top rank. Each win pays ${BB_WIN_PARTS[4]} parts.`) +
-      ` ` +
-      (full
-        ? `${full} of today's ${BB_FULL_WINS} full-pay wins left.`
-        : `Today's full-pay wins are used; more wins pay ${BB_LATE_PARTS} parts until tomorrow.`);
+    const paid = full
+      ? `${full} of today's ${BB_FULL_WINS} full-pay wins left`
+      : `Later wins pay ${BB_LATE_PARTS} parts until tomorrow`;
     BV.innerHTML =
       `<a class="gback small" href="#play">‹ Play</a>` +
-      `<p class="eyebrow">Battle of the Bands</p><div class="sechead">` +
-      `<h2>Battle of the Bands</h2>` +
-      `<p class="muted">Play your pedals against a band, best of three rounds. ` +
-      `Higher total wins the round. Pass to save your cards for later.</p></div>` +
       (b.rank === 4
-        ? ticketHTML(b, full)
-        : `<div class="bbrank"><div><small>Your rank</small><b>${BB_RANKS[b.rank]}</b><span class="small muted">${toNext}` +
-          `</span></div>` +
-          `<div class="bbsteps" aria-hidden="true">` +
-          BB_RANKS.map((_, i) => `<i class="${i < b.rank ? "done" : i === b.rank ? "now" : ""}"></i>`).join("") +
-          `</div></div>`) +
-      `<button class="bbhow" id="bbHow"><b>New here? How to play</b>` +
-      `<span class="small muted">Five quick pages, about a minute</span></button>` +
-      `<div class="bbdeckbar"><span><b>Your deck</b> · ${d.ids.length} cards` +
-      (d.loan.length ? `, ${d.loan.length} on loan` : "") +
-      ` · power ${bbPower(d.ids)} of ${BB_BUDGET}</span>` +
-      `<button class="btn ghost small" id="bbDeck">Change deck</button></div>` +
-      `<h3 class="bbh">${b.rank === 4 ? "Bands on tonight's bill" : "Bands at your rank"}</h3><div class="bbbands">` +
+        ? tourHTML(b, paid)
+        : marquee(
+            `<h2>Battle of the Bands</h2>${lamps(BB_RANKS.length, b.rank + 1)}` +
+              `<p><b>${BB_RANKS[b.rank]}</b> · ${b.w} of ${BB_TO_RANK} wins to ${BB_RANKS[b.rank + 1]}</p><p>${paid}</p>`
+          )) +
+      `<h3 class="vh">${b.rank === 4 ? "Bands on tonight's bill" : "Bands at your rank"}</h3><div class="bbbands">` +
       bands
         .map(
-          x =>
-            `<button class="bbband" data-band="${x.id}"><span class="bbbn">${esc(x.n)}</span>` +
-            `<span class="small muted">${esc(x.say)}</span><span class="bbfams">` +
-            x.lean.map(f => `<span class="chip">${esc(famName(f))}</span>`).join("") +
-            `</span><span class="bbgo">Battle</span></button>`
+          (x, i) =>
+            `<button class="bbband k${i % 3}" data-band="${x.id}"><span class="bbbn">${esc(x.n)}</span>` +
+            `<span class="bbsay">${esc(x.say)}</span><span class="bbfams">` +
+            x.lean.map(f => nameHTML(f, esc(famName(f)))).join("") +
+            `</span><span class="btn" aria-hidden="true">Play</span></button>`
         )
         .join("") +
       `</div>` +
+      `<div class="bbmore"><button class="btn ghost" id="bbDeck"><b>Your deck</b><small>${d.ids.length} cards` +
+      (d.loan.length ? `, ${d.loan.length} on loan` : "") +
+      `, power ${bbPower(d.ids)}</small></button>` +
+      `<button class="btn ghost" id="bbHow"><b>How to play</b><small>About a minute</small></button></div>` +
       rules();
   }
-  /* the tour ticket, in place of the rank card at Headliner: tonight's city and club, the twist, and the encore
-     box meter (BB_ENC lamps, lit by full-pay tour wins) */
-  function ticketHTML(b, full) {
+  /* the front page keeps the Play poster's marquee: the bulbs, the lettering, and a lamp for each rank */
+  const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
+  const marquee = (inner, cls = "") => `<div class="bbmarq${cls}">${bulbs}${inner}${bulbs}</div>`;
+  const lamps = (n, on) =>
+    `<span class="bblamps" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="lamp${i < on ? " on" : ""}"></i>`).join("")}</span>`;
+  /* at Headliner the marquee carries the tour: tonight's city and club, the twist, and the encore box meter (BB_ENC
+     lamps, lit by full-pay tour wins) */
+  function tourHTML(b, paid) {
     const t = b.tour,
       st = bbDate(),
       nx = bbStop(st.k + 1),
@@ -787,20 +781,13 @@ export function battleUI() {
       : bbEncOk(t)
         ? "Encore box waiting. It comes with your next full-pay win."
         : `Encore box waiting. It comes with your first full-pay win ${wait > 1 ? `in ${wait} days` : "tomorrow"}.`;
-    return (
-      `<div class="bbtour" role="group" aria-label="Tour date ${st.k}: ${esc(st.city)}">` +
-      `<div class="bbtk"><small>Headliner tour · date ${st.k}</small>` +
-      `<b class="bbtkc">${esc(st.city)}</b><span class="bbtkv">${esc(st.club)}</span>` +
-      `<p class="bbtkt"><b>${esc(st.n)}</b> ${esc(st.t)} Counts for you and the band all match long.</p>` +
-      `<div class="bbenc"><span class="bbencl" aria-hidden="true">` +
-      Array.from({ length: BB_ENC }, (_, i) => `<i class="${i < t.e ? "on" : ""}"></i>`).join("") +
-      `</span><span class="small">${enc}</span></div>` +
-      `<span class="small bbtkf">` +
-      (full
-        ? `${full} of today's ${BB_FULL_WINS} full-pay wins left.`
-        : `Today's full-pay wins are used; more wins pay ${BB_LATE_PARTS} parts.`) +
-      ` Next stop: ${esc(nx.city)}.</span></div>` +
-      `<div class="bbtks" aria-hidden="true"><span>${t.w}</span><small>tour wins</small></div></div>`
+    return marquee(
+      `<h2 class="bbtl">Battle of the Bands<span>Headliner tour, date ${st.k} · ${t.w} tour win${t.w === 1 ? "" : "s"}</span></h2>` +
+        `<b class="bbcity">${esc(st.city)}</b><p>${esc(st.club)}</p>` +
+        `<p class="bbtwist"><b>${esc(st.n)}</b> ${esc(st.t)} Counts for you and the band all match long.</p>` +
+        lamps(BB_ENC, t.e) +
+        `<p>${enc}</p><p>${paid}. Next stop: ${esc(nx.city)}.</p>`,
+      " tour"
     );
   }
   function rules() {

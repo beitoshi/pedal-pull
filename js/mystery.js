@@ -213,13 +213,13 @@ const stars3 = n =>
   `<span class="gstars" aria-label="${n} of 3 stars">` +
   [0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("") +
   `</span>`;
-// the three mysteries along the top: done ones show their points
+// the three mysteries along the top: done ones show a tick (their points are on the stamp and the result)
 const dots = R =>
   `<span class="mpdots" aria-label="Mystery ${R.i + 1} of ${MP_SIZE}">` +
   R.ids
     .map(
       (_, i) =>
-        `<i class="${R.got[i] != null ? "done" : i === R.i ? "on" : ""}">${R.got[i] != null ? R.got[i] : i + 1}</i>`
+        `<i class="${R.got[i] != null ? "done" : i === R.i ? "on" : ""}">${R.got[i] != null ? "\u2713" : i + 1}</i>`
     )
     .join("") +
   `</span>`;

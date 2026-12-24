@@ -19,7 +19,7 @@ import {
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
-import { PLATE_SIDE, plateArt } from "./family-plates.js";
+import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, FD, RM, RW, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
@@ -895,34 +895,43 @@ export function renderFamilies() {
     bump("tree", 1, curFam);
     save();
   }
-  $("#fams").innerHTML = P.families
-    .map(
-      f =>
-        `<button data-f="${f.id}" aria-pressed="${f.id === curFam}"` +
-        (S.foilDone?.[f.id] ? ` class="fdone" aria-label="${esc(f.n)}, foil set complete"` : "") +
-        `>${esc(f.n)}</button>`
-    )
-    .join("");
+  // the keys are drawn once, like the Collection's plates, so pressing one sinks it instead of redrawing them all
+  const keys = $("#fams");
+  if (!keys.firstElementChild) keys.innerHTML = P.families.map(f => keyHTML(f.id, `data-f="${f.id}"`)).join("");
+  P.families.forEach((f, i) => {
+    const b = keys.children[i],
+      all = P.pedals.filter(p => p.f === f.id),
+      got = all.filter(p => S.owned[p.id]).length,
+      full = got === all.length;
+    b.setAttribute("aria-pressed", String(f.id === curFam));
+    b.setAttribute(
+      "aria-label",
+      `${f.n}, ${got} of ${all.length} pedals${S.foilDone?.[f.id] ? ", foil set complete" : ""}`
+    );
+    b.classList.toggle("fdone", !!S.foilDone?.[f.id]);
+    b.lastElementChild.textContent = full ? "\u2713" : got;
+  });
   const f = famById[curFam],
     all = P.pedals.filter(p => p.f === f.id),
     have = all.filter(p => S.owned[p.id]).length,
     done = have === all.length,
     fl = famFoil(f.id);
   $("#famHead").innerHTML =
-    `<div class="sechead" style="margin-top:8px"><div><h2>${esc(f.n)}</h2><p class="muted" style="margin:6px 0 0">${esc(f.place)}` +
-    `. ${esc(f.blurb)}</p></div><p><b>${have}</b> of ${all.length} found</p></div>` +
-    `<div class="progress" style="margin-top:10px"><i style="width:${(have / all.length) * 100}%"></i></div>` +
-    `<div class="foilrow${fl.got === fl.all ? " done" : ""}"><span><b>Foil set</b> ` +
-    (fl.got === fl.all ? "complete" : `${fl.got} of ${fl.all}`) +
-    `</span><span class="small muted">` +
-    (fl.got === fl.all ? "Every pedal here is foil." : `Finish it in foil for ${FOIL_BONUS} more boxes.`) +
-    `</span><div class="progress foilbar"><i style="width:${(fl.got / fl.all) * 100}%">` +
-    `</i></div></div>` +
+    `<div class="famtop">${headHTML(f.id, Math.round(-135 + (have / all.length) * 270))}<div><h2 class="vh">${esc(f.n)}</h2>` +
+    `<p class="vh">${have} of ${all.length} found, ${fl.got} of ${fl.all} in foil</p>` +
+    `<p class="muted famblurb">${esc(f.place)}. ${esc(f.blurb)}</p><p class="small muted famfoil">` +
+    (fl.got === fl.all
+      ? "Foil set complete: every pedal here is foil."
+      : `Foil set: ${fl.got} of ${fl.all}. Finish it in foil for ${FOIL_BONUS} more boxes.`) +
+    `</p></div></div>` +
     (done
       ? `<div class="story"><h3 style="margin-bottom:8px">The full story</h3><p style="margin:0">${esc(f.story)}` +
         `</p></div>`
       : `<div class="story"><b>The family story unlocks when the tree is complete.</b> <span class="muted">Finishing it also adds ${famBonus(f.id)}` +
         ` boxes.</span></div>`);
+  const [count, foil] = $("#famHead").querySelectorAll(".fhead .tape");
+  count.textContent = (done ? "\u2713 " : "") + `${have}/${all.length}`;
+  foil.textContent = fl.got ? (fl.got === fl.all ? "Foil set" : `Foil ${fl.got}/${fl.all}`) : "";
   const node = id => {
     const p = byId[id],
       own = !!S.owned[id],

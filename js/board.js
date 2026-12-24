@@ -1,5 +1,6 @@
 /* Pedal Pull: the Board, a pedalboard builder.
    Put up to five of your pedals in a chain and read what each order does. The notes cite their sources. */
+import { keyHTML } from "./family-plates.js";
 import { $, byId, esc, famById, P, S, save, toast } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art } from "./pedal-art.js";
@@ -950,10 +951,12 @@ export function boardUI() {
             .map(f => {
               const n = own.filter(p => p.f === f.id).length,
                 on = ids.some(id => byId[id].f === f.id);
-              return (
-                `<button data-fam="${f.id}" class="${UI.fam === f.id ? "on" : ""}${on ? " used" : ""}" aria-pressed="${UI.fam === f.id}` +
-                `">${esc(f.n)}<small>${n}</small></button>`
-              );
+              // the tape turns yellow while a pedal of this family is on the board
+              return keyHTML(
+                f.id,
+                `data-fam="${f.id}" aria-pressed="${UI.fam === f.id}"${on ? ` data-used=""` : ""} aria-label="${esc(f.n)}, ` +
+                  `${n} pedal${n === 1 ? "" : "s"}${on ? ", one on the board" : ""}"`
+              ).replace("</small>", n + "</small>");
             })
             .join("")}</div>` +
           `<div class="pbgrid" id="pbGrid">` +
@@ -998,7 +1001,7 @@ export function boardUI() {
       mb.hidden = !long;
       ib.classList.toggle("clip", long);
     }
-    const on = BV.querySelector(".pbfams .on"),
+    const on = BV.querySelector(".pbfams [aria-pressed=true]"),
       st = on && on.parentNode;
     if (st && st.scrollWidth > st.clientWidth)
       st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.offsetWidth / 2);

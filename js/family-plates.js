@@ -1,5 +1,8 @@
-/* Pedal Pull: the twelve family buttons in the Collection, each drawn as the faceplate of a pedal its family is known
-   for, with the family's name set in that pedal's kind of lettering. Nothing here changes the save.
+/* Pedal Pull: the twelve families as pedal faceplates, each drawn after a pedal its family is known for, with the
+   family's name set in that pedal's kind of lettering. Nothing here changes the save. They come in four sizes:
+   plateArt() is the full plate on the Collection's buttons, keyHTML() the small key that picks a family on the Board
+   and in the Family trees, headHTML() the wide plate over a family's tree, and nameHTML() a small nameplate that only
+   says which family something is about, as on the Battle posters.
    A plate is a 120 by 72 drawing. The parts that move are classes css/18-families.css drives from the button:
    .fk knobs turn with --turn (how much of the family is collected) and .fl is the light (on while the family is the one
    shown). House rules for card art hold here too: no company names, no people's names. */
@@ -255,3 +258,100 @@ export const PLATE_SIDE = {
 };
 export const plateArt = fid =>
   `<svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">${PLATES[fid] ? PLATES[fid]() : bg("#7a6a55")}</svg>`;
+
+/* the small sizes: the plate's colour, its side, and the name alone in a 100 by 30 box. id keeps the one drawing that
+   refers to another (the smile's text path) apart when a family is on the page more than once */
+const NAMES = {
+  ts: [
+    "#379349",
+    () => T("TUBE SCREAMER", 2, 22, 19, 96, "'Barlow Condensed', sans-serif", "#f6f2df", `font-weight="700"`)
+  ],
+  bm: ["#cfcfc8", () => T("BIG MUFF", 2, 23.5, 23, 96, SERIF, "#c4201f")],
+  ff: [
+    "#c23a2b",
+    id =>
+      `<path d="M0 5Q50 13 100 5Q97 20 82 25Q50 32 18 25Q3 20 0 5Z" fill="#f4ecd8"/><path id="${id}" d="M5 17.5Q50 30 95 17.5" fill="none"/>` +
+      `<text font-size="13" font-family="${HEAVY}" font-weight="900" fill="#1c1512" text-anchor="middle"><textPath href="#${id}" startOffset="50%">FUZZ FACE</textPath></text>`
+  ],
+  kl: ["#cba24b", () => T("KLON", 6, 24, 25, 88, CAPS, "#4a1612", `font-weight="700"`)],
+  wah: [
+    "#1b1b1d",
+    () =>
+      `<text x="16" y="26" textLength="68" lengthAdjust="spacingAndGlyphs" font-family="Shrikhand, ${HEAVY}" fill="#f1ece0"><tspan font-size="18">W</tspan><tspan font-size="24">a</tspan><tspan font-size="31">h</tspan></text>`
+  ],
+  dly: [
+    "#dd4c74",
+    () =>
+      [3, 2, 1, 0]
+        .map(i =>
+          T(
+            "Delay",
+            4 + i * 11,
+            23,
+            22,
+            60,
+            HEAVY,
+            ["#1c0d12", "#8f2646", "#b23a5e", "#c9446b"][i],
+            `font-weight="800" font-style="italic" stroke="#dd4c74" stroke-width="3" stroke-linejoin="round" paint-order="stroke"`
+          )
+        )
+        .join("")
+  ],
+  rv: ["#d2bd8b", () => T("Reverb", 14, 24, 28, 72, "Yellowtail, cursive", "#2f1c10")],
+  rat: [
+    "#1b1b1b",
+    () =>
+      `<rect x="17" y="2" width="66" height="26" rx="4.5" fill="none" stroke="#f3f1ea" stroke-width="2"/>` +
+      T("RAT", 23, 23.3, 23, 54, HEAVY, "#f3f1ea", `font-weight="900" style="font-stretch:125%"`)
+  ],
+  bb: [
+    "#262629",
+    () =>
+      `<path d="M0 3H70M30 28H100" stroke="#35a8ea" stroke-width="1.3"/>` +
+      T(
+        "BLUES BREAKER",
+        1,
+        22,
+        17,
+        98,
+        HEAVY,
+        "#35a8ea",
+        `font-weight="900" font-style="italic" style="font-stretch:75%"`
+      )
+  ],
+  oct: ["#2f7fc9", () => T("OCTAVE-FUZZ", 2, 23.5, 22, 96, "Oswald, sans-serif", "#0c1a28", `font-weight="700"`)],
+  ch: [
+    "#58bed0",
+    () =>
+      T("Chorus", 9, 20.6, 21, 84, "Audiowide, sans-serif", "#fff", `opacity=".6"`) +
+      T("Chorus", 7, 22.5, 21, 84, "Audiowide, sans-serif", "#10191c")
+  ],
+  ph: ["#e06d2e", () => T("Phaser", 14, 24, 28, 72, "Yellowtail, cursive", "#1c120c")]
+};
+let nid = 0;
+const look = fid => {
+  const [c, name] = NAMES[fid] || ["#7a6a55", () => ""];
+  return { css: `--face:${c};--side:${PLATE_SIDE[fid] || "#4a3d2e"}`, name: name("fp-n" + ++nid) };
+};
+// a small key: the name, a light, and a strip of tape for a count. The screen that draws it adds the state
+export const keyHTML = (fid, attrs) => {
+  const l = look(fid);
+  return (
+    `<button class="fkey" ${attrs} style="${l.css}"><svg viewBox="0 0 100 30" aria-hidden="true" focusable="false">${l.name}</svg>` +
+    `<i class="fkl" aria-hidden="true"></i><small aria-hidden="true"></small></button>`
+  );
+};
+export const nameHTML = (fid, label) => {
+  const l = look(fid);
+  return `<span class="fname" role="img" aria-label="${label}" style="${l.css}"><svg viewBox="0 0 100 30" aria-hidden="true" focusable="false">${l.name}</svg></span>`;
+};
+export const headHTML = (fid, turn) => {
+  const l = look(fid);
+  return (
+    `<div class="fhead" style="${l.css};--turn:${turn}deg" aria-hidden="true"><svg viewBox="0 0 358 92" focusable="false">` +
+    `<path d="M0 0H190L130 92H0Z" fill="#fff" opacity=".07"/><svg x="14" y="6" width="196" height="58.8" viewBox="0 0 100 30">${l.name}</svg>` +
+    K(248, 37, 17, { ring: "rgba(255,255,255,.6)" }) +
+    K(312, 37, 17, { ring: "rgba(255,255,255,.6)" }) +
+    `<g class="on">${L(280, 71, 4.6)}</g></svg><span class="tape"></span><span class="tape foiled"></span></div>`
+  );
+};
