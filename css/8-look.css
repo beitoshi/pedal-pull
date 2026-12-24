@@ -296,8 +296,6 @@ section > .eyebrow::after{content:"";flex:1;max-width:120px;height:1px;backgroun
   box-shadow:inset 0 1px 0 var(--woodTop),0 6px 8px -3px rgba(40,22,8,.45);
   pointer-events:none;
 }
-/* the sets row and the showcase read as labels on the shop wall */
-.sets .set{border-top-color:color-mix(in srgb,var(--brass) 38%,transparent)}
 
 /* ---------- Pick case: a velvet tray with a hollow for each pick ---------- */
 .pkera{
@@ -1039,7 +1037,7 @@ section > .eyebrow{display:none}
 /* ---------- 4. fewer rounded boxes ---------- */
 /* panels: small corners, a thin printed rule, no soft drop shadow. The pick case (.pkera) is left out: it is an
    object, a velvet tray in a wooden frame (css/8-look.css), like the tins. */
-.daily,.chal,.quiz,.story,.goals,.shelf,.set,.dial,.node,.join,.flag,.ulock,.otable,#odds,.wcard,.gigcta,
+.daily,.chal,.quiz,.story,.goals,.shelf,.dial,.node,.join,.flag,.ulock,.otable,#odds,.wcard,.gigcta,
 .bbrank,.bbdeckbar,.bbband,.bbtile,.bbsel,.bbhow,.bbguide,.bbgv,.bbbc,.bbib,.bbpeek,.bbinfo,.bbnote,.bbbanner,
 .gticket,.gday,.grules,.gbrief,.gscore,.gresult,.gtile,.gfound,.gabrief,.garb,.gahb,.gempty,
 .pbinfo,.pbsh,.pbtile,.pkcarry,.rpk{

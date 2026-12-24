@@ -1,0 +1,94 @@
+/* ---------- the family buttons in the Collection ----------
+   Each button is the faceplate of a pedal (js/family-plates.js draws it) standing a few pixels proud of the page on its
+   own coloured side. Pressing one sinks it like a footswitch; the family that is showing stays down with its light on
+   and the others step back. They are objects, like the tins and the cards, so they look the same in light and dark. */
+.sets{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px 8px;
+  margin-top:14px;
+  padding-bottom:4px;
+}
+.plate{
+  --lift:4px;
+  position:relative;
+  display:block;
+  min-width:0;
+  padding:0;
+  border:0;
+  aspect-ratio:120/72;
+  border-radius:8px;
+  background:var(--side);
+  color:#1f1913;
+  cursor:pointer;
+  container-type:inline-size;
+  box-shadow:0 var(--lift) 0 var(--side),0 calc(var(--lift) + 1px) 0 rgba(0,0,0,.5),0 calc(var(--lift) + 5px) 7px -2px rgba(30,16,5,.45);
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.plate svg{display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+/* the light on the case: a bright top edge, a dark foot, brighter towards the top left */
+.plate::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(128deg,rgba(255,255,255,.2),rgba(255,255,255,0) 42%,rgba(0,0,0,.2));
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),inset -1px 0 0 rgba(0,0,0,.14);
+}
+.plate:active,.plate[aria-pressed=true]{
+  --lift:1px;
+  transform:translateY(3px);
+}
+.picked .plate:not([aria-pressed=true]){filter:saturate(.62) brightness(.86)}
+.plate[aria-pressed=true]::after{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  border-radius:11px;
+  border:2px solid var(--ink);
+  pointer-events:none;
+}
+.plate:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+/* knobs and light */
+.plate .fk{
+  transform-box:fill-box;
+  transform-origin:center;
+  transform:rotate(var(--turn,-135deg));
+  transition:transform .5s var(--ease);
+}
+.plate .fl{opacity:0;transition:opacity .16s linear}
+.plate[aria-pressed=true] .fl{opacity:1}
+/* the count, on a strip of the white tape a stage crew writes on; foil gets a strip of foil */
+.tape{
+  position:absolute;
+  left:5%;
+  bottom:4%;
+  padding:.1em .42em .06em;
+  font:700 clamp(10.5px,9.4cqi,14px)/1.12 var(--mono);
+  letter-spacing:-.035em;
+  white-space:nowrap;
+  color:#1f1913;
+  background:#f6efdf;
+  clip-path:polygon(0 8%,2.5% 30%,.5% 55%,3% 80%,0 100%,100% 96%,97.5% 72%,99.5% 48%,97% 22%,100% 0);
+}
+.tape.foiled{
+  left:auto;
+  right:5%;
+  background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be);
+}
+.tape:empty{display:none}
+.plate.done .tape:not(.foiled)::before{content:"\2713\00a0"}
+@media(max-width:374px) {
+  .tape{font-size:9.5px}
+}
+@media(min-width:601px) {
+  .sets{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+}
+@media(min-width:900px) {
+  .sets{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .plate,.plate .fk,.plate .fl{transition:none}
+}

@@ -158,17 +158,6 @@ dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
 .otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
 .otable tbody th{font-weight:800}
 /* ---------- foil sets ---------- */
-.set .setf{font:600 var(--fs-caption) var(--mono);color:var(--mute);white-space:nowrap}
-.set.fdone .setf{color:var(--ink)}
-.set .setfb{
-  position:absolute;
-  left:0;
-  bottom:4px;
-  height:3px;
-  border-radius:0 3px 3px 0;
-  background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
-}
-.set.fdone{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1.5px #e9c46a,0 3px 0 var(--lip)}
 .foilrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px;margin-top:14px}
 .foilrow .foilbar{grid-column:1/-1;margin-top:2px;height:6px}
 .foilbar i{background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8)!important}

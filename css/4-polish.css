@@ -95,18 +95,7 @@ dialog#entry[open]{animation:none}
 }
 #inspect.leaving .iglare,#inspect.leaving .iring{opacity:0;transition:opacity .2s var(--ease)}
 .cardbtn.homing{transform:none!important;transition:none!important}
-/* family boxes: name on one line (it shrinks a little on narrow boxes), count under it, so every box is the same height
-   and every count starts in the same place; the phone header is solid so the page title can't show through it */
-.set{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  align-content:start;
-  justify-content:stretch;
-  gap:4px;
-  container-type:inline-size;
-}
-.setnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:min(1em,9.6cqi)}
-.setn{justify-self:start}
+/* the phone header is solid so the page title can't show through it */
 @media(max-width:600px) {
   header{background:var(--bg)}
 }

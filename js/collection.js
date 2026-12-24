@@ -19,6 +19,7 @@ import {
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
+import { PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, FD, RM, RW, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
@@ -141,7 +142,7 @@ $("#fq").addEventListener("input", () => {
   clearTimeout(fqT);
   fqT = setTimeout(() => renderCollection(), 150);
 });
-/* showcase shelf (up to three favourite pulls) and a checklist of each family's set */
+/* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
 export function renderShelf() {
@@ -164,26 +165,46 @@ export function renderShelf() {
       ? `<div class="tiltask"><p class="muted small" style="margin:0">On iPhone, foil cards ` +
         `can catch the light as you tilt your phone.</p>${askTilt}</div>`
       : "");
-  $("#sets").innerHTML = P.families
-    .map(f => {
-      const all = P.pedals.filter(p => p.f === f.id),
-        got = all.filter(p => S.owned[p.id]).length,
-        done = got === all.length,
-        fl = famFoil(f.id),
-        fdone = fl.got === fl.all;
-      return (
-        `<button class="set${done ? " done" : ""}${fdone ? " fdone" : ""}" data-set="${f.id}" aria-pressed="${$("#ff").value === f.id}` +
-        `">` +
-        `<span class="setnm">${esc(f.n)}</span><span class="setn">${got} of ${all.length}</span>` +
-        (done
-          ? `<span class="setf">` +
-            (fdone ? "Foil set done" : `Foil ${fl.got} of ${fl.all}`) +
-            `</span><b class="setfb" style="width:${(fl.got / fl.all) * 100}%"></b>`
-          : "") +
-        `<i style="width:${(got / all.length) * 100}%"></i></button>`
-      );
-    })
-    .join("");
+  renderPlates();
+}
+/* the family buttons: each is a pedal's faceplate (js/family-plates.js). They are drawn once and then only updated, so
+   the knobs turn and the light comes on instead of the whole row being drawn again. The knobs read how much of the
+   family you have, from all the way down to all the way up; the strip of tape on each holds the count. */
+function renderPlates() {
+  const box = $("#sets"),
+    sel = $("#ff").value;
+  if (!box.firstElementChild)
+    box.innerHTML = P.families
+      .map(
+        f =>
+          `<button class="plate" data-set="${f.id}" style="--side:${PLATE_SIDE[f.id] || "#4a3d2e"}">${plateArt(f.id)}` +
+          `<span class="tape" aria-hidden="true"></span><span class="tape foiled" aria-hidden="true"></span></button>`
+      )
+      .join("");
+  box.classList.toggle("picked", !!sel);
+  P.families.forEach((f, i) => {
+    const b = box.children[i],
+      all = P.pedals.filter(p => p.f === f.id),
+      got = all.filter(p => S.owned[p.id]).length,
+      done = got === all.length,
+      fl = famFoil(f.id),
+      fdone = fl.got === fl.all,
+      [count, foil] = b.querySelectorAll(".tape");
+    // most filters change nothing here, so a button is only touched when its counts or its state did
+    const key = [got, fl.got, sel === f.id].join();
+    if (b._key === key) return;
+    b._key = key;
+    b.classList.toggle("done", done);
+    b.style.setProperty("--turn", Math.round(-135 + (got / all.length) * 270) + "deg");
+    b.setAttribute("aria-pressed", String(sel === f.id));
+    b.setAttribute(
+      "aria-label",
+      `${f.n}, ${got} of ${all.length} pedals` +
+        (fdone ? ", foil set done" : done ? `, foil ${fl.got} of ${fl.all}` : "")
+    );
+    count.textContent = done ? got : `${got}/${all.length}`;
+    foil.textContent = fdone ? "Foil set" : done ? `Foil ${fl.got}/${fl.all}` : "";
+  });
 }
 $("#shelf").addEventListener("click", e => {
   if (e.target.closest("#tiltBtn")) {

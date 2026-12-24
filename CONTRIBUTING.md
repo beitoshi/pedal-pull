@@ -103,6 +103,7 @@ A new family touches more than `data.js`. Add its id to each of these:
 - `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `chorus`, `phaser`, `delay` or `reverb`).
 - `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
 - `js/pedal-art.js`: drawings for its shapes.
+- `js/family-plates.js`: its button in the Collection (`PLATES`) and the colour of the button's side (`PLATE_SIDE`).
 - `README.md`: the family lists and the counts of pedals.
 
 Then run `npm test`, look at every tab, and update `tests/expected.json`.

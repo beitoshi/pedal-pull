@@ -107,7 +107,8 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/pedal-art.js`: the pedal drawings and cards.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
-- `js/collection.js`: the card grid, showcase, big card view, share picture and family trees.
+- `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
+- `js/family-plates.js`: the drawing on each family button, a faceplate per family (`css/18-families.css` styles them).
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
 - `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
