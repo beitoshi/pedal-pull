@@ -118,6 +118,8 @@
   /* a crisp dark key line round the pedal, then the printed shadow */
   filter:drop-shadow(0 0 .6px #15110d) drop-shadow(0 0 .6px rgba(21,17,13,.8)) drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important;
 }
+/* the key line would thicken the soft shadow on the floor, so it starts fainter here */
+.card.full .art > svg:not(.scene-art) > .fs{opacity:.12}
 .card.full .art::before{content:none!important}
 .card.full .nm,.stack .face.front .card.full .nm{
   position:relative;

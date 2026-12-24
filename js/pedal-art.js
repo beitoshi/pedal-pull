@@ -4544,7 +4544,7 @@ export function art(p, dim, worn) {
     `<stop offset="0" stop-color="#fff" stop-opacity=".3"/>` +
     `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${extra}</defs>` +
-    `<ellipse cx="114" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
+    `<ellipse class="fs" cx="114" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
     // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
     (dim
       ? ""
@@ -4822,7 +4822,7 @@ export function scene(p) {
     `<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>` +
     `<mask id="${id}m"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>` +
-    `<radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="100" cy="136" r="92"><stop offset=".3" stop-color="#fff9ea" stop-opacity=".92"/>` +
+    `<radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="100" cy="136" r="92"><stop offset=".3" stop-color="#fff9ea" stop-opacity=".86"/>` +
     `<stop offset=".62" stop-color="#fff9ea" stop-opacity=".5"/><stop offset="1" stop-color="#fff9ea" stop-opacity="0"/></radialGradient>`;
   // the field: paper, then the family ink as a flat tint; from uncommon up a halftone thickens toward the floor
   let g =
@@ -5135,6 +5135,9 @@ const centred = (svg, id) => {
 export const cardArt = p => centred(art(p, false), p.id);
 export const famColour = p => famCol(p.f),
   famLabel = p => famName(p.f);
+// a model number like OD-855 stays in one piece when a name runs to two lines (an invisible joiner on each side of
+// its hyphen)
+const noBreak = s => s.replace(/(\w)-(?=\d)/g, "$1\u2060-\u2060");
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
@@ -5147,7 +5150,7 @@ export function card(p, o = {}) {
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
-    `<div class="nm">${esc(p.n)}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
+    `<div class="nm">${esc(noBreak(p.n))}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
     // how many copies you hold: a tag across from the foil tag, so the plate keeps one height with or without it
