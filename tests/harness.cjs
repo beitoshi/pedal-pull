@@ -57,6 +57,7 @@ function prepare(w) {
   w.HTMLCanvasElement.prototype.getContext = () => null;
   w.Element.prototype.scrollIntoView = function () {}; w.scrollTo = () => {}; w.scrollBy = () => {};
   if (w.HTMLDialogElement) { w.HTMLDialogElement.prototype.showModal = function () { this.open = true; }; w.HTMLDialogElement.prototype.close = function () { this.open = false; }; }
+  w.visualViewport = Object.assign(new w.EventTarget(), { scale: 1 }); // jsdom has none; a session can set its scale
   w.navigator.vibrate = () => true;
   w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
   w.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };

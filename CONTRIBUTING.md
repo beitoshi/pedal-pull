@@ -30,7 +30,7 @@ npm install
 npm test
 ```
 
-`npm test` plays six scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays seven scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
 - **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, then uses the tester tools.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
@@ -38,6 +38,7 @@ npm test
 - **presses:** every pedal in every family tree is pressed, unowned and owned, and has to open its page.
 - **snags:** things that once broke, played again: leaving a screen part way, midnight with a game open, odd saves.
 - **loans:** a Battle deck with empty places is lent pedals you don't own first, and ones you took out last.
+- **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
 
 It takes about 20 seconds. The same check runs on every pull request.
 

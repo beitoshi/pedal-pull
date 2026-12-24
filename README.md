@@ -114,6 +114,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
 - `js/start.js`: starts the game.
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
+- `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/tester.js`: tester tools, to delete before launch.
 - `css/1-base.css` to `css/8-look.css`: the styles, in the order they load. Later files override earlier ones. `8-look.css` is the printed shop look over everything: the warm colours, the printed cards and card back, the pedal spec sheet, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
 - `css/19-parts.css`: loaded last: the shared parts every screen is built from (keys, lamps, slots, meters, selectors, tape), the railed pedalboard, the Battle marquee and the shelf after a tin.

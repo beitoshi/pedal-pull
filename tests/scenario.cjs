@@ -210,3 +210,62 @@ module.exports.loans = async ({ load, tick, snap, fail }) => {
   if (wrong.length) fail(`Battle lends back pedals you took out: ${wrong.join(", ")}`);
   snap(w, "loans dealt");
 };
+
+// The phone's own page zoom (js/zoom.js). There is no real zoom without a phone, so this looks at which touches are
+// kept from the phone, that the swipes still work, and what happens when a zoom gets through all the same.
+module.exports.zoom = async ({ load, tick, snap, fail }) => {
+  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
+  const t = tools(w, tick), vv = w.visualViewport, held = () => /maximum-scale=1/.test(t.$('meta[name="viewport"]').content);
+  for (const m of ["setPointerCapture", "releasePointerCapture"]) w.Element.prototype[m] = () => {};
+  // true when the touch was kept from the phone
+  const touch = (el, type, n) => { const e = new w.Event(type, { bubbles: true, cancelable: true }); e.touches = Array(n).fill({ clientX: 100, clientY: 100 }); el.dispatchEvent(e); return e.defaultPrevented; };
+  const pinch = el => touch(el, "gesturestart", 2);
+  const point = (el, type, x) => { const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: 300 }); Object.defineProperty(e, "pointerId", { value: 1 }); el.dispatchEvent(e); };
+  const want = (ok, what) => { if (!ok) fail(what); };
+  await tick(2000);
+  want(!held() && !pinch(w.document.body), "the Boxes screen can't be zoomed with two fingers");
+  // the tin: a tap opens it, and only a second quick one is dropped
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "the first tap on the tin is dropped"); await tick(150);
+  want(touch(t.$("#boxbtn"), "touchend", 0), "a double tap on the tin reaches the phone"); await tick(1000);
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "a later tap on the tin is dropped");
+  await t.click("#boxbtn", 2600);
+  want(held(), "the page isn't held during a reveal");
+  const face = () => t.$("#reveal .slot.cur .flip *");
+  want(touch(face(), "touchstart", 1) && touch(face(), "touchstart", 2), "a touch on the card reaches the phone");
+  want(!touch(t.$("#revealAll"), "touchstart", 1) && touch(t.$("#revealAll"), "touchstart", 2), "taps on the reveal's buttons are stopped, or two fingers aren't");
+  want(pinch(face()), "two fingers zoom the page during a reveal");
+  // the swipe still turns the card, and the next one takes it away
+  const swipe = async () => {
+    const el = face();
+    point(el, "pointerdown", 80); await tick(16);
+    for (let x = 100; x <= 340; x += 40) { point(el, "pointermove", x); await tick(16); }
+    point(el, "pointerup", 340); await tick(1500);
+  };
+  await swipe(); want(t.$("#reveal .slot.cur").dataset.state === "done", "a swipe doesn't flip the card");
+  const n = t.$(".rcount")?.textContent; await swipe(); want(t.$(".rcount")?.textContent !== n, "a swipe doesn't take the card away");
+  // a zoom that gets through: the page is let go and held again, which puts a phone back
+  let let_go = 0; const seen = new w.MutationObserver(() => { if (!held()) { let_go++; vv.scale = 1; } });
+  seen.observe(t.$('meta[name="viewport"]'), { attributes: true });
+  vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(let_go === 1 && held() && !w.document.documentElement.classList.contains("zoomed"), "a zoom during a reveal isn't undone");
+  seen.disconnect();
+  // and one the phone won't undo can be pinched back
+  vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(w.document.documentElement.classList.contains("zoomed") && !pinch(face()) && !touch(face(), "touchstart", 2), "a zoom that stays can't be pinched back");
+  vv.scale = 1; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(!w.document.documentElement.classList.contains("zoomed") && pinch(face()), "the reveal isn't held again after pinching back");
+  await t.click("#revealAll", 2500);
+  want(!touch(t.$("#revealWrap"), "touchstart", 1), "the summary can't be scrolled");
+  await t.click("#doneBtn", 2500); want(!held(), "the page stays held after a reveal");
+  // the games hold it too, and let go on the way out
+  await t.go("#battle", 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  want(!held(), "Battle's front page is held"); await t.click("[data-band]", 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  await tick(3000); want(held() && pinch(t.$("#bbArena")), "a battle can be zoomed");
+  await t.go("#gigs", 400); want(!held(), "Gig Night's list is held"); await t.click('[data-gig="0"]', 400); want(held() && pinch(t.$("#gigArena")), "a gig can be zoomed");
+  await t.go("#crate", 400); await t.click("#cdGo", 400); want(held() && pinch(t.$("#cdArena")), "a crate can be zoomed");
+  await t.go("#mystery", 400); await t.click("#mpGo", 400); want(held() && pinch(t.$("#mpArena")), "a mystery can be zoomed");
+  await t.go("#collection", 400); want(!held() && !pinch(w.document.body), "Collection can't be zoomed with two fingers");
+  snap(w, "zoom");
+};

@@ -330,5 +330,8 @@
  "loans": [
   {"step":"loans deck","hash":"4a2d19d6cd9da2a7"},
   {"step":"loans dealt","hash":"a15bf6f3c68bc0f8"}
+ ],
+ "zoom": [
+  {"step":"zoom","hash":"156206594abf4c32"}
  ]
 }

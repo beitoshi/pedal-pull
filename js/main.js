@@ -16,3 +16,4 @@ import "./battle.js";
 import "./board.js";
 import "./tester.js";
 import "./offline.js";
+import "./zoom.js";

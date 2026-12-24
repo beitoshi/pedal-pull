@@ -528,3 +528,9 @@ a.btn{justify-content:center;text-align:center}
 #gigArena .gafams button.on{--up:0px;transform:translateY(2px);color:var(--keyInk);background:linear-gradient(180deg,var(--keyA),var(--keyB))}
 #gigArena .gafams button.on::before{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
 #gigArena .gafams button:disabled{opacity:1;color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--keyOff)}
+
+/* the phone's own zoom (see js/zoom.js): two quick taps never zoom the page, and two fingers don't in a game. html.zoomed
+   is set only when a zoom got through and couldn't be undone, so two fingers can pinch it back */
+html{touch-action:manipulation}
+#bbArena,#gigArena,#cdArena,#mpArena{touch-action:pan-x pan-y}
+html.zoomed *{touch-action:manipulation!important}
