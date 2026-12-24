@@ -14,7 +14,7 @@
    The rules are plain functions on a match object m (bbNew makes one): bbScore counts a side, bbPlay plays one
    card, bbThink picks the band's move. battleUI below draws the screens and calls them. */
 import { nameHTML } from "./family-plates.js";
-import { $, byId, esc, famById, P, parseYmd, S, save, stats, TIERS, toast, today } from "./core.js";
+import { $, byId, esc, famById, P, parseYmd, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -662,56 +662,6 @@ export function battleUI() {
     B.intro = null;
   };
   const beat = () => (RM.matches ? 300 : 850);
-  // makers left off the front of a pedal's name, so short labels fit (dots in "J. Rockett" match only a dot)
-  const MAKERS = [
-    "Electro-Harmonix",
-    "Ibanez",
-    "Dunlop",
-    "Boss",
-    "Vox",
-    "Maestro",
-    "Roland",
-    "Klon",
-    "Sovtek",
-    "Arbiter",
-    "Dallas-Arbiter",
-    "Thomas Organ",
-    "Morley",
-    "Watkins",
-    "Binson",
-    "MXR",
-    "Wampler",
-    "Behringer",
-    "NUX",
-    "DigiTech",
-    "J. Rockett",
-    "Way Huge",
-    "Analogman",
-    "Fulltone",
-    "Colorsound",
-    "Ace Tone",
-    "Sola Sound",
-    "Maxon",
-    "EarthQuaker Devices",
-    "Blackout Effectors",
-    "Jen",
-    "Marshall",
-    "Analog Man",
-    "Chase Bliss",
-    "JHS",
-    "Keeley",
-    "Snouse",
-    "Roger Mayer",
-    "Tycobrahe",
-    "Univox",
-    "Foxx",
-    "Ampeg",
-    "TC Electronic",
-    "Mu-Tron",
-    "Pearl"
-  ];
-  const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
-  const sname = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");
   const lights = (n, pop = -1) =>
     `<span class="bblights" aria-label="${n} of 2 rounds won">` +
     [0, 1].map(i => `<i class="${i < n ? "on" : ""}${i === pop ? " pop" : ""}"></i>`).join("") +
@@ -841,7 +791,7 @@ export function battleUI() {
       d = bbDeck();
     const tile = (p, inDeck) =>
       `<button class="bbtile t${p.t}${inDeck ? " in" : ""}" data-pick="${p.id}"><span class="gart">${art(p)}` +
-      `</span><span class="gnm">${esc(sname(p))}</span>` +
+      `</span><span class="gnm">${esc(shortName(p))}</span>` +
       `<span class="bbtm"><b>${bbPow(p)}</b> ${esc(bbAbOf(p).n)}` +
       (bbKin(p.id, deck) && inDeck ? ` <em>kin</em>` : "") +
       `</span></button>`;
@@ -1019,7 +969,7 @@ export function battleUI() {
     const up = c.v > base ? " up" : c.v < base ? " down" : "";
     return (
       `<span class="bbc t${p.t}${kin ? " kin" : ""}${p.t === 4 ? " leg" : ""}${hot ? " drop" : ""}` +
-      `" title="${esc(p.n)}" data-id="${c.id}"><span class="gart">${art(p)}</span><span class="bbcn">${esc(sname(p))}` +
+      `" title="${esc(p.n)}" data-id="${c.id}"><span class="gart">${art(p)}</span><span class="bbcn">${esc(shortName(p))}` +
       `</span><b class="bbv${up}">${c.v}</b></span>`
     );
   }
@@ -1113,7 +1063,7 @@ export function battleUI() {
           return (
             `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}` +
             (B.dealt && B.dealt.includes(id) ? " dealt" : "") +
-            `" data-card="${k}" data-id="${id}" aria-label="${esc(sname(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]}` +
+            `" data-card="${k}" data-id="${id}" aria-label="${esc(shortName(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]}` +
             ` row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}` +
             `>` +
             `<span class="gart">${art(p)}</span><b class="bbrp r${BB_ROW[p.f]}">${BB_ROWS[BB_ROW[p.f]][0]}` +
@@ -1151,7 +1101,7 @@ export function battleUI() {
         ab = bbAbOf(sel);
       return (
         `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}` +
-        `</span><span class="bbnt">${esc(sname(sel))}</span><span class="bbmeta">${TIERS[sel.t]}` +
+        `</span><span class="bbnt">${esc(shortName(sel))}</span><span class="bbmeta">${TIERS[sel.t]}` +
         ` · <span class="bbrn r${BB_ROW[sel.f]}">${BB_ROWS[BB_ROW[sel.f]]}</span></span></b>` +
         `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}` +
         (kin ? ` Kin on your side: both get +${BB_KIN}.` : "") +
@@ -1244,15 +1194,15 @@ export function battleUI() {
   function describe(d) {
     const p = byId[d.id],
       who = d.who === "me" ? "You" : B.m.band.n;
-    let t = `${esc(who)} played <b>${esc(sname(p))}</b> in ${BB_ROWS[d.r]}`;
-    if (d.sweep) t += `, doubling ${esc(sname(byId[d.sweep.id]))} (+${d.sweep.add})`;
+    let t = `${esc(who)} played <b>${esc(shortName(p))}</b> in ${BB_ROWS[d.r]}`;
+    if (d.sweep) t += `, doubling ${esc(shortName(byId[d.sweep.id]))} (+${d.sweep.add})`;
     if (d.echo) t += `, echoing for +${d.echo}`;
     if (d.tempoed) t += ` with +${d.tempoed} from tap tempo`;
     if (d.pick) t += ` with +${d.pick} from your pick`;
     if (d.squeal) t += `, taking 2 off ${d.squeal} card${d.squeal > 1 ? "s" : ""}`;
-    if (d.ko) t += `, knocking out ${esc(sname(byId[d.ko]))}`;
+    if (d.ko) t += `, knocking out ${esc(shortName(byId[d.ko]))}`;
     if (d.drew) t += `, and drew a card`;
-    if (d.back) t += `, bringing back ${d.who === "me" ? esc(sname(byId[d.back])) : "a card"}`;
+    if (d.back) t += `, bringing back ${d.who === "me" ? esc(shortName(byId[d.back])) : "a card"}`;
     return t + ".";
   }
   function act(who, k) {
@@ -1869,7 +1819,7 @@ export function battleUI() {
       const p = byId[m.hand.me[B.sel]],
         r = +rw.dataset.row;
       if (BB_ROW[p.f] !== r) {
-        toast(`${sname(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`);
+        toast(`${shortName(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`);
         return;
       }
       if (m.turn !== "me" || m.passed.me || B.busy) return;
@@ -1904,7 +1854,7 @@ export function battleUI() {
   function peekHTML(p) {
     const ab = bbAbOf(p);
     return (
-      `<div class="bbpeek t${p.t}" id="bbPeek"><span class="gart">${art(p)}</span><b>${esc(sname(p))}` +
+      `<div class="bbpeek t${p.t}" id="bbPeek"><span class="gart">${art(p)}</span><b>${esc(shortName(p))}` +
       ` <span class="bbselp">${bbPow(p)}</span></b><span>${TIERS[p.t]} · ${BB_ROWS[BB_ROW[p.f]]}` +
       ` row</span><small><b>${esc(ab.n)}:</b> ${esc(ab.t)}</small></div>`
     );

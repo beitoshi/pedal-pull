@@ -1,7 +1,7 @@
 /* Pedal Pull: Gig Night.
    Three gigs a day. Each band asks for kinds of pedal; you build a board from your own pedals and play it for a
    score. */
-import { $, byId, esc, P, S, save, stats, TIERS, toast, today } from "./core.js";
+import { $, byId, esc, P, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -418,64 +418,6 @@ export function gigUI() {
     `</span>`;
   const wantChips = (g, cls = "") =>
     g.w.map((k, i) => `<span class="gwk${i ? "" : " main"} ${cls}">${GIG_KN[k]}</span>`).join("");
-  // makers left off the front of a pedal's name, so short labels fit (dots in "J. Rockett" match only a dot)
-  const MAKERS = [
-    "Electro-Harmonix",
-    "Ibanez",
-    "Dunlop",
-    "Boss",
-    "Vox",
-    "Maestro",
-    "Roland",
-    "Klon",
-    "Sovtek",
-    "Arbiter",
-    "Dallas-Arbiter",
-    "Thomas Organ",
-    "Morley",
-    "Fender",
-    "Strymon",
-    "Danelectro",
-    "DOD",
-    "Arion",
-    "Grampian",
-    "Premier",
-    "Pro Co",
-    "Watkins",
-    "Binson",
-    "MXR",
-    "Wampler",
-    "Behringer",
-    "NUX",
-    "DigiTech",
-    "J. Rockett",
-    "Way Huge",
-    "Analogman",
-    "Fulltone",
-    "Colorsound",
-    "Ace Tone",
-    "Sola Sound",
-    "Maxon",
-    "EarthQuaker Devices",
-    "Blackout Effectors",
-    "Jen",
-    "Marshall",
-    "Analog Man",
-    "Chase Bliss",
-    "JHS",
-    "Keeley",
-    "Snouse",
-    "Roger Mayer",
-    "Tycobrahe",
-    "Univox",
-    "Foxx",
-    "Ampeg",
-    "TC Electronic",
-    "Mu-Tron",
-    "Pearl"
-  ];
-  const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
-  const shortName = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");
   function clearTimers() {
     G.t.forEach(clearTimeout);
     G.t = [];

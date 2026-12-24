@@ -4821,7 +4821,9 @@ export function scene(p) {
     `<circle cx="2.5" cy="2.5" r="1.25" fill="${deep}"/></pattern>` +
     `<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>` +
-    `<mask id="${id}m"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>`;
+    `<mask id="${id}m"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>` +
+    `<radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="100" cy="136" r="92"><stop offset=".3" stop-color="#fff9ea" stop-opacity=".92"/>` +
+    `<stop offset=".62" stop-color="#fff9ea" stop-opacity=".5"/><stop offset="1" stop-color="#fff9ea" stop-opacity="0"/></radialGradient>`;
   // the field: paper, then the family ink as a flat tint; from uncommon up a halftone thickens toward the floor
   let g =
     `<rect width="${W}" height="${H}" fill="${paper}"/>` +
@@ -4859,6 +4861,8 @@ export function scene(p) {
       `<stop offset="1" stop-color="#a7782a"/></linearGradient>`;
     g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="url(#${id}g)"/>`;
   }
+  // a pale spot of bare card behind the pedal, so a green pedal still reads on green stock
+  g += `<rect width="${W}" height="${H}" fill="url(#${id}o)"/>`;
   return (
     `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
     `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`

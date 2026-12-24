@@ -1,7 +1,7 @@
 /* Pedal Pull: the Board, a pedalboard builder.
    Put up to five of your pedals in a chain and read what each order does. The notes cite their sources. */
 import { keyHTML } from "./family-plates.js";
-import { $, byId, esc, famById, P, S, save, toast } from "./core.js";
+import { $, byId, esc, famById, P, S, save, toast, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art } from "./pedal-art.js";
 import { famOrder } from "./collection.js";
@@ -157,56 +157,6 @@ export function boardUI() {
     }
   };
   const VERDICT = { good: "Usual", choice: "A choice", odd: "Unusual" }; // the label shown for each verdict
-  // makers left off the front of a pedal's name, so short labels fit (dots in "J. Rockett" match only a dot)
-  const MAKERS = [
-    "Electro-Harmonix",
-    "Ibanez",
-    "Dunlop",
-    "Boss",
-    "Vox",
-    "Maestro",
-    "Roland",
-    "Klon",
-    "Sovtek",
-    "Arbiter",
-    "Dallas-Arbiter",
-    "Thomas Organ",
-    "Morley",
-    "Watkins",
-    "Binson",
-    "MXR",
-    "Wampler",
-    "Behringer",
-    "NUX",
-    "DigiTech",
-    "J. Rockett",
-    "Way Huge",
-    "Analogman",
-    "Fulltone",
-    "Colorsound",
-    "Ace Tone",
-    "Sola Sound",
-    "Maxon",
-    "EarthQuaker Devices",
-    "Blackout Effectors",
-    "Jen",
-    "Marshall",
-    "Analog Man",
-    "Chase Bliss",
-    "JHS",
-    "Keeley",
-    "Snouse",
-    "Roger Mayer",
-    "Tycobrahe",
-    "Univox",
-    "Foxx",
-    "Ampeg",
-    "TC Electronic",
-    "Mu-Tron",
-    "Pearl"
-  ];
-  const MAKER_RE = new RegExp("^(" + MAKERS.join("|").replace(/\./g, "\\.") + ")\\s+");
-  const sn = p => p.n.replace(/\s*\([^)]*\)\s*$/, "").replace(MAKER_RE, "");
   const kind = p => PB_KIND[p.f];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   /* kl's kind starts with a capital already; everything else is a plain word */
@@ -744,9 +694,9 @@ export function boardUI() {
                 i: bi,
                 j: ff,
                 v: "odd",
-                h: `${sn(b)}'s buffer before the Fuzz Face`,
+                h: `${shortName(b)}'s buffer before the Fuzz Face`,
                 t:
-                  `${sn(b)}` +
+                  `${shortName(b)}` +
                   ` has buffered bypass, so its buffer stays in your signal even when it's switched off. Analogman ` +
                   `says vintage circuits like the Fuzz Face don't work well with a buffered pedal ` +
                   `before them, and suggests putting buffered pedals after them.`,
@@ -757,9 +707,9 @@ export function boardUI() {
                 i: bi,
                 j: ff,
                 v: "choice",
-                h: `${sn(b)} before the Fuzz Face`,
+                h: `${shortName(b)} before the Fuzz Face`,
                 t:
-                  `${sn(b)} lets you choose buffered or true bypass. With a Fuzz Face after it, ` +
+                  `${shortName(b)} lets you choose buffered or true bypass. With a Fuzz Face after it, ` +
                   `Analogman's advice points to true bypass, since vintage fuzz circuits don't work well with a buffer before them.`,
                 s: x.s.concat("am")
               }
@@ -801,7 +751,7 @@ export function boardUI() {
       };
     if (ps.length === 1)
       return {
-        h: sn(ps[0]),
+        h: shortName(ps[0]),
         t: `${PB_ROLE[ps[0].f].t} Add another pedal to see what the order does.`,
         s: PB_ROLE[ps[0].f].s,
         one: ps[0]
@@ -864,7 +814,7 @@ export function boardUI() {
         (p || (UI.sel && UI.sel.k === "p") ? "" : " disabled") +
         `>` +
         (p
-          ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}</span>`
+          ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}</span>`
           : `<span class="gnum">${k + 1}</span>`) +
         `</button>`;
       const l = k < PB_MAX - 1 ? links[k] : null,
@@ -883,7 +833,7 @@ export function boardUI() {
     if (s && s.k === "p") {
       const p = ps[s.i];
       info =
-        `<div class="pbih"><b>${esc(sn(p))}</b><span class="pbtag">${esc(famById[p.f].n)}` +
+        `<div class="pbih"><b>${esc(shortName(p))}</b><span class="pbtag">${esc(famById[p.f].n)}` +
         ` family</span><span class="pbia">` +
         `<button class="btn ghost small" data-act="off">Take off</button>` +
         `<button class="btn ghost small" data-act="page">Pedal page</button></span></div>` +
@@ -896,7 +846,9 @@ export function boardUI() {
     } else if (s && (s.k === "l" || s.k === "x")) {
       const l = s.k === "l" ? links[s.i] : ex[s.i];
       const names =
-        s.k === "l" ? `${esc(sn(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(sn(ps[s.i + 1]))}` : esc(l.h);
+        s.k === "l"
+          ? `${esc(shortName(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(shortName(ps[s.i + 1]))}`
+          : esc(l.h);
       info =
         `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span>` +
         `<span class="pbia">` +
@@ -908,7 +860,7 @@ export function boardUI() {
               .filter(x => x.at === "pair" && x.i === s.i && x.j === s.i + 1)
               .map(x => noteHTML(x))
               .join("") +
-            [ps[s.i], ps[s.i + 1]].map(q => (pedalNotes(q)[0] ? noteHTML(pedalNotes(q)[0], sn(q)) : "")).join("")
+            [ps[s.i], ps[s.i + 1]].map(q => (pedalNotes(q)[0] ? noteHTML(pedalNotes(q)[0], shortName(q)) : "")).join("")
           : "") +
         "";
     } else {
@@ -964,7 +916,7 @@ export function boardUI() {
             .map(
               p =>
                 `<button class="pbtile t${p.t}${ids.includes(p.id) ? " used" : ""}" data-id="${p.id}" aria-label="${esc(p.n)}` +
-                `${ids.includes(p.id) ? ", on the board" : ""}"><span class="gart">${art(p)}</span><span class="gnm">${esc(sn(p))}` +
+                `${ids.includes(p.id) ? ", on the board" : ""}"><span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}` +
                 `</span></button>`
             )
             .join("") +
@@ -978,6 +930,25 @@ export function boardUI() {
   /* the builder fills the space between the header and the tab bar, so the board, the note and your pedals are all
      in view */
   const PB_ROW = 100; // px: about one row of pedals in the picker
+  /* the height that ends a cut note after its last whole line (or whole button), so no word shows half erased */
+  function wholeLines(b) {
+    const top = b.getBoundingClientRect().top,
+      room = b.clientHeight,
+      rows = [];
+    const add = r => r.height && rows.push([r.top - top, r.bottom - top]);
+    b.querySelectorAll("button, .pbsrc").forEach(x => add(x.getBoundingClientRect()));
+    const it = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+    while (it.nextNode()) {
+      if (!it.currentNode.data.trim()) continue;
+      const r = document.createRange();
+      r.selectNodeContents(it.currentNode);
+      [...r.getClientRects()].forEach(add);
+    }
+    // the lowest row that fits, and that no taller row beside it runs past
+    let cut = Math.max(0, ...rows.filter(r => r[1] <= room + 0.5).map(r => r[1]));
+    for (const r of rows) if (r[0] < cut - 1 && r[1] > room + 0.5) cut = Math.min(cut, Math.max(0, r[0]));
+    return cut || room;
+  }
   function fit() {
     const el = $("#pbFit");
     if (!el || $("#v-board").hidden) return;
@@ -1009,9 +980,11 @@ export function boardUI() {
     const ib = $("#pbInfo"),
       mb = $("#pbMore");
     if (ib && mb) {
-      const b = ib.querySelector(".pbib"),
-        long = b.scrollHeight > b.clientHeight + 2;
+      const b = ib.querySelector(".pbib");
+      b.style.maxHeight = "";
+      const long = b.scrollHeight > b.clientHeight + 2;
       mb.hidden = !long;
+      if (long) b.style.maxHeight = wholeLines(b) + "px";
       ib.classList.toggle("clip", long);
     }
     const on = BV.querySelector(".pbfams [aria-pressed=true]"),

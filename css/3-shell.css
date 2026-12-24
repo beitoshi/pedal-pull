@@ -659,13 +659,13 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
   #v-packs .side{max-width:540px}
 }
-@media (max-width:760px) and (min-height:800px) {
-  #v-packs{--big:1.2}
+@media (max-width:760px) {
+  #v-packs{--big:.78}
   #v-packs .stage{display:flex;flex-direction:column;min-height:calc(100svh - 61px - 12px - 88px)}
   #v-packs .boxstage{
     flex:1;
     align-self:stretch;
-    min-height:340px;
+    min-height:0;
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -676,6 +676,16 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .boxstage .hint{position:static;margin:2px 0 0;text-align:center}
   #v-packs .boxbtn{scale:var(--big);width:calc(min(86vw,380px) / var(--big));margin-block:calc((var(--big) - 1) * 128px)}
   #v-packs .side{margin-top:auto;width:100%}
+}
+/* the tin grows with the height the phone has, so the whole screen always fits above the tab bar */
+@media (max-width:760px) and (min-height:700px) {
+  #v-packs{--big:.9}
+}
+@media (max-width:760px) and (min-height:740px) {
+  #v-packs{--big:1}
+}
+@media (max-width:760px) and (min-height:800px) {
+  #v-packs{--big:1.2}
 }
 @media (max-width:760px) and (min-height:870px) {
   #v-packs{--big:1.3}

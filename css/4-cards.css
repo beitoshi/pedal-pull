@@ -115,7 +115,8 @@
   max-height:100%;
   margin:0;
   z-index:1;
-  filter:drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important;
+  /* a crisp dark key line round the pedal, then the printed shadow */
+  filter:drop-shadow(0 0 .6px #15110d) drop-shadow(0 0 .6px rgba(21,17,13,.8)) drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important;
 }
 .card.full .art::before{content:none!important}
 .card.full .nm,.stack .face.front .card.full .nm{
@@ -241,7 +242,7 @@
   box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 0 0 .5px rgba(42,29,16,.25);
   transform:rotate(-4deg);
 }
-.card.full .art > .cnt{bottom:60px}
+.card.full .art > .cnt{bottom:66px}
 /* the plate on narrow cards (a wide screen's Collection grid, the showcase): the rarity badge keeps its whole word, the year and set number keep their room, and the family name gives way first */
 .card.full .meta > .tier{flex:none}
 .card.full:not(.miss){box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
@@ -1039,12 +1040,26 @@ html.sharing.locked{scrollbar-gutter:stable}
 #inspect .ibg{
   position:absolute;
   inset:0;
-  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(58,52,44,.94),rgba(13,12,11,.97));
+  --foot:#0b0907;
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(52,46,39,.97),rgba(13,12,11,.985));
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
   animation:rfade .35s var(--ease);
   transition:opacity var(--dur-2) var(--ease);
 }
+/* a darker foot under the card, so its name and the buttons never sit on whatever the page shows behind */
+#inspect .ibg::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:34%;
+  background:linear-gradient(0deg,var(--foot) 45%,transparent);
+}
 #inspect > :not(.ibg){position:relative}
 #inspect .iname{transition:opacity var(--dur-2) var(--ease);margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute);text-align:center}
+#inspect #iName{font-size:var(--fs-body-s);font-weight:700;color:var(--ink);margin-bottom:-12px}
 #inspect .iactions{transition:opacity var(--dur-2) var(--ease);justify-content:center}
 #inspect.leaving .iname,#inspect.leaving .iactions,#inspect.leaving .ibg{opacity:0}
 #inspect .istage{
@@ -1192,7 +1207,7 @@ html.sharing #inspect .iname{visibility:hidden}
   #share .sframe{width:min(84vw,400px,calc((100dvh - 220px) * .8))}
 }
 @media (prefers-color-scheme:light) {
-  #inspect .ibg{background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,255,255,.96),rgba(220,222,217,.97))}
+  #inspect .ibg{--foot:#e2d8c5;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,252,245,.97),rgba(228,219,203,.985))}
   #inspect .icard{box-shadow:0 30px 50px -22px rgba(28,25,22,.5)}
   #inspect .icard.held{box-shadow:0 40px 60px -24px rgba(28,25,22,.55)}
   #share .sbg{background:rgba(236,226,208,.94)}

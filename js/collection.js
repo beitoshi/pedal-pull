@@ -16,7 +16,8 @@ import {
   seasonOf,
   syncLock,
   TIERS,
-  toast
+  toast,
+  shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
@@ -253,7 +254,7 @@ function inspect(id, fromEl) {
   insp.t0 = performance.now();
   ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
   insp.foil = ICARD.querySelector(".foil");
-  $("#iName").textContent = `${p.n} · ${TIERS[p.t]}`;
+  $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
   $("#iHint").textContent =
     p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
   // the card view no longer locks the page's scrolling (html.locked). On iPhone that lock laid the page out
