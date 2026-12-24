@@ -86,12 +86,9 @@ nav::-webkit-scrollbar{display:none}
     align-self:auto;
     margin:0;
     z-index:30;
-    padding:6px 8px max(8px,env(safe-area-inset-bottom));
-    background:var(--navglass);
-    -webkit-backdrop-filter:blur(16px) saturate(160%);
-    backdrop-filter:blur(16px) saturate(160%);
+    padding:7px 10px max(7px,env(safe-area-inset-bottom));
+    background:var(--bg);
     border-top:1px solid var(--edge);
-    box-shadow:inset 0 1px 0 var(--navrim),0 -10px 24px -18px rgba(0,0,0,.35);
   }
 }
 @media (max-width:600px) and (prefers-color-scheme:dark) {
@@ -197,6 +194,11 @@ dialog.sheet .entry{border-radius:14px}
   cursor:pointer;
 }
 .setval{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute)}
+/* the Parts sheet: what parts are for, in two lines */
+.partlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.partlist li{display:grid;gap:3px}
+.partlist b{font:800 19px/1.15 var(--display)}
+.partlist span{color:var(--mute);font-size:var(--fs-body-s)}
 .setabout summary{list-style:none}
 .setabout summary::-webkit-details-marker{display:none}
 .setabout[open] summary{border-bottom:0}
@@ -533,6 +535,19 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   box-shadow:0 0 0 1.5px rgba(0,0,0,.28);
   animation-name:ctalampp;
 }
+/* how many boxes are left, on the button that opens one */
+.home .cta .left{
+  display:inline-block;
+  margin-left:8px;
+  padding:4px 10px 3px;
+  border-radius:6px;
+  background:rgba(0,0,0,.2);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.2);
+  font:800 13px/1.2 var(--sans);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  vertical-align:3px;
+}
 .home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
 .ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--mono);color:var(--mute);min-height:1.3em}
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
@@ -559,7 +574,40 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 .dial:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--prule)}
 .dial b{font-size:13px;font-weight:700;line-height:1.2;font-family:var(--display);font-stretch:108%}
 .dial > span{font-size:11px;line-height:1.25;color:var(--mute);text-align:center}
-.dial.ready::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:none}
+/* every dial has a lamp in its corner. Lit: there is something to do here now */
+.dial .lamp{position:absolute;top:8px;right:8px;width:9px;height:9px}
+.dial.lit{
+  border-color:var(--brass);
+  background:linear-gradient(180deg,#fffaf0,#fdf1d6);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brass) 35%,transparent),0 2px 0 var(--lip);
+}
+.dial.lit > span,.setstrip.lit{color:color-mix(in srgb,var(--ok) 78%,var(--ink));font-weight:700}
+.dial.lit .rt{stroke:color-mix(in srgb,#f0a040 42%,transparent)}
+.dial.done .rf{stroke:var(--ok)}
+.dial.done .kp{fill:#f3e9d8}
+.dial.done.lit .kc{fill:#0f6b62}
+/* tonight's set list in one line, under the dials: a slim key to the list on Challenges */
+.setstrip{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:38px;
+  margin-top:12px;
+  padding:0 13px;
+  border-radius:7px;
+  color:var(--ink);
+  font-size:var(--fs-meta);
+  text-decoration:none;
+  white-space:nowrap;
+  background:color-mix(in srgb,var(--ok) 13%,var(--surf));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 34%,transparent),0 2px 0 var(--lip);
+  transition:transform var(--dur-2) var(--spring);
+}
+.setstrip::after{content:"";position:absolute;inset:-4px 0}
+.setstrip:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 34%,transparent)}
+.setstrip i{font-style:normal}
 #v-packs{--glow:255 170 80;--cta:#e2672a;--ctaHi:#f59a5c;--ctaLip:#8f3410;--ctaInk:#fff8ef}
 #v-packs:has(.boxbtn[data-tin="1"]){--glow:92 200 110;--cta:#2f8a46;--ctaHi:#5cb868;--ctaLip:#18512a;--ctaInk:#f4fbf2}
 #v-packs:has(.boxbtn[data-tin="2"]){--glow:236 196 96;--cta:#c9982d;--ctaHi:#ecd07a;--ctaLip:#7a5512;--ctaInk:#2a1a06}
@@ -594,6 +642,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
       radial-gradient(ellipse 40% 10% at 50% 70%,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);
   }
   .dial{background:linear-gradient(180deg,#2a221b,#1e1813)}
+  .dial.lit{background:linear-gradient(180deg,#3a2c1b,#2a2015)}
 }
 @media (min-width:1000px) {
   .home .btn.cta{min-height:66px;font-size:24px}
@@ -609,7 +658,6 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .sarrow.prev{left:max(0px,calc(50% - 285px))}
   #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
   #v-packs .side{max-width:540px}
-  #v-packs .boxbtn .badge{top:31%;right:19%}
 }
 @media (max-width:760px) and (min-height:800px) {
   #v-packs{--big:1.2}
@@ -684,22 +732,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   --led-off2:#5a1712;
 }
 .boxbtn:disabled{cursor:default}
-.boxbtn .badge{
-  position:absolute;
-  top:8px;
-  right:14px;
-  background:var(--pri);
-  color:var(--priInk);
-  font-weight:700;
-  font-variant-numeric:tabular-nums;
-  padding:4px 12px;
-  font-size:var(--fs-body-s);
-  box-shadow:0 6px 16px -4px rgba(0,0,0,.3);
-  transition:transform .5s var(--spring);
-  border-radius:10px;
-}
 .boxbtn:not(:disabled):hover{--ry:-22deg}
-.boxbtn:not(:disabled):hover .badge{transform:scale(1.08)}
 .boxbtn:not(:disabled):active .cube{transform:scale(.96)}
 .boxbtn.shake .cube{animation:wobble .5s ease-in-out}
 .boxbtn.open .hinge{transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(118deg);transition-delay:.1s}
@@ -735,7 +768,6 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .boxbtn.flung .hinge{transition:transform var(--lid-fling) var(--lid-fling-ease)}
 .boxbtn.dropping .hinge{transition:transform var(--lid-drop) var(--lid-drop-ease)}
 .boxbtn.empty{filter:saturate(.5) brightness(.92)}
-.boxbtn.empty .badge{background:var(--surf2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--edge)}
 .boxbtn.empty .lid .led{background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310)}
 .boxbtn.empty .bob{animation-play-state:paused}
 .boxbtn.refill .cube{animation:refill .8s var(--spring)}
