@@ -18,6 +18,8 @@
   dialog:not(#welcome).leaving::backdrop{animation:mfadeout .21s ease forwards}
   /* the pedal page never moves as a whole (iPhone Safari, see css/4-polish.css); its content leaves instead */
   #entry.leaving .entry{animation:mdlgout .21s cubic-bezier(.4,0,1,1) forwards}
+  /* closing back into the card it came from: the whole page shrinks (js/pedal-page.js), so its content stays put */
+  #entry.leaving.shrink .entry{animation:none}
   @media (max-width:600px) {
     dialog.sheet:not(#welcome,#entry)[open]{animation:msheetup .38s cubic-bezier(.2,.9,.25,1)}
     dialog.sheet:not(#welcome,#entry).leaving{animation:msheetdown .21s cubic-bezier(.4,0,1,1) forwards}
@@ -35,3 +37,6 @@
 @keyframes msheetdown {
   to{transform:translateY(100%)}
 }
+/* the big Collection card flying home lets taps through to the grid: a card tapped then opens straight away
+   (js/collection.js lands the old one at once) */
+#inspect.leaving,#inspect.leaving *{pointer-events:none!important}

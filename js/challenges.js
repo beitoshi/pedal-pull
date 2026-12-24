@@ -90,13 +90,16 @@ export function renderPlay() {
   if (!el) return;
   const gs = window.gigSummary && window.gigSummary(),
     bs = window.battleSummary && window.battleSummary(),
-    cs = window.crateSummary && window.crateSummary();
+    cs = window.crateSummary && window.crateSummary(),
+    ms = window.mysterySummary && window.mysterySummary();
   // each game is done for the day once its daily rewards are used: Battle's full-pay wins, Gig Night's 9 stars and
   // the day's first crate. Replays still work, they just pay little or nothing
   const bDone = bs && bs.paidLeft === 0 && !bs.live,
     gDone = gs && gs.stars >= 9,
-    cDone = cs && cs.done && !cs.live;
-  // three show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css) and a crate label
+    cDone = cs && cs.done && !cs.live,
+    mDone = ms && ms.done && !ms.live;
+  // four show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css), a crate label
+  // and a sealed envelope for the day's mystery pedals (css/17-mystery.css)
   const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
     `<a class="gigcta poster pbattle${bDone ? " pdoneday" : ""}" href="#battle">${bulbs}<span>` +
@@ -119,7 +122,16 @@ export function renderPlay() {
       ? doneLine(`\u2605 ${cs.stars} of 3 today. A new crate`)
       : `Put today's crate in order by year.${cs ? ` \u2605 ${cs.stars} of 3 today.` : ""}`) +
     `</small></span>` +
-    `<span class="btn small">${cs && cs.done ? "Practice" : cs && cs.live ? "Resume" : "Play"}</span></a>`;
+    `<span class="btn small">${cs && cs.done ? "Practice" : cs && cs.live ? "Resume" : "Play"}</span></a>` +
+    // Mystery Pedal: a manila envelope with a stompbox outline in its window
+    `<a class="gigcta poster pmyst${mDone ? " pdoneday" : ""}" href="#mystery">` +
+    `<span class="pmwin" aria-hidden="true"><i>?</i></span>` +
+    `<span><span class="pk">Daily mystery</span><b>Mystery Pedal</b><small>` +
+    (mDone
+      ? doneLine(`\u2605 ${ms.stars} of 3. New ones`)
+      : `Name three pedals from their clues.${ms ? ` \u2605 ${ms.stars} of 3 today.` : ""}`) +
+    `</small></span>` +
+    `<span class="btn small">${ms && ms.done ? "Practice" : ms && ms.live ? "Resume" : "Play"}</span></a>`;
 }
 // keep the "back in 6h 10m" lines on the Play posters and the set list current while they're on screen
 function tickReset() {
@@ -522,7 +534,7 @@ const shuffle = a => {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const COUNTRIES = ["Japan", "Taiwan", "USA", "UK", "Italy", "Russia", "China"];
 export const inCountry = c => (c === "USA" || c === "UK" ? "the " : "") + c;
-const countrySure = p => COUNTRIES.includes(p.c) && !p.fl.some(x => /countr/i.test(x));
+export const countrySure = p => COUNTRIES.includes(p.c) && !p.fl.some(x => /countr/i.test(x));
 /* build a question from the pedals you own, of one of four kinds: which pedal came before this one (parent), which
    came first, which decade, which country. Years and countries are used only where data.js doesn't flag them as
    unsure. seen holds today's question keys, so a day's three questions don't repeat (after 25 tries it allows a

@@ -10,6 +10,7 @@ import {
   DAILY_BANK,
   DAY_PARTS,
   DUP_PARTS,
+  EXIT_MS,
   esc,
   famBonus,
   famById,
@@ -465,7 +466,7 @@ export const TIMING = {
     reset: 380 // the tin goes back to shut once the reveal covers it
   },
   hush: 90, // lights out before an epic or legendary best pull lands
-  leave: 210, // the reveal fades out on Done or Open another
+  leave: EXIT_MS, // the reveal fades out on Done or Open another, as fast as a sheet closes
   swipeWait: 0,
   tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
   faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
@@ -474,7 +475,9 @@ export const TIMING = {
   best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
   revealAll: { step: 160, end: 200 },
   summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
-  inspectClose: 420 // big card flies home and hands over to the grid card
+  inspectClose: 420, // big card flies home and hands over to the grid card
+  entryOpen: 480, // the pedal page grows out of the tapped card (growEntry)
+  entryClose: 240 // and shrinks back into it when it closes (js/pedal-page.js)
 };
 /* Tin hint: the light flickers in the colour of the best card's rarity as the lid comes up */
 function tinHint() {
@@ -1031,7 +1034,7 @@ export function growEntry(fromEl) {
       { opacity: 1, offset: 0.22 },
       { transformOrigin: "0 0", transform: "none", opacity: 1 }
     ],
-    { duration: 480, easing: "cubic-bezier(.2,.85,.25,1)" }
+    { duration: TIMING.entryOpen, easing: "cubic-bezier(.2,.85,.25,1)" }
   );
 }
 function payoff(p) {

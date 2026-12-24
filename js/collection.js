@@ -215,6 +215,8 @@ const insp = { id: null, from: null, raf: 0, rx: 0, ry: 0, vx: 0, vy: 0, tx: 0, 
 function inspect(id, fromEl) {
   const p = byId[id];
   if (!p) return;
+  // a card tapped while the last one is still flying home: that one lands at once and the new one opens
+  if (insp.land) insp.land();
   if (!S.owned[id]) {
     openEntry(id);
     return;
@@ -411,21 +413,26 @@ function closeInspect(toEntry) {
     easing: "linear",
     fill: "backwards"
   });
-  ISTAGE.animate(
+  const fly = ISTAGE.animate(
     [
       { transform: "none", opacity: 1 },
       { opacity: 1, offset: 0.62 },
       { transform: `translate(${dx}px,${dy}px) scale(${sc})`, opacity: 0 }
     ],
     { duration: dur, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
-  ).onfinish = e => {
+  );
+  const land = () => {
+    insp.land = null;
+    fly.onfinish = null;
     done();
     try {
-      e.target.cancel();
+      fly.cancel();
       under.cancel();
     } catch (err) {}
     if (btn) requestAnimationFrame(() => btn.classList.remove("homing"));
   };
+  insp.land = land;
+  fly.onfinish = land;
 }
 $("#iClose").addEventListener("click", () => closeInspect(false));
 // the card view stops the page behind it from scrolling, without touching the page's own layout

@@ -158,6 +158,8 @@ body.cdon{overflow:hidden}
 .cdq{font-style:normal;opacity:.6}
 /* the hand card's plate keeps only its rarity and the hidden year */
 .cdcard .card .meta .spec{display:none}
+/* the rarity squares keep clear of the hidden year */
+.cdcard .card .meta{gap:6px}
 @keyframes cdin {
   from{transform:translateY(-14px) rotate(-3deg);opacity:0}
 }
@@ -306,9 +308,9 @@ body.cdon{overflow:hidden}
   .cdshelf.done .cdrow{flex-basis:28px}
   .cdnm small{display:none}
 }
-/* a computer: a bigger card in hand */
+/* a computer: a bigger card in hand, wide enough that the rarity word, its squares and the hidden year all fit */
 @media(min-width:900px) and (min-height:760px) {
-  .cdcard{width:120px}
+  .cdcard{width:clamp(150px,19vh,176px)}
   .cdhtxt > b{font-size:26px}
 }
 @media(prefers-reduced-motion:reduce) {

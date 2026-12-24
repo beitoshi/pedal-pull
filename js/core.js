@@ -92,6 +92,7 @@ export const fresh = () => ({
   dq: null,
   gig: null,
   cd: null,
+  mp: null,
   bb: null,
   season: 0,
   dc: null,
@@ -195,23 +196,66 @@ export function toast(t) {
   toastT = setTimeout(() => el.classList.remove("on"), 3200);
 }
 /* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/10-motion.css, .leaving) instead of
-   vanishing. Opening it again in that time keeps it open. Reduced motion closes at once. */
+   vanishing. Opening it again in that time keeps it open (every opener removes .leaving, and the wait below then does
+   nothing). Reduced motion closes at once. A dialog can set d.playExit to play its own exit: it returns how long that
+   takes in ms, or 0 for the usual one. */
 const QUIET = matchMedia("(prefers-reduced-motion: reduce)");
 export const EXIT_MS = 210;
+function finishClose(d) {
+  clearTimeout(d._exitT);
+  d._exitT = 0;
+  d.classList.remove("leaving");
+  if (!d.classList.length) d.removeAttribute("class");
+  if (d.open) d.close();
+}
 export function closeAnimated(d) {
   if (!d || !d.open) return;
-  if (QUIET.matches || d.classList.contains("leaving")) {
-    if (QUIET.matches) d.close();
+  if (QUIET.matches) {
+    d.close();
     return;
   }
+  if (d.classList.contains("leaving")) return;
   d.classList.add("leaving");
-  setTimeout(() => {
-    if (!d.classList.contains("leaving")) return;
-    d.classList.remove("leaving");
-    if (!d.classList.length) d.removeAttribute("class");
-    d.close();
-  }, EXIT_MS);
+  const ms = (typeof d.playExit === "function" && d.playExit()) || EXIT_MS;
+  clearTimeout(d._exitT);
+  d._exitT = setTimeout(() => {
+    if (d.classList.contains("leaving")) finishClose(d);
+  }, ms);
 }
+/* A tap during that exit is not lost. The closing dialog still covers the page (and keeps it inert), so a tap on its
+   backdrop finishes the exit at once and goes through to what is under the finger, such as the gear that opened it.
+   A tap on the closing sheet itself (a second tap on Close) is ignored. */
+let passTap = null;
+document.addEventListener(
+  "pointerdown",
+  e => {
+    passTap = null;
+    const d = document.querySelector("dialog.leaving[open]:not(#welcome)");
+    if (!d) return;
+    const r = (d.id === "entry" && d.querySelector(".entry")) || d,
+      b = r.getBoundingClientRect(),
+      inside = e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+    finishClose(d);
+    if (!inside) passTap = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  },
+  true
+);
+document.addEventListener(
+  "click",
+  e => {
+    const p = passTap;
+    passTap = null;
+    if (!p || e.timeStamp - p.t > 1000) return;
+    // the browser sends this click to the page itself, as the press began on the dialog; hand it to what is there
+    if (e.target !== document.documentElement && e.target !== document.body) return;
+    let el = document.elementFromPoint(e.clientX || p.x, e.clientY || p.y);
+    while (el && !(el instanceof HTMLElement)) el = el.parentElement; // an icon's svg has no click()
+    if (!el || el === document.documentElement || el === document.body) return;
+    e.stopImmediatePropagation();
+    el.click();
+  },
+  true
+);
 // Escape on a sheet, the pedal page or the odds plays the same exit
 document.addEventListener(
   "cancel",

@@ -56,6 +56,17 @@ The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add ste
 
 Each file and link in `index.html` ends in `?v=` and a date, including the import map that lists every file in `js/`. Change that value on all of them whenever you change any file, so phones don't mix new files with old ones they kept. Use the day's date, and add a letter (`2026-12-21b`) for a second change on the same day.
 
+### The offline cache
+
+`sw.js` keeps a copy of the game on players' devices. It needs nothing from you on a normal change, as long as you bump the `?v=` dates above:
+
+- Every file with `?v=` is kept by its full address and never checked again, so a file you change but whose `?v=` you don't bump stays old on phones that have it. A new `?v=` is a new address, so it is fetched fresh, and copies with a `?v=` the new `index.html` no longer uses are deleted.
+- `index.html` is always fetched from the network first (the kept copy is used only offline, or after 3 seconds on a slow connection). Files without `?v=` (`sfx/`, `assets/`, the manifest) are served from the copy and refreshed in the background, so they update one launch later.
+- A new file in `js/` goes in the import map with a `?v=` like the others. A new file that is only loaded from code, like a sound, is kept the first time it loads.
+- Change `CACHE_VERSION` at the top of `sw.js` only when you change the caching rules in that file. That deletes every copy on the next launch. Changing `sw.js` at all makes browsers install the new worker on their next visit.
+- To take the cache away from everyone, replace `sw.js` with one that unregisters itself and deletes its caches. One player can turn it off with `?sw=0`.
+- On `localhost` the cache stays off unless you open the page once with `?sw=1` (and `?sw=0` to turn it off again), so files you are editing are never served from a copy.
+
 ## Adding a pedal
 
 Pedals live in `data.js`. The comment at the top lists every field. The ones you will always set:

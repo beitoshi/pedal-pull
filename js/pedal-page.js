@@ -31,7 +31,7 @@ import {
 } from "./core.js";
 import { SFX } from "./sound.js";
 import { card, setNo } from "./pedal-art.js";
-import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM } from "./box.js";
+import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING } from "./box.js";
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
@@ -215,6 +215,48 @@ function unlockSections(p) {
 
 /* ---------- pedal entry ---------- */
 export const dlg = $("#entry");
+/* Closing: the reverse of growEntry. When the card the page grew from is still on screen, the page shrinks back onto
+   it and fades as it lands; otherwise closeAnimated plays the usual short fade (css/10-motion.css). The page behind
+   never moves. */
+let entrySrc = null,
+  shrinkAnim = null;
+function unshrink() {
+  if (shrinkAnim) {
+    try {
+      shrinkAnim.cancel();
+    } catch (e) {}
+    shrinkAnim = null;
+  }
+  dlg.classList.remove("shrink");
+}
+const onScreen = r => r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+dlg.playExit = () => {
+  const src = entrySrc,
+    c = dlg.querySelector(".ehead .card");
+  if (!src || !src.isConnected || !c || !dlg.animate) return 0;
+  const a = src.getBoundingClientRect(),
+    b = c.getBoundingClientRect(),
+    d = dlg.getBoundingClientRect();
+  // the source card must be in view, and so must the page's own card (not scrolled away), or it just fades
+  if (!onScreen(a) || !b.width || !d.width || b.bottom <= d.top + 40 || b.top >= d.bottom) return 0;
+  const s = a.width / b.width,
+    tx = a.left - d.left - s * (b.left - d.left),
+    ty = a.top - d.top - s * (b.top - d.top);
+  dlg.classList.add("shrink");
+  shrinkAnim = dlg.animate(
+    [
+      { transformOrigin: "0 0", transform: "none", opacity: 1 },
+      { opacity: 1, offset: 0.6 },
+      {
+        transformOrigin: "0 0",
+        transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`,
+        opacity: 0
+      }
+    ],
+    { duration: TIMING.entryClose, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
+  );
+  return TIMING.entryClose;
+};
 /* sheet bar: a hairline once the story scrolls, and the pedal's name once the big title is under the bar */
 function entryBar() {
   const en = dlg.querySelector(".entry");
@@ -254,6 +296,8 @@ export function openEntry(id, fromEl) {
   if (!p) return;
   markSeen(id);
   dlg.classList.remove("leaving");
+  unshrink();
+  const prevId = entryId;
   entryId = id;
   sampleOn = false;
   const own = !!S.owned[id],
@@ -373,6 +417,9 @@ export function openEntry(id, fromEl) {
   }
   dlg.scrollTop = 0;
   entryBar();
+  // the page closes back into the card it grew from; a page opened another way, or moved to another pedal, fades
+  if (opening) entrySrc = grow ? fromEl : null;
+  else if (prevId !== id) entrySrc = null;
   if (grow) growEntry(fromEl);
   /* open at the very top, with the card fully below the bar, even if the browser moves focus or scroll while the
      sheet opens */
@@ -688,6 +735,8 @@ dlg.addEventListener("submit", async e => {
   $("#sNote").value = "";
 });
 dlg.addEventListener("close", () => {
+  unshrink();
+  entrySrc = null;
   if (famQueue.length) celebrateSoon(300);
   entryId = null;
   if (chartObs) {

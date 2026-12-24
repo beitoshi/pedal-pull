@@ -84,6 +84,8 @@ python3 -m http.server 8000
 
 then visit http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's code files from a web address.
 
+Once you have played it online, the game also works offline. A small service worker (`sw.js`) keeps a copy of the game, its sounds and its lettering on the device, so a home-screen launch opens at once, with or without a connection. The page itself is always fetched fresh first when you are online (it falls back to the kept copy after 3 seconds), so a new version shows on the next launch. On your own computer's server (`localhost`) the offline copy stays off unless you open the page once with `?sw=1`; `?sw=0` turns it off on any device and deletes the copy.
+
 ## Checking a change
 
 The game needs nothing installed, but its checks use Node.js 22.22 or later:

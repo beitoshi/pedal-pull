@@ -20,6 +20,7 @@ export const PICK_SET_BONUS = 2; // boxes for finding every pick
    - Quiz: all of the day's questions right gives a pick
    - Today's challenge: claiming it gives a pick
    - Crate Dig: the day's first crate with 3 stars gives a pick
+   - Mystery Pedal: the day's first set with 3 stars gives a pick
    - A finished family gives a pick from the era its sound comes from (PICK_ERA_OF), one you don't have if any */
 export const PICK_EARN = {
   battle: "for a Battle win",
@@ -27,7 +28,8 @@ export const PICK_EARN = {
   quiz: "for a perfect quiz",
   day: "for today's challenge",
   fam: "for a finished family",
-  crate: "for a three-star crate"
+  crate: "for a three-star crate",
+  mystery: "for three Mystery Pedal stars"
 };
 // the pick era a family's sound comes from, by the first year of its pedals: 1 celluloid, 2 nylon, 3 modern plastics
 export const PICK_ERA_OF = year => (year < 1961 ? 1 : year < 1981 ? 2 : 3);
