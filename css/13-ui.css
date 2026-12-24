@@ -119,7 +119,8 @@
 html:has(#v-battle:not([hidden])) footer,
 html:has(#v-gigs:not([hidden])) footer,
 html:has(#v-play:not([hidden])) footer,
-html:has(#v-crate:not([hidden])) footer{display:none}
+html:has(#v-crate:not([hidden])) footer,
+html:has(#v-mystery:not([hidden])) footer{display:none}
 
 /* ---------- Small misalignments ---------- */
 /* reveal summary: two buttons side by side and Done across the bottom, not one left alone in the middle */

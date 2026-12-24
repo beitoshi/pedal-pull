@@ -28,7 +28,12 @@ function handOver(sw) {
 async function off() {
   try {
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-    for (const k of await caches.keys()) if (k.startsWith("pedalpull-")) await caches.delete(k);
+    const clear = async () => {
+      for (const k of await caches.keys()) if (k.startsWith("pedalpull-")) await caches.delete(k);
+    };
+    await clear();
+    // the worker that was in charge can still copy files during this load, so clear once more after it
+    addEventListener("load", () => setTimeout(clear, 2000), { once: true });
   } catch (e) {}
 }
 

@@ -77,7 +77,8 @@ const BB_WIN_PARTS = [10, 15, 20, 25, 30]; // parts for a win at each rank, for 
    daily rewards. */
 const BB_BUDGET = 100,
   BB_FULL_WINS = 3,
-  BB_LATE_PARTS = 3;
+  BB_LATE_PARTS = 3,
+  BB_PICK_WINS = 1; // the day's first win gives a pick (was each of the first 3: the Pick case filled in 11 days)
 const bbPower = ids => ids.reduce((s, id) => s + BB_POW[byId[id].t], 0);
 // does this deck (plus one more card, if given) fit the budget? Empty places count as Commons, because the deck
 // is topped up with borrowed Commons and Uncommons before a battle
@@ -811,7 +812,7 @@ export function battleUI() {
       `.</p>` +
       `<p>Power comes from rarity: Common 2, Uncommon 4, Rare 6, Epic 8, Legendary 10. A deck of ${BB_DECK}` +
       ` can add up to ${BB_BUDGET} power, borrowed cards included. Your first ${BB_FULL_WINS}` +
-      ` wins each day pay full parts; after that a win pays ${BB_LATE_PARTS}. A parent and child on your side both get +${BB_KIN}` +
+      ` wins each day pay full parts; after that a win pays ${BB_LATE_PARTS}. The first win each day also earns a pick. A parent and child on your side both get +${BB_KIN}` +
       `. Each round's venue bends one rule. A rule that takes power away skips legendaries, but a boost helps them too.</p>` +
       `<p>At Headliner you go on tour. Each day is a tour date in a new city with one twist that holds all match` +
       ` for both sides, on top of the venues. Every ${BB_ENC} full-pay tour wins add an encore box, at most one` +
@@ -1624,8 +1625,8 @@ export function battleUI() {
     }
     if (win) {
       b.won++;
-      // the day's first wins also give a pick; a 2 to 0 win rolls one rarity higher
-      if (b.pd.n < BB_FULL_WINS) r.pick = earnPick("battle", { up: m.wins.ai === 0 ? 1 : 0 });
+      // the day's first win also gives a pick; a 2 to 0 win rolls one rarity higher
+      if (b.pd.n < BB_PICK_WINS) r.pick = earnPick("battle", { up: m.wins.ai === 0 ? 1 : 0 });
       r.parts = b.pd.n < BB_FULL_WINS ? BB_WIN_PARTS[b.rank] : BB_LATE_PARTS;
       if (m.tour) {
         // a tour win: full-pay wins light a lamp toward the encore box, which is added once all are lit and the

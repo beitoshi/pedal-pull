@@ -14,14 +14,15 @@ export const PICK_ODDS = [50, 26, 14, 7, 3]; // rarity of that pick, Common to L
 export const PICK_DUP_PARTS = [3, 5, 10, 25, 60]; // parts for a copy of a pick you already own
 export const PICK_SET_BONUS = 2; // boxes for finding every pick
 /* picks are earned by playing:
-   - Battle: each of the day's first 3 wins (the ones that pay full parts) gives a pick; a 2 to 0 win rolls one
-     rarity higher
-   - Gig Night: each gig that reaches 3 stars for the first time today gives a pick (so at most 3 a day)
+   - Battle: the day's first win gives a pick; a 2 to 0 win rolls one rarity higher
+   - Gig Night: the first gig to reach 3 stars today gives a pick (one a day)
    - Quiz: all of the day's questions right gives a pick
    - Today's challenge: claiming it gives a pick
    - Crate Dig: the day's first crate with 3 stars gives a pick
    - Mystery Pedal: the day's first set with 3 stars gives a pick
-   - A finished family gives a pick from the era its sound comes from (PICK_ERA_OF), one you don't have if any */
+   - A finished family gives a pick from the era its sound comes from (PICK_ERA_OF), one you don't have if any
+   One Battle pick and one Gig Night pick a day keep the Pick case a few weeks' chase: at 3 of each, a player who
+   played everything filled it in about 11 days (econ pacing sim, 2026-12-24). */
 export const PICK_EARN = {
   battle: "for a Battle win",
   gig: "for a three-star gig",
@@ -954,7 +955,7 @@ export function renderPicks() {
     : `<span><small>In your pocket</small><b>No pick yet</b><span class="small muted">Carry one for a boost in ` +
       `Battle and Gig Night.</span></span>`;
   $("#pickHow").textContent =
-    "Earn picks by playing: Battle wins, three-star gigs and crates, a perfect quiz, today's challenge and finished families.";
+    "Earn picks by playing: your first Battle win and first three-star gig each day, three-star crates and mysteries, a perfect quiz, today's challenge and finished families.";
   V.innerHTML = PICK_ERAS.map((era, e) => {
     const list = PICKS.filter(p => p.e === e);
     const have = list.filter(p => S.picks[p.id]).length;
@@ -1002,7 +1003,7 @@ export function openPick(id) {
       (p.ph ? `. Drawing follows <a href="${p.ph}" target="_blank" rel="noopener">this photo</a>` : "") +
       `.</p>`
     : `<div class="psart">${pickArt(p, true)}</div><p>${esc(PICK_ERAS[p.e].n)} · ${TIERS[p.t]}</p>` +
-      `<p class="muted">Earn picks by playing: Battle wins, three-star gigs and crates, a perfect quiz, today's challenge and finished families.</p>`;
+      `<p class="muted">Earn picks by playing: your first Battle win and first three-star gig each day, three-star crates and mysteries, a perfect quiz, today's challenge and finished families.</p>`;
   d.classList.remove("leaving");
   try {
     if (!d.open) d.showModal();

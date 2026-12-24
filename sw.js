@@ -96,8 +96,12 @@ async function keepShell() {
   await put(APP, PAGE_KEY, res);
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
+  // images that only the stylesheets use, so the first card drawn offline still has its paper grain
+  const css = ["assets/paper-grain.png", "assets/paper-grain-flat.png", "assets/tin-flake.png"].map(
+    u => new URL(u, SCOPE).href
+  );
   await Promise.all(
-    linked(html).map(async href => {
+    [...linked(html), ...css].map(async href => {
       const font = FONT_HOSTS.includes(new URL(href).hostname);
       const c = font ? fonts : app;
       if (await c.match(href)) return;

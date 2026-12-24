@@ -50,6 +50,7 @@ export const GIG_KN = {
 };
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20]; // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
+const GIG_PICKS = 1; // picks a night's gigs can give: the first gig to reach 3 stars today (was one per gig)
 const GIG_STAR_AT = [0.35, 0.65, 0.9]; // stars at these shares of the best board you could build from the pedals you own
 // Tone for each pedal: base for any pedal, main if it's the kind the band wants most (the first in w), also for
 // its other kinds, and tier for each step of rarity above Common
@@ -914,8 +915,8 @@ export function gigUI() {
     let pay = 0,
       encore = false,
       pick = null;
-    // the first 3 stars on a gig today hand over a pick, like a souvenir from the show
-    if (stars === 3 && old < 3) pick = earnPick("gig");
+    // the night's first gig to reach 3 stars hands over a pick, like a souvenir from the show
+    if (stars === 3 && old < 3 && d.stars.filter(n => n === 3).length < GIG_PICKS) pick = earnPick("gig");
     // a better result pays only the difference, so replaying a gig can't farm parts
     if (stars > old) {
       pay = GIG_STAR_PARTS[stars] - GIG_STAR_PARTS[old];

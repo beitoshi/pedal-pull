@@ -138,6 +138,9 @@ function mpDay() {
       !R.opts.every(o => Array.isArray(o) && o.every(id => byId[id])))
   )
     S.mp.run = null;
+  // today's own set, kept apart so a practice set afterwards doesn't hide it
+  const L = S.mp.last;
+  if (L && (!Array.isArray(L.ids) || !L.ids.every(id => byId[id]))) S.mp.last = null;
   return S.mp;
 }
 function newRun(prac) {
@@ -190,6 +193,7 @@ function finish(R) {
   R.res = { pay: 0, pick: null };
   if (!R.prac && !D.done) {
     D.done = 1;
+    D.last = R;
     D.pts = pts;
     D.stars = stars;
     D.paid = MP_PARTS[stars];
@@ -353,7 +357,7 @@ function introHTML() {
   const D = mpDay(),
     R = D.run,
     live = R && !R.over,
-    daily = R && !R.prac ? R : null;
+    daily = R && !R.prac ? R : D.last || null;
   const env = [0, 1, 2]
     .map(i => {
       const g = daily && daily.got[i];
@@ -381,7 +385,7 @@ function introHTML() {
       ? `<button type="button" class="btn" id="mpGo">${R.prac ? "Resume practice" : "Carry on"}</button>`
       : D.done
         ? `<button type="button" class="btn" id="mpPractice">Practice set</button>` +
-          (R ? `<button type="button" class="btn ghost" id="mpSee">See the three</button>` : "")
+          (D.last || (R && !R.prac) ? `<button type="button" class="btn ghost" id="mpSee">See the three</button>` : "")
         : `<button type="button" class="btn" id="mpGo">Start</button>`) +
     `</div><p class="small muted cdnote">A name with no extra clue is worth 5 points, and the more clues you use, the fewer it's worth, down to 1. ` +
     `Stars pay parts once a day: 5 for one, 10 for two, 20 for three. Three stars also earns a pick.</p>`
@@ -419,10 +423,10 @@ function drawRun(o = {}) {
   arena(true);
   A.innerHTML = `<div class="mpin">${runHTML(S.mp.run, RM.matches ? {} : o)}</div>`;
 }
-function drawEnd() {
+function drawEnd(run = S.mp.run) {
   view = "end";
   arena(true);
-  A.innerHTML = `<div class="mpin end">${endHTML(S.mp.run)}</div>`;
+  A.innerHTML = `<div class="mpin end">${endHTML(run)}</div>`;
 }
 let busy = false;
 function onArena(e) {
@@ -506,7 +510,8 @@ document.addEventListener("click", e => {
     drawRun();
   } else if (e.target.closest("#mpSee")) {
     SFX.click();
-    drawEnd();
+    const D = mpDay();
+    drawEnd(D.run && !D.run.prac ? D.run : D.last || D.run);
   }
 });
 addEventListener("hashchange", () => {
