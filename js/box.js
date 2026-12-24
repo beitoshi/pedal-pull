@@ -51,6 +51,8 @@ import {
   dayReady,
   rotById,
   rotVal,
+  SET_PARTS,
+  setNow,
   weekChal,
   weekReady
 } from "./challenges.js";
@@ -140,7 +142,7 @@ export function renderSeason() {
   const sn = $("#sName"),
     sc = $("#sCount");
   if (sn) sn.textContent = tinName();
-  if (sc) sc.textContent = `${owned(n)} of ${all} pedals`;
+  if (sc) sc.textContent = `${owned(n)} / ${all} collected`;
   const nm = k => (k ? "Season " + k : "All seasons");
   [
     ["#sPrev", -1],
@@ -1505,12 +1507,11 @@ export function renderPacks() {
   const empty = S.packs < 1,
     waiting = dailyWaiting(),
     ready = waiting > 0;
-  $("#packCount").textContent = S.packs;
   const ob = $("#openBtn");
   ob.disabled = tearing || (empty && !ready);
   ob.classList.toggle("glow", empty && ready);
   ob.innerHTML = !empty
-    ? "Open a box"
+    ? `Open a box <span class="left">${S.packs} left</span>`
     : ready
       ? waiting > 1
         ? `Claim ${waiting} daily boxes`
@@ -1529,17 +1530,16 @@ export function renderPacks() {
   }
   // the tap hint is for a first box only: after that the tin speaks for itself
   $("#packHint").textContent = !empty && !S.opened ? "Push the lid up with your thumb, or tap the tin" : "";
-  // one short line under the big button: what's in the tin and when the next bonus box comes
-  const inTinTxt = empty ? "" : `${S.packs} box${S.packs === 1 ? "" : "es"} in the tin · `;
+  // one short line under the big button: today's free box, or when the next bonus box comes
   $("#ctaSub").textContent = ready
     ? !empty
-      ? `${inTinTxt}today's daily box is waiting`
+      ? "Free daily tin ready"
       : toBonus() <= waiting
         ? "This one brings a bonus box"
         : `Free box every day · bonus in ${toBonus() - waiting} day${toBonus() - waiting === 1 ? "" : "s"}`
     : empty
       ? "Or earn one now from a challenge"
-      : `${inTinTxt}bonus box in ${toBonus()} day${toBonus() === 1 ? "" : "s"}`;
+      : `Bonus box in ${toBonus()} day${toBonus() === 1 ? "" : "s"}`;
   $("#packTitle").textContent = empty
     ? ready
       ? "Claim today's box"
@@ -1602,7 +1602,7 @@ export function renderPacks() {
     $("#ctaSub").innerHTML = `Or <a class="linkbtn" href="#challenges">earn one now</a> from a challenge`;
   if (ready && !empty)
     $("#ctaSub").innerHTML =
-      `${esc(inTinTxt)}<button class="linkbtn" type="button" id="ctaClaim">Claim today's box</button>`;
+      `Free daily tin ready · <button class="linkbtn" type="button" id="ctaClaim">Claim +${waiting} now</button>`;
   $("#daily").innerHTML = h;
   $("#daily").classList.toggle("out", empty && !ready);
   renderGoals();
@@ -1684,7 +1684,7 @@ function renderGoals() {
 }
 /* Three small dials under the big button, drawn like knobs on a pedal: the legendary guarantee (it opens the
    progress sheet with the wishlist, the daily box and the odds), today's quiz and today's challenge (both open
-   Challenges). A red dot on the challenge dial means something is ready to claim. */
+   Challenges). A dial with something to do now is lit: a brass edge, its lamp on, its words in colour. */
 function ring(frac, txt) {
   // drawn as an amp knob: a scale of ticks, a lit arc for how far along it is, and a cap whose pointer turns with it
   const f = Math.max(0, Math.min(1, frac)),
@@ -1708,23 +1708,68 @@ function ring(frac, txt) {
 function renderDials(left, dry, dq, qdone, ds, dc, dv) {
   const el = $("#dials");
   if (!el) return;
-  const cReady = dayReady() || weekReady(),
+  const wReady = weekReady(),
+    cReady = dayReady() || wReady,
     qLeft = QUIZ_DAILY - dq.n;
-  const legSub = left <= 1 ? "in your next box" : `within ${left} boxes`;
-  const qSub = qdone ? "done for today" : `${qLeft} question${qLeft === 1 ? "" : "s"} left`;
   const cv = ds.got ? dc.goal : Math.min(dv, dc.goal);
-  const cSub = cReady ? "ready to claim" : ds.got ? "done for today" : `${cv} of ${dc.goal} done`;
+  const legSub = left <= 1 ? "In your next box" : `${left} pulls away`,
+    qSub = qdone ? "Done today" : `${qLeft} left today`,
+    cSub = cReady
+      ? `Claim +${wReady ? WEEK_BOXES + (WEEK_BOXES === 1 ? " box" : " boxes") : DAY_PARTS + " parts"}`
+      : ds.got
+        ? "Done today"
+        : `${cv} of ${dc.goal} done`;
+  // lit: there is something to do here now. Its lamp is on and its words are in the signal colour
+  const dial = (id, lit, done, open, face, name, sub, label) =>
+    `<${open} class="dial${lit ? " lit" : ""}${done ? " done" : ""}" data-dial="${id}" aria-label="${esc(label)}">` +
+    `<i class="lamp${lit ? " on" : ""}"></i>${face}<b>${name}</b><span>${sub}</span></${open.split(" ")[0]}>`;
   el.innerHTML =
-    `<button class="dial" type="button" data-dial="goals" aria-label="Legendary guarantee: a legendary ${legSub}. Open your progress">` +
-    ring(dry / PITY, left <= 1 ? "1" : String(left)) +
-    `<b>Legendary</b><span>${legSub}</span></button>` +
-    `<a class="dial" href="#challenges" data-dial="quiz" aria-label="Daily quiz: ${qSub}">` +
-    ring(dq.n / QUIZ_DAILY, qdone ? "✓" : String(qLeft)) +
-    `<b>Daily quiz</b><span>${qSub}</span></a>` +
-    `<a class="dial${cReady ? " ready" : ""}" href="#challenges" data-dial="chal" aria-label="Today's challenge: ${esc(cSub)}">` +
-    ring(cv / dc.goal, ds.got ? "✓" : `${cv}/${dc.goal}`) +
-    `<b>Challenge</b><span>${cSub}</span></a>`;
+    dial(
+      "goals",
+      left <= 1,
+      false,
+      'button type="button"',
+      ring(dry / PITY, left <= 1 ? "1" : String(left)),
+      "Legendary",
+      legSub,
+      `Legendary guarantee: ${left <= 1 ? "your next box holds a legendary" : `a legendary within ${left} boxes`}. Open your progress`
+    ) +
+    dial(
+      "quiz",
+      !qdone,
+      qdone,
+      'a href="#challenges"',
+      ring(dq.n / QUIZ_DAILY, qdone ? "✓" : String(qLeft)),
+      "Daily quiz",
+      qSub,
+      `Daily quiz: ${qSub}`
+    ) +
+    dial(
+      "chal",
+      cReady,
+      cReady || ds.got,
+      'a href="#challenges"',
+      ring(cv / dc.goal, cReady || ds.got ? "✓" : `${cv}/${dc.goal}`),
+      "Challenge",
+      cSub,
+      `Today's challenge: ${cSub}`
+    );
+  // tonight's set list in one line; its card on Challenges holds the five songs and the Claim
+  const sl = setNow();
+  const strip = $("#setStrip");
+  strip.classList.toggle("lit", sl.ready);
+  strip.innerHTML =
+    `<span>Tonight's Set List: <b>${sl.n} / ${sl.of} done</b></span>` +
+    `<b>${sl.paid ? `${SET_PARTS} parts paid ✓` : `${sl.ready ? "Claim " : ""}+${SET_PARTS} parts <i aria-hidden="true">→</i>`}</b>`;
 }
+// the Parts badge in the top bar: two lines on what parts are for
+$("#partsBtn").addEventListener("click", () => {
+  const span = c => `${c[0].toLocaleString()} to ${c[4].toLocaleString()} parts`;
+  $("#partsText").innerHTML =
+    `<li><b>Make a missing pedal</b><span>${span(CRAFT_COST)}, on the pedal's own page.</span></li>` +
+    `<li><b>Turn a pedal you own to foil</b><span>${span(FOIL_MAKE)}, on its page too.</span></li>`;
+  openSheet($("#partsSheet"));
+});
 $("#dials").addEventListener("click", e => {
   const d = e.target.closest("[data-dial]");
   if (!d) return;

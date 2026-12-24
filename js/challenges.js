@@ -170,6 +170,8 @@ export function setList() {
 }
 const setCount = () => SET.filter(t => t.done()).length;
 export const setReady = () => !setList().got && setCount() >= SET_NEED;
+// for the strip on the Boxes screen: how many are done, and whether the parts wait or are paid
+export const setNow = () => ({ n: setCount(), of: SET.length, ready: setReady(), paid: !!setList().got });
 // a pilot lamp for each thing on the list: dark until it is done, then lit with a check drawn on the lens
 const TICK = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.4L15.6 6" pathLength="1"/></svg>`;
 function renderSet() {

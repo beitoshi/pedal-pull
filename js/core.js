@@ -268,7 +268,9 @@ function setStat(sel, v) {
 }
 export function stats() {
   setStat("#sPacks", S.packs);
-  setStat("#sParts", S.parts);
+  setStat("#sParts", S.parts.toLocaleString());
+  // "Parts 0" says nothing to a new player, so the badge waits for the first ones
+  $("#partsBtn").hidden = !S.parts;
   setStat("#sOwned", `${Object.keys(S.owned).length}/${P.pedals.length}`);
   const m = $("#mute");
   // a row in the settings sheet: the name on the left, on or off on the right
