@@ -1,7 +1,7 @@
 /* Pedal Pull: the twelve families as pedal faceplates, each drawn after a pedal its family is known for, with the
    family's name set in that pedal's kind of lettering. Nothing here changes the save. They come in four sizes:
    plateArt() is the full plate on the Collection's buttons, keyHTML() the small key that picks a family on the Board
-   and in the Family trees, headHTML() the wide plate over a family's tree, and nameHTML() a small nameplate that only
+   and in the Family trees, and a sound at Gig Night, headHTML() the wide plate over a family's tree, and nameHTML() a small nameplate that only
    says which family something is about, as on the Battle posters.
    A plate is a 120 by 72 drawing. The parts that move are classes css/18-families.css drives from the button:
    .fk knobs turn with --turn (how much of the family is collected) and .fl is the light (on while the family is the one
@@ -254,13 +254,17 @@ export const PLATE_SIDE = {
   bb: "#0a0a0b",
   oct: "#7e1a12",
   ch: "#2a7685",
-  ph: "#86390f"
+  ph: "#86390f",
+  drive: "#8a6410",
+  fuzz: "#43225a"
 };
 export const plateArt = fid =>
   `<svg viewBox="0 0 120 72" aria-hidden="true" focusable="false">${PLATES[fid] ? PLATES[fid]() : bg("#7a6a55")}</svg>`;
 
 /* the small sizes: the plate's colour, its side, and the name alone in a 100 by 30 box. id keeps the one drawing that
    refers to another (the smile's text path) apart when a family is on the page more than once */
+const wave = (d, c) =>
+  `<path d="${d}" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>`;
 const NAMES = {
   ts: [
     "#379349",
@@ -326,7 +330,24 @@ const NAMES = {
       T("Chorus", 9, 20.6, 21, 84, "Audiowide, sans-serif", "#fff", `opacity=".6"`) +
       T("Chorus", 7, 22.5, 21, 84, "Audiowide, sans-serif", "#10191c")
   ],
-  ph: ["#e06d2e", () => T("Phaser", 14, 24, 28, 72, "Yellowtail, cursive", "#1c120c")]
+  ph: ["#e06d2e", () => T("Phaser", 14, 24, 28, 72, "Yellowtail, cursive", "#1c120c")],
+  /* two sounds Gig Night picks by that several families share, so they get a plate of their own: the word over the
+     wave that sound makes, rounded off by a drive and cut square by a fuzz, as on Battle's rows */
+  drive: [
+    "#eab530",
+    () =>
+      T("DRIVE", 8, 18.5, 20.5, 84, "'Russo One', " + HEAVY, "#1d1509") +
+      wave(
+        "M8 25.5C11 22 14 21.8 17 21.8h4C25 21.8 26 29.2 30 29.2h4C38 29.2 39 21.8 43 21.8h4C51 21.8 52 29.2 56 29.2h4C64 29.2 65 21.8 69 21.8h4C77 21.8 78 29.2 82 29.2h4C89 29.2 90 27.5 92 25.5",
+        "#1d1509"
+      )
+  ],
+  fuzz: [
+    "#7d4a9c",
+    () =>
+      T("FUZZ", 10, 18.5, 20.5, 80, "'Alfa Slab One', " + HEAVY, "#f6e9cf") +
+      wave("M8 25.5V21.8h12v7.4h12v-7.4h12v7.4h12v-7.4h12v7.4h12v-7.4h12v3.7", "#f6e9cf")
+  ]
 };
 let nid = 0;
 const look = fid => {

@@ -5,6 +5,7 @@ import { $, byId, esc, P, S, save, stats, TIERS, toast, today } from "./core.js"
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
+import { keyHTML } from "./family-plates.js";
 import { renderPlay } from "./challenges.js";
 import { carryFeel, ownFeel, PICK_CROWD, earnPick, pickGot } from "./picks.js";
 
@@ -48,6 +49,13 @@ export const GIG_KN = {
   delay: "Delay",
   reverb: "Reverb"
 };
+// the plate on each kind's button (js/family-plates.js): five kinds are one family, drive and fuzz have their own
+const GIG_PLATE = { drive: "drive", fuzz: "fuzz", wah: "wah", chorus: "ch", phaser: "ph", delay: "dly", reverb: "rv" };
+/* the buttons in one row, or two when there are more than five, the shorter first; both rows fill the width */
+const keyRows = keys =>
+  (keys.length > 5 ? [keys.slice(0, keys.length >> 1), keys.slice(keys.length >> 1)] : [keys])
+    .map(r => `<div class="gfr">${r.join("")}</div>`)
+    .join("");
 const GIG_DAILY = 3;
 const GIG_STAR_PARTS = [0, 5, 10, 20]; // total parts for 0, 1, 2 and 3 stars on one gig; better runs pay the difference
 const GIG_PICKS = 1; // picks a night's gigs can give: the first gig to reach 3 stars today (was one per gig)
@@ -609,10 +617,15 @@ export function gigUI() {
       }).join("") +
       `</div></div>` +
       `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
-      `<div class="gafams${G.fam === "all" ? "" : " picked"}"><button data-fam="want" class="${G.fam === "want" ? "on" : ""}" ${wanted.length ? "" : "disabled"}` +
-      `>Wanted <b>${wanted.length}</b></button><button data-fam="all" class="${G.fam === "all" ? "on" : ""}` +
-      `">All</button>` +
-      kinds.map(k => `<button data-fam="${k}" class="${G.fam === k ? "on" : ""}">${GIG_KN[k]}</button>`).join("") +
+      `<div class="gafams${G.fam === "all" ? "" : " picked"}" role="group" aria-label="Kind of pedal">` +
+      keyRows([
+        `<button class="gkey" data-fam="want" aria-pressed="${G.fam === "want"}" ${wanted.length ? "" : "disabled"}>` +
+          `Wanted <b>${wanted.length}</b></button>`,
+        `<button class="gkey" data-fam="all" aria-pressed="${G.fam === "all"}">All</button>`,
+        ...kinds.map(k =>
+          keyHTML(GIG_PLATE[k], `data-fam="${k}" aria-pressed="${G.fam === k}" aria-label="${GIG_KN[k]}"`)
+        )
+      ]) +
       `</div>` +
       `<div class="gagrid" id="gGrid">${list
         .map(

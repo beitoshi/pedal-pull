@@ -504,23 +504,38 @@
 /* the end of a crate or a mystery set: both buttons centre their words */
 a.btn{justify-content:center;text-align:center}
 
-/* Gig Night picks by sound, not by family, so its filters are plain keys with a lamp */
-#gigArena .gafams button{
-  --up:2px;
+/* Gig Night picks by sound. Each sound has a plate like the family keys, with the name at full width as there is no
+   count; Wanted and All aren't pedals, so they are plain keys with a lamp. Every key is in view, in two rows on a phone */
+.gafams{flex:none;display:grid;gap:8px;padding:1px 1px 4px}
+.gfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+/* Wanted keeps room for its count */
+.gfr:first-child{grid-template-columns:minmax(max-content,1.15fr)}
+.gafams .fkey{height:34px}
+.gafams .fkey svg{left:6px;top:4px;width:calc(100% - 18px);height:26px}
+.gafams .fkey small{display:none}
+.gafams .fkl{right:5px;top:5px}
+.gkey{
+  --up:3px;
+  position:relative;
   display:flex;
   align-items:center;
   justify-content:center;
   gap:5px;
+  min-width:0;
+  height:34px;
+  padding:0 7px;
   border:0;
   border-radius:6px;
+  font-size:12.5px;
+  font-weight:600;
+  white-space:nowrap;
   color:var(--ink);
   background:var(--sheen),var(--surf2);
   box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge),0 var(--up) 0 var(--lip);
   transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .2s var(--ease);
 }
-/* on All every sound is showing, so no key steps back */
-#gigArena .gafams.picked button:not(.on,:disabled){filter:var(--stepback)}
-#gigArena .gafams button::before{
+.gkey b{font-family:var(--mono)}
+.gkey::before{
   content:"";
   flex:none;
   width:6px;
@@ -529,9 +544,33 @@ a.btn{justify-content:center;text-align:center}
   background:#5a4a35;
   box-shadow:0 0 0 1.5px rgba(21,17,13,.6);
 }
-#gigArena .gafams button.on{--up:0px;transform:translateY(2px);color:var(--keyInk);background:linear-gradient(180deg,var(--keyA),var(--keyB))}
-#gigArena .gafams button.on::before{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
-#gigArena .gafams button:disabled{opacity:1;color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--keyOff)}
+.gkey::after{content:"";position:absolute;inset:-4px -3px}
+.gkey:active,.gkey[aria-pressed=true]{--up:1px;transform:translateY(2px)}
+.gkey[aria-pressed=true]{color:var(--keyInk);background:linear-gradient(180deg,var(--keyA),var(--keyB))}
+.gkey[aria-pressed=true]::before{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
+.gkey:disabled{color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--keyOff)}
+.gkey:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+/* on All every sound is showing, so no key steps back */
+.gafams.picked .gkey:not([aria-pressed=true],:disabled){filter:var(--stepback)}
+.gafams:not(.picked) .fkey{filter:none}
+@media(max-width:374px) {
+  .gkey{gap:4px;padding:0 4px;font-size:11.5px;letter-spacing:-.02em}
+}
+/* a tablet, or a wide window: one row */
+@media(min-width:700px) and (max-width:899px),(min-width:1200px) {
+  .gafams{grid-template-columns:minmax(max-content,1.15fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .gfr{display:contents}
+}
+/* short phones: slimmer keys, so the pedals keep their room */
+@media(max-width:899px) and (max-height:700px) {
+  .gafams{gap:7px}
+  .gafams .fkey,.gkey{height:29px}
+  .gafams .fkey svg{top:2.5px;height:24px}
+}
+/* the smallest phones: the pedals give way a little so Play the gig stays on the screen */
+@media(max-width:699px) and (max-height:600px) {
+  #gigArena .gagrid{min-height:64px}
+}
 
 /* the phone's own zoom (see js/zoom.js): two quick taps never zoom the page, and two fingers don't in a game. html.zoomed
    is set only when a zoom got through and couldn't be undone, so two fingers can pinch it back */

@@ -49,7 +49,7 @@
   #gigArena .gascore{grid-area:score}
   #gigArena .gboard{grid-area:board}
   #gigArena .garules{grid-area:rules;height:auto;min-height:26px}
-  #gigArena .gafams{grid-area:fams;flex-wrap:wrap;overflow:visible;align-self:center}
+  #gigArena .gafams{grid-area:fams;align-self:center}
   #gigArena .gagrid{grid-area:grid;min-height:0;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
   #gigArena .gaact{grid-area:act}
   #gigArena .gagrid .gtile .gnm{font-size:11px}
@@ -80,10 +80,9 @@
 .linkbtn{padding:12px 4px;margin:-12px -4px}
 #gigs .gback{display:inline-flex;align-items:center;min-height:44px;padding-right:14px;margin-top:-11px;margin-bottom:-3px}
 .pssrc a{display:inline-block;min-width:32px;padding:7px 6px;margin:-7px -2px;text-align:center}
-.ex,#gear,.colseg a,.gafams button{position:relative}
+.ex,#gear,.colseg a{position:relative}
 .ex::after,#gear::after{content:"";position:absolute;inset:-2px;border-radius:inherit}
 .colseg a::after{content:"";position:absolute;inset:-4px 0}
-.gafams button::after{content:"";position:absolute;inset:-6px 0}
 
 /* ---------- Board picker: whole pedal names ---------- */
 .pbgrid .pbtile .gnm{-webkit-line-clamp:3;font-size:10.5px;line-height:1.18;min-height:2.36em;overflow-wrap:anywhere}
