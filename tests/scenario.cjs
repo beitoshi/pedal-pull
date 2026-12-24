@@ -183,3 +183,30 @@ module.exports.snags = async ({ load, tick, snap, fail, setNow }) => {
   if (!t.$("#gigArena").hidden || !t.$("[data-gig]")) fail("Gig Night left open past midnight doesn't bring tonight's gigs");
   snap(w, "snags");
 };
+
+// Battle's borrowed cards. This player owns all but 8 commons and has taken every pedal but 7 out of the deck at some
+// point, so an empty deck has to be lent just those 8 and 7: pedals you don't own first, taken-out ones last.
+module.exports.loans = async ({ load, tick, snap, fail }) => {
+  global.window = {}; require("../data.js");
+  const all = global.window.PP.pedals.map(p => p.id), commons = global.window.PP.pedals.filter(p => p.t === 0).map(p => p.id);
+  delete global.window;
+  const free = commons.slice(0, 8), kept = commons.slice(8, 15), last = commons[15], may = free.concat(kept);
+  const owned = Object.fromEntries(all.filter(id => !free.includes(id)).map((id, k) => [id, { n: 1, foil: false, at: k }]));
+  const out = Object.keys(owned).filter(id => !kept.includes(id) && id !== last);
+  const save = { v: 1, welcomed: true, packs: 3, opened: 5, owned, bb: { rank: 0, w: 0, won: 0, played: 1, deck: [last], out } };
+  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify(save) });
+  const t = tools(w, tick), bb = () => JSON.parse(w.localStorage.getItem("pedalpull.v1")).bb;
+  await tick(500); await t.go("#battle", 400);
+  const closeGuide = async () => { for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60); };
+  await closeGuide(); await t.click("#bbDeck", 100);
+  // take the last pedal out, put it back, and take it out again
+  const tap = async () => { await t.click(`[data-pick="${last}"]`, 60); return bb().out.includes(last); };
+  if (!(await tap()) || (await tap()) || !(await tap())) fail("the deck doesn't remember which pedal you took out");
+  if (bb().deck.length) fail("the deck isn't empty");
+  snap(w, "loans deck");
+  await t.click("#bbBack", 100); await t.click("[data-band]", 400); await closeGuide(); await tick(3000);
+  const dealt = t.$$(".bbloan").map(e => e.closest("[data-id]").dataset.id), wrong = dealt.filter(id => !may.includes(id));
+  if (dealt.length < 8) fail(`only ${dealt.length} borrowed cards dealt from an empty deck`);
+  if (wrong.length) fail(`Battle lends back pedals you took out: ${wrong.join(", ")}`);
+  snap(w, "loans dealt");
+};

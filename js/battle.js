@@ -530,6 +530,8 @@ function bbState() {
     b.deck = null;
     b.rebuilt = 1;
   }
+  // the pedals you took out of the deck yourself, so they're the last to be lent back (added when you first take one out)
+  if (b.out) b.out = b.deck && Array.isArray(b.out) ? b.out.filter(id => S.owned[id] && !b.deck.includes(id)) : [];
   if (!b.pd || b.pd.d !== today()) b.pd = { d: today(), n: 0 };
   // the tour (Headliner only): wins on tour, full-pay wins toward the encore box, the day of the last encore box,
   // tour dates played and the day of the last one
@@ -566,24 +568,30 @@ function bbBest() {
   }
   return out;
 }
-/* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons. The borrowed
-   cards (loan) go round the families in turn, and are the same every time (seeded), so a deck plays the same. */
+/* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons. Pedals you
+   don't own are lent first, then ones you own, and last the ones you took out of the deck yourself (S.bb.out). The
+   borrowed cards (loan) go round the families in turn, and are the same every time (seeded), so a deck plays the same. */
 function bbDeck() {
   const b = bbState(),
     mine = (b.deck || bbBest()).slice(0, BB_DECK),
     loan = [];
   if (mine.length < BB_DECK) {
     const R = rng(seedOf("bb:loan")),
-      fams = P.families.map(f => f.id);
+      fams = P.families.map(f => f.id),
+      out = b.out || [],
+      turn = p => (!S.owned[p.id] ? 0 : out.includes(p.id) ? 2 : 1);
     const spare = P.pedals.filter(p => p.t <= 1 && !mine.includes(p.id));
     let i = 0;
     while (mine.length + loan.length < BB_DECK && spare.length) {
+      const fits = spare.filter(p => bbFits(mine.concat(loan), p.id)),
+        can = fits.length ? fits : spare,
+        first = Math.min(...can.map(turn)),
+        pool = can.filter(p => turn(p) === first);
       const f = fams[i % fams.length],
-        unc = spare.find(p => p.t === 1);
-      const t = i++ % 2 && unc && bbFits(mine.concat(loan), unc.id) ? 1 : 0,
-        pick = spare.filter(p => p.f === f && p.t === t); // an uncommon loan only if it fits the budget
-      const fallback = spare.filter(p => p.t <= t);
-      const from = pick.length ? pick : fallback.length ? fallback : spare,
+        t = i++ % 2 && pool.some(p => p.t === 1) ? 1 : 0,
+        pick = pool.filter(p => p.f === f && p.t === t),
+        fallback = pool.filter(p => p.t <= t);
+      const from = pick.length ? pick : fallback.length ? fallback : pool,
         p = from[Math.floor(R() * from.length)];
       spare.splice(spare.indexOf(p), 1);
       loan.push(p.id);
@@ -847,7 +855,7 @@ export function battleUI() {
       `<p class="muted">Tap a pedal to take it out or put it in. A deck's power can add up to ${BB_BUDGET}` +
       `, so strong cards need cheaper ones beside them. Empty places are filled with borrowed commons and uncommons` +
       (d.loan.length ? ` (${d.loan.length} right now)` : "") +
-      `, which count too. Pedals marked kin have a parent or child in the deck.</p></div>` +
+      `, ones you don't own first. They count too. Pedals marked kin have a parent or child in the deck.</p></div>` +
       (rebuilt
         ? `<p class="bbnote small">Decks now have a power budget of ${BB_BUDGET}. Yours went ` +
           `over it, so it was rebuilt from your strongest pedals that fit.</p>`
@@ -877,6 +885,7 @@ export function battleUI() {
     const k = b.deck.indexOf(id);
     if (k >= 0) {
       b.deck.splice(k, 1);
+      b.out = (b.out || []).concat(id);
       SFX.click();
     } else if (b.deck.length >= BB_DECK) {
       toast(`Your deck is full at ${BB_DECK}. Take one out first.`);
@@ -889,6 +898,7 @@ export function battleUI() {
       return;
     } else {
       b.deck.push(id);
+      if (b.out) b.out = b.out.filter(x => x !== id);
       SFX.play("deal", { gain: 0.5, vary: 0.05 });
     }
     save();
@@ -1754,7 +1764,9 @@ export function battleUI() {
       return;
     }
     if (t.closest("#bbAuto")) {
-      bbState().deck = bbBest();
+      const b = bbState();
+      b.deck = bbBest();
+      if (b.out) b.out = [];
       save();
       SFX.click();
       renderDeck();
