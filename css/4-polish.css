@@ -293,11 +293,6 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   box-shadow:0 0 0 1.5px #2a2622,0 0 10px 3px rgba(255,68,51,.65);
 }
 .boxstage .hint.lit{color:var(--ink);transition:color .4s}
-.tester #testAll.armed,.tester #testReset.armed{
-  background:color-mix(in srgb,var(--red) 16%,var(--surf2));
-  box-shadow:inset 0 0 0 1.5px var(--red);
-  color:var(--ink);
-}
 @media(prefers-reduced-motion:reduce) {
   .wled{animation:none}
 }

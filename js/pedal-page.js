@@ -38,9 +38,6 @@ import { renderView } from "./shell.js";
 import { GIG_KIND, GIG_KN } from "./gig-night.js";
 import { BB_AB, BB_ABS, BB_POW, BB_ROW, BB_ROWS } from "./battle.js";
 
-let DB = null,
-  CAN_WRITE = null,
-  salesOnline = false;
 let SALES = [];
 try {
   const j = JSON.parse(localStorage.getItem(SALES_KEY) || "[]");
@@ -454,17 +451,14 @@ function priceSection() {
       `</a></div>`
     );
   }
-  const form =
-    CAN_WRITE === false
-      ? `<p class="small muted" style="margin:10px 0 0">Only the page's owner and editors can log sales.</p>`
-      : `<form class="saleform" id="saleForm">
+  const form = `<form class="saleform" id="saleForm">
         <label>Sale date<input type="date" id="sDate" required value="${today()}"></label>
         <label>Price<input type="number" id="sAmt" min="0" step="any" inputmode="decimal" required></label>
         <label>Currency<select id="sCur">${CURRENCIES.map(c => `<option${c === (S.lastCur || "USD") ? " selected" : ""}>${c}</option>`).join("")}</select></label>
         <label>Condition<select id="sCond">${CONDITIONS.map(c => `<option>${c}</option>`).join("")}</select></label>
         <label style="grid-column:1/-1">Note, such as where it sold<input type="text" id="sNote" maxlength="120"></label>
         <div><button class="btn" type="submit">Log this sale</button></div>
-      </form><p class="small muted" id="saleMsg" style="margin:6px 0 0">${DB && salesOnline ? "Sales you log are shared with everyone who opens this page." : "Sales are kept in this browser."}</p>`;
+      </form><p class="small muted" id="saleMsg" style="margin:6px 0 0">Sales are kept in this browser.</p>`;
   return (
     `<div class="price"><h3>Price history</h3>` +
     `<p class="small muted" style="margin:0 0 8px">Built only from sales logged by hand. Values are estimates, not advice.</p>` +
@@ -522,7 +516,7 @@ function refreshPrices() {
   if (chartObs) chartObs.disconnect();
   chartObs = new ResizeObserver(draw);
   chartObs.observe(svg);
-  const canDel = !(sampleOn && !real.length) && CAN_WRITE !== false;
+  const canDel = !(sampleOn && !real.length);
   $("#pTable").innerHTML =
     `<div class="scroll"><table class="sales stack"><thead><tr><th>Date</th>` +
     `<th>Price</th><th>Condition</th><th>Note</th>${canDel ? "<th></th>" : ""}</tr>` +
@@ -686,17 +680,9 @@ dlg.addEventListener("click", async e => {
       return;
     }
     const sid = del.dataset.del;
-    if (DB && salesOnline) {
-      try {
-        await DB.doc("sales/" + sid).delete();
-      } catch (err) {
-        toast("That sale couldn't be deleted.");
-      }
-    } else {
-      SALES = SALES.filter(s => s.id !== sid);
-      saveLocalSales();
-      refreshPrices();
-    }
+    SALES = SALES.filter(s => s.id !== sid);
+    saveLocalSales();
+    refreshPrices();
   }
 });
 dlg.addEventListener("change", e => {
@@ -726,20 +712,10 @@ dlg.addEventListener("submit", async e => {
   S.lastCur = sale.cur;
   save();
   const sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  if (DB && salesOnline) {
-    try {
-      await DB.doc("sales/" + sid).set(sale);
-      $("#saleMsg").textContent = "Sale logged.";
-    } catch (err) {
-      $("#saleMsg").textContent = "That sale wasn't saved. Only the page's owner and editors can log sales.";
-      return;
-    }
-  } else {
-    SALES.push({ id: sid, ...sale });
-    saveLocalSales();
-    $("#saleMsg").textContent = "Sale logged in this browser.";
-    refreshPrices();
-  }
+  SALES.push({ id: sid, ...sale });
+  saveLocalSales();
+  $("#saleMsg").textContent = "Sale logged in this browser.";
+  refreshPrices();
   $("#sAmt").value = "";
   $("#sNote").value = "";
 });
@@ -754,25 +730,6 @@ dlg.addEventListener("close", () => {
   }
   renderView();
 });
-/* the account's shared sales list (only while prices are switched on), and whether this player may log sales */
-export async function linkSales(db, user) {
-  DB = db;
-  if (SHOW_PRICES)
-    db.collection("sales").onSnapshot(
-      qs => {
-        salesOnline = true;
-        SALES = qs.docs.map(d => ({ id: d.id, ...d.data() }));
-        refreshPrices();
-      },
-      () => {
-        salesOnline = false;
-      }
-    );
-  try {
-    const c = await user?.can?.("data.write");
-    if (c === true || c === false) CAN_WRITE = c;
-  } catch (e) {}
-}
 function saveLocalSales() {
   try {
     localStorage.setItem(SALES_KEY, JSON.stringify(SALES));

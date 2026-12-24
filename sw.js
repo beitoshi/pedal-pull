@@ -6,7 +6,7 @@
      is never served for it. After each fresh index.html, copies whose ?v= it no longer uses are deleted;
    - files without ?v= (sounds, pictures, the manifest) are served from the copy and refreshed in the background;
    - Google Fonts are kept the first time they load, since their addresses never change;
-   - anything else (other sites, the account save, anything but GET) is left alone, straight to the network.
+   - anything else (other sites, anything but GET) is left alone, straight to the network.
    Change CACHE_VERSION only when this file's caching rules change: every cache with another name is deleted. Normal
    deploys need only the ?v= bump in index.html (see CONTRIBUTING.md). */
 const CACHE_VERSION = 1;
@@ -20,7 +20,7 @@ const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 const SCOPE = self.registration.scope; // e.g. https://beitoshi.github.io/pedal-pull/
 const ROOT = new URL(SCOPE);
-// the one key index.html is kept under, whatever query (?debug=1) or hash the launch used
+// the one key index.html is kept under, whatever query or hash the launch used
 const PAGE_KEY = SCOPE;
 
 // same-origin addresses index.html links to: stylesheets, scripts, the import map, preloads, icons, manifest
@@ -107,10 +107,13 @@ async function keepShell() {
   const html = await res.clone().text();
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
-  // images that only the stylesheets use, so the first card drawn offline still has its paper grain
-  const css = ["assets/paper-grain.png", "assets/paper-grain-flat.png", "assets/tin-flake.png"].map(
-    u => new URL(u, SCOPE).href
-  );
+  // images that only the stylesheets use, so the first card and tin drawn offline still have their paper and metal
+  const css = [
+    "assets/paper-grain.png",
+    "assets/paper-grain-flat.png",
+    "assets/tin-flake.png",
+    "assets/tin-metal.png"
+  ].map(u => new URL(u, SCOPE).href);
   await Promise.all(
     [...linked(html), ...css].map(async href => {
       const font = FONT_HOSTS.includes(new URL(href).hostname);
@@ -259,7 +262,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET" || req.headers.has("range")) return;
   const u = new URL(req.url);
   if (FONT_HOSTS.includes(u.hostname)) return e.respondWith(font(req));
-  if (!inScope(u)) return; // other sites and the account save: untouched
+  if (!inScope(u)) return; // other sites: untouched
   if (req.mode === "navigate") {
     if (isPage(u)) e.respondWith(page(e));
     return;

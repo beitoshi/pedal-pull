@@ -1,29 +1,11 @@
 /* Pedal Pull: the parts around every screen.
    Tabs, the foil shine that follows your thumb or the phone's tilt, the light and dark button,
-   the account save and the first-visit welcome. */
-import {
-  $,
-  flush,
-  fresh,
-  KEY,
-  navDot,
-  note,
-  P,
-  S,
-  save,
-  saveDoc,
-  setSaveDoc,
-  setState,
-  stats,
-  syncLock,
-  toast,
-  today
-} from "./core.js";
+   and the first-visit welcome. */
+import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today } from "./core.js";
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
 import { closeCardViews, renderCollection, renderFamilies, renderShelf } from "./collection.js";
 import { renderChallenges, renderPlay, rotDot } from "./challenges.js";
-import { linkSales } from "./pedal-page.js";
 import { renderPicks } from "./picks.js";
 
 /* ---------- shell ---------- */
@@ -281,8 +263,8 @@ function themeBtn() {
   const tx = $("#themeTxt");
   if (tx) tx.textContent = THEME_TXT[t][0].toUpperCase() + THEME_TXT[t].slice(1);
 }
-/* the gear in the top bar opens the settings sheet: look, sound, the odds, about and credits, and (with ?debug=1) the
-   tester tools. About and credits shows the footer's words, read fresh each time so the save note is current. */
+/* the gear in the top bar opens the settings sheet: look, sound, the odds, a backup of the save (backup.js), and about
+   and credits. About and credits shows the footer's words, read fresh each time so the save note is current. */
 $("#gear").addEventListener("click", () => {
   const ab = $("#aboutText"),
     ft = document.querySelector("footer .wrap");
@@ -429,50 +411,8 @@ document.querySelectorAll("nav a, .colseg a").forEach(a =>
   })
 );
 
-export async function connect() {
-  const C = window.claude;
-  if (!C || !C.use) {
-    note("Progress is saved in this browser.");
-    return;
-  }
-  const timer = setTimeout(
-    () => note("Your account's save isn't reachable right now, so progress is kept in this browser."),
-    10000
-  );
-  try {
-    const [db, user] = await Promise.all([C.use("db"), C.use("user")]);
-    clearTimeout(timer);
-    if (!db) {
-      note("Progress is saved in this browser.");
-      return;
-    }
-    await linkSales(db, user);
-    const id = await user?.id?.();
-    if (!id) {
-      note("Progress is saved in this browser.");
-      return;
-    }
-    setSaveDoc(db.doc(`data/users/${id}/save`));
-    const snap = await saveDoc.get();
-    if (snap.exists) {
-      const r = snap.data();
-      if (r && r.v === 1 && (r.savedAt || 0) > (S.savedAt || 0)) {
-        setState(Object.assign(fresh(), JSON.parse(JSON.stringify(r))));
-        try {
-          localStorage.setItem(KEY, JSON.stringify(S));
-        } catch (e) {}
-        renderView();
-      } else if ((S.savedAt || 0) > ((r && r.savedAt) || 0)) flush();
-    } else if (!(snap.metadata && snap.metadata.fromCache)) flush();
-    note("Progress is saved to your account, so it is here on your next visit.");
-  } catch (e) {
-    clearTimeout(timer);
-    note("Your account's save didn't load, so progress is kept in this browser.");
-  }
-}
-
 /* First visit welcome: shown once, to a player who has never opened a box.
-   It waits for the account save (or 1.5s) so a returning player on a new browser never sees it. */
+   start.js calls it a moment after the first screen is drawn. */
 export function maybeWelcome() {
   const dlg = $("#welcome"),
     need = !S.welcomed && !S.opened;

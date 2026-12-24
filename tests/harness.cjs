@@ -1,7 +1,7 @@
 // Plays one scripted session of Pedal Pull in jsdom (a browser page without a screen), with a fake clock
 // and seeded dice so every run is the same, and records the page and the save after every step.
 // You normally run it through check.cjs (npm test), which runs every session and compares the results.
-// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags> <out.json>
+// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|zoom|backup> <out.json>
 const { JSDOM, VirtualConsole } = require("jsdom");
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
 const [scen = "main", outFile = "out.json"] = process.argv.slice(2);
@@ -82,7 +82,7 @@ async function load(url) {
   {
     // module code reads browser globals as bare names: point node's globals at the page's window
     const skip = new Set(Object.getOwnPropertyNames(globalThis).filter(k => /^[A-Z]/.test(k) && !/^(HTML|SVG|Event|MouseEvent|KeyboardEvent|PointerEvent|CustomEvent|DOM|Node|Element|Text|Document|CSS|Touch|Storage|Navigator|Location|History|Screen|Window|Device|Media|Intersection|Resize|Mutation|Dialog|File|Blob|URL|Image|Audio)/.test(k)));
-    for (const k of ["Math", "Date", "JSON", "Object", "Array", "Promise", "Intl", "Number", "String", "Symbol", "Error", "Map", "Set", "WeakMap", "RegExp", "Reflect", "Proxy", "Boolean", "Function", "BigInt"]) skip.add(k);
+    for (const k of ["Math", "Date", "JSON", "Object", "Array", "Promise", "Intl", "Number", "String", "Symbol", "Error", "Map", "Set", "WeakMap", "RegExp", "Reflect", "Proxy", "Boolean", "Function", "BigInt", "atob", "btoa"]) skip.add(k); // jsdom's atob and btoa call node's
     for (const k of Object.getOwnPropertyNames(w)) {
       if (skip.has(k) || k === "globalThis" || k === "console" || k === "undefined" || k === "NaN" || k === "Infinity") continue;
       try { Object.defineProperty(globalThis, k, { configurable: true, get: () => { const v = w[k]; return typeof v === "function" && !/^[A-Z]/.test(k) ? v.bind(w) : v; }, set: v => { w[k] = v; } }); } catch (e) {}
@@ -118,8 +118,10 @@ function snap(w, label) {
   const fn = async name => {
     for (const f of fs.readdirSync(path.join(dir, "js"))) { const m = await import(pathToFileURL(path.join(dir, "js", f)).href); if (typeof m[name] === "function") return m[name]; }
   };
+  // one of the game's own files, for a session that needs something it exports
+  const mod = f => import(pathToFileURL(path.join(dir, "js", f)).href);
   const rec = (label, data) => snaps.push({ label, hash: "", html: norm(data), root: "", ls: {}, errors: errors.splice(0) });
-  await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
+  await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, mod, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
   fs.writeFileSync(outFile, JSON.stringify(snaps));
   console.log(scen, snaps.length, "snapshots; errors:", snaps.reduce((a, s) => a + s.errors.length, 0));
   process.exit(0);

@@ -410,10 +410,7 @@ export function gigUI() {
     if (!S.gig.f) S.gig.f = {};
     return S.gig;
   }
-  const dayGigs = () => {
-    const d = gigDay();
-    return todaysGigs(d.d + (d.r ? ":" + d.r : ""));
-  }; // r: tester re-rolls only
+  const dayGigs = () => todaysGigs(gigDay().d);
   const ownedPedals = () => P.pedals.filter(p => S.owned[p.id]);
   const starRow = n =>
     `<span class="gstars" aria-label="${n} of 3 stars">` +
@@ -1007,15 +1004,6 @@ export function gigUI() {
     }
   });
   if (location.hash === "#gigs") render();
-  window.resetGigs = () => {
-    clearTimers();
-    G.open = -1;
-    G.pick = -1;
-    G.playing = false;
-    G.res = null;
-    G.help = false;
-    arena(false);
-  };
   // the Gig Night card on Play needs this module, which loads after the first draw
   if (location.hash === "#play") renderPlay();
 }

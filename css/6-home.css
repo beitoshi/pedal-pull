@@ -1,7 +1,7 @@
 /* Pedal Pull styles, part 6 of 6. The calmer Boxes screen: the tin, one big button and three dials, with the rest
    tucked into two sheets. The parts load in order and later rules win over earlier ones, so keep their order in index.html.
    - the top bar keeps the name, the parts count and one gear button; the gear opens Settings (look, sound, the odds,
-     about and credits, and the tester tools with ?debug=1)
+     a backup of the save, and about and credits)
    - the tin has an arrow either side to slide to the next season's tin, and its name, count and four dots under it
    - one big button under the tin opens a box, claims today's box, or shows the time to the next box
    - three dials, drawn like knobs: the legendary guarantee (opens Your progress: the wishlist, the daily box and the
@@ -218,6 +218,25 @@ dialog.sheet .goals,dialog.sheet .daily{margin:0}
 .setabout summary{list-style:none}
 .setabout summary::-webkit-details-marker{display:none}
 .setabout[open] summary{border-bottom:0}
+/* Export and Import save: the row opens to its buttons */
+.setbody{display:grid;gap:12px;padding:2px 2px 18px;border-bottom:1px solid var(--hair)}
+.setbody p{margin:0;max-width:none}
+.setbody .row{margin:0}
+.setbody textarea{
+  width:100%;
+  min-width:0;
+  padding:11px 12px;
+  border:0;
+  border-radius:7px;
+  resize:none;
+  color:var(--ink);
+  background:var(--slot);
+  box-shadow:var(--slotIn);
+  font:500 16px/1.4 var(--sans); /* 16px, so a phone doesn't zoom in on it */
+}
+.setbody textarea::placeholder{color:var(--mute);opacity:1}
+.bkask{display:grid;gap:12px}
+.bkask p,.bkbad{font-weight:600;font-size:15px}
+.bkbad{color:var(--red)}
 #aboutText{padding:2px 2px 14px;border-bottom:1px solid var(--hair)}
 #aboutText p{margin:0 0 8px;max-width:none}
-dialog.sheet .tester{margin-top:18px}

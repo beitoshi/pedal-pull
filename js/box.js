@@ -86,26 +86,13 @@ function pickPedal(t, missingFirst, foil) {
   }
   return pool[Math.floor(Math.random() * pool.length)];
 }
-let testEveryTier = false,
-  testAllFoil = false; // TESTER ONLY
-export function setTestEveryTier(on) {
-  testEveryTier = on;
-} // TESTER ONLY
-export function setTestAllFoil(on) {
-  testAllFoil = on;
-} // TESTER ONLY
 function rollPack() {
-  const tiers = testEveryTier
-    ? [0, 1, 2, 3, 4]
-    : [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
+  const tiers = [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
   // the legendary guarantee: after PITY boxes in a row with no legendary, card 5 is legendary
-  if (!testEveryTier && (S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
-  testEveryTier = false;
-  const allFoil = testAllFoil;
-  testAllFoil = false;
+  if ((S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
   return tiers
     .map((t, i) => {
-      const foil = allFoil || Math.random() < FOIL_CHANCE;
+      const foil = Math.random() < FOIL_CHANCE;
       return { id: pickPedal(t, i === 4, foil).id, foil };
     })
     .sort((a, b) => byId[a.id].t - byId[b.id].t);
@@ -256,10 +243,6 @@ export let current = [],
    inside */
 let pendingPulls = null,
   wishFound = "";
-// the next box is thrown away, so the next open rolls a fresh one (after a season switch or a tester tool)
-export function forgetNextBox() {
-  pendingPulls = null;
-}
 function nextPulls() {
   if (!pendingPulls) pendingPulls = rollPack();
   return pendingPulls;
@@ -1493,13 +1476,6 @@ export function burst(color) {
    and the panel offers the challenges closest to earning a box now. */
 const PACK_TEXT = $("#packText").textContent;
 let wasEmpty = null;
-// TESTER ONLY: back to how the box screen starts for a new player
-export function resetBoxForTester() {
-  testEveryTier = false;
-  testAllFoil = false;
-  pendingPulls = null;
-  wasEmpty = null;
-}
 function untilMidnight() {
   const n = new Date(),
     m = new Date(n);

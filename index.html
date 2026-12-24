@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pedal Pull</title>
-<meta name="claude:search" content="Pedal Pull is a collector's card game and database of real guitar effects pedals. You open boxes of five illustrated pedal cards, reveal them with sound and rarity flair, and unlock entries on each pedal's history, maker, versions and lineage, plus family trees, foil sets to finish, a pedalboard builder that explains signal chain order, and a link to each pedal on Reverb. It plays like a digital trading card or gacha box opener crossed with a gear encyclopedia.">
+<meta name="description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
+<link rel="canonical" href="https://beitoshi.github.io/pedal-pull/">
+<!-- the card a shared link shows in chats and feeds. The picture's address has to be a full one -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pedal Pull">
+<meta property="og:title" content="Pedal Pull: open the box, learn the pedal">
+<meta property="og:description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
+<meta property="og:url" content="https://beitoshi.github.io/pedal-pull/">
+<meta property="og:image" content="https://beitoshi.github.io/pedal-pull/assets/og-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pedal Pull: three printed pedal cards on a wooden shelf, beside the words Open the box. Learn the pedal.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Pedal Pull: open the box, learn the pedal">
+<meta name="twitter:description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
+<meta name="twitter:image" content="https://beitoshi.github.io/pedal-pull/assets/og-card.png">
 <link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin>
 <link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin>
 <link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin>
@@ -28,38 +44,24 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/8-look.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/9-crate.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/10-motion.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/11-loop.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/12-lite.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/13-ui.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/14-tour.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/15-speed.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/17-mystery.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/18-families.css?v=2026-12-24m">
-<link rel="stylesheet" href="css/19-parts.css?v=2026-12-24m">
-<script>
-/* Tester tools: hidden for players. Open the page with ?debug=1 to show them on this device
-   (remembered), and ?debug=0 to hide them again. Remove with js/tester.js before launch. */
-(function () {
-  var K = "pedalpull.debug",
-    on = false;
-  try {
-    var m = /[?&]debug=([01])/.exec(location.search);
-    if (m) localStorage.setItem(K, m[1]);
-    on = localStorage.getItem(K) === "1";
-  } catch (e) {}
-  if (on) document.documentElement.classList.add("debug");
-})();
-</script>
+<link rel="stylesheet" href="css/1-base.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/3-games.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/4-polish.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/6-home.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/7-picks.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/8-look.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/9-crate.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/10-motion.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/11-loop.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/12-lite.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/13-ui.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/14-tour.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/15-speed.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/17-mystery.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/18-families.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/19-parts.css?v=2026-12-25a">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -534,28 +536,21 @@
       <button class="setrow" id="theme" type="button" aria-label="Look: same as your phone"><span>Look</span><span class="setval"><span id="themeTxt">Same as your phone</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></span></button>
       <button class="setrow" id="mute" type="button" aria-pressed="false">Sound on</button>
       <button class="setrow" id="setOdds" type="button"><span>What's in a box</span><span class="setval">Odds and guarantees</span></button>
+      <details class="setabout"><summary class="setrow"><span>Export save</span><span class="setval" id="bkWhen"></span></summary>
+        <div class="setbody">
+          <p class="small muted">Your collection is kept only in this browser. Keep a copy somewhere safe, so clearing the browser or changing phones never loses it.</p>
+          <div class="row"><button class="btn" id="bkFile" type="button">Save a file</button><button class="btn ghost" id="bkCode" type="button">Copy as a code</button></div>
+          <textarea id="bkShow" rows="3" readonly aria-label="Your backup code" hidden></textarea>
+        </div></details>
+      <details class="setabout"><summary class="setrow"><span>Import save</span><span class="setval">From a file or code</span></summary>
+        <div class="setbody">
+          <div class="row"><button class="btn" id="bkOpen" type="button">Choose a file</button><input type="file" id="bkPick" accept=".json,application/json,text/plain" aria-label="Backup file" hidden></div>
+          <textarea id="bkText" rows="2" placeholder="Or paste a backup code" aria-label="Backup code" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          <div class="row"><button class="btn ghost" id="bkRead" type="button">Check the code</button></div>
+          <p class="bkbad" id="bkBad" role="alert" hidden></p>
+          <div class="bkask" id="bkAsk" role="alert" hidden><p id="bkSum"></p><div class="row"><button class="btn" id="bkYes" type="button">Replace my save</button><button class="btn ghost" id="bkNo" type="button">Keep what I have</button></div></div>
+        </div></details>
       <details class="setabout"><summary class="setrow"><span>About and credits</span><span class="setval">Sources and sounds</span></summary><div class="small muted" id="aboutText"></div></details>
-        <!-- TESTER ONLY: hidden unless the page is opened with ?debug=1 (remembered on this device; ?debug=0 hides it again). Remove before launch, with js/tester.js and its line in js/main.js -->
-        <div class="tester" id="tester">
-          <span class="tlabel">Tester tools · not part of the game</span>
-          <div class="tbtns"><button
-            class="btn ghost" id="testBoxes">Add 5 test boxes</button><button
-            class="btn ghost" id="testRarity">Next box: every rarity</button><button
-            class="btn ghost" id="testFoil">Next box: all foil</button><button
-            class="btn ghost" id="testDay">Skip a day</button><button
-            class="btn ghost" id="testPity">Fill legendary meter</button><button
-            class="btn ghost" id="testCopies">Newest pedal: 4 more copies</button><button
-            class="btn ghost" id="testAll">Add every pedal</button><button
-            class="btn ghost" id="testPick">Earn a pick</button><button
-            class="btn ghost" id="testPicks">Add every pick</button><button
-            class="btn ghost" id="testParts">Add 1,000 parts</button><button
-            class="btn ghost" id="testFoilSets">Foils: all but one per family</button><button
-            class="btn ghost" id="testRot">New daily and weekly challenges</button><button
-            class="btn ghost" id="testBattle">Battle: reset ranks</button><button
-            class="btn ghost" id="testGigs">Gig Night: new gigs</button><button
-            class="btn ghost" id="testSecrets">Gig Night: hide secrets again</button><button
-            class="btn ghost" id="testReset">Start over as a new player</button></div>
-        </div>
     </div>
   </div>
 </dialog>
@@ -564,31 +559,31 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-24m"></script>
-<script src="board-notes.js?v=2026-12-24m"></script>
+<script src="data.js?v=2026-12-25a"></script>
+<script src="board-notes.js?v=2026-12-25a"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-24m",
-  "./js/sound.js": "./js/sound.js?v=2026-12-24m",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-24m",
-  "./js/picks.js": "./js/picks.js?v=2026-12-24m",
-  "./js/box.js": "./js/box.js?v=2026-12-24m",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-24m",
-  "./js/collection.js": "./js/collection.js?v=2026-12-24m",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-24m",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-24m",
-  "./js/shell.js": "./js/shell.js?v=2026-12-24m",
-  "./js/start.js": "./js/start.js?v=2026-12-24m",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-24m",
-  "./js/crate.js": "./js/crate.js?v=2026-12-24m",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-24m",
-  "./js/battle.js": "./js/battle.js?v=2026-12-24m",
-  "./js/board.js": "./js/board.js?v=2026-12-24m",
-  "./js/tester.js": "./js/tester.js?v=2026-12-24m",
-  "./js/offline.js": "./js/offline.js?v=2026-12-24m",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-24m"
+  "./js/core.js": "./js/core.js?v=2026-12-25a",
+  "./js/sound.js": "./js/sound.js?v=2026-12-25a",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-25a",
+  "./js/picks.js": "./js/picks.js?v=2026-12-25a",
+  "./js/box.js": "./js/box.js?v=2026-12-25a",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-25a",
+  "./js/collection.js": "./js/collection.js?v=2026-12-25a",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-25a",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-25a",
+  "./js/shell.js": "./js/shell.js?v=2026-12-25a",
+  "./js/start.js": "./js/start.js?v=2026-12-25a",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-25a",
+  "./js/crate.js": "./js/crate.js?v=2026-12-25a",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-25a",
+  "./js/battle.js": "./js/battle.js?v=2026-12-25a",
+  "./js/board.js": "./js/board.js?v=2026-12-25a",
+  "./js/backup.js": "./js/backup.js?v=2026-12-25a",
+  "./js/offline.js": "./js/offline.js?v=2026-12-25a",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-25a"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-24m"></script>
+<script type="module" src="js/main.js?v=2026-12-25a"></script>
 </body>
 </html>

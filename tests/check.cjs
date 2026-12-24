@@ -1,4 +1,4 @@
-// Pedal Pull's checks: plays seven scripted sessions in a browser page without a screen and makes sure every
+// Pedal Pull's checks: plays eight scripted sessions in a browser page without a screen and makes sure every
 // screen and every save looks exactly as recorded in tests/expected.json.
 //
 //   npm test             compare with tests/expected.json (this is what runs on every pull request)
@@ -8,15 +8,15 @@
 //   npm run test:update  when you meant to change what the game shows: record the new pages in expected.json
 //
 // The sessions are in scenario.cjs: "main" (a new player opens boxes, visits every tab, plays Gig Night, the Board
-// and a whole Battle, then uses the tester tools), "returning" (an older save from tests/oldsave.json comes back)
+// and a whole Battle, with every pedal and a day passing by tests/setups.cjs), "returning" (an older save from tests/oldsave.json comes back)
 // "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree
 // opens), "snags" (things that once broke: leaving part way, midnight, odd saves), "loans" (which pedals Battle
-// lends a deck with empty places) and "zoom" (the phone's own page zoom stays out of the games). The clock and the dice are fixed, so a run only changes when the game does.
+// lends a deck with empty places) "zoom" (the phone's own page zoom stays out of the games) and "backup" (Export and Import save). The clock and the dice are fixed, so a run only changes when the game does.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs"), path = require("path");
 
-const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "zoom"];
+const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "zoom", "backup"];
 const here = __dirname, outDir = path.join(here, "out"), expectedFile = path.join(here, "expected.json");
 const mode = process.argv[2] || "";
 if (!["", "--update", "--base"].includes(mode)) { console.log("usage: node tests/check.cjs [--update|--base]"); process.exit(2); }

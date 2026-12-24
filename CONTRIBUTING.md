@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's modules from a web address.
 
-Add `?debug=1` to the address to show the tester tools in the settings sheet (the gear in the top bar: more boxes, every pedal, a day passing, starting over). The browser remembers it; `?debug=0` hides them again.
+To look at a screen that takes a while to reach, change the save instead of playing up to it: export it from the settings sheet (the gear in the top bar), edit the file ([docs/save-format.md](docs/save-format.md) says what each field holds) and import it again.
 
 ## Checking a change
 
@@ -30,15 +30,18 @@ npm install
 npm test
 ```
 
-`npm test` plays seven scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays eight scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
-- **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, then uses the tester tools.
+- **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, and does it again with every pedal owned.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
 - **art:** every pedal drawn in every look.
 - **presses:** every pedal in every family tree is pressed, unowned and owned, and has to open its page.
 - **snags:** things that once broke, played again: leaving a screen part way, midnight with a game open, odd saves.
 - **loans:** a Battle deck with empty places is lent pedals you don't own first, and ones you took out last.
 - **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
+- **backup:** Export and Import save: a backup comes back whole, the player is asked first, and a file that isn't one, or was made to do harm, changes nothing.
+
+It then checks the offline cache (`tests/offline.cjs`): after a first visit, the page and every file it needs have to open with no connection.
 
 It takes about 20 seconds. The same check runs on every pull request.
 
@@ -46,7 +49,7 @@ It takes about 20 seconds. The same check runs on every pull request.
 - If it should, run `npm run test:update` and commit the new `tests/expected.json` with your change. Say in the pull request which screens changed and why.
 - To see exactly what changed: stash your change, run `npm run test:base`, put your change back and run `npm test`. It then prints the page before and after at each difference.
 
-The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add steps for it there. The main session uses the tester tools, so it will need new steps when they are removed before launch.
+The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add steps for it there. `tests/setups.cjs` holds the shortcuts they use to own every pedal or let a day pass; the game itself has none.
 
 ## Code style
 
@@ -142,9 +145,9 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 - The look is a solid stompbox: glass only on the header, the tab bar and sheets.
 - Every screen must work in light and dark mode.
 
-### Tester tools
+### No shortcuts for players
 
-The tester tools (`js/tester.js`, the `#tester` panel in the settings sheet in `index.html` and the debug switch at the top of `index.html`) stay until launch. Don't remove them in a pull request.
+The game ships with no tester tools, hidden switches or cheats. A shortcut a check needs goes in `tests/setups.cjs`.
 
 ## Changing the save
 

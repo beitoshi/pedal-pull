@@ -1,4 +1,5 @@
 // Scripted sessions. Every step is recorded by snap(); both builds must record the same pages.
+const setups = require("./setups.cjs");
 const url = "https://x.test/pedal-pull/";
 function tools(w, tick) {
   const d = w.document, $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
@@ -17,10 +18,11 @@ async function openBox(t, tick, snap, w, label, oneByOne) {
   await t.click("#revealAll", 2500); snap(w, label + " all shown");
   await t.click("#doneBtn", 2500); snap(w, label + " done");
 }
-module.exports.main = async ({ load, tick, snap }) => {
+module.exports.main = async ({ load, tick, snap, mod }) => {
   // a new player
-  let w = await load(url + "?debug=1");
+  let w = await load(url);
   let t = tools(w, tick);
+  const set = await setups(w, mod);
   snap(w, "first load");
   await tick(2000); snap(w, "welcome shown");
   await t.click("#wGo", 600); snap(w, "welcome closed");
@@ -36,8 +38,8 @@ module.exports.main = async ({ load, tick, snap }) => {
     await t.click("#iShare", 900); snap(w, "share sheet"); await t.key("Escape", 600);
     await t.click("#iRead", 900); snap(w, "pedal page"); await t.key("Escape", 900); snap(w, "pedal page closed");
   }
-  // tester: every pedal, then every screen again
-  await t.click("#testAll", 40); await t.click("#testAll", 400); snap(w, "every pedal");
+  // every pedal, then every screen again
+  await tick(40); set.all(); await tick(400); snap(w, "every pedal");
   for (const h of ["#collection", "#families", "#challenges", "#play", "#boxes"]) { await t.go(h, 400); snap(w, "full " + h); }
   // family trees: open each family
   await t.go("#families", 300);
@@ -85,12 +87,11 @@ module.exports.main = async ({ load, tick, snap }) => {
   // share sheet and inspect from the shelf
   await t.go("#collection", 300);
   const leg = t.$("#grid .t4[data-id], #grid [data-id]"); if (leg) { await t.click(leg, 900); snap(w, "inspect full"); await t.click("#iShare", 900); snap(w, "share full"); await t.key("Escape", 600); await t.click("#iClose", 900); }
-  // more boxes, with tester boxes
-  await t.go("#boxes", 300); await t.click("#testBoxes", 100);
+  // more boxes
+  await t.go("#boxes", 300); set.boxes(5); await tick(100);
   for (let i = 0; i < 6; i++) await openBox(t, tick, snap, w, "box " + (i + 3), i === 0);
   // a day passes
-  await t.click("#testDay", 300); snap(w, "a day passed");
-  await t.click("#testReset", 40); await t.click("#testReset", 600); snap(w, "start over");
+  set.day(); await tick(300); snap(w, "a day passed");
 };
 // an existing player comes back with an older save
 module.exports.returning = async ({ load, tick, snap }) => {
@@ -113,13 +114,13 @@ module.exports.art = async ({ load, fn, rec }) => {
 
 // every pedal in every family tree pressed for real, first as a new player and then with every pedal owned: each
 // press must open that pedal's own page and the close button must close it again. A press that does nothing fails.
-module.exports.presses = async ({ load, tick, snap, fail }) => {
-  const w = await load(url + "?debug=1");
+module.exports.presses = async ({ load, tick, snap, fail, mod }) => {
+  const w = await load(url);
   const t = tools(w, tick);
   await tick(2000); await t.click("#wGo", 600);
   const openPage = () => t.$$("dialog").find(x => x.open);
   for (const who of ["new player", "every pedal"]) {
-    if (who === "every pedal") { await t.click("#testAll", 40); await t.click("#testAll", 400); }
+    if (who === "every pedal") { const set = await setups(w, mod); await tick(40); set.all(); await tick(400); }
     await t.go("#families", 300);
     let n = 0;
     for (const key of t.$$("#fams [data-f]")) {
@@ -140,10 +141,10 @@ module.exports.presses = async ({ load, tick, snap, fail }) => {
 };
 
 // things that once broke, each played again: leaving a screen part way, midnight with a game open, odd saves.
-module.exports.snags = async ({ load, tick, snap, fail, setNow }) => {
+module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
   const anim = () => { const a = { cancel() {}, finished: null }; a.finished = new Promise(r => w.setTimeout(() => { r(a); a.onfinish?.(); }, 300)); return a; };
   const old = { v: 1, welcomed: true, packs: 3, opened: 5, owned: {}, dc: { d: "2026-12-21", id: "gone", c: {}, seen: {}, got: 0 }, wc: { w: "2026-12-21", ids: ["gone"], c: {}, seen: {}, got: 0 } };
-  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify(old) });
+  const w = await load(url, { "pedalpull.v1": JSON.stringify(old) });
   const t = tools(w, tick), S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
   w.Element.prototype.animate = anim;
   const locked = () => w.document.documentElement.classList.contains("locked");
@@ -159,7 +160,7 @@ module.exports.snags = async ({ load, tick, snap, fail, setNow }) => {
   // going back takes an open sheet with it
   await t.click("#gear", 300); await t.go("#play", 300);
   if (t.$$("dialog").some(x => x.open)) fail("a sheet stays open over the next screen");
-  await t.click("#testAll", 40); await t.click("#testAll", 400);
+  const set = await setups(w, mod); await tick(40); set.all(); await tick(400);
   // a curly quote from a phone's keyboard finds the same pedals as a straight one
   await t.go("#collection", 300);
   const find = async q => { t.$("#fq").value = q; t.$("#fq").dispatchEvent(new w.Event("input", { bubbles: true })); await tick(500); return t.$$("#grid [data-id]:not([hidden])").length; };
@@ -194,7 +195,7 @@ module.exports.loans = async ({ load, tick, snap, fail }) => {
   const owned = Object.fromEntries(all.filter(id => !free.includes(id)).map((id, k) => [id, { n: 1, foil: false, at: k }]));
   const out = Object.keys(owned).filter(id => !kept.includes(id) && id !== last);
   const save = { v: 1, welcomed: true, packs: 3, opened: 5, owned, bb: { rank: 0, w: 0, won: 0, played: 1, deck: [last], out } };
-  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify(save) });
+  const w = await load(url, { "pedalpull.v1": JSON.stringify(save) });
   const t = tools(w, tick), bb = () => JSON.parse(w.localStorage.getItem("pedalpull.v1")).bb;
   await tick(500); await t.go("#battle", 400);
   const closeGuide = async () => { for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60); };
@@ -214,7 +215,7 @@ module.exports.loans = async ({ load, tick, snap, fail }) => {
 // The phone's own page zoom (js/zoom.js). There is no real zoom without a phone, so this looks at which touches are
 // kept from the phone, that the swipes still work, and what happens when a zoom gets through all the same.
 module.exports.zoom = async ({ load, tick, snap, fail }) => {
-  const w = await load(url + "?debug=1", { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
+  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
   const t = tools(w, tick), vv = w.visualViewport, held = () => /maximum-scale=1/.test(t.$('meta[name="viewport"]').content);
   for (const m of ["setPointerCapture", "releasePointerCapture"]) w.Element.prototype[m] = () => {};
   // true when the touch was kept from the phone
@@ -269,3 +270,46 @@ module.exports.zoom = async ({ load, tick, snap, fail }) => {
   await t.go("#collection", 400); want(!held() && !pinch(w.document.body), "Collection can't be zoomed with two fingers");
   snap(w, "zoom");
 };
+
+// Export and Import save (js/backup.js): a backup made here comes back whole, the player is asked first, and a file that
+// isn't a backup, or was made to do harm, changes nothing or loses only its bad parts.
+module.exports.backup = async ({ load, tick, snap, fail, mod }) => {
+  const old = require("fs").readFileSync(__dirname + "/oldsave.json", "utf8");
+  const w = await load(url, { "pedalpull.v1": old });
+  const t = tools(w, tick), b = await mod("backup.js"), saved = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  const want = (ok, what) => { if (!ok) fail(what); };
+  let reloads = 0, code = ""; b.page.reload = () => reloads++;
+  Object.defineProperty(w.navigator, "clipboard", { configurable: true, value: { writeText: async s => { code = s; } } });
+  await tick(500); await t.click("#gear", 300);
+  want(t.$("#bkWhen").textContent === "Not backed up yet", "a new device says it was backed up");
+  await t.click("#bkCode", 300);
+  want(code.length > 1000 && /^[\w+/=]+$/.test(code), "Copy as a code doesn't copy a code");
+  want(t.$("#bkWhen").textContent === "Last backed up today", "the row doesn't say it was backed up today");
+  const before = (await mod("core.js")).S, kept = JSON.stringify(before.owned);
+  // what comes back is the same collection, fields and all
+  const back = b.readBackup(code);
+  for (const k of Object.keys(before)) if (JSON.stringify(back[k]) !== JSON.stringify(before[k])) fail(`a backup changes ${k}`);
+  // it asks first, and No changes nothing
+  const paste = async s => { t.$("#bkText").value = s; await t.click("#bkRead", 100); };
+  const mine = JSON.parse(JSON.stringify(before)); mine.parts = 77; delete mine.owned[Object.keys(mine.owned)[0]];
+  await paste(JSON.stringify(mine));
+  want(!t.$("#bkAsk").hidden && /and 77 parts/.test(t.$("#bkSum").textContent), "Import doesn't say what is in the backup");
+  want(JSON.stringify(saved().owned) === kept, "Import changes the save before the player says yes"); snap(w, "backup asks");
+  await t.click("#bkNo", 100); want(t.$("#bkAsk").hidden && !reloads && JSON.stringify(saved().owned) === kept, "No doesn't keep the save");
+  // things that aren't backups
+  for (const bad of ["", "hello", "{}", "{\"v\":2,\"owned\":{}}", "{\"v\":1,\"owned\":[]}", "[1]", "null", "e30=", "{\"v\":1,\"owned\":{\"nope\":{\"n\":1}}}"]) {
+    await paste(bad); want(t.$("#bkAsk").hidden && !t.$("#bkBad").hidden, `Import accepts ${bad || "nothing"}`);
+  }
+  // one made to do harm keeps only what is safe
+  const id = Object.keys(before.owned)[0], evil = '<img src=x onerror=alert(1)>';
+  const e = b.readBackup(JSON.stringify({ v: 1, parts: -5, packs: 1e99, season: evil, wish: evil, carry: evil, board: [evil, id], show: [id, evil], bb: { rank: evil }, gig: { d: evil }, dc: "x", tiltOk: evil,
+    owned: { [id]: { n: "2", foil: evil, at: evil, nw: evil }, ts9: { n: 3, x: evil } }, picks: { constructor: { n: 1 } } }).replace('"parts"', '"__proto__":{"polluted":1},"parts"'));
+  want(e === null || !JSON.stringify(e).includes("<"), "a harmful backup gets page code through"); want(!{}.polluted, "a backup reaches every object");
+  const e2 = b.readBackup(JSON.stringify({ v: 1, parts: -5, packs: 2, wish: evil, board: ["nope", id], owned: { [id]: { n: 2 }, nope: { n: 1 } }, bb: { rank: evil }, extra: evil }));
+  want(e2 && e2.parts === 0 && e2.packs === 2 && e2.wish === "" && e2.bb === null && !("extra" in e2) && Object.keys(e2.owned).join() === id && e2.board.join() === id, "a backup with bad parts doesn't keep the good ones");
+  // Yes puts it in and starts the page again
+  await paste(b64(JSON.stringify(mine))); await t.click("#bkYes", 100);
+  want(reloads === 1 && saved().parts === 77 && JSON.stringify(saved().owned) === JSON.stringify(mine.owned), "Replace doesn't put the backup in");
+  snap(w, "backup back in");
+};
+const b64 = s => Buffer.from(s, "utf8").toString("base64");

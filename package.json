@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "node tests/check.cjs",
+    "test": "node tests/check.cjs && node tests/offline.cjs",
     "test:update": "node tests/check.cjs --update",
     "test:base": "node tests/check.cjs --base",
     "start": "python3 -m http.server 8000",

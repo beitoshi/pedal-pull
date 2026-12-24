@@ -14,6 +14,6 @@ import "./crate.js";
 import "./mystery.js";
 import "./battle.js";
 import "./board.js";
-import "./tester.js";
+import "./backup.js";
 import "./offline.js";
 import "./zoom.js";

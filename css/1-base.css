@@ -353,17 +353,6 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .side h2{font-size:var(--fs-hero);margin-bottom:14px}
 .side p{max-width:52ch}
 .daily{margin-top:22px;border-radius:var(--r);padding:18px}
-.tester{margin-top:16px;border:1.5px dashed var(--hair);border-radius:var(--r);padding:12px 14px}
-.tester .tlabel{
-  display:block;
-  font:600 11px var(--mono);
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  color:var(--mute);
-  margin-bottom:8px;
-}
-.tester .tbtns{display:flex;gap:8px;flex-wrap:wrap}
-.tester .btn{font-size:14px;padding:8px 14px}
 /* reveal */
 /* reveal: a fixed, centred stack you flip through one card at a time */
 html.locked,html.locked body{overflow:hidden}

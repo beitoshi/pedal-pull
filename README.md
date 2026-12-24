@@ -28,7 +28,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
   <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: the first round, with the rows in their inks and the hand at the bottom" width="30%">
 </p>
 
-Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, the credits and, with `?debug=1`, the tester tools.
+Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
@@ -95,7 +95,7 @@ npm install
 npm test
 ```
 
-`npm test` plays a new player's session, a returning player's older save and every pedal drawing in a browser page without a screen, and checks that every screen and save matches `tests/expected.json`. It runs on every pull request too. [CONTRIBUTING.md](CONTRIBUTING.md) explains what to do when it finds a difference.
+`npm test` plays a new player's session, a returning player's older save and every pedal drawing in a browser page without a screen, checks that every screen and save matches `tests/expected.json`, and checks that a first visit is enough to play offline. It runs on every pull request too. [CONTRIBUTING.md](CONTRIBUTING.md) explains what to do when it finds a difference.
 
 ## How the code is laid out
 
@@ -111,11 +111,12 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/18-families.css` and `css/19-parts.css` style them).
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
-- `js/shell.js`: tabs, foil shine, light and dark, the account save and the welcome.
+- `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
 - `js/start.js`: starts the game.
 - `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
-- `js/tester.js`: tester tools, to delete before launch.
+- `js/backup.js`: Export and Import save, in the settings sheet.
+- `scripts/og-card.html`: draws `assets/og-card.png`, the picture a shared link shows.
 - `css/1-base.css` to `css/8-look.css`: the styles, in the order they load. Later files override earlier ones. `8-look.css` is the printed shop look over everything: the warm colours, the printed cards and card back, the pedal spec sheet, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
 - `css/19-parts.css`: loaded last: the shared parts every screen is built from (keys, lamps, slots, meters, selectors, tape), the railed pedalboard, the Battle marquee and the shelf after a tin.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).

@@ -663,7 +663,7 @@ section > .eyebrow{display:none}
 /* the remaining small capital labels in the interface are set in the display face, tightly spaced like the print on
    a faceplate, instead of wide-spaced monospace. Print on the tins, the card backs and the tickets keeps its own
    lettering. */
-.ebody h3,.node .ftag,.pbend,.gend,#famDone .eyebrow,.tester .tlabel,#bbArena .bbrow.target::after,.bbib .bbiv,
+.ebody h3,.node .ftag,.pbend,.gend,#famDone .eyebrow,#bbArena .bbrow.target::after,.bbib .bbiv,
 .bbib small,.playhub .gigcta .pk,#bbArena .bbvenue small{
   font-family:var(--display)!important;
   font-weight:800!important;

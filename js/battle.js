@@ -1900,17 +1900,6 @@ export function battleUI() {
   // paidLeft: today's full-pay wins still to play, so the Play poster can say when they're used up
   window.battleSummary = () =>
     S ? { rank: BB_RANKS[bbState().rank], live: !!B.m, paidLeft: Math.max(0, BB_FULL_WINS - bbState().pd.n) } : null;
-  window.resetBattle = () => {
-    clear();
-    B.m = null;
-    B.deck = false;
-    B.guide = null;
-    B.big = null;
-    B.sel = -1;
-    B.busy = false;
-    B.quit = false;
-    arena(false);
-  };
   /* thumb through the hand: hold and slide; the card under your thumb is picked, shown large, and its row lights up */
   function peekHTML(p) {
     const ab = bbAbOf(p);

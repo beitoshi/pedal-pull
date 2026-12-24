@@ -528,8 +528,6 @@ html.pbon main{padding-bottom:0}
     box-shadow:0 10px 18px -8px rgba(28,25,22,.4),0 0 14px -4px color-mix(in srgb,var(--g) 70%,transparent);
   }
 }
-.tester{display:none}
-html.debug .tester{display:block}
 /* the tin gets real depth. A metallic finish on every outside face (a faint brushed grain with a few flecks, assets/tin-metal.png,
    under bright and dark sheen bands like light on curved metal; the user tried a hammered texture first and preferred metal), bevelled edges, knobs that stand up off the lid, embossed lettering and stamped labels. The knobs are drawn the way a
    raised knob looks from where the tin sits on screen: a skirt on the lid, a knurled column and a cap that sits higher up and

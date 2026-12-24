@@ -1205,9 +1205,4 @@ export function boardUI() {
   window.renderBoard = () => render();
   // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
   if (location.hash === "#board") render();
-  window.resetBoard = () => {
-    UI.sel = null;
-    UI.fam = "all";
-  };
-  window.boardLink = link; // used by the tester page check
 }

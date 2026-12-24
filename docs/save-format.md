@@ -8,10 +8,14 @@ Pedal Pull keeps each player's progress in their own browser, in `localStorage`.
 | --- | --- | --- |
 | `pedalpull.v1` | The whole game save, as JSON (below) | `save()` in `js/core.js` |
 | `pedalpull.theme` | `system`, `light` or `dark`, from the Look row in the settings sheet | the theme script in `index.html` |
-| `pedalpull.debug` | `1` when the tester tools are switched on with `?debug=1` | the tester script in `index.html` |
+| `pedalpull.backup` | When this device last exported the save, in milliseconds, for the Export row in the settings sheet | `js/backup.js` |
 | `pedalpull.sales.v1` | A list of sale prices a player typed in, from when price history was on | `js/pedal-page.js` |
 
-There is also an optional account save. When the page runs somewhere that provides `window.claude` with a database, `connect()` in `js/shell.js` keeps a copy of the same JSON at `data/users/<id>/save`. On load, whichever copy has the newer `savedAt` wins. On GitHub Pages there is no `window.claude`, so only the browser copy exists.
+## Backups
+
+Export save and Import save, in the settings sheet, are in `js/backup.js`. A backup is the whole save as JSON, in a file named `pedal-pull-save-YYYY-MM-DD.json`, or the same JSON in base64 as a code to paste.
+
+`readBackup()` decides what an import may bring in, since a backup can come from anyone: it has to have `v: 1` and an `owned` object, only the fields `fresh()` lists are kept, each has to be the kind of value the game writes there, text can't hold characters that could be read as part of the page, and pedals and picks this version doesn't know are dropped. A new field in `fresh()` is carried over without any change there. The player is shown what the backup holds and asked before it replaces anything, and the page then starts again from the new save.
 
 ## How it loads and saves
 
@@ -92,8 +96,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `welcomed` | boolean | The first-visit welcome was closed |
 | `tiltOk` | string or missing | Whether the phone allowed tilt for the foil shine: `granted`, `denied` or `unsupported` |
 | `lastCur` | string or missing | The currency last used in the sale form |
-| `rotOff` | number or missing | Tester tools only: moves the daily and weekly challenge rotation on |
-| `savedAt` | number | When the save was last written. Decides which copy wins against the account save |
+| `savedAt` | number | When the save was last written. Import says it as the backup's date |
 
 ## Changing the save safely
 

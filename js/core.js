@@ -118,35 +118,21 @@ try {
   if (j && j.v === 1) S = Object.assign(fresh(), j);
 } catch (e) {}
 
-// the optional account save, set by connect() in shell.js when the page provides one; null on GitHub Pages
-export let saveDoc = null;
-export function setSaveDoc(doc) {
-  saveDoc = doc;
-}
-
-export let writing = false,
-  pendingWrite = false,
-  writeTimer = 0;
-/* write the save after any change: to this browser at once, and to the account save (if any) 0.7 s after the last
-   change, so a run of quick changes is one write. Also refreshes the header counters and the Collection dot. */
+/* write the save after any change, to this browser. Also refreshes the header counters and the Collection dot. */
 let saveFailed = false;
 export function save() {
   S.savedAt = Date.now();
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
-    if (saveFailed && !saveDoc) note("Progress is saved in this browser.");
+    if (saveFailed) note("Progress is saved in this browser.");
     saveFailed = false;
   } catch (e) {
     // storage full or switched off: say it once, so nobody plays on thinking it is kept
-    if (!saveFailed && !saveDoc) {
+    if (!saveFailed) {
       saveFailed = true;
       note("This browser isn't letting Pedal Pull save, so progress is lost when you close it.");
       toast("Your progress can't be saved in this browser right now.");
     }
-  }
-  if (saveDoc) {
-    clearTimeout(writeTimer);
-    writeTimer = setTimeout(flush, 700);
   }
   stats();
   navDot();
@@ -174,25 +160,6 @@ export function markSeen(id) {
     }, 320);
   });
   document.querySelectorAll(`#grid [data-id="${id}"]`).forEach(b => b.setAttribute("aria-label", byId[id].n));
-}
-// send the save to the account save; a write asked for while one is running waits and then sends the latest
-export async function flush() {
-  if (!saveDoc) return;
-  if (writing) {
-    pendingWrite = true;
-    return;
-  }
-  writing = true;
-  try {
-    await saveDoc.set(JSON.parse(JSON.stringify(S)));
-  } catch (e) {
-    note("Saving to your account failed just now, so progress is kept in this browser.");
-  }
-  writing = false;
-  if (pendingWrite) {
-    pendingWrite = false;
-    flush();
-  }
 }
 export const note = t => {
   $("#saveNote").textContent = t;

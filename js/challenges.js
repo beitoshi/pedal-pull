@@ -364,13 +364,12 @@ function weekStart() {
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return ymd(d);
 }
-/* today's challenge, kept in S.dc: a new day picks the next one in the rotation (S.rotOff is the tester's
-   "next challenge" offset) and starts its count at 0 */
+// today's challenge, kept in S.dc: a new day picks the next one in the rotation and starts its count at 0
 export function dayChal() {
   const t = today();
   if (!S.dc || S.dc.d !== t || !rotById[S.dc.id] || !S.dc.c || !S.dc.seen) {
     const pool = ROT_DAY.filter(c => !c.ok || c.ok()),
-      n = dayNum(t) + (S.rotOff || 0);
+      n = dayNum(t);
     S.dc = {
       d: t,
       id: (pool[((n % pool.length) + pool.length) % pool.length] || ROT_DAY[1]).id,
@@ -386,7 +385,7 @@ export function weekChal() {
   const w = weekStart();
   if (!S.wc || S.wc.w !== w || !S.wc.ids?.every?.(id => rotById[id]) || !S.wc.c || !S.wc.seen) {
     const pool = ROT_WEEK.filter(c => !c.ok || c.ok()),
-      n = Math.floor(dayNum(w) / 7) + (S.rotOff || 0),
+      n = Math.floor(dayNum(w) / 7),
       ids = [];
     for (let i = 0; ids.length < Math.min(3, pool.length); i++)
       ids.push(pool[(((n * 2 + i) % pool.length) + pool.length) % pool.length].id);
@@ -513,10 +512,6 @@ function claimRot(which) {
 let Q = null,
   practice = false;
 // drop the current question, so the quiz asks a new one next time it is drawn
-export function clearQuiz(stopPractice) {
-  Q = null;
-  if (stopPractice) practice = false;
-}
 /* today's quiz, kept in S.dq. The question on screen is saved too (q), so reloading the page can't swap a hard
    question for an easier one. */
 export function dailyQuiz() {
