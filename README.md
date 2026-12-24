@@ -108,7 +108,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
-- `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/18-families.css` and `css/19-parts.css` style them).
+- `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/2-parts.css` styles them).
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
@@ -117,8 +117,13 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
 - `scripts/og-card.html`: draws `assets/og-card.png`, the picture a shared link shows.
-- `css/1-base.css` to `css/8-look.css`: the styles, in the order they load. Later files override earlier ones. `8-look.css` is the printed shop look over everything: the warm colours, the printed cards and card back, the pedal spec sheet, the shelves, the Pick case tray, the Play posters and the Gig Night stage.
-- `css/19-parts.css`: loaded last: the shared parts every screen is built from (keys, lamps, slots, meters, selectors, tape), the railed pedalboard, the Battle marquee and the shelf after a tin.
+- `css/`: the styles, in six files that load in number order:
+  - `1-tokens.css`: colours, type, light and dark, and the plain page.
+  - `2-parts.css`: the parts every screen is built from: keys, slots, lamps, meters, tape and the family plates.
+  - `3-shell.css`: the top bar, the tab bar, the sheets, and the Boxes screen with its tins.
+  - `4-cards.css`: the printed cards, opening a box, the big card view, the share picture and a pedal's page.
+  - `5-board.css`: Collection, Family trees, the Pick case, the Pedalboard and Challenges.
+  - `6-games.css`: the Play posters, Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.
@@ -132,7 +137,7 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Archivo, Plus Jakarta Sans, JetBrains Mono) and the tin names (Cinzel, Oswald, Barlow Condensed) load first, and the pedal-face lettering loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
+The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Big Shoulders Display, Libre Franklin) loads first, and the lettering on the tins and pedals loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
 
 ## Credits
 

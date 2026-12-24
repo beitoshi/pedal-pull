@@ -1,0 +1,485 @@
+/* Pedal Pull styles, 2 of 6. The parts every screen shares. If you press it, it is a solid part with a side; if it holds things, it is a slot; a lamp says ready or done. */
+
+/* ======== Keys: every button you press ======== */
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.icon{
+  min-height:40px;
+  border-radius:999px;
+  font-size:var(--fs-meta);
+  font-weight:600;
+  transition:transform var(--dur-3) var(--spring);
+  border:1px solid var(--edge);
+  background:var(--surf2);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+}
+.btn{
+  position:relative;
+  min-height:44px;
+  border:0;
+  font-weight:700;
+  padding:10px 22px;
+  border-radius:8px;
+  --up:3px;
+  color:var(--keyInk);
+  background:linear-gradient(180deg,var(--keyA),var(--keyB));
+  box-shadow:inset 0 1px 0 var(--keyHi),0 var(--up) 0 var(--keySide),0 calc(var(--up) + 4px) 8px -4px rgba(30,16,5,.55);
+  transition:transform .14s var(--ease),box-shadow .14s var(--ease),opacity var(--dur-2);
+}
+.btn.ghost{
+  border-radius:8px;
+  --up:2px;
+  color:var(--ink);
+  background:var(--sheen),var(--surf2);
+  border:0;
+  box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge),0 var(--up) 0 var(--lip);
+}
+.btn.cta{width:100%;min-height:58px;font:800 20px var(--display);letter-spacing:.01em;border-radius:10px}
+.btn.cta .cd{color:inherit;font:inherit}
+.btn.cta:disabled{opacity:1;color:var(--mute);background:var(--surf2);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
+.btn.cta:disabled .cd{color:var(--ink)}
+.btn:not(.cta):active:not(:disabled){--up:1px;transform:translateY(2px);box-shadow:inset 0 1px 0 var(--keyHi),0 var(--up) 0 var(--keySide)}
+.btn.ghost:active:not(:disabled){--up:0px;box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge),0 var(--up) 0 var(--lip)}
+.btn:not(.cta):disabled{opacity:1;color:var(--mute);background:none;box-shadow:inset 0 0 0 1px var(--keyOff)}
+.btn[data-claim]:not(:disabled)::before,.btn[data-rot]:not(:disabled)::before,.btn[data-set]:not(:disabled)::before{
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a);
+  box-shadow:0 0 0 1.5px rgba(21,17,13,.75);
+  content:"";
+  position:absolute;
+  left:15px;
+  top:50%;
+  width:9px;
+  height:9px;
+  margin-top:-4.5px;
+}
+/* a Claim that is ready has risen, and its lamp is on */
+.btn[data-claim]:not(:disabled),.btn[data-rot]:not(:disabled),.btn[data-set]:not(:disabled){padding-left:34px}
+.small{font-size:var(--fs-body-s)}
+.linkbtn{
+  border:0;
+  background:none;
+  font:inherit;
+  color:var(--ink);
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+  padding:12px 4px;
+  margin:-12px -4px;
+}
+@media (hover:hover) {
+  .icon:hover,.btn:hover:not(:disabled){transform:translateY(-1px)}
+}
+.icon:active{transform:scale(.95);transition-duration:var(--dur-press)}
+
+/* ======== Slots, selectors and menus ======== */
+select{font:inherit}
+input{font:inherit;color:inherit}
+.seg{
+  position:relative;
+  display:inline-flex;
+  gap:2px;
+  padding:4px;
+  border-radius:999px;
+  isolation:isolate;
+  width:max-content;
+  background:var(--navglass);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--navrim),var(--shadow);
+}
+.seg .short{display:none}
+.seg a{
+  position:relative;
+  z-index:1;
+  flex:none;
+  padding:0 16px;
+  border-radius:999px;
+  text-decoration:none;
+  color:var(--mute);
+  font-weight:600;
+  font-size:var(--fs-tab);
+  min-height:40px;
+  display:flex;
+  align-items:center;
+  transition:color var(--dur-2);
+}
+.seg a[aria-current=page]{color:var(--ink)}
+.seg a:hover{color:var(--ink)}
+.seg a.dotted::after{
+  content:"";
+  position:absolute;
+  top:7px;
+  right:6px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 0 2px var(--navglass);
+}
+.seg .ti{display:none}
+.lens{
+  position:absolute;
+  z-index:0;
+  top:4px;
+  bottom:4px;
+  left:0;
+  width:0;
+  border-radius:999px;
+  background:var(--pill);
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px -2px rgba(0,0,0,.12),inset 0 1px 0 var(--rim);
+  transition:transform var(--dur-4) var(--spring),width var(--dur-4) var(--spring),scale var(--dur-2) var(--ease),background var(--dur-2);
+}
+.lens.moving{
+  scale:1.06 1.16;
+  background:color-mix(in srgb,var(--pill) 40%,transparent);
+  -webkit-backdrop-filter:blur(2px) saturate(200%) brightness(1.08);
+  backdrop-filter:blur(2px) saturate(200%) brightness(1.08);
+}
+.lens.instant{transition:none}
+.tab{
+  position:absolute;
+  left:50%;
+  top:10px;
+  width:34px;
+  height:9px;
+  margin-left:-17px;
+  border-radius:0 0 7px 7px;
+  background:linear-gradient(180deg,#d6c8aa,#b9a989);
+  border:1.5px solid rgba(70,58,40,.45);
+  border-top:0;
+  box-shadow:0 2px 4px rgba(0,0,0,.22);
+}
+.filters{flex-wrap:wrap;margin-block:18px;display:grid;grid-template-columns:minmax(200px,1fr) repeat(4,minmax(0,auto));gap:8px}
+.filters select:focus,.filters input:focus{outline:none;box-shadow:inset 0 1px 0 var(--rim),0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent)}
+.filters input{
+  min-height:44px;
+  transition:box-shadow var(--dur-1);
+  flex:1 1 200px;
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:44px;
+  color:var(--ink);
+  font-weight:500;
+  text-overflow:ellipsis;
+  font-size:16px;
+  border:0;
+  background:no-repeat right 10px center/9px 13px var(--slot);
+  box-shadow:var(--slotIn);
+  border-radius:7px;
+  padding:0 12px 0 38px;
+  background-position:12px center;
+  background-size:17px 17px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 17 17'%3E%3Ccircle cx='7' cy='7' r='5.200' fill='none' stroke='%23b8742a' stroke-width='2'/%3E%3Cpath d='M11 11l4.500 4.500' stroke='%23b8742a' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.filters select{
+  min-height:44px;
+  transition:box-shadow var(--dur-1);
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  min-width:0;
+  height:44px;
+  color:var(--ink);
+  font-weight:500;
+  text-overflow:ellipsis;
+  padding:0 28px 0 12px;
+  border:0;
+  font-size:16px;
+  background:no-repeat right 10px center/9px 13px var(--slot);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='13' viewBox='0 0 9 13'%3E%3Cpath d='M1 5l3.500-3.500L8 5M1 8l3.500 3.500L8 8' fill='none' stroke='%23b8742a' stroke-width='1.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  box-shadow:var(--slotIn);
+  border-radius:7px;
+}
+.filters input::placeholder{color:var(--mute);opacity:1}
+.filters option{color:#1f1913;background:#fbf6ec}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translate(-50%,24px) scale(.92);
+  color:var(--ink);
+  font-weight:600;
+  padding:11px 20px;
+  border-radius:999px;
+  z-index:60;
+  opacity:0;
+  transition:opacity var(--dur-2),transform var(--dur-4) var(--spring);
+  pointer-events:none;
+  max-width:calc(100vw - 32px);
+  text-align:center;
+  background:var(--navglass);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--navrim),var(--shadow);
+}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+/* five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
+.colseg{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:9px;background:var(--slot);box-shadow:var(--slotIn)}
+.colseg a{
+  padding:7px 14px;
+  text-decoration:none;
+  color:var(--mute);
+  font-weight:600;
+  font-size:var(--fs-body-s);
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  position:relative;
+  border-radius:6px;
+}
+.colseg a[aria-current=page]{
+  color:var(--keyInk);
+  background:linear-gradient(180deg,var(--keyA),var(--keyB));
+  box-shadow:inset 0 1px 0 var(--keyHi),0 2px 0 var(--keySide);
+}
+.colseg a::after{content:"";position:absolute;inset:-4px 0}
+@media (max-width:600px) {
+  .seg .full{display:none}
+  .seg .short{display:inline}
+  .seg{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:0;
+    gap:0;
+    background:none;
+    border:0;
+    box-shadow:none;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    border-radius:16px;
+  }
+  .seg .ti{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .seg a.dotted::after{top:5px;right:calc(50% - 19px)}
+  .lens{top:0;bottom:0;border-radius:14px}
+  .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .filters input{grid-column:1/-1}
+  .filters #ff{display:none}
+  .filters select{font-size:14.5px;padding-inline:11px 24px;background-position:right 9px center}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media (max-width:360px) {
+  .seg a{padding:0 7px;font-size:var(--fs-caption)}
+}
+@media (max-width:600px) {
+  .seg a{
+    flex-direction:column;
+    justify-content:center;
+    gap:3px;
+    min-height:54px;
+    padding:4px 2px;
+    font-size:var(--fs-label);
+    letter-spacing:.01em;
+    border-radius:14px;
+    text-align:center;
+  }
+}
+@media (prefers-color-scheme:dark) {
+  .tab{background:linear-gradient(180deg,#bcae90,#a39477);border-color:rgba(20,16,10,.7)}
+}
+@media (max-width:340px) {
+  .filters select{font-size:13px;padding-inline:8px 18px;background-position:right 6px center}
+}
+
+/* ======== Lamps, meters and dials ======== */
+.progress{height:8px;overflow:hidden;margin-top:12px;border:0;background:var(--groove);box-shadow:var(--grooveIn);border-radius:4px}
+.progress i{display:block;height:100%;transition:width var(--dur-4) var(--ease);box-shadow:none!important}
+/* meters glow amber, like a level meter */
+.progress i{border-radius:4px;background:linear-gradient(180deg,#f3b757,#cf8424)}
+.wtick{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--hair)}
+.wtick.lamp{width:14px;height:14px;margin:3px 2px 0 2px;box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
+.ring .rf{transform-origin:24px 24px}
+.ring.knob{width:52px;height:52px;margin-bottom:2px}
+.ring.knob .kk{fill:none;stroke:color-mix(in srgb,var(--ink) 38%,transparent);stroke-width:1.2;stroke-linecap:round}
+.ring.knob .rt{fill:none;stroke-width:3;stroke-linecap:round;transform:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+.ring.knob .rf{fill:none;stroke-width:3;stroke-linecap:round;transform:none;stroke:#f0a040;filter:none}
+.ring.knob .kc{fill:#1d1813;stroke:rgba(255,235,205,.14);stroke-width:1}
+.ring.knob .kp{fill:#f0a040;filter:none}
+.ring.knob text{font:700 9.5px var(--mono);fill:#f3e9d8}
+/* the lamp: a dark lens in a bezel, amber when it's ready or done */
+.lamp{border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a);box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
+.lamp:not(.on){background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721)}
+@media (min-width:1000px) {
+  .ring.knob{width:74px;height:74px}
+}
+
+/* ======== Tape, tags and chips ======== */
+.chip{
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:var(--fs-meta);
+  white-space:nowrap;
+  color:var(--mute);
+  border:1px solid var(--edge);
+  background:var(--surf2);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+}
+.chip b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--dur-3) var(--spring)}
+.chip b.bump{transform:scale(1.35)}
+.tag{
+  display:inline-block;
+  padding:3px 9px;
+  background:var(--pri);
+  color:var(--priInk);
+  white-space:nowrap;
+  font:700 var(--fs-label)/1.2 var(--sans);
+  border-radius:3px;
+  box-shadow:none;
+  letter-spacing:0;
+}
+.tag.dup{background:var(--surf2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}
+.flag{padding:11px 14px;font-size:var(--fs-body-s)}
+/* the count, on a strip of the white tape a stage crew writes on; foil gets a strip of foil */
+.tape{
+  position:absolute;
+  left:5%;
+  bottom:4%;
+  padding:.1em .42em .06em;
+  font:700 clamp(10.5px,9.4cqi,14px)/1.12 var(--mono);
+  letter-spacing:-.035em;
+  white-space:nowrap;
+  color:#1f1913;
+  background:#f6efdf;
+  clip-path:polygon(0 8%,2.5% 30%,.5% 55%,3% 80%,0 100%,100% 96%,97.5% 72%,99.5% 48%,97% 22%,100% 0);
+}
+.tape.foiled{left:auto;right:5%;background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be)}
+.tape:empty{display:none}
+.mtape{
+  position:absolute;
+  z-index:4;
+  left:-4px;
+  bottom:33%;
+  padding:4px 8px 3px;
+  transform:rotate(-6deg);
+  font:800 13px/1 var(--display);
+  letter-spacing:.03em;
+  color:#a8321e;
+  background:var(--tapeBg);
+  clip-path:polygon(0 8%,4% 50%,0 100%,100% 96%,96% 50%,100% 0);
+  transition:opacity .16s linear;
+}
+@media (max-width:374px) {
+  .tape{font-size:9.5px}
+}
+
+/* ======== Family plates and small family keys ======== */
+.sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;margin-top:14px;padding-bottom:4px}
+.plate{
+  --lift:4px;
+  position:relative;
+  display:block;
+  min-width:0;
+  padding:0;
+  border:0;
+  aspect-ratio:120/72;
+  border-radius:8px;
+  background:var(--side);
+  color:#1f1913;
+  cursor:pointer;
+  container-type:inline-size;
+  box-shadow:0 var(--lift) 0 var(--side),0 calc(var(--lift) + 1px) 0 rgba(0,0,0,.5),0 calc(var(--lift) + 5px) 7px -2px rgba(30,16,5,.45);
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+.plate svg{display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden}
+/* the light on the case: a bright top edge, a dark foot, brighter towards the top left */
+.plate::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(128deg,rgba(255,255,255,.2),rgba(255,255,255,0) 42%,rgba(0,0,0,.2));
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.5),inset 1px 0 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.3),inset -1px 0 0 rgba(0,0,0,.14);
+}
+.plate:active,.plate[aria-pressed=true]{--lift:1px;transform:translateY(3px)}
+.plate[aria-pressed=true]::after{content:"";position:absolute;inset:-3px;border-radius:11px;border:2px solid var(--ink);pointer-events:none}
+.plate:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+/* knobs and light */
+.plate .fk{transform-box:fill-box;transform-origin:center;transform:rotate(var(--turn,-135deg));transition:transform .5s var(--ease)}
+.plate .fl{opacity:0;transition:opacity .16s linear}
+.plate[aria-pressed=true] .fl{opacity:1}
+.plate.done .tape:not(.foiled)::before{content:"\2713\00a0"}
+.picked .plate:not([aria-pressed=true]){filter:var(--stepback)}
+.fams{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px 6px;
+  padding:1px 1px 5px;
+  border:0;
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+  margin-block:14px 16px;
+}
+.fkey{
+  --up:3px;
+  position:relative;
+  display:block;
+  min-width:0;
+  height:36px;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  background:var(--face);
+  cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.22),0 var(--up) 0 var(--side),0 calc(var(--up) + 1px) 0 rgba(0,0,0,.45),0 calc(var(--up) + 4px) 6px -2px rgba(30,16,5,.45);
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .2s var(--ease);
+  -webkit-tap-highlight-color:transparent;
+}
+/* one family is always showing here, so the others step back just as they do in the Collection */
+.fkey:not([aria-pressed=true]){filter:var(--stepback)}
+.fkey::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(128deg,rgba(255,255,255,.2),rgba(255,255,255,0) 42%,rgba(0,0,0,.18));
+}
+/* the tap area reaches the next key's edge */
+.fkey::after{content:"";position:absolute;inset:-4px -3px}
+.fkey svg{position:absolute;left:5px;top:3px;width:calc(100% - 28px);height:30px;overflow:visible}
+.fkey[aria-pressed=true] .fkl{background:radial-gradient(circle at 35% 30%,#ffe3d2 0 18%,#ff4a2e 42%)}
+.fkey small{
+  position:absolute;
+  right:3px;
+  bottom:3px;
+  min-width:18px;
+  padding:1.5px 3px .5px;
+  text-align:center;
+  font:700 10.5px/1.15 var(--sans);
+  letter-spacing:-.02em;
+  color:#1f1913;
+  background:var(--tapeBg);
+  clip-path:polygon(0 8%,6% 50%,0 100%,100% 94%,95% 50%,100% 0);
+}
+.fkey[data-used] small{background:#f2c53d}
+.fkey.fdone small{background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be)}
+.fkey:active{--up:1px;transform:translateY(2px)}
+.fkey[aria-pressed=true]{--up:1px;transform:translateY(2px);outline:2px solid var(--ink);outline-offset:2px}
+.fkey:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.fkl{position:absolute;right:8px;top:6px;width:6.5px;height:6.5px;border-radius:50%;background:#5a1712;box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
+.gfr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+/* Wanted keeps room for its count */
+.gfr:first-child{grid-template-columns:minmax(0,1.3fr)}
+@media (min-width:601px) {
+  .sets{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 12px}
+}
+@media (min-width:900px) {
+  .sets{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .fams .fkey{height:44px}
+  .fams .fkey svg{height:36px;top:4px}
+}
+@media (min-width:700px) {
+  .fams{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (min-width:700px) and (max-width:899px),(min-width:1200px) {
+  .gfr{display:contents}
+}

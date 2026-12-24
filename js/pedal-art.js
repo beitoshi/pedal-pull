@@ -4802,7 +4802,7 @@ export const rng = seed => () => {
 export function scene(p) {
   /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
      as light: commons are one flat ink, uncommons add a halftone screen (and a black name strip, in
-     css/8-look.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
+     css/4-cards.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
      gold foil (the only card that glows). */
   const id = "s" + ++uid,
     W = 200,
@@ -4896,7 +4896,7 @@ export function setNo(p) {
   return pad(SETNO[p.id]) + "/" + pad(P.pedals.length);
 }
 /* each family's card stock: drives get tweed hatching, fuzzes a speaker-grille dot, the rest ripples, as on the
-   Battle rows (css/8-look.css), and a stripe in the family's own colour */
+   Battle rows (css/6-games.css), and a stripe in the family's own colour */
 const FAM_G = { ts: 0, kl: 0, rat: 0, bb: 0, bm: 1, ff: 1, oct: 1, wah: 2, dly: 2, rv: 2, ch: 2, ph: 2 };
 let FAM_C;
 const famCol = f => (FAM_C ||= Object.fromEntries(P.families.map(x => [x.id, x.c])))[f] || "#8a7a66";

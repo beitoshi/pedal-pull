@@ -213,7 +213,7 @@ function unlockSections(p) {
 /* ---------- pedal entry ---------- */
 export const dlg = $("#entry");
 /* Closing: the reverse of growEntry. When the card the page grew from is still on screen, the page shrinks back onto
-   it and fades as it lands; otherwise closeAnimated plays the usual short fade (css/10-motion.css). The page behind
+   it and fades as it lands; otherwise closeAnimated plays the usual short fade (css/3-shell.css). The page behind
    never moves. */
 let entrySrc = null,
   shrinkAnim = null;

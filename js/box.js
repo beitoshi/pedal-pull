@@ -108,7 +108,7 @@ const famList = n =>
     .map(f => f.n)
     .join(", ");
 const tinName = () => (S.season ? "Season " + S.season : "All seasons");
-/* Each season has its own tin, modelled on its legendary pedals (drawn in css/5-goals-board-tin.css, picked by data-tin
+/* Each season has its own tin, modelled on its legendary pedals (drawn in css/3-shell.css, picked by data-tin
    on the tin button), and its knobs carry the names of the lid's legendary: drive and tone in Season 1, gain and treble
    in Season 2, gain and tone in Season 3. Luck stays on every tin. */
 const TIN_KNOBS = [
@@ -164,7 +164,7 @@ function applyTin(n) {
 }
 /* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
    it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
-   changes while it is out of view, and the tin's area clips it at its sides (css/5-goals-board-tin.css), so it slides
+   changes while it is out of view, and the tin's area clips it at its sides (css/3-shell.css), so it slides
    out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays
    3D, and nothing else on the tin changes for a slide (switching a mask on for it made the page shake on iPhone).
    Opening the tin, or switching again, ends a slide at once. Reduced motion swaps the tin with no slide. */

@@ -349,7 +349,7 @@ export function renderView() {
   drawnDay = today();
   if (changed && lastView) SCROLL[lastView] = scrollY;
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
-  // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/6-home.css)
+  // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/3-shell.css)
   document.documentElement.classList.toggle("homeon", v === "packs");
   syncLock();
   const tab = NAV_OF[v] || v;

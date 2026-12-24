@@ -3,7 +3,7 @@
    plateArt() is the full plate on the Collection's buttons, keyHTML() the small key that picks a family on the Board
    and in the Family trees, and a sound at Gig Night, headHTML() the wide plate over a family's tree, and nameHTML() a small nameplate that only
    says which family something is about, as on the Battle posters.
-   A plate is a 120 by 72 drawing. The parts that move are classes css/18-families.css drives from the button:
+   A plate is a 120 by 72 drawing. The parts that move are classes css/2-parts.css drives from the button:
    .fk knobs turn with --turn (how much of the family is collected) and .fl is the light (on while the family is the one
    shown). House rules for card art hold here too: no company names, no people's names. */
 

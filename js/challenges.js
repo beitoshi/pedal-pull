@@ -98,8 +98,8 @@ export function renderPlay() {
     gDone = gs && gs.stars >= 9,
     cDone = cs && cs.done && !cs.live,
     mDone = ms && ms.done && !ms.live;
-  // four show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/8-look.css), a crate label
-  // and a sealed envelope for the day's mystery pedals (css/17-mystery.css)
+  // four show posters: a marquee for the battle, a gig ticket for tonight's puzzle (css/6-games.css), a crate label
+  // and a sealed envelope for the day's mystery pedals
   const bulbs = `<span class="pbulbs" aria-hidden="true">${"<i></i>".repeat(9)}</span>`;
   el.innerHTML =
     `<a class="gigcta poster pbattle${bDone ? " pdoneday" : ""}" href="#battle">${bulbs}<span>` +
@@ -115,7 +115,7 @@ export function renderPlay() {
       ? doneLine("New bands")
       : `Three bands tonight, each asking for a kind of sound.${gs ? ` ${gs.stars} of 9 stars so far.` : ""}`) +
     `</small></span><span class="btn small">${gDone ? "Replay" : "Play"}</span></a>` +
-    // Crate Dig: a stencilled label on a wooden crate (css/9-crate.css)
+    // Crate Dig: a stencilled label on a wooden crate
     `<a class="gigcta poster pcrate${cDone ? " pdoneday" : ""}" href="#crate">` +
     `<span><span class="pk">Daily history</span><b>Crate Dig</b><small>` +
     (cDone

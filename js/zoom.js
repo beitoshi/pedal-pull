@@ -1,6 +1,6 @@
 /* Keeps the phone's own page zoom out of the games. On an iPhone, two quick taps or two fingers zoom the page, and in
    the middle of a reveal that left the card half off the screen with no way back (seen on a real iPhone, 2026-12-24).
-   Most of it is CSS (touch-action, css/19-parts.css): two quick taps never zoom anywhere, and two fingers still do on
+   Most of it is CSS (touch-action, css/1-tokens.css): two quick taps never zoom anywhere, and two fingers still do on
    the reading screens, but not in the reveal, the big card view or a game. iPhone Safari ignores touch-action on
    things tilted in 3D, like the card you flip and the tin, so this file stops the zoom there by hand. If a zoom gets
    through all the same, it puts the page back, and if the phone won't have that, it lets two fingers pinch it back. */
@@ -42,7 +42,7 @@ function putBack() {
     if (meta) meta.content = open;
     backT = setTimeout(() => {
       if (meta && playing()) meta.content = held;
-      // still zoomed: from now on two fingers work everywhere (html.zoomed in css/19-parts.css), so it can be pinched back
+      // still zoomed: from now on two fingers work everywhere (html.zoomed in css/1-tokens.css), so it can be pinched back
       backT = setTimeout(() => root.classList.toggle("zoomed", zoomed() && playing()), 400);
     }, 60);
   }, 200);

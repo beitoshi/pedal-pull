@@ -29,12 +29,11 @@
 <link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the app's own lettering and the tin names load first; the pedal-face lettering (13 families) loads after the
+<!-- the app's own lettering loads first. The lettering drawn on the tins and pedals (19 families) loads after the
      page shows, without holding it up, and only the faces a card actually draws are downloaded -->
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -44,24 +43,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-base.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/2-stompbox.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/3-games.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/4-polish.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/5-goals-board-tin.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/6-home.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/7-picks.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/8-look.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/9-crate.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/10-motion.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/11-loop.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/12-lite.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/13-ui.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/14-tour.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/15-speed.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/17-mystery.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/18-families.css?v=2026-12-25a">
-<link rel="stylesheet" href="css/19-parts.css?v=2026-12-25a">
+<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-25b">
+<link rel="stylesheet" href="css/2-parts.css?v=2026-12-25b">
+<link rel="stylesheet" href="css/3-shell.css?v=2026-12-25b">
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-25b">
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-25b">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-25b">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -257,7 +244,7 @@
    a hex nut with its six faces shaded, a threaded bushing and the domed plunger on top, all lit from the top left,
    with the shadow falling to the right like the knobs'. Height is drawn as a shift up and to the left (U, the same
    shift as the knobs' columns). The round switch is the default; the Season 1 tin has a rectangular pad like its
-   legendary's, drawn as a raised block with ridges. Both are drawn once; css/8-look.css shows the right one. */
+   legendary's, drawn as a raised block with ridges. Both are drawn once; css/3-shell.css shows the right one. */
 (function () {
   var U = [-0.517, -0.797],
     f = function (n) { return +n.toFixed(2); },
@@ -559,31 +546,31 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-25a"></script>
-<script src="board-notes.js?v=2026-12-25a"></script>
+<script src="data.js?v=2026-12-25b"></script>
+<script src="board-notes.js?v=2026-12-25b"></script>
 <script type="importmap">
 { "imports": {
-  "./js/core.js": "./js/core.js?v=2026-12-25a",
-  "./js/sound.js": "./js/sound.js?v=2026-12-25a",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-25a",
-  "./js/picks.js": "./js/picks.js?v=2026-12-25a",
-  "./js/box.js": "./js/box.js?v=2026-12-25a",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-25a",
-  "./js/collection.js": "./js/collection.js?v=2026-12-25a",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-25a",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-25a",
-  "./js/shell.js": "./js/shell.js?v=2026-12-25a",
-  "./js/start.js": "./js/start.js?v=2026-12-25a",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-25a",
-  "./js/crate.js": "./js/crate.js?v=2026-12-25a",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-25a",
-  "./js/battle.js": "./js/battle.js?v=2026-12-25a",
-  "./js/board.js": "./js/board.js?v=2026-12-25a",
-  "./js/backup.js": "./js/backup.js?v=2026-12-25a",
-  "./js/offline.js": "./js/offline.js?v=2026-12-25a",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-25a"
+  "./js/core.js": "./js/core.js?v=2026-12-25b",
+  "./js/sound.js": "./js/sound.js?v=2026-12-25b",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-25b",
+  "./js/picks.js": "./js/picks.js?v=2026-12-25b",
+  "./js/box.js": "./js/box.js?v=2026-12-25b",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-25b",
+  "./js/collection.js": "./js/collection.js?v=2026-12-25b",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-25b",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-25b",
+  "./js/shell.js": "./js/shell.js?v=2026-12-25b",
+  "./js/start.js": "./js/start.js?v=2026-12-25b",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-25b",
+  "./js/crate.js": "./js/crate.js?v=2026-12-25b",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-25b",
+  "./js/battle.js": "./js/battle.js?v=2026-12-25b",
+  "./js/board.js": "./js/board.js?v=2026-12-25b",
+  "./js/backup.js": "./js/backup.js?v=2026-12-25b",
+  "./js/offline.js": "./js/offline.js?v=2026-12-25b",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-25b"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-25a"></script>
+<script type="module" src="js/main.js?v=2026-12-25b"></script>
 </body>
 </html>

@@ -182,7 +182,7 @@ export function syncLock() {
     !!((up("#revealWrap") && up("#v-packs")) || up("#famDone") || up("#share"))
   );
 }
-/* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/10-motion.css, .leaving) instead of
+/* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/3-shell.css, .leaving) instead of
    vanishing. Opening it again in that time keeps it open (every opener removes .leaving, and the wait below then does
    nothing). Reduced motion closes at once. A dialog can set d.playExit to play its own exit: it returns how long that
    takes in ms, or 0 for the usual one. */
