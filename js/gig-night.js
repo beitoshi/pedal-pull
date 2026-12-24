@@ -851,7 +851,7 @@ export function gigUI() {
       return;
     }
     const step = now => {
-      const k = Math.min(1, (now - t0) / ms),
+      const k = Math.max(0, Math.min(1, (now - t0) / ms)), // a frame can carry a time from before the press
         e = 1 - Math.pow(1 - k, 3);
       el.textContent = fmt(from + (to - from) * e);
       if (k < 1) requestAnimationFrame(step);

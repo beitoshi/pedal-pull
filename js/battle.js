@@ -1350,7 +1350,7 @@ export function battleUI() {
       }
       const go = now => {
         if (!el.isConnected) return;
-        const k = Math.min(1, (now - t0) / dur),
+        const k = Math.max(0, Math.min(1, (now - t0) / dur)),
           v = Math.round(from + (to - from) * k);
         el.textContent = v;
         setVu(el, v);

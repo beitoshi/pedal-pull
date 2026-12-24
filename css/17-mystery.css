@@ -406,7 +406,7 @@ body.mpon{overflow:hidden}
   .mpwin{min-height:90px;margin:8px 8px 6px}
   .mpclues{gap:5px;padding:0 8px 8px}
   .mpclue{min-height:38px;padding:3px 9px 4px}
-  .mpv{font-size:13px}
+  .mpv:not(.mphid){font-size:13px}
   .mpv small{font-size:10.5px}
   .mpsay{font-size:13px;min-height:2.5em}
   .mpname{min-height:50px;font-size:13px}

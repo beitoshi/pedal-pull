@@ -367,6 +367,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 /* reveal */
 /* reveal: a fixed, centred stack you flip through one card at a time */
 html.locked,html.locked body{overflow:hidden}
+/* the share view over Collection: the page keeps its width when its scrollbar goes, so the grid keeps its place */
+html.sharing.locked{scrollbar-gutter:stable}
 #revealWrap{
   position:fixed;
   inset:0;

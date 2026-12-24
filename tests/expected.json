@@ -1,7 +1,7 @@
 {
  "main": [
-  {"step":"first load","hash":"16379616c6acb82f"},
-  {"step":"welcome shown","hash":"0170986acaef4923"},
+  {"step":"first load","hash":"5d31a1396f362a73"},
+  {"step":"welcome shown","hash":"db986c6f048edacb"},
   {"step":"welcome closed","hash":"0886fe1aff1f14b3"},
   {"step":"box 1 opened","hash":"942b8d85219c2af7"},
   {"step":"box 1 flipped one by one","hash":"a54f89462ffedae9"},
@@ -109,9 +109,9 @@
   {"step":"start over","hash":"6753444d60af4aad"}
  ],
  "returning": [
-  {"step":"returning load","hash":"09b55f93353e3394"},
-  {"step":"ret #collection","hash":"e950c0282a75fd4f"},
-  {"step":"ret #families","hash":"15a0c3b2241d1c0e"},
+  {"step":"returning load","hash":"336d0e92147b3cf4"},
+  {"step":"ret #collection","hash":"21984fc74408e9ee"},
+  {"step":"ret #families","hash":"5e82124059c1a01d"},
   {"step":"ret #challenges","hash":"760b14dcd5719b9d"},
   {"step":"ret #play","hash":"d800edf7a623da0c"},
   {"step":"ret #gigs","hash":"ba922b99eb3aabef"},
@@ -325,6 +325,6 @@
   {"step":"pressed every pedal, every pedal","hash":"57602166b0906c78"}
  ],
  "snags": [
-  {"step":"snags","hash":"31b28afe046d6172"}
+  {"step":"snags","hash":"a3695e31d72e58b0"}
  ]
 }

@@ -6,6 +6,7 @@ import {
   flush,
   fresh,
   KEY,
+  navDot,
   note,
   P,
   S,
@@ -392,6 +393,7 @@ export function renderView() {
   if (v === "battle" && window.renderBattle) window.renderBattle();
   if (v === "board" && window.renderBoard) window.renderBoard();
   stats();
+  navDot();
   rotDot();
   renderSeason();
   if (changed) {
