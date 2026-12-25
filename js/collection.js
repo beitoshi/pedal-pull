@@ -160,7 +160,7 @@ export function renderShelf() {
           .map(
             id =>
               `<button class="cardbtn" data-id="${id}" style="border:0;background:none;padding:0" aria-label="${esc(byId[id].n)}` +
-              `">${card(byId[id])}</button>`
+              `">${card(byId[id], { short: true })}</button>`
           )
           .join("") +
         `</div>`

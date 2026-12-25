@@ -116,7 +116,7 @@
   margin:0;
   z-index:1;
   /* a crisp dark key line round the pedal, then the printed shadow */
-  filter:drop-shadow(0 0 .6px #15110d) drop-shadow(0 0 .6px rgba(21,17,13,.8)) drop-shadow(5px 3px 0 rgba(21,17,13,.26))!important;
+  filter:drop-shadow(0 0 .7px #15110d) drop-shadow(0 0 .7px #15110d) drop-shadow(5px 3px 0 rgba(21,17,13,.24))!important;
 }
 /* the key line would thicken the soft shadow on the floor, so it starts fainter here */
 .card.full .art > svg:not(.scene-art) > .fs{opacity:.12}
@@ -228,11 +228,13 @@
 }
 /* a long family name gives way first, so the set number always shows whole */
 .card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.45em}
-.card.full .art > .foiltag{bottom:60px}
+/* the foil tag is stuck on the plate, under the rarity, so it never covers the pedal */
+.card.full .art > .foiltag{left:9px;bottom:7px;z-index:3}
+.card.full.foil .meta > .tier{align-self:flex-start;margin-top:3px}
 /* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
 .card .art > .cnt{
   position:absolute;
-  right:8px;
+  right:5px;
   bottom:8px;
   z-index:2;
   font:700 10.5px/1 var(--sans);
@@ -240,7 +242,7 @@
   color:#2a1d10;
   background:linear-gradient(#d9472f 0 3px,#f7f0e2 3px);
   border-radius:2px;
-  padding:6px 6px 3px;
+  padding:6px 5px 3px;
   box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 0 0 .5px rgba(42,29,16,.25);
   transform:rotate(-4deg);
 }
@@ -369,7 +371,14 @@
 @container (max-width:130px) {
   .card.full .meta .spec{display:none}
   .card.full .meta > .tier{font-size:0;letter-spacing:0}
-  .card.full .nm{font-size:12.5px;padding:6px 8px 5px}
+  .card.full .nm{font-size:12.5px;padding:5px 8px}
+  /* on a card this small the plate is one slim line and the pedal takes the room */
+  .card.full .meta{padding:5px 8px;height:26px;box-sizing:border-box}
+  .card.full .meta > span:last-child{font-size:13px}
+  .card.full .art{padding:0}
+  .card.full .art > svg:not(.scene-art){width:104%;height:108%;max-height:none}
+  .card.full .art > .foiltag{left:7px;bottom:4px;padding:2px 4px;font-size:7px}
+  .card.full.foil .meta > .tier{margin-top:-1px}
 }
 @media (hover:none) and (prefers-reduced-motion:no-preference) {
   /* foil sweep on phones: the rainbow used to slide by background-position (a full repaint of the blended layer each frame). Now the layer is three times the card's size, with the rainbow drawn across all of it, and it slides by transform, which shows exactly the same part of the rainbow at each moment. The card clips it. A finger on the card (.touched), the tilt, and the card view still use the old way. */

@@ -1059,7 +1059,7 @@ function finished() {
   thumbs.forEach(t => {
     const x = current[t.dataset.i];
     t.innerHTML =
-      `<span class="mcard">${card(byId[x.id], { force: true, foil: !!x.foil })}</span>` +
+      `<span class="mcard">${card(byId[x.id], { force: true, foil: !!x.foil, short: true })}</span>` +
       (x.dup ? (x.unlock ? `<span class="mtape">Unlocked</span>` : "") : `<span class="mtape">New</span>`);
   });
   RW.classList.add("summary");

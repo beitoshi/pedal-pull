@@ -1,6 +1,6 @@
 /* Pedal Pull: drawing the pedals and their cards.
    Each pedal is drawn as SVG from its shape, colour and knobs in data.js (p.a). Nothing here changes the save. */
-import { esc, P, S, TIERS } from "./core.js";
+import { esc, P, S, shortName, TIERS } from "./core.js";
 
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
@@ -4822,8 +4822,8 @@ export function scene(p) {
     `<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>` +
     `<mask id="${id}m"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>` +
-    `<radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="100" cy="136" r="92"><stop offset=".3" stop-color="#fff9ea" stop-opacity=".86"/>` +
-    `<stop offset=".62" stop-color="#fff9ea" stop-opacity=".5"/><stop offset="1" stop-color="#fff9ea" stop-opacity="0"/></radialGradient>`;
+    `<radialGradient id="${id}o" gradientUnits="userSpaceOnUse" cx="100" cy="136" r="96"><stop offset=".38" stop-color="#fffbee" stop-opacity=".94"/>` +
+    `<stop offset=".66" stop-color="#fffbee" stop-opacity=".58"/><stop offset="1" stop-color="#fffbee" stop-opacity="0"/></radialGradient>`;
   // the field: paper, then the family ink as a flat tint; from uncommon up a halftone thickens toward the floor
   let g =
     `<rect width="${W}" height="${H}" fill="${paper}"/>` +
@@ -5138,6 +5138,7 @@ export const famColour = p => famCol(p.f),
 // a model number like OD-855 stays in one piece when a name runs to two lines (an invisible joiner on each side of
 // its hyphen)
 const noBreak = s => s.replace(/(\w)-(?=\d)/g, "$1\u2060-\u2060");
+// short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
@@ -5150,7 +5151,7 @@ export function card(p, o = {}) {
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
-    `<div class="nm">${esc(noBreak(p.n))}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
+    `<div class="nm">${esc(noBreak(o.short ? shortName(p) : p.n))}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
     // how many copies you hold: a tag across from the foil tag, so the plate keeps one height with or without it

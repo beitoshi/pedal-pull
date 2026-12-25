@@ -48,11 +48,14 @@
   background:linear-gradient(135deg,#f6eedd,#e8dcc4);
   border:1px solid rgba(74,52,28,.55);
 }
-#grid .cardbtn > .stk.s1{transform:translate(3px,3px) rotate(.5deg)}
-#grid .cardbtn > .stk.s2{transform:translate(6px,6px) rotate(1.1deg)}
+#grid .cardbtn > .stk.s1{transform:translate(4px,4px) rotate(.7deg)}
+#grid .cardbtn > .stk.s2{transform:translate(7px,7px) rotate(1.4deg);background:linear-gradient(135deg,#eadfc8,#d8c9ab)}
 #grid .cardbtn:has(> .stk)::after{z-index:-2}
 /* one art horizon along every shelf: the name strip has room for two lines whether or not the name needs them */
-#grid .card .nm{min-height:46px;display:flex;align-items:center}
+#grid .card .nm,.shelfrow .card .nm,.mcard .card .nm{min-height:46px;display:flex;align-items:center}
+@container (max-width:130px) {
+  .shelfrow .card.full .nm{min-height:36px}
+}
 /* cards off screen skip style, layout and paint until they scroll near. It sits on the card itself, not its button: the card already clips to its rounded edge, while the button's shelf and the copies peeking behind reach outside it and would be cut off. The remembered size keeps the scroll bar steady. */
 #grid .cardbtn > .card{content-visibility:auto;contain-intrinsic-size:auto 172px auto 241px}
 #grid .card.full:not(.foil) .art::after{background:url("../assets/paper-grain-flat.png") 0 0/96px 96px;mix-blend-mode:normal;opacity:1}
