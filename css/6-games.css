@@ -1119,6 +1119,8 @@ body.bbon{overflow:hidden}
   #bbArena .bbvenue{padding:7px 10px}
   #bbArena .bbrt{font-size:13px;padding:2px 4px}
   .bbinfo{height:66px;padding:6px 10px}
+  /* the row itself says "tap to drop", so the space goes to what the card does */
+  .bbinfo .bbgo{display:none}
   .bbit small{-webkit-line-clamp:1}
   .bbri{width:18px;height:13px}
   #bbArena .bbbill{padding-block:3px}
