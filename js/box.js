@@ -1463,7 +1463,8 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     flipTop();
   }
-  if (e.key === "Escape" && RW.classList.contains("summary")) showStage();
+  // Escape turns over whatever is left first, so no card goes unseen, then leaves
+  if (e.key === "Escape") RW.classList.contains("summary") ? showStage() : $("#revealAll").click();
 });
 $("#nextPack").addEventListener("click", () => {
   showStage();

@@ -6,6 +6,7 @@ import {
   esc,
   famBonus,
   famById,
+  focusBack,
   FOIL_BONUS,
   kids,
   markSeen,
@@ -410,7 +411,11 @@ function closeInspect(toEntry) {
       holdCancel();
       setOn(false);
       if (from) from.style.visibility = "";
-      if (toEntry) openEntry(insp.id);
+      // closing the pedal page returns the focus to whatever had it before, so the card gets it back first
+      if (toEntry) {
+        focusBack(IN);
+        openEntry(insp.id);
+      }
     };
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) {
     done();
@@ -774,6 +779,7 @@ async function openShare(id, best) {
   img.removeAttribute("src");
   img.alt = `${p.n}, ${TIERS[p.t]}`;
   SH.hidden = false;
+  $("#shClose").focus({ preventScroll: true });
   SH.classList.add("making");
   // the card itself shows at once while its picture is made, and the card view's words under the sheet are hidden
   $("#share .shprev")?.remove();

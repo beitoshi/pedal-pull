@@ -14,7 +14,22 @@
    The rules are plain functions on a match object m (bbNew makes one): bbScore counts a side, bbPlay plays one
    card, bbThink picks the band's move. battleUI below draws the screens and calls them. */
 import { nameHTML } from "./family-plates.js";
-import { $, byId, esc, famById, P, parseYmd, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
+import {
+  $,
+  byId,
+  esc,
+  famById,
+  keepFocus,
+  P,
+  parseYmd,
+  S,
+  save,
+  stats,
+  TIERS,
+  toast,
+  today,
+  shortName
+} from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -738,6 +753,7 @@ export function battleUI() {
   AR.setAttribute("role", "region");
   AR.setAttribute("aria-label", "Battle");
   document.body.appendChild(AR);
+  keepFocus(AR);
   function arena(on) {
     AR.hidden = !on;
     document.body.classList.toggle("bbon", on);

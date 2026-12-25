@@ -1,7 +1,7 @@
 /* Pedal Pull: the Board, a pedalboard builder.
    Put up to five of your pedals in a chain and read what each order does. The notes cite their sources. */
 import { keyHTML } from "./family-plates.js";
-import { $, byId, esc, famById, P, S, save, toast, shortName } from "./core.js";
+import { $, byId, esc, famById, keepFocus, P, S, save, toast, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art } from "./pedal-art.js";
 import { famOrder } from "./collection.js";
@@ -1011,6 +1011,7 @@ export function boardUI() {
   SHEET.setAttribute("aria-modal", "true");
   SHEET.setAttribute("aria-label", "Full note");
   document.body.appendChild(SHEET);
+  keepFocus(SHEET);
   function openSheet() {
     const b = BV.querySelector(".pbib");
     if (!b) return;
@@ -1019,6 +1020,7 @@ export function boardUI() {
       `<button class="btn" id="pbShX">Close</button></div>`;
     SHEET.querySelectorAll("[data-act],[data-x]").forEach(x => x.remove());
     SHEET.hidden = false;
+    SHEET.querySelector("#pbShX").focus({ preventScroll: true });
     SFX.click();
   }
   SHEET.addEventListener("click", e => {

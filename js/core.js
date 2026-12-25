@@ -241,6 +241,69 @@ export function syncLock() {
     !!((up("#revealWrap") && up("#v-packs")) || up("#famDone") || up("#share"))
   );
 }
+/* Views drawn over the page that aren't <dialog>s (the reveal, the card view, the share view, a finished family, a
+   Board note and Battle): Tab stays inside the top one, and closing one puts the focus back on what opened it. The
+   browser already does both for a <dialog>. */
+const layers = [], // the open ones, last opened on top
+  cameFrom = new Map(),
+  trail = []; // the last few things pressed or focused, newest last
+const shown = x => x.isConnected && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== "hidden";
+const FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
+["focusin", "click"].forEach(t =>
+  document.addEventListener(
+    t,
+    e => {
+      const x = e.target.closest?.(FOCUSABLE);
+      if (!x || x === trail.at(-1)) return;
+      trail.push(x);
+      if (trail.length > 6) trail.shift();
+    },
+    true
+  )
+);
+// a screen drawn again since then has a new copy of the same button
+function again(x) {
+  if (!x || shown(x)) return x;
+  const data = Object.entries(x.dataset).map(([k, v]) => {
+    const name = "data-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
+    return `[${name}=${JSON.stringify(v)}]`;
+  });
+  const same = x.id ? "#" + CSS.escape(x.id) : data.length ? x.localName + data.join("") : "";
+  return same ? [...document.querySelectorAll(same)].find(shown) : null;
+}
+export function focusBack(el) {
+  const from = cameFrom.get(el),
+    now = document.activeElement;
+  cameFrom.delete(el);
+  if (layers.includes(el)) layers.splice(layers.indexOf(el), 1);
+  // whatever closed it may have moved the focus on already
+  if (now && now !== document.body && !el.contains(now)) return;
+  again(from)?.focus({ preventScroll: true });
+}
+export function keepFocus(el) {
+  new MutationObserver(() => {
+    if (!el.hidden && !layers.includes(el)) {
+      layers.push(el);
+      cameFrom.set(
+        el,
+        trail.findLast(x => !el.contains(x))
+      );
+    } else if (el.hidden && layers.includes(el)) focusBack(el);
+  }).observe(el, { attributes: true, attributeFilter: ["hidden"] });
+}
+["#revealWrap", "#inspect", "#share", "#famDone"].forEach(id => keepFocus($(id)));
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || document.querySelector("dialog[open]")) return;
+  const el = layers.findLast(shown);
+  if (!el) return;
+  const all = [...el.querySelectorAll(FOCUSABLE)].filter(x => !x.disabled && x.tabIndex >= 0 && shown(x)),
+    i = all.indexOf(document.activeElement);
+  if (!all.length) e.preventDefault();
+  else if (i < 0 || i === (e.shiftKey ? 0 : all.length - 1)) {
+    e.preventDefault();
+    all[e.shiftKey ? all.length - 1 : 0].focus();
+  }
+});
 /* Closing a sheet or the pedal page: it slides or fades out in about 200ms (css/3-shell.css, .leaving) instead of
    vanishing. Opening it again in that time keeps it open (every opener removes .leaving, and the wait below then does
    nothing). Reduced motion closes at once. A dialog can set d.playExit to play its own exit: it returns how long that
