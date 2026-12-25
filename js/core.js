@@ -262,14 +262,14 @@ const FOCUSABLE = "a[href],button,input,select,textarea,summary,[tabindex]";
   )
 );
 // a screen drawn again since then has a new copy of the same button
-function again(x) {
-  if (!x || shown(x)) return x;
+export function again(x) {
+  if (!x || (shown(x) && !x.disabled)) return x;
   const data = Object.entries(x.dataset).map(([k, v]) => {
     const name = "data-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
     return `[${name}=${JSON.stringify(v)}]`;
   });
   const same = x.id ? "#" + CSS.escape(x.id) : data.length ? x.localName + data.join("") : "";
-  return same ? [...document.querySelectorAll(same)].find(shown) : null;
+  return same ? [...document.querySelectorAll(same)].find(e => shown(e) && !e.disabled) : null;
 }
 export function focusBack(el) {
   const from = cameFrom.get(el),
