@@ -329,7 +329,6 @@ function moveLens() {
   if (nav.scrollWidth > nav.clientWidth)
     nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
 }
-addEventListener("resize", () => refitLens());
 // the lettering arrives after the first drawing and changes the words' widths
 const refitLens = () => {
   lens.classList.add("instant");
@@ -339,6 +338,8 @@ if (document.fonts) {
   document.fonts.ready.then(refitLens);
   document.fonts.addEventListener?.("loadingdone", refitLens);
 }
+// the bar's own width also changes when the window does, or when a long page brings in a scroll bar
+new ResizeObserver(refitLens).observe(seg);
 /* each screen opens at its top, so a tab never lands part way down the page (or on an anchor with the same name as
    the screen); Collection alone comes back to where you left it, as a shelf you browse. */
 let lastView,
