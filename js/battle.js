@@ -854,7 +854,7 @@ export function battleUI() {
     const leg = deck.filter(id => byId[id].t === 4).length,
       d = bbDeck();
     const tile = (p, inDeck) =>
-      `<button class="bbtile t${p.t}${inDeck ? " in" : ""}" data-pick="${p.id}"><span class="gart">${art(p)}` +
+      `<button class="bbtile t${p.t} r${BB_ROW[p.f]}${inDeck ? " in" : ""}" data-pick="${p.id}"><span class="gart">${art(p)}` +
       `</span><span class="gnm">${esc(shortName(p))}</span>` +
       `<span class="bbtm"><b>${bbPow(p)}</b> ${esc(bbAbOf(p).n)}` +
       (bbKin(p.id, deck) && inDeck ? ` <em>kin</em>` : "") +
@@ -863,7 +863,7 @@ export function battleUI() {
     b.rebuilt = 0;
     BV.innerHTML =
       `<div class="ghead"><button class="btn ghost small" id="bbBack">Back</button><span class="small muted">${deck.length}` +
-      ` of ${BB_DECK} picked · ${leg} of ${BB_LEG} legendaries · power ${bbPower(d.ids)} of ${BB_BUDGET}` +
+      ` of ${BB_DECK} · ${leg} of ${BB_LEG} legendaries · power ${bbPower(d.ids)}/${BB_BUDGET}` +
       `</span></div>` +
       `<div class="sechead"><h2>Your deck</h2>` +
       `<p class="muted">Tap a pedal to take it out or put it in. A deck's power can add up to ${BB_BUDGET}` +

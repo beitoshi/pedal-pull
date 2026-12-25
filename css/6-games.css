@@ -244,12 +244,16 @@
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .bbtile:active{transform:scale(.95);transition-duration:var(--dur-press)}
-.bbtile.in{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 2.5px var(--tc),0 2px 0 var(--lip)}
+/* a deck pedal is framed in the ink of the row it plays in, with its power on the same gold stamp as in your hand */
+.bbtile{--rc:var(--rD)}
+.bbtile.r1{--rc:var(--rF)}
+.bbtile.r2{--rc:var(--rE)}
+.bbtile.in{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 2.5px var(--rc),0 2px 0 var(--lip)}
 .bbtile .gart{
   display:grid;
   place-items:center;
   aspect-ratio:1/1;
-  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%);
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 22%,transparent),transparent 70%);
 }
 .bbtile .gart svg,.bbh1 .gart svg,.bbc .gart svg{width:90%;height:auto}
 .bbtile .gnm{
@@ -354,8 +358,8 @@
 }
 .bbc.drop{animation:bbdrop .45s var(--spring)}
 .bbtm{font:500 10.5px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bbtm b{font-size:13px;color:var(--tc)}
-.bbtm em{font-style:normal;color:var(--gold);font-weight:700}
+.bbtm b{display:inline-block;min-width:20px;padding:2px 3px;border-radius:3px;font-size:12px;line-height:1.1;text-align:center;color:#ffd674;background:#1c1916}
+.bbtm em{font-style:normal;color:var(--brassink);font-weight:700}
 .bbm{color:rgb(var(--bink));display:flex;flex-direction:column}
 .bbm .muted{color:rgb(var(--bink) / .6)}
 .bbside{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -875,7 +879,7 @@ body.bbon{overflow:hidden}
 .bbbanner.mq{
   padding-top:26px;
   padding-bottom:24px;
-  background:radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px 6px/14px 9px repeat-x,radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px calc(100% - 6px)/14px 9px repeat-x,var(--bpanel);
+  background:radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px 6px/14px 9px repeat-x,radial-gradient(circle,var(--bulboff) 0 2.2px,transparent 2.8px) 7px calc(100% - 6px)/14px 9px repeat-x,linear-gradient(var(--bpanel) 0 0),var(--bg);
 }
 .bbbanner.mq::before{
   content:"";
