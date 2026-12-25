@@ -983,7 +983,7 @@ export function battleUI() {
       pg = GUIDE[g.p],
       last = g.p === GUIDE.length - 1;
     BV.innerHTML =
-      `<div class="ghead"><button class="btn ghost small" id="bbGuideX">${B.m ? "Back to the battle" : "Close"}` +
+      `<div class="ghead"><button class="btn ghost small" id="bbGuideX">${B.m ? "Back to the battle" : g.band ? "Skip and play" : "Close"}` +
       `</button><span class="small muted">How to play · ${g.p + 1} of ${GUIDE.length}` +
       `</span></div>` +
       `<div class="bbguide"><h2>${pg.h}</h2>${pg.v()}<p>${pg.t}</p>` +
@@ -1012,10 +1012,10 @@ export function battleUI() {
     const lead = me - ai,
       mine = m.hand.me.length;
     if (m.phase === "swap")
-      return "Tip: swap out cards you don't want, like Commons, for a fresh draw. Or just tap Start the battle.";
+      return "Tip: swap out cards you don't want, like Commons, for a fresh draw. Or just tap Start.";
     if (m.phase !== "play" || m.turn !== "me" || m.passed.me) return "";
     if (!m.board.me.flat().length && !m.round)
-      return "Tip: tap any card in your hand. You'll see its number before you play it.";
+      return "Tip: tap any card in your hand, then tap its highlighted row.";
     if (m.round < 2 && lead >= 4 && mine > 2 && !m.passed.ai)
       return "Tip: you're ahead. Passing now keeps your cards for the next round, but the band may catch up.";
     if (m.round < 2 && lead < -12 && mine < m.hand.ai.length + 2)
