@@ -1184,7 +1184,7 @@ html.sharing #inspect .iname{visibility:hidden}
 #share.making .sframe{background:linear-gradient(110deg,#141210 30%,#24211d 50%,#141210 70%) 0 0/250% 100%;animation:shload 1.2s linear infinite}
 #share .shint{margin:0;font-size:var(--fs-meta);color:var(--mute);text-align:center}
 #share .sactions{justify-content:center;flex-wrap:wrap;gap:10px}
-#share.making .sactions{visibility:hidden}
+#share.making .sactions .btn:not(#shClose){visibility:hidden}
 #share .sframe .shprev{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #share .sframe .shprev .card{width:66%;margin-top:-6%}
 #share:not(.making) .sframe .shprev{display:none}

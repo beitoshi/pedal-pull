@@ -470,6 +470,7 @@
 .bbgdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mute) 35%,transparent)}
 .bbgdots i.on{background:var(--ink);width:20px;border-radius:999px}
 body.bbon{overflow:hidden}
+#bbArena:focus{outline:none}
 #bbArena{
   position:fixed;
   inset:0;

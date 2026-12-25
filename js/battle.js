@@ -16,6 +16,7 @@
 import { nameHTML } from "./family-plates.js";
 import {
   $,
+  again,
   byId,
   esc,
   famById,
@@ -750,12 +751,15 @@ export function battleUI() {
   const AR = document.createElement("div");
   AR.id = "bbArena";
   AR.hidden = true;
+  AR.tabIndex = -1;
   AR.setAttribute("role", "region");
   AR.setAttribute("aria-label", "Battle");
   document.body.appendChild(AR);
   keepFocus(AR);
   function arena(on) {
+    const opening = on && AR.hidden;
     AR.hidden = !on;
+    if (opening) AR.focus({ preventScroll: true });
     document.body.classList.toggle("bbon", on);
     if (!on) AR.classList.remove("dim");
   }
@@ -1112,6 +1116,8 @@ export function battleUI() {
     AR.classList.toggle("picking", !!sel && m.phase === "play");
     AR.dataset.spot =
       m.phase === "play" && !(m.passed.me && m.passed.ai) ? (m.turn === "me" && !m.passed.me ? "me" : "ai") : "";
+    // drawing the arena again replaces every button, so the keyboard's place in it is kept by hand
+    const at = AR.contains(document.activeElement) ? document.activeElement : null;
     AR.innerHTML =
       `<div class="bbtop"><button class="btn small ghost" id="bbQuit">` +
       (m.phase === "over" ? "All bands" : B.quit ? "Give up?" : "Leave") +
@@ -1162,6 +1168,10 @@ export function battleUI() {
     B.hot = null;
     B.dealt = null;
     if (B.fx) playFx();
+    if (at) {
+      const to = again(at) || AR.querySelector("#bbNext,#bbAgain,.bbh1:not([disabled])") || AR;
+      to.focus({ preventScroll: true });
+    }
   }
   /* what tonight's tour twist does to a card, as "+2" or "−2", or "" when it doesn't touch it (a twist that takes
      power away skips legendaries) */
