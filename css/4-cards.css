@@ -1013,16 +1013,6 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 /* ======== The big card view and the share picture ======== */
 /* the share view over Collection: the page keeps its width when its scrollbar goes, so the grid keeps its place */
 html.sharing.locked{scrollbar-gutter:stable}
-.tiltask{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px solid var(--hair);
-}
 #inspect{
   position:fixed;
   inset:0;

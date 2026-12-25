@@ -95,7 +95,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `mute` | boolean | Sound off |
 | `welcomed` | boolean | The first-visit welcome was closed |
 | `tips` | object | The first-time hints that have done their job: `hold`, a legendary was switched on, and `cable`, a cable on the Board was tapped (`1` each). A save without it shows each hint once more |
-| `tiltOk` | string or missing | Whether the phone allowed tilt for the foil shine: `granted`, `denied` or `unsupported`. A missing one lets Collection offer it |
+| `tiltOk` | string or missing | Whether the phone allowed tilt for the foil shine: `granted`, `denied` or `unsupported` |
 | `lastCur` | string or missing | The currency last used in the sale form |
 | `savedAt` | number | When the save was last written. Import says it as the backup's date |
 

@@ -25,7 +25,7 @@ import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
-import { askTiltPermission, needsTiltAsk, wakeTilt } from "./shell.js";
+import { wakeTilt } from "./shell.js";
 
 /* ---------- collection ---------- */
 $("#ff").innerHTML =
@@ -149,9 +149,8 @@ $("#fq").addEventListener("input", () => {
 /* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
-export function renderShelf() {
+function renderShelf() {
   const list = shown();
-  const askTilt = needsTiltAsk() ? `<button class="btn ghost small" id="tiltBtn">Turn on tilt shine</button>` : "";
   $("#shelf").innerHTML =
     `<div class="shelfhead"><h3>Showcase</h3><span class="muted small">${list.length} of ${SHOW_MAX}</span></div>` +
     (list.length
@@ -164,11 +163,7 @@ export function renderShelf() {
           )
           .join("") +
         `</div>`
-      : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`) +
-    (askTilt
-      ? `<div class="tiltask"><p class="muted small" style="margin:0">On iPhone, foil cards ` +
-        `can catch the light as you tilt your phone.</p>${askTilt}</div>`
-      : "");
+      : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`);
   renderPlates();
 }
 /* the family buttons: each is a pedal's faceplate (js/family-plates.js). They are drawn once and then only updated, so
@@ -211,10 +206,6 @@ function renderPlates() {
   });
 }
 $("#shelf").addEventListener("click", e => {
-  if (e.target.closest("#tiltBtn")) {
-    askTiltPermission();
-    return;
-  }
   const b = e.target.closest("[data-id]");
   if (b) inspect(b.dataset.id, b.querySelector(".card"));
 });

@@ -4,7 +4,7 @@
 import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today } from "./core.js";
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
-import { closeCardViews, renderCollection, renderFamilies, renderShelf } from "./collection.js";
+import { closeCardViews, renderCollection, renderFamilies } from "./collection.js";
 import { renderChallenges, renderPlay, rotDot } from "./challenges.js";
 import { renderPicks } from "./picks.js";
 
@@ -180,8 +180,6 @@ addEventListener("deviceorientation", e => {
   if (e.gamma == null || e.beta == null) return;
   if (!tiltOn()) {
     document.documentElement.classList.add("tilt");
-    const b = $("#tiltBtn");
-    if (b) b.closest(".tiltask").remove();
     tiltRow();
   }
   tilt = { x: Math.max(0, Math.min(100, 50 + e.gamma * 1.6)), y: Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.6)) };
@@ -201,15 +199,15 @@ addEventListener("deviceorientation", e => {
     }
   });
 });
-/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap. Settings always has a
-   row for it there; Collection offers it once, to a player with a foil card. */
+/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap, so Settings has a row
+   for it on touch screens where the browser wants to be asked. */
 const TILT_BUTTON = true;
 const tiltAskable = () =>
   TILT_BUTTON &&
+  matchMedia("(pointer:coarse)").matches &&
   typeof DeviceOrientationEvent !== "undefined" &&
   typeof DeviceOrientationEvent.requestPermission === "function";
 const foilCount = () => Object.values(S.owned).filter(o => o.foil).length;
-export const needsTiltAsk = () => tiltAskable() && !tiltOn() && !S.tiltOk && foilCount() > 0;
 function tiltRow() {
   $("#tiltSet").hidden = !tiltAskable();
   $("#tiltVal").textContent = tiltOn() ? "On" : "Turn on";
@@ -222,7 +220,7 @@ export function wakeTilt() {
   tiltWoken = true;
   DeviceOrientationEvent.requestPermission().catch(() => {});
 }
-export async function askTiltPermission() {
+async function askTiltPermission() {
   let r = "blocked";
   try {
     r = await DeviceOrientationEvent.requestPermission();
@@ -245,7 +243,6 @@ export async function askTiltPermission() {
   }
   save();
   tiltRow();
-  if (!$("#v-collection").hidden) renderShelf();
 }
 $("#tiltSet").addEventListener("click", () => {
   SFX.click();
