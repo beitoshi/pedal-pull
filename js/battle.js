@@ -1014,8 +1014,7 @@ export function battleUI() {
     if (m.phase === "swap")
       return "Tip: swap out cards you don't want, like Commons, for a fresh draw. Or just tap Start.";
     if (m.phase !== "play" || m.turn !== "me" || m.passed.me) return "";
-    if (!m.board.me.flat().length && !m.round)
-      return "Tip: tap any card in your hand, then tap its highlighted row.";
+    if (!m.board.me.flat().length && !m.round) return "Tip: tap any card in your hand, then tap its highlighted row.";
     if (m.round < 2 && lead >= 4 && mine > 2 && !m.passed.ai)
       return "Tip: you're ahead. Passing now keeps your cards for the next round, but the band may catch up.";
     if (m.round < 2 && lead < -12 && mine < m.hand.ai.length + 2)
