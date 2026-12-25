@@ -329,15 +329,16 @@ function moveLens() {
   if (nav.scrollWidth > nav.clientWidth)
     nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
 }
-addEventListener("resize", () => {
+addEventListener("resize", () => refitLens());
+// the lettering arrives after the first drawing and changes the words' widths
+const refitLens = () => {
   lens.classList.add("instant");
   moveLens();
-});
-document.fonts &&
-  document.fonts.ready.then(() => {
-    lens.classList.add("instant");
-    moveLens();
-  });
+};
+if (document.fonts) {
+  document.fonts.ready.then(refitLens);
+  document.fonts.addEventListener?.("loadingdone", refitLens);
+}
 /* each screen opens at its top, so a tab never lands part way down the page (or on an anchor with the same name as
    the screen); Collection alone comes back to where you left it, as a shelf you browse. */
 let lastView,

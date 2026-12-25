@@ -21,19 +21,22 @@
 <meta name="twitter:title" content="Pedal Pull: open the box, learn the pedal">
 <meta name="twitter:description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
 <meta name="twitter:image" content="https://beitoshi.github.io/pedal-pull/assets/og-card.png">
-<link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin>
-<link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin>
-<link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin>
-<link rel="preload" href="sfx/clank.mp3" as="fetch" crossorigin>
-<link rel="preload" href="sfx/takeout.mp3" as="fetch" crossorigin>
-<link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin>
+<!-- the metal on the tin is the first big thing drawn, so it is asked for first; sounds wait their turn -->
+<link rel="preload" href="assets/tin-metal.png" as="image" fetchpriority="high">
+<link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/clank.mp3" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/takeout.mp3" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/flip.mp3" as="fetch" crossorigin fetchpriority="low">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the app's own lettering loads first. The lettering drawn on the tins and pedals (19 families) loads after the
+<!-- lettering never holds up the first drawing. The app's own two families are asked for first; the lettering drawn on the tins and pedals (19 families) loads after the
      page shows, without holding it up, and only the faces a card actually draws are downloaded -->
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" as="style">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></noscript>
 <meta name="theme-color" content="#eee4d2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -47,8 +50,9 @@
 <link rel="stylesheet" href="css/2-parts.css?v=2026-12-25b">
 <link rel="stylesheet" href="css/3-shell.css?v=2026-12-25b">
 <link rel="stylesheet" href="css/4-cards.css?v=2026-12-25b">
-<link rel="stylesheet" href="css/5-board.css?v=2026-12-25b">
-<link rel="stylesheet" href="css/6-games.css?v=2026-12-25b">
+<!-- nothing on the first screen uses these two, so they load without holding it up; PP_THEME below turns them on -->
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-25b" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-25b" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -58,18 +62,20 @@
     metas = [],
     T = "(min-width:0px)",
     F = "(max-width:0px)";
-  for (var i = 0; i < document.styleSheets.length; i++) {
+  function collect(sheet) {
     var rs;
     try {
-      rs = document.styleSheets[i].cssRules;
+      rs = sheet.cssRules;
     } catch (e) {
-      continue;
+      return;
     }
     for (var j = 0; j < rs.length; j++) {
       var r = rs[j];
       if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) rules.push([r, r.media.mediaText]);
     }
   }
+  for (var i = 0; i < document.styleSheets.length; i++)
+    if (!/\blater\b/.test((document.styleSheets[i].ownerNode || {}).className)) collect(document.styleSheets[i]);
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
     metas.push([m, m.getAttribute("media") || ""]);
   });
@@ -97,6 +103,17 @@
   } catch (e) {}
   if (!/^(system|light|dark)$/.test(t)) t = "system";
   apply(t);
+  // the styles for the Board and the games arrive after the first screen is drawn
+  document.querySelectorAll("link.later").forEach(function (l) {
+    function on() {
+      l.media = "all";
+      collect(l.sheet);
+      apply(t);
+      window.dispatchEvent(new Event("resize"));
+    }
+    if (l.sheet) on();
+    else l.addEventListener("load", on, { once: true });
+  });
   window.PP_THEME = {
     get: function () {
       return t;

@@ -67,7 +67,7 @@ function prepare(w) {
 function pageHtml() {
   let html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
   // the harness has no network: inline local styles and classic scripts; module scripts are imported by hand
-  html = html.replace(/<link rel="stylesheet" href="([^"?]+)(\?[^"]*)?">/g, (m, href) => "<style>" + fs.readFileSync(path.join(dir, href), "utf8").replace(/url\(\.\.\//g, "url(") + "</style>");
+  html = html.replace(/<link rel="stylesheet" href="([^"?]+)(\?[^"]*)?"[^>]*>/g, (m, href) => "<style>" + fs.readFileSync(path.join(dir, href), "utf8").replace(/url\(\.\.\//g, "url(") + "</style>");
   html = html.replace(/<script src="([^"?]+)(\?[^"]*)?"( defer)?><\/script>/g, (m, src) => "<script>" + fs.readFileSync(path.join(dir, src), "utf8").replace(/<\/script>/g, "<\\/script>") + "</script>");
   html = html.replace(/<script type="module"[^>]*><\/script>/g, "");
   return html;
