@@ -338,7 +338,7 @@
   border-radius:9px;
   background:#efe8dc;
   color:#24211e;
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 55%,transparent),0 2px 0 rgba(0,0,0,.4);
+  box-shadow:inset 0 0 0 1px rgba(36,33,30,.4),0 2px 0 rgba(0,0,0,.4);
 }
 .bbc.leg{box-shadow:inset 0 0 0 2px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 60%,transparent)}
 .bbc.kin::before{
@@ -360,9 +360,10 @@
 .bbm .muted{color:rgb(var(--bink) / .6)}
 .bbside{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bbpass{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:rgb(var(--bink) / .16)}
-.bblights{display:flex;gap:6px}
-.bblights i{width:12px;height:12px;border-radius:50%;background:#3d0f0c;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-.bblights i.on{background:#ff3b2f;box-shadow:0 0 10px #ff3b2f,inset 0 -1px 2px rgba(0,0,0,.3)}
+.bblights{display:flex;gap:9px;padding:3px;flex:none}
+/* round wins: two of the shared lamps (css/2-parts.css) in a brass bezel */
+.bblights i{width:13px;height:13px;box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass)}
+.bblights i.on{box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass),0 0 10px 2px color-mix(in srgb,var(--brass) 55%,transparent)}
 .bbrow{display:grid;gap:6px;background:var(--bwell)}
 .bbrl{font:600 10px var(--mono);text-transform:uppercase;display:flex;flex-direction:column}
 .bbrl em{font-style:normal;text-transform:none;letter-spacing:0}
@@ -374,10 +375,10 @@
   padding:0 4px;
   display:grid;
   place-items:center;
-  border-radius:999px;
+  border-radius:3px;
   font:800 11px var(--mono);
-  background:#24211e;
-  color:#e9e3d8;
+  background:#1c1916;
+  color:#f3c14f;
   box-shadow:0 0 0 1.5px #efe8dc;
 }
 .bbv.up{background:#2e8b57;color:#fff}
@@ -415,8 +416,6 @@
 .bbgv-score .me b{color:var(--gold)}
 .bbgv-score i{font-style:normal;opacity:.5}
 .bbgv-lights{display:flex;align-items:center;gap:10px;margin-top:-6px}
-.bbgv-lights .bblights i{background:color-mix(in srgb,var(--mute) 30%,transparent);box-shadow:none}
-.bbgv-lights .bblights i.on{background:#ff3b2f;box-shadow:0 0 10px #ff3b2f}
 .bbgv-tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .bbgv-tiers span{
   display:flex;
@@ -484,7 +483,13 @@ body.bbon{overflow:hidden}
   --rE:#21789c;
   --rlab:#fff8ec;
   --vink:rgb(var(--bink));
-  background:var(--bg);
+  --plank:rgba(92,62,28,.13);
+  --plankhi:rgba(255,255,255,.35);
+  --bill:linear-gradient(180deg,#f8eed9,#ecdcbd);
+  --billink:var(--k);
+  /* the stage floor: planks running across, under a warm light from above */
+  background:repeating-linear-gradient(180deg,transparent 0 21px,var(--plank) 21px 22px,var(--plankhi) 22px 23px),
+    linear-gradient(180deg,color-mix(in srgb,var(--brass) 9%,transparent),transparent 30%),var(--bg);
   touch-action:pan-x pan-y;
 }
 #bbArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
@@ -536,53 +541,68 @@ body.bbon{overflow:hidden}
   -webkit-user-select:none;
   -webkit-touch-callout:none;
 }
+/* a hand card is printed like the others: a header in its row's ink with the row's letter and the power stamped on it,
+   the drawing on clean cream, and what it does in a dark bar along the bottom */
 #bbArena .bbh1{
   min-width:0;
   border:0;
-  background:#efe8dc;
+  background:#f3ebda;
   color:#24211e;
   transition:transform var(--dur-2) var(--spring),box-shadow var(--dur-2);
   position:relative;
-  padding:19px 3px 3px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding:0;
+  overflow:hidden;
+  container-type:inline-size;
   border-radius:5px;
-  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 70%,transparent),0 2px 0 rgba(0,0,0,.35);
+  box-shadow:0 0 0 1px rgba(36,33,30,.55),0 2px 0 1px rgba(0,0,0,.35);
 }
+#bbArena .bbhd{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:18px;
+  padding:0 2px 0 5px;
+  background:var(--ink1);
+  color:#fff8ec;
+  font:800 11px/1 var(--mono);
+}
+#bbArena .bbhd i{font-style:normal}
+#bbArena .bbhp{
+  position:static;
+  display:grid;
+  place-items:center;
+  min-width:15px;
+  height:14px;
+  padding:0 2px;
+  border-radius:2.5px;
+  font:800 10.5px/1 var(--mono);
+  background:#1c1916;
+  color:#ffd674;
+}
+#bbArena .bbft{
+  flex:none;
+  display:grid;
+  place-items:center;
+  height:15px;
+  white-space:nowrap;
+  overflow:hidden;
+  background:#1c1916;
+  color:#ffd674;
+  font:800 clamp(7px,21cqi,10.5px)/1 var(--mono);
+  text-transform:uppercase;
+}
+#bbArena .bbhand .r0{--ink1:#a3590f}
+#bbArena .bbhand .r1{--ink1:#93316a}
+#bbArena .bbhand .r2{--ink1:#1b6f95}
 #bbArena .bbh1[aria-disabled="true"]{opacity:.4}
 #bbArena .bbh1:disabled{opacity:.5}
-#bbArena .bbrp{
-  position:absolute;
-  display:grid;
-  place-items:center;
-  font:800 10px var(--mono);
-  background:#1c1916;
-  color:var(--led);
-  top:3px;
-  left:3px;
-  min-width:15px;
-  height:15px;
-  padding:0 2px;
-  font-size:9px;
-  box-shadow:0 0 0 1.5px var(--rc);
-  border-radius:3px;
-}
-#bbArena .bbai{
-  position:absolute;
-  display:grid;
-  place-items:center;
-  top:3px;
-  bottom:auto;
-  left:50%;
-  width:15px;
-  height:15px;
-  transform:translateX(-50%);
-  border-radius:4px;
-  background:rgba(36,33,30,.12);
-  color:#24211e;
-}
-#bbArena .bbai svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:11px;height:11px}
 #bbArena #bbPass.myturn{color:rgb(var(--bink));background:rgb(var(--bink) / .2);border-color:rgb(var(--bink) / .55);font-weight:800}
 #bbArena #bbPass.wins{color:#1c1916;background:var(--gold);border-color:var(--gold);animation:bbpassp 1.2s ease-in-out infinite alternate}
-#bbArena .bbloan{top:auto;left:auto;transform:none;font-size:7.5px;padding:1px 4px;bottom:5px;right:5px}
+#bbArena .bbloan{top:auto;left:50%;transform:translateX(-50%);font-size:7px;line-height:10px;padding:0 4px;bottom:16px;border-radius:2px;background:#f3ebda;color:#5a4630}
 #bbArena .bbrl{
   align-self:center;
   position:relative;
@@ -642,9 +662,21 @@ body.bbon{overflow:hidden}
 }
 #bbArena .bbrl > span{color:var(--rlab)}
 #bbArena .bbrl em{font-weight:800;color:var(--rlab)}
-#bbArena .bbside.ai{border-bottom:1px dashed var(--stageline);padding-bottom:4px;border-color:var(--prule)}
+/* the band's billing: a strip of its gig poster, in the same ink */
+#bbArena .bbbill{
+  --k:#a8321e;
+  padding:6px 10px 6px 15px;
+  border-radius:3px;
+  background:var(--bill);
+  box-shadow:inset 5px 0 0 var(--k),inset 0 0 0 1px color-mix(in srgb,var(--brass) 45%,transparent);
+}
+#bbArena .bbbill.k1{--k:#2f5fa0}
+#bbArena .bbbill.k2{--k:#2a7c5b}
+#bbArena .bbbill > span:first-child{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;min-width:0}
+#bbArena .bbbill small{grid-column:1 / -1;grid-row:2}
+#bbArena .bbbill .bbpass{justify-self:start}
 #bbArena .bbside.me{border-top:1px dashed var(--stageline);padding-top:4px;border-color:var(--prule)}
-#bbArena .bbside.ai b{font:800 15px/1.1 var(--display);font-stretch:108%;letter-spacing:-.01em}
+#bbArena .bbside.ai b{font:900 19px/1.05 var(--display);text-transform:uppercase;letter-spacing:.01em;color:var(--billink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bbArena .bbvenue small{
   font:800 11px var(--display);
   font-stretch:112%;
@@ -693,24 +725,36 @@ body.bbon{overflow:hidden}
   transition:opacity 1.2s ease;
 }
 #bbArena.dim::after{opacity:1}
-#bbArena .bbrow.target::after{
-  content:"Tap here";
+/* an empty row names its families, printed faintly on the floor; the picked card's row says what a tap does */
+#bbArena .bbwm{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  pointer-events:none;
+  font:800 12.5px/1.15 var(--display);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--rc);
+  opacity:.5;
+}
+#bbArena .bbwm.go{letter-spacing:.03em;font-size:14px;color:var(--brassink);opacity:1}
+#bbArena .bbrow.target:not(.empty)::after{
+  content:"+ Tap here";
   position:absolute;
   right:58px;
   top:50%;
   transform:translateY(-50%);
   z-index:2;
   pointer-events:none;
-  font:800 10px var(--mono);
-  text-transform:uppercase;
   padding:4px 9px;
-  background:var(--tgt);
-  color:var(--tgtink);
-  font-family:var(--display)!important;
-  font-weight:800!important;
-  letter-spacing:.03em!important;
+  font:800 11px var(--display);
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  background:var(--brass);
+  color:#1c140c;
   border-radius:3px;
-  box-shadow:none;
 }
 #bbArena.picking .bbrow[data-row]:not(.target):not(.full){opacity:.45;filter:saturate(.45)}
 #bbArena .bbrow[data-row]{transition:opacity var(--dur-2),filter var(--dur-2),box-shadow var(--dur-2),background var(--dur-2)}
@@ -722,23 +766,22 @@ body.bbon{overflow:hidden}
 #bbArena,#gigArena{
   padding:max(8px,env(safe-area-inset-top)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-left));
 }
-#bbArena .bbh1 .gart{aspect-ratio:1/1;border-radius:3px}
-#bbArena .bbhp{top:3px;right:3px;min-width:16px;height:15px;padding:0 3px;font-size:10px;box-shadow:none}
+#bbArena .bbh1 .gart{flex:1;aspect-ratio:1/1.1;border-radius:0;background:none;padding:2px 0 4px}
 #bbArena .bbrl .bbri svg{stroke:var(--rlab)}
 #bbArena .bbrow.bent{outline:2px dashed var(--rc);outline-offset:-1px}
-/* the row to tap: a heavy key line that thickens and thins, no halo */
+/* the row to tap: a brass edge that thickens and thins, and brass light on the floor inside it */
 #bbArena .bbrow.target{
   cursor:pointer;
+  outline:2.5px solid var(--brass);
   outline-offset:-1px;
-  outline:2.5px solid var(--tgt);
-  background-color:color-mix(in srgb,var(--tgt) 8%,color-mix(in srgb,var(--rc) 11%,var(--bwell)));
+  background-color:color-mix(in srgb,var(--brass) 20%,var(--bwell));
   animation:bbtgtp .9s ease-in-out infinite alternate;
 }
 #bbArena .bbtot small{color:rgb(var(--bink) / .6)}
 #bbArena .bbtot i{color:rgb(var(--bink) / .35)}
 #bbArena .bbtot b.me{color:var(--gold);text-shadow:none}
-#bbArena .bbh1.leg{box-shadow:inset 0 0 0 2.5px var(--tc),0 2px 0 rgba(0,0,0,.35)}
-#bbArena .bbh1.sel{transform:translateY(-9px) scale(1.06);box-shadow:inset 0 0 0 2.5px var(--gold),3px 4px 0 rgba(0,0,0,.4)}
+#bbArena .bbh1.leg{box-shadow:0 0 0 2px #d9a521,0 2px 0 2px rgba(0,0,0,.35)}
+#bbArena .bbh1.sel{transform:translateY(-8px) scale(1.06);box-shadow:0 0 0 2.5px var(--brass),3px 5px 0 1px rgba(0,0,0,.4)}
 #bbArena .bbvenue small .bbtwc{
   display:inline-block;
   margin-left:6px;
@@ -755,8 +798,8 @@ body.bbon{overflow:hidden}
 /* a hand card that tonight's twist changes */
 #bbArena .bbtw{
   position:absolute;
-  left:3px;
-  bottom:3px;
+  left:2px;
+  top:20px;
   min-width:16px;
   padding:0 3px;
   border-radius:3px;
@@ -768,7 +811,7 @@ body.bbon{overflow:hidden}
 }
 #bbArena .bbtw.neg{background:#5a4630;color:#f3e6cc}
 .bbtop{display:flex;align-items:center;gap:8px;flex:none}
-.bbrd{flex:1;text-align:center;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
+.bbrd{flex:1;text-align:center;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--brassink)}
 .bbhp{position:absolute;display:grid;place-items:center;border-radius:999px;font:800 11px var(--mono);background:var(--tc);color:#fff}
 .bbinfo{
   flex:none;
@@ -782,9 +825,10 @@ body.bbon{overflow:hidden}
   border-radius:6px;
   box-shadow:inset 0 0 0 1px var(--prule);
 }
-.bbinfo .bbselp{color:#fff;background:var(--tc);margin:0;flex:none;height:22px;min-width:22px}
+.bbinfo .bbselp{color:#ffd674;background:#1c1916;border-radius:3px;margin:0;flex:none;height:22px;min-width:22px}
 .bbinfo .btn{flex:none}
 .bbinfo.sel .bbit small{-webkit-line-clamp:2}
+.bbinfo .bbgo{font-weight:700;color:var(--brassink)}
 .bbinfo .bbrn{color:var(--rc);font-weight:700}
 .bbit{
   flex:1;
@@ -1077,6 +1121,9 @@ body.bbon{overflow:hidden}
   .bbinfo{height:66px;padding:6px 10px}
   .bbit small{-webkit-line-clamp:1}
   .bbri{width:18px;height:13px}
+  #bbArena .bbbill{padding-block:3px}
+  #bbArena .bbside.ai b{font-size:16px}
+  #bbArena .bbh1 .gart{aspect-ratio:1/.95;padding:1px 0 2px}
 }
 @media (max-height:600px) {
   #bbArena .bbside small{display:none}
@@ -1086,17 +1133,12 @@ body.bbon{overflow:hidden}
   .bbvu{display:none}
 }
 @media (prefers-color-scheme:dark) {
-  #bbArena{--rD:#cf8a3d;--rF:#c46b9b;--rE:#4ea3c6;--rlab:#16120e;--rtint:17%}
+  #bbArena{--rD:#cf8a3d;--rF:#c46b9b;--rE:#4ea3c6;--rlab:#16120e;--rtint:17%;--plank:rgba(0,0,0,.42);--plankhi:rgba(255,226,180,.035);--bill:linear-gradient(90deg,#2a1c12,#1b130d);--billink:#ffd88a}
   .bbfx{--fx:var(--led)}
-}
-@media (max-width:420px) {
-  /* on narrow phones the ability icon moves into the drawing's top corner, so the strip keeps room for the other two */
-  #bbArena .bbai{top:21px;left:auto;right:5px;transform:none;width:13px;height:13px;background:rgba(36,33,30,.75);color:#efe8dc}
-  #bbArena .bbai svg{width:9px;height:9px}
 }
 @media (prefers-reduced-motion:reduce) {
   #bbArena .bbvenue.won,#bbArena .bblights i.pop,.bbbanner.mq::before,.bbbanner.mq::after{animation:none!important}
-  #bbArena .bbrow.target{box-shadow:inset 0 0 0 2px var(--tgt)}
+  #bbArena .bbrow.target{box-shadow:inset 0 0 0 2px var(--brass),inset 0 0 18px color-mix(in srgb,var(--brass) 35%,transparent)}
 }
 @keyframes bbdrop {
   from{transform:translateY(-14px) scale(1.25);opacity:0}
@@ -1114,8 +1156,8 @@ body.bbon{overflow:hidden}
   46%{opacity:1}
 }
 @keyframes bblamp {
-  0%{transform:scale(.4);background:#3d0f0c;box-shadow:none}
-  40%{transform:scale(1.7);box-shadow:0 0 0 6px rgba(255,59,47,.3),0 0 24px #ff3b2f}
+  0%{transform:scale(.4);box-shadow:none}
+  40%{transform:scale(1.6);box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass),0 0 22px 4px var(--brass)}
   100%{transform:none}
 }
 @keyframes bbvwon {
@@ -1142,8 +1184,8 @@ body.bbon{overflow:hidden}
   from{transform:translateY(-40px) scale(.6);opacity:0}
 }
 @keyframes bbtgtp {
-  from{box-shadow:inset 0 0 0 1px var(--tgt)}
-  to{box-shadow:inset 0 0 0 3px var(--tgt)}
+  from{box-shadow:inset 0 0 0 1px var(--brass),inset 0 0 14px color-mix(in srgb,var(--brass) 25%,transparent)}
+  to{box-shadow:inset 0 0 0 2.5px var(--brass),inset 0 0 22px color-mix(in srgb,var(--brass) 45%,transparent)}
 }
 @keyframes bbban {
   from{transform:translateY(-50%) scale(.6);opacity:0}
