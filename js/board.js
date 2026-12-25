@@ -976,7 +976,18 @@ export function boardUI() {
         scrollTo({ top: y, behavior: "instant" });
       } else if (room < 150) g.style.minHeight = room + "px";
     }
-    if (g) g.classList.toggle("scrolls", g.scrollHeight > g.clientHeight + 2);
+    if (g) {
+      g.style.maxHeight = "";
+      const more = g.scrollHeight > g.clientHeight + 2,
+        tile = g.firstElementChild;
+      g.classList.toggle("scrolls", more);
+      // the last row in view shows its drawings or its whole names, never names cut in half
+      if (more && tile) {
+        const th = tile.offsetHeight,
+          past = (g.clientHeight - tile.offsetTop + g.offsetTop) % (th + 8);
+        if (past > th * 0.55 && past < th + 6) g.style.maxHeight = g.clientHeight - past + th * 0.5 + "px";
+      }
+    }
     const ib = $("#pbInfo"),
       mb = $("#pbMore");
     if (ib && mb) {
