@@ -53,6 +53,16 @@
 #grid .cardbtn:has(> .stk)::after{z-index:-2}
 /* one art horizon along every shelf: the name strip has room for two lines whether or not the name needs them */
 #grid .card .nm,.shelfrow .card .nm,.mcard .card .nm{min-height:46px;display:flex;align-items:center}
+/* a card you have not opened yet wears a red dot in that corner: its name turns the line before reaching it, evenly, so
+   no word is left alone */
+#grid .card.hasdot .nm{padding-right:23px;text-wrap:balance}
+/* the longest names would need a third line there, so they close up and the strip keeps its height */
+@container (max-width:184px) {
+  #grid .card.hasdot .nm.long{font-size:12.5px;padding-top:4px;padding-bottom:3px}
+}
+@container (max-width:206px) {
+  #grid .card.hasdot .nm.longest{font-size:12.5px;padding-top:4px;padding-bottom:3px}
+}
 @container (max-width:130px) {
   .shelfrow .card.full .nm{min-height:36px}
   .shelfrow .card.full .nm.long{font-size:10.5px}

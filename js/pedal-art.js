@@ -5138,6 +5138,12 @@ export const famColour = p => famCol(p.f),
 // a model number like OD-855 stays in one piece when a name runs to two lines (an invisible joiner on each side of
 // its hyphen)
 const noBreak = s => s.replace(/(\w)-(?=\d)/g, "$1\u2060-\u2060");
+// names that close up to stay on two lines: long ones on a small card, and beside a new card's red dot
+function longName(p, o) {
+  if (o.short) return shortName(p).length > 22 ? " long" : "";
+  if (!o.dot || p.n.length <= 28) return "";
+  return p.n.length > 45 ? " long longest" : " long";
+}
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
@@ -5151,7 +5157,7 @@ export function card(p, o = {}) {
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
-    `<div class="nm${o.short && shortName(p).length > 22 ? " long" : ""}">` +
+    `<div class="nm${longName(p, o)}">` +
     `${o.short ? `<span>${esc(noBreak(shortName(p)))}</span>` : esc(noBreak(p.n))}</div>` +
     `<div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
