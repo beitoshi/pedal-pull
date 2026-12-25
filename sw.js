@@ -107,13 +107,10 @@ async function keepShell() {
   const html = await res.clone().text();
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
-  // images that only the stylesheets use, so the first card and tin drawn offline still have their paper and metal
-  const css = [
-    "assets/paper-grain.png",
-    "assets/paper-grain-flat.png",
-    "assets/tin-flake.png",
-    "assets/tin-metal.png"
-  ].map(u => new URL(u, SCOPE).href);
+  // images that only the stylesheets use, so the first card and tin drawn offline still have their paper and paint (the brushed metal is inside css/3-shell.css)
+  const css = ["assets/paper-grain.png", "assets/paper-grain-flat.png", "assets/tin-flake.png"].map(
+    u => new URL(u, SCOPE).href
+  );
   await Promise.all(
     [...linked(html), ...css].map(async href => {
       const font = FONT_HOSTS.includes(new URL(href).hostname);

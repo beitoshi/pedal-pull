@@ -21,8 +21,6 @@
 <meta name="twitter:title" content="Pedal Pull: open the box, learn the pedal">
 <meta name="twitter:description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
 <meta name="twitter:image" content="https://beitoshi.github.io/pedal-pull/assets/og-card.png">
-<!-- the metal on the tin is the first big thing drawn, so it is asked for first; sounds wait their turn -->
-<link rel="preload" href="assets/tin-metal.png" as="image" fetchpriority="high">
 <link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin fetchpriority="low">
@@ -569,8 +567,8 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-25b"></script>
-<script src="board-notes.js?v=2026-12-25b"></script>
+<script src="data.js?v=2026-12-25b" defer></script>
+<script src="board-notes.js?v=2026-12-25b" defer></script>
 <script type="importmap">
 { "imports": {
   "./js/core.js": "./js/core.js?v=2026-12-25b",
