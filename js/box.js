@@ -1712,7 +1712,7 @@ function renderDials(left, dry, dq, qdone, ds, dc, dv) {
     cReady = dayReady() || wReady,
     qLeft = QUIZ_DAILY - dq.n;
   const cv = ds.got ? dc.goal : Math.min(dv, dc.goal);
-  const legSub = left <= 1 ? "In your next box" : `${left} pulls away`,
+  const legSub = left <= 1 ? "In your next box" : `Within ${left} boxes`,
     qSub = qdone ? "Done today" : `${qLeft} left today`,
     cSub = cReady
       ? `Claim +${wReady ? WEEK_BOXES + (WEEK_BOXES === 1 ? " box" : " boxes") : DAY_PARTS + " parts"}`
