@@ -39,7 +39,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `owned[id].n` | number | Copies pulled. Extra copies unlock the file, the lineage trail and road-worn art (`UNLOCKS` in `js/core.js`) |
 | `owned[id].foil` | boolean | Whether the player has it in foil |
 | `owned[id].at` | number | When the first copy arrived |
-| `owned[id].nw` | 1 or missing | Not looked at yet: shows the dot on the Collection tab |
+| `owned[id].nw` | 1, 2 or missing | Not looked at yet: shows the red dot on the card. While it is 1 the Collection tab's lamp is lit too; a visit to Collection turns 1 into 2 |
 | `opened` | number | Boxes opened, for challenges |
 | `dry` | number | Boxes in a row without a legendary. At `PITY` (19) the next box's last card is legendary |
 | `season` | number | Which tin is chosen: `0` all seasons, `1` or `2` |
@@ -82,7 +82,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 
 | Field | Type | What it holds |
 | --- | --- | --- |
-| `picks` | object | `{ pickId: { n, at, nw } }` for each pick found: copies, when it was first found, and `nw` while it hasn't been looked at |
+| `picks` | object | `{ pickId: { n, at, nw } }` for each pick found: copies, when it was first found, and `nw` while it hasn't been looked at (1 or 2, as for `owned`) |
 | `carry` | string | The id of the pick in your pocket, which gives the Battle and Gig Night boosts (`""` for none) |
 | `pickDone` | boolean | The Pick case was finished and its boxes paid |
 | `pkSeed` | number | Seeds the pick dice (set the first time a pick is rolled), so picks never change the pedal draws |

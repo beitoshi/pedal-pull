@@ -196,12 +196,19 @@ export function save() {
   stats();
   navDot();
 }
-// a dot on the Collection tab while any new pull hasn't been looked at
+/* The Collection tab's lamp is lit while there is a pull or pick from after your last visit there. A visit turns it
+   off, and the red dot on each new card stays until that card is opened: nw is 1 before the visit and 2 after. */
+const news = () => [...Object.values(S.owned), ...Object.values(S.picks || {})].filter(o => o && o.nw === 1);
+export function visited() {
+  const n = news();
+  if (!n.length) return;
+  n.forEach(o => (o.nw = 2));
+  save();
+}
 export function navDot() {
   const a = document.querySelector('.seg a[href="#collection"]');
   if (!a) return;
-  const n =
-    Object.values(S.owned).filter(o => o && o.nw).length + Object.values(S.picks || {}).filter(o => o && o.nw).length;
+  const n = news().length;
   a.classList.toggle("dotted", n > 0);
   a.setAttribute("aria-label", n ? `Collection, ${n} new` : "Collection");
 }

@@ -1,7 +1,7 @@
 /* Pedal Pull: the parts around every screen.
    Tabs, the foil shine that follows your thumb or the phone's tilt, the light and dark button,
    and the first-visit welcome. */
-import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today } from "./core.js";
+import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today, visited } from "./core.js";
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
 import { closeCardViews, renderCollection, renderFamilies } from "./collection.js";
@@ -381,6 +381,7 @@ export function renderView() {
   moveLens();
   if (v === "packs" && $("#revealWrap").hidden) renderPacks();
   if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
+  if (tab === "collection") visited();
   if (v === "collection") renderCollection();
   if (v === "families") renderFamilies();
   if (v === "picks") renderPicks();

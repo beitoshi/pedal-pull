@@ -64,7 +64,10 @@ export function readBackup(text) {
     Object.fromEntries(
       Object.entries(all)
         .filter(([id, o]) => ok(id) && kind(o) === "object" && o.n >= 1)
-        .map(([id, o]) => [id, { n: count(o.n), ...make(o), at: time(o.at), ...(o.nw ? { nw: 1 } : {}) }])
+        .map(([id, o]) => [
+          id,
+          { n: count(o.n), ...make(o), at: time(o.at), ...(o.nw ? { nw: o.nw === 2 ? 2 : 1 } : {}) }
+        ])
     );
   const isPedal = id => Object.hasOwn(byId, id);
   out.owned = known(out.owned, isPedal, o => ({ foil: !!o.foil }));
