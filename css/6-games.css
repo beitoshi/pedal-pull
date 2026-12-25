@@ -815,7 +815,7 @@ body.bbon{overflow:hidden}
 .bbhp{position:absolute;display:grid;place-items:center;border-radius:999px;font:800 11px var(--mono);background:var(--tc);color:#fff}
 .bbinfo{
   flex:none;
-  height:80px;
+  height:88px;
   overflow:hidden;
   display:flex;
   align-items:center;
