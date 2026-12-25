@@ -7,7 +7,7 @@
    - Stars: 1 at 4 right, 2 at 7, 3 at 9 or more (CD_STAR_AT). The day's first crate pays parts by its stars
      (CD_PARTS, the same table as one gig) and a pick for 3 stars. Practice crates are dealt at random and pay nothing.
    - Kept in S.cd (see docs/save-format.md), with the crate in progress, so a reload never deals a hard card again. */
-import { $, byId, esc, famById, P, S, save, stats, today } from "./core.js";
+import { $, byId, esc, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
 import { SFX, buzz } from "./sound.js";
 import { art, card, famColour, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -293,14 +293,22 @@ function arena(on) {
     A = document.createElement("div");
     A.id = "cdArena";
     A.hidden = true;
+    A.tabIndex = -1;
     A.setAttribute("role", "region");
     A.setAttribute("aria-label", "Crate Dig");
     document.body.appendChild(A);
+    keepFocus(A);
+    // Escape goes back to Play, like the button at the top; the game is kept as it stands
+    A.addEventListener("keydown", e => {
+      if (e.key === "Escape") A.querySelector('a[href="#play"]')?.click();
+    });
     A.addEventListener("click", onArena);
     A.addEventListener("pointermove", onHover);
     A.addEventListener("pointerleave", () => hoverSlot(null));
   }
+  const opening = on && A.hidden;
   A.hidden = !on;
+  if (opening) A.focus({ preventScroll: true });
   document.body.classList.toggle("cdon", on);
 }
 export function renderCrate() {
@@ -316,12 +324,12 @@ export function renderCrate() {
 function drawRun(stamp) {
   view = "run";
   arena(true);
-  A.innerHTML = `<div class="cdin">${runHTML(S.cd.run, stamp)}</div>`;
+  redraw(A, `<div class="cdin">${runHTML(S.cd.run, stamp)}</div>`);
 }
 function drawEnd() {
   view = "end";
   arena(true);
-  A.innerHTML = `<div class="cdin end">${endHTML(S.cd.run)}</div>`;
+  redraw(A, `<div class="cdin end">${endHTML(S.cd.run)}</div>`);
 }
 // the nearest slot to a point on the shelf, so a tap on a row still lands between rows
 function nearestSlot(y) {
@@ -360,7 +368,9 @@ function onArena(e) {
     S.wish = w.dataset.wish;
     save();
     SFX.click();
+    const had = w === document.activeElement;
     w.outerHTML = `<span class="tag dup">On your wishlist</span>`;
+    if (had) A.querySelector(".cdbtns button").focus({ preventScroll: true });
     return;
   }
   const o = e.target.closest("[data-open]");

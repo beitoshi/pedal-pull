@@ -1,7 +1,7 @@
 /* Pedal Pull: Gig Night.
    Three gigs a day. Each band asks for kinds of pedal; you build a board from your own pedals and play it for a
    score. */
-import { $, byId, esc, P, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
+import { $, byId, esc, keepFocus, P, redraw, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -392,12 +392,16 @@ export function gigUI() {
   const GA = document.createElement("div");
   GA.id = "gigArena";
   GA.hidden = true;
+  GA.tabIndex = -1;
   GA.setAttribute("role", "region");
   GA.setAttribute("aria-label", "Gig");
   document.body.appendChild(GA);
+  keepFocus(GA);
   const G = { open: -1, pick: -1, playing: false, res: null, help: false, fam: "", t: [], day: "" };
   function arena(on) {
+    const opening = on && GA.hidden;
     GA.hidden = !on;
+    if (opening) GA.focus({ preventScroll: true });
     document.body.classList.toggle("gigon", on);
   }
 
@@ -481,7 +485,8 @@ export function gigUI() {
   }
 
   /* one gig, on one screen: the brief, the score, the board, then your pedals (the only part that scrolls) */
-  function renderGig() {
+  // next: what takes the keyboard's focus when the button pressed is gone after this
+  function renderGig(next = "") {
     const { g, v } = dayGigs()[G.open],
       i = G.open,
       ch = (S.gig.ch[i] = (S.gig.ch[i] || []).filter(id => S.owned[id]).slice(0, gigMax(v)));
@@ -514,78 +519,82 @@ export function gigUI() {
       : G.pick >= 0
         ? "Tap another slot to swap, or the same one to take it off."
         : "The order changes the Crowd, and you'll see how they react when you play. Try a Fuzz Face first, or a delay or reverb last.";
-    GA.innerHTML =
-      `<div class="gatop"><button class="btn small ghost" id="gBack">All gigs</button><span class="gard">Gig ${i + 1}` +
-      ` of ${GIG_DAILY} ${starRow(S.gig.stars[i])}</span>` +
-      `<button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
-      `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}` +
-      `</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}` +
-      (g.pk
-        ? `<span class="gpk${carryFeel(g.pk) ? " ok" : ""}" title="A ${g.pk} pick in your pocket adds +${PICK_CROWD} Crowd">` +
-          `${g.pk === "light" ? "Light touch" : "Heavy attack"}</span>`
-        : "") +
-      `</div></div>` +
-      `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}` +
-      `</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${live ? "?" : crowdFmt(crowd)}` +
-      `</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">${live ? "?" : tot.toLocaleString()}` +
-      `</b></span></div>` +
-      `<div class="gtrack"><i id="gFill" style="width:${Math.min(100, (tot / top) * 100)}` +
-      `%"></i>` +
-      lines
-        .map(
-          (x, k) =>
-            `<span class="gmark${tot >= x ? " hit" : ""}" style="left:${(x / top) * 100}%"><em>${"★".repeat(k + 1)}` +
-            ` ${x.toLocaleString()}</em></span>`
-        )
-        .join("") +
-      `</div></div>` +
-      `<div class="gboard${G.playing ? " live" : ""}" style="--n:${gigMax(v)}">` +
-      `<span class="gend">Guitar</span><span class="gend amp">Amp</span><div class="gslots">` +
-      Array.from({ length: gigMax(v) }, (_, k) => {
-        const p = byId[ch[k]];
-        return (
-          `<button class="gslot${p ? " full t" + p.t : ""}${G.pick === k ? " pick" : ""}${p && g.w.includes(gigKind(p)) ? " fit" : ""}` +
-          `" data-slot="${k}" aria-label="` +
-          (p ? `Slot ${k + 1}: ${esc(p.n)}` : `Slot ${k + 1}, empty`) +
-          `">` +
-          (p
-            ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}</span>`
-            : `<span class="gnum">${k + 1}</span>`) +
-          `<span class="gpop"></span></button>`
-        );
-      }).join("") +
-      `</div></div>` +
-      `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
-      `<div class="gafams${G.fam === "all" ? "" : " picked"}" role="group" aria-label="Kind of pedal">` +
-      keyRows([
-        keyHTML(
-          "want",
-          `data-fam="want" aria-pressed="${G.fam === "want"}" aria-label="Wanted by the band, ${wanted.length}" ` +
-            (wanted.length ? "" : "disabled"),
-          wanted.length
-        ),
-        keyHTML("all", `data-fam="all" aria-pressed="${G.fam === "all"}" aria-label="All"`),
-        ...kinds.map(k =>
-          keyHTML(GIG_PLATE[k], `data-fam="${k}" aria-pressed="${G.fam === k}" aria-label="${GIG_KN[k]}"`)
-        )
-      ]) +
-      `</div>` +
-      `<div class="gagrid" id="gGrid">${list
-        .map(
-          ({ p, n, wi }) =>
-            `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}` +
-            (wi === 0 ? " want main" : wi > 0 ? " want" : "") +
-            `" data-id="${p.id}" aria-label="${esc(p.n)}, ${GIG_KN[gigKind(p)]}, adds ${n} Tone${ch.includes(p.id) ? ", on the board" : ""}` +
+    // the rules and the result lie over the gig, so nothing under them takes the keyboard meanwhile
+    const over = G.res || G.help ? " inert" : "",
+      html =
+        `<div class="gamain"${over}>` +
+        `<div class="gatop"><button class="btn small ghost" id="gBack">All gigs</button><span class="gard">Gig ${i + 1}` +
+        ` of ${GIG_DAILY} ${starRow(S.gig.stars[i])}</span>` +
+        `<button class="btn small ghost gq" id="gHelp" aria-label="How scoring works">?</button></div>` +
+        `<div class="gabrief"><div class="gabl"><small>${esc(v.n)} · ${esc(v.rule)}</small><b>${esc(g.band)}` +
+        `</b><span>${esc(g.say)}</span></div><div class="gabw"><small>Wants</small>${wantChips(g)}` +
+        (g.pk
+          ? `<span class="gpk${carryFeel(g.pk) ? " ok" : ""}" title="A ${g.pk} pick in your pocket adds +${PICK_CROWD} Crowd">` +
+            `${g.pk === "light" ? "Light touch" : "Heavy attack"}</span>`
+          : "") +
+        `</div></div>` +
+        `<div class="gascore"><div class="gnums"><span><small>Tone</small><b id="gTone">${tone}` +
+        `</b></span><i>×</i><span><small>Crowd</small><b id="gCrowd">${live ? "?" : crowdFmt(crowd)}` +
+        `</b></span><i>=</i><span class="gtot"><small>Score</small><b id="gTot">${live ? "?" : tot.toLocaleString()}` +
+        `</b></span></div>` +
+        `<div class="gtrack"><i id="gFill" style="width:${Math.min(100, (tot / top) * 100)}` +
+        `%"></i>` +
+        lines
+          .map(
+            (x, k) =>
+              `<span class="gmark${tot >= x ? " hit" : ""}" style="left:${(x / top) * 100}%"><em>${"★".repeat(k + 1)}` +
+              ` ${x.toLocaleString()}</em></span>`
+          )
+          .join("") +
+        `</div></div>` +
+        `<div class="gboard${G.playing ? " live" : ""}" style="--n:${gigMax(v)}">` +
+        `<span class="gend">Guitar</span><span class="gend amp">Amp</span><div class="gslots">` +
+        Array.from({ length: gigMax(v) }, (_, k) => {
+          const p = byId[ch[k]];
+          return (
+            `<button class="gslot${p ? " full t" + p.t : ""}${G.pick === k ? " pick" : ""}${p && g.w.includes(gigKind(p)) ? " fit" : ""}` +
+            `" data-slot="${k}" aria-label="` +
+            (p ? `Slot ${k + 1}: ${esc(p.n)}` : `Slot ${k + 1}, empty`) +
             `">` +
-            `<span class="gart">${art(p)}</span><b class="gtn">+${n}</b><span class="gnm">${esc(shortName(p))}` +
-            `</span><span class="gkind">${GIG_KN[gigKind(p)]}</span></button>`
-        )
-        .join("")}</div>` +
-      `<div class="gaact"><button class="btn" id="gPlay" ${ch.length && !G.playing ? "" : "disabled"}` +
-      `>${G.playing ? "Playing…" : "Play the gig"}</button><button class="btn ghost" id="gClear" ${ch.length && !G.playing ? "" : "disabled"}` +
-      `>Clear</button></div>` +
-      (G.res ? resultHTML(G.res) : "") +
-      (G.help ? helpHTML(g, v) : "");
+            (p
+              ? `<span class="gart">${art(p)}</span><span class="gnm">${esc(shortName(p))}</span>`
+              : `<span class="gnum">${k + 1}</span>`) +
+            `<span class="gpop"></span></button>`
+          );
+        }).join("") +
+        `</div></div>` +
+        `<div class="garules" id="gRules">${chips || `<span class="gtip">${tip}</span>`}</div>` +
+        `<div class="gafams${G.fam === "all" ? "" : " picked"}" role="group" aria-label="Kind of pedal">` +
+        keyRows([
+          keyHTML(
+            "want",
+            `data-fam="want" aria-pressed="${G.fam === "want"}" aria-label="Wanted by the band, ${wanted.length}" ` +
+              (wanted.length ? "" : "disabled"),
+            wanted.length
+          ),
+          keyHTML("all", `data-fam="all" aria-pressed="${G.fam === "all"}" aria-label="All"`),
+          ...kinds.map(k =>
+            keyHTML(GIG_PLATE[k], `data-fam="${k}" aria-pressed="${G.fam === k}" aria-label="${GIG_KN[k]}"`)
+          )
+        ]) +
+        `</div>` +
+        `<div class="gagrid" id="gGrid">${list
+          .map(
+            ({ p, n, wi }) =>
+              `<button class="gtile t${p.t}${ch.includes(p.id) ? " used" : ""}` +
+              (wi === 0 ? " want main" : wi > 0 ? " want" : "") +
+              `" data-id="${p.id}" aria-label="${esc(p.n)}, ${GIG_KN[gigKind(p)]}, adds ${n} Tone${ch.includes(p.id) ? ", on the board" : ""}` +
+              `">` +
+              `<span class="gart">${art(p)}</span><b class="gtn">+${n}</b><span class="gnm">${esc(shortName(p))}` +
+              `</span><span class="gkind">${GIG_KN[gigKind(p)]}</span></button>`
+          )
+          .join("")}</div>` +
+        `<div class="gaact"><button class="btn" id="gPlay" ${ch.length && !G.playing ? "" : "disabled"}` +
+        `>${G.playing ? "Playing…" : "Play the gig"}</button><button class="btn ghost" id="gClear" ${ch.length && !G.playing ? "" : "disabled"}` +
+        `>Clear</button></div></div>` +
+        (G.res ? resultHTML(G.res) : "") +
+        (G.help ? helpHTML(g, v) : "");
+    redraw(GA, html, G.help ? "#gHelpX" : G.res ? "#gAgain" : G.playing ? "" : next);
   }
   function helpHTML(g, v) {
     const f = S.gig.f,
@@ -736,7 +745,7 @@ export function gigUI() {
     if (G.help) {
       if (t.closest("#gHelpX") || !t.closest(".gahb")) {
         G.help = false;
-        keepScroll(renderGig);
+        keepScroll(() => renderGig("#gHelp"));
       }
       return;
     }
@@ -759,7 +768,7 @@ export function gigUI() {
       if (t.closest("#gAgain") || !t.closest(".garb")) {
         G.res = null;
         SFX.click();
-        keepScroll(renderGig);
+        keepScroll(() => renderGig("#gPlay"));
       }
       return;
     }
@@ -785,7 +794,7 @@ export function gigUI() {
       G.pick = -1;
       SFX.jack(true);
       save();
-      keepScroll(renderGig);
+      keepScroll(() => renderGig(".gtile"));
       return;
     }
     if (t.closest("#gPlay")) {
@@ -795,6 +804,10 @@ export function gigUI() {
   };
   GV && GV.addEventListener("click", onClick);
   GA.addEventListener("click", onClick);
+  // Escape closes the rules or the result first, then goes back to the list of gigs
+  GA.addEventListener("keydown", e => {
+    if (e.key === "Escape") $(G.help ? "#gHelpX" : G.res ? "#gAgain" : "#gBack").click();
+  });
 
   /* ---------- play: each pedal lights in turn and adds to the score ---------- */
   function countTo(el, to, ms, fmt = x => Math.round(x).toLocaleString()) {

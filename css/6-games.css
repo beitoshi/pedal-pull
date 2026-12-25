@@ -470,7 +470,7 @@
 .bbgdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mute) 35%,transparent)}
 .bbgdots i.on{background:var(--ink);width:20px;border-radius:999px}
 body.bbon{overflow:hidden}
-#bbArena:focus{outline:none}
+#bbArena:focus,#gigArena:focus,#cdArena:focus,#mpArena:focus{outline:none}
 #bbArena{
   position:fixed;
   inset:0;
@@ -1553,6 +1553,7 @@ body.gigon{overflow:hidden}
   background:var(--stagebg);
   touch-action:pan-x pan-y;
 }
+.gamain{display:contents}
 #gigArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
 #gigArena .gstars i{width:14px;height:14px;background:rgb(var(--bink) / .2)}
 #gigArena .gstars i.on{background:var(--gold)}

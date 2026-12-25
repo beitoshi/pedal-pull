@@ -11,7 +11,7 @@
      (MP_PARTS, the same table as a crate or a gig) and a pick for 3 stars. Practice sets are dealt at random and pay
      nothing.
    - Kept in S.mp (see docs/save-format.md), with the set in progress, so a reload never deals a new set. */
-import { $, byId, esc, famById, P, S, save, stats, today } from "./core.js";
+import { $, byId, esc, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
 import { SFX, buzz } from "./sound.js";
 import { art, card, famColour, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -401,12 +401,20 @@ function arena(on) {
     A = document.createElement("div");
     A.id = "mpArena";
     A.hidden = true;
+    A.tabIndex = -1;
     A.setAttribute("role", "region");
     A.setAttribute("aria-label", "Mystery Pedal");
     document.body.appendChild(A);
+    keepFocus(A);
+    // Escape goes back to Play, like the button at the top; the game is kept as it stands
+    A.addEventListener("keydown", e => {
+      if (e.key === "Escape") A.querySelector('a[href="#play"]')?.click();
+    });
     A.addEventListener("click", onArena);
   }
+  const opening = on && A.hidden;
   A.hidden = !on;
+  if (opening) A.focus({ preventScroll: true });
   document.body.classList.toggle("mpon", on);
 }
 export function renderMystery() {
@@ -422,12 +430,12 @@ export function renderMystery() {
 function drawRun(o = {}) {
   view = "run";
   arena(true);
-  A.innerHTML = `<div class="mpin">${runHTML(S.mp.run, RM.matches ? {} : o)}</div>`;
+  redraw(A, `<div class="mpin">${runHTML(S.mp.run, RM.matches ? {} : o)}</div>`, "#mpNext,.mpname:not([disabled])");
 }
 function drawEnd(run = S.mp.run) {
   view = "end";
   arena(true);
-  A.innerHTML = `<div class="mpin end">${endHTML(run)}</div>`;
+  redraw(A, `<div class="mpin end">${endHTML(run)}</div>`);
 }
 let busy = false;
 function onArena(e) {
@@ -441,7 +449,9 @@ function onArena(e) {
     S.wish = w.dataset.wish;
     save();
     SFX.click();
+    const had = w === document.activeElement;
     w.outerHTML = `<span class="tag dup">On your wishlist</span>`;
+    if (had) A.querySelector(".cdbtns button").focus({ preventScroll: true });
     return;
   }
   const o = e.target.closest("[data-open]");

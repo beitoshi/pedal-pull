@@ -249,7 +249,7 @@ export function syncLock() {
   );
 }
 /* Views drawn over the page that aren't <dialog>s (the reveal, the card view, the share view, a finished family, a
-   Board note and Battle): Tab stays inside the top one, and closing one puts the focus back on what opened it. The
+   Board note and the four games): Tab stays inside the top one, and closing one puts the focus back on what opened it. The
    browser already does both for a <dialog>. */
 const layers = [], // the open ones, last opened on top
   cameFrom = new Map(),
@@ -275,26 +275,44 @@ export function again(x) {
     const name = "data-" + k.replace(/[A-Z]/g, c => "-" + c.toLowerCase());
     return `[${name}=${JSON.stringify(v)}]`;
   });
-  const same = x.id ? "#" + CSS.escape(x.id) : data.length ? x.localName + data.join("") : "";
+  const href = x.getAttribute("href"),
+    same = x.id
+      ? "#" + CSS.escape(x.id)
+      : data.length
+        ? x.localName + data.join("")
+        : href
+          ? `a[href=${JSON.stringify(href)}]`
+          : "";
   return same ? [...document.querySelectorAll(same)].find(e => shown(e) && !e.disabled) : null;
 }
 export function focusBack(el) {
-  const from = cameFrom.get(el),
+  const from = cameFrom.get(el) || [],
     now = document.activeElement;
   cameFrom.delete(el);
   if (layers.includes(el)) layers.splice(layers.indexOf(el), 1);
   // whatever closed it may have moved the focus on already
   if (now && now !== document.body && !el.contains(now)) return;
-  again(from)?.focus({ preventScroll: true });
+  // the newest of them that is on the screen now: leaving a game for Play skips its Start button, for its poster
+  let to = null;
+  for (const x of from) if ((to = again(x))) break;
+  to?.focus({ preventScroll: true });
+}
+/* A game draws its whole screen again after every move. The focus stays on the same button; when that one is gone,
+   it goes to the first that matches next, or to the game itself. */
+export function redraw(el, html, next = "") {
+  const at = el.contains(document.activeElement) ? document.activeElement : null;
+  el.innerHTML = html;
+  if (!at) return;
+  const same = again(at);
+  ((same && el.contains(same) && !same.closest("[inert]") && same) || (next && el.querySelector(next)) || el).focus({
+    preventScroll: true
+  });
 }
 export function keepFocus(el) {
   new MutationObserver(() => {
     if (!el.hidden && !layers.includes(el)) {
       layers.push(el);
-      cameFrom.set(
-        el,
-        trail.findLast(x => !el.contains(x))
-      );
+      cameFrom.set(el, trail.filter(x => !el.contains(x)).reverse());
     } else if (el.hidden && layers.includes(el)) focusBack(el);
   }).observe(el, { attributes: true, attributeFilter: ["hidden"] });
 }
@@ -303,7 +321,9 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Tab" || document.querySelector("dialog[open]")) return;
   const el = layers.findLast(shown);
   if (!el) return;
-  const all = [...el.querySelectorAll(FOCUSABLE)].filter(x => !x.disabled && x.tabIndex >= 0 && shown(x)),
+  const all = [...el.querySelectorAll(FOCUSABLE)].filter(
+      x => !x.disabled && x.tabIndex >= 0 && !x.closest("[inert]") && shown(x)
+    ),
     i = all.indexOf(document.activeElement);
   if (!all.length) e.preventDefault();
   else if (i < 0 || i === (e.shiftKey ? 0 : all.length - 1)) {
