@@ -230,7 +230,7 @@
 .card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.45em}
 /* the foil tag is stuck on the plate, under the rarity, so it never covers the pedal */
 .card.full .art > .foiltag{left:9px;bottom:7px;z-index:3}
-.card.full.foil .meta > .tier{align-self:flex-start;margin-top:3px}
+.card.full.foil .meta > .tier{align-self:flex-start;margin-top:1px}
 /* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
 .card .art > .cnt{
   position:absolute;
