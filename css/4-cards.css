@@ -234,7 +234,7 @@
 /* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
 .card .art > .cnt{
   position:absolute;
-  right:5px;
+  right:3px;
   bottom:8px;
   z-index:2;
   font:700 10.5px/1 var(--sans);
