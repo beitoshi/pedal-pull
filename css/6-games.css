@@ -605,7 +605,7 @@ body.bbon{overflow:hidden}
 #bbArena .bbh1:disabled{opacity:.5}
 #bbArena #bbPass.myturn{color:rgb(var(--bink));background:rgb(var(--bink) / .2);border-color:rgb(var(--bink) / .55);font-weight:800}
 #bbArena #bbPass.wins{color:#1c1916;background:var(--gold);border-color:var(--gold);animation:bbpassp 1.2s ease-in-out infinite alternate}
-#bbArena .bbloan{top:auto;left:50%;transform:translateX(-50%);font-size:7px;line-height:10px;padding:0 4px;bottom:16px;border-radius:2px;background:#f3ebda;color:#5a4630}
+#bbArena .bbloan{top:auto;left:0;right:0;text-align:center;font-size:7px;line-height:10px;padding:0;bottom:16px;border-radius:0;background:#f3ebda;color:#5a4630}
 #bbArena .bbrl{
   align-self:center;
   position:relative;
@@ -1373,6 +1373,7 @@ body.bbon{overflow:hidden}
 .grules li b{margin-right:4px}
 .grules .gsecret{color:var(--mute)}
 .ghead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ghead + .sechead{margin-top:14px}
 .ghead .btn.small{min-height:38px;padding:6px 14px}
 .ghead #bbHelp{margin-left:auto}
 .gnums{display:flex;align-items:end;font-variant-numeric:tabular-nums}
