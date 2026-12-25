@@ -109,6 +109,7 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --t0:#7a7164;
   --meter:#b8742a;
   --brass:#a87a2c;
+  --brassink:#7d5406;
   --brassHi:#e9c983;
   --signal:#e2672a;
   --grid:rgba(110,80,40,.05);
@@ -194,6 +195,7 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
     --t0:#afa596;
     --meter:#e3a650;
     --brass:#d6ab5e;
+    --brassink:#ffd27a;
     --brassHi:#f2d79c;
     --signal:#f07c3b;
     --grid:rgba(255,226,182,.03);
