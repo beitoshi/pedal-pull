@@ -303,7 +303,7 @@ export function redraw(el, html, next = "") {
   const at = el.contains(document.activeElement) ? document.activeElement : null;
   el.innerHTML = html;
   if (!at) return;
-  const same = again(at);
+  const same = at !== el && again(at);
   ((same && el.contains(same) && !same.closest("[inert]") && same) || (next && el.querySelector(next)) || el).focus({
     preventScroll: true
   });

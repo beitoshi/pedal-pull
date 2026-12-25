@@ -428,9 +428,14 @@ export function renderMystery() {
   el.innerHTML = introHTML();
 }
 function drawRun(o = {}) {
+  const opening = view !== "run";
   view = "run";
   arena(true);
-  redraw(A, `<div class="mpin">${runHTML(S.mp.run, RM.matches ? {} : o)}</div>`, "#mpNext,.mpname:not([disabled])");
+  redraw(
+    A,
+    `<div class="mpin">${runHTML(S.mp.run, RM.matches ? {} : o)}</div>`,
+    opening ? "" : "#mpNext,.mpname:not([disabled])"
+  );
 }
 function drawEnd(run = S.mp.run) {
   view = "end";
