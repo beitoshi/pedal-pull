@@ -156,6 +156,7 @@ export const fresh = () => ({
   dc: null,
   wc: null,
   sl: null,
+  tips: {},
   foilDone: {},
   board: [],
   picks: {},

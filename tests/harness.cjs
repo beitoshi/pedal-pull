@@ -92,6 +92,10 @@ async function load(url) {
     globalThis.Date = mkDate(RealDate);
     Math.random = rand;
     try { await import(pathToFileURL(path.join(dir, "js/main.js")).href); } catch (e) { errors.push("import " + (e.stack || e)); }
+    // the games come after the first drawing; have them ready in the module cache, so the clock's next steps find them
+    await tick(20);
+    try { await import(pathToFileURL(path.join(dir, "js/games.js")).href); } catch (e) { errors.push("import games " + (e.stack || e)); }
+    await new Promise(r => setImmediate(r));
   }
   await tick(50);
   return w;

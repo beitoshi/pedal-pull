@@ -649,7 +649,7 @@ export function gigUI() {
     if (ch.includes(id)) {
       ch.splice(ch.indexOf(id), 1);
       G.pick = -1;
-      SFX.click();
+      SFX.jack(true);
       save();
       renderGig();
       return;
@@ -662,7 +662,7 @@ export function gigUI() {
     }
     ch.push(id);
     G.pick = -1;
-    SFX.play("deal", { gain: 0.5, vary: 0.05 });
+    SFX.jack();
     buzz(6);
     save();
     const keep = $("#gGrid") ? $("#gGrid").scrollTop : 0;
@@ -683,7 +683,7 @@ export function gigUI() {
     if (G.pick === k) {
       ch.splice(k, 1);
       G.pick = -1;
-      SFX.click();
+      SFX.jack(true);
       save();
       renderGig();
       return;
@@ -766,7 +766,7 @@ export function gigUI() {
     const f = t.closest("[data-fam]");
     if (f && !f.disabled) {
       G.fam = f.dataset.fam;
-      SFX.click();
+      SFX.stomp();
       renderGig();
       return;
     }
@@ -783,7 +783,7 @@ export function gigUI() {
     if (t.closest("#gClear")) {
       S.gig.ch[G.open] = [];
       G.pick = -1;
-      SFX.click();
+      SFX.jack(true);
       save();
       keepScroll(renderGig);
       return;
@@ -917,7 +917,7 @@ export function gigUI() {
     };
     keepScroll(renderGig);
     if (stars) {
-      SFX.tier(Math.min(4, stars + (stars === 3 ? 1 : 0)));
+      SFX.stars(stars);
       buzz(stars === 3 ? [20, 40, 20] : 15);
     } else SFX.click();
     if (stars === 3 && !RM.matches) burst("var(--t4)");

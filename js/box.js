@@ -161,8 +161,13 @@ function applyTin(n) {
   const tin = $("#boxbtn");
   if (tin) tin.dataset.tin = n;
   const names = TIN_KNOBS[n] || TIN_KNOBS[0];
-  document.querySelectorAll(".lid .ctl span").forEach((x, i) => (x.textContent = names[i]));
-  document.querySelectorAll(".lid .pname small").forEach(x => (x.textContent = n ? "Season " + n : "All seasons"));
+  document
+    .querySelectorAll(".lid .ctl span")
+    .forEach((x, i) => x.textContent === names[i] || (x.textContent = names[i]));
+  document.querySelectorAll(".lid .pname small").forEach(x => {
+    const t = n ? "Season " + n : "All seasons";
+    if (x.textContent !== t) x.textContent = t; // writing the same words would draw the lid again on every visit
+  });
 }
 /* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
    it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
@@ -1123,6 +1128,9 @@ function joinCollection() {
   const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup),
     parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
   const ups = current.filter(x => x.unlock);
+  // the very first duplicates: every spare in the collection came out of this box
+  const first =
+    parts > 0 && Object.values(S.owned).reduce((a, o) => a + o.n - 1, 0) <= current.filter(x => x.dup).length;
   const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
   const famCount = Object.fromEntries(famIds.map(id => [id, b.fam[id] ?? 0]));
   let n = b.own;
@@ -1154,6 +1162,9 @@ function joinCollection() {
               : `${ups.length} pedals unlocked more of their story`)
           : "") +
         `</p>`
+      : "") +
+    (first
+      ? `<button class="jtip" data-parts="1"><b>New: parts.</b> They make any pedal you're missing.</button>`
       : "") +
     (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
   wishFound = "";
@@ -1763,12 +1774,16 @@ function renderDials(left, dry, dq, qdone, ds, dc, dv) {
     `<b>${sl.paid ? `${SET_PARTS} parts paid ✓` : `${sl.ready ? "Claim " : ""}+${SET_PARTS} parts <i aria-hidden="true">→</i>`}</b>`;
 }
 // the Parts badge in the top bar: two lines on what parts are for
-$("#partsBtn").addEventListener("click", () => {
+function openParts() {
   const span = c => `${c[0].toLocaleString()} to ${c[4].toLocaleString()} parts`;
   $("#partsText").innerHTML =
     `<li><b>Make a missing pedal</b><span>${span(CRAFT_COST)}, on the pedal's own page.</span></li>` +
     `<li><b>Turn a pedal you own to foil</b><span>${span(FOIL_MAKE)}, on its page too.</span></li>`;
   openSheet($("#partsSheet"));
+}
+$("#partsBtn").addEventListener("click", openParts);
+$("#rJoin").addEventListener("click", e => {
+  if (e.target.closest("[data-parts]")) openParts();
 });
 $("#dials").addEventListener("click", e => {
   const d = e.target.closest("[data-dial]");

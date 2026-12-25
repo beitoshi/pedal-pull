@@ -25,7 +25,7 @@ import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
-import { askTiltPermission, needsTiltAsk } from "./shell.js";
+import { askTiltPermission, needsTiltAsk, wakeTilt } from "./shell.js";
 
 /* ---------- collection ---------- */
 $("#ff").innerHTML =
@@ -226,7 +226,7 @@ $("#sets").addEventListener("click", e => {
   const got = P.pedals.some(p => p.f === b.dataset.set && S.owned[p.id]);
   $("#ff").value = on ? "" : b.dataset.set;
   $("#fo").value = on || !got ? "all" : "own";
-  SFX.click();
+  SFX.stomp();
   renderCollection(true);
 });
 $("#grid").addEventListener("click", e => {
@@ -246,6 +246,7 @@ function inspect(id, fromEl) {
     openEntry(id);
     return;
   }
+  const o0 = S.owned[id];
   markSeen(id);
   setOn(false);
   insp.id = id;
@@ -255,6 +256,8 @@ function inspect(id, fromEl) {
   ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
   insp.foil = ICARD.querySelector(".foil");
   $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
+  $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);
+  if (o0.foil) wakeTilt();
   $("#iHint").textContent =
     p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
   // the card view no longer locks the page's scrolling (html.locked). On iPhone that lock laid the page out
@@ -308,7 +311,8 @@ function inspStep(now) {
   // the shine stays inside its band, so its edges never show however far the card turns
   const f = insp.foil,
     c01 = v => Math.max(0, Math.min(100, v));
-  if (f) {
+  // once the phone shares its tilt, that moves the shine (js/shell.js) unless a finger is turning the card
+  if (f && (insp.drag || !document.documentElement.classList.contains("tilt"))) {
     f.style.setProperty("--fx", c01(50 + insp.ry * 1.55).toFixed(1) + "%");
     f.style.setProperty("--fy", c01(50 - insp.rx * 1.9).toFixed(1) + "%");
   }
@@ -366,10 +370,14 @@ ISTAGE.addEventListener("pointerdown", e => {
       ICARD.classList.remove("charging");
       const on = !insp.on;
       setOn(on);
-      SFX.play("shake", { gain: on ? 0.45 : 0.3 });
-      SFX.click();
+      SFX.stomp();
       if (on) {
-        SFX.play("legendary", { gain: 0.55, delay: 0.1 });
+        if (!S.tips.hold) {
+          S.tips.hold = 1;
+          save();
+          $("#iHint").classList.remove("tip");
+        }
+        SFX.chord();
         buzz([18, 40, 60]);
         if (!RM.matches) burst("var(--gold)");
       } else buzz(12);
@@ -972,6 +980,7 @@ $("#fams").addEventListener("click", e => {
   const b = e.target.closest("[data-f]");
   if (b) {
     curFam = b.dataset.f;
+    SFX.stomp();
     renderFamilies();
   }
 });

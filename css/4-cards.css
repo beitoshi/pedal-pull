@@ -1073,6 +1073,14 @@ html.sharing.locked{scrollbar-gutter:stable}
 #inspect > :not(.ibg){position:relative}
 #inspect .iname{transition:opacity var(--dur-2) var(--ease);margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute);text-align:center}
 #inspect #iName{font-size:var(--fs-body-s);font-weight:700;color:var(--ink);margin-bottom:-12px}
+/* until a legendary has been switched on once, its hint glows on and off like a pilot light */
+#inspect #iHint.tip{color:var(--brassink);font-weight:700;animation:itip 1.6s ease-in-out infinite}
+@keyframes itip {
+  50%{opacity:.45}
+}
+@media (prefers-reduced-motion:reduce) {
+  #inspect #iHint.tip{animation:none}
+}
 #inspect .iactions{transition:opacity var(--dur-2) var(--ease);justify-content:center}
 @media (max-width:389px) {
   /* the three buttons stay on one line on the narrowest phones */
@@ -1667,6 +1675,9 @@ pre,.scroll{overflow-x:auto}
 .jfam b{font-weight:700}
 .jfams{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .jparts{margin:8px 0 0;font-size:var(--fs-caption);color:var(--mute)}
+/* the one line on what parts do, on the first box with a duplicate in it */
+.jtip{display:inline-block;min-height:32px;margin:2px 0 0;padding:0;border:0;background:none;color:var(--ink);font:500 var(--fs-caption)/1.3 var(--sans);text-align:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brass);cursor:pointer}
+.jtip b{color:var(--brassink)}
 /* copies and their unlocks on the pedal sheet */
 .copies .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ulocks{display:grid}

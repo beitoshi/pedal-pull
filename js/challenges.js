@@ -149,19 +149,30 @@ document.addEventListener("visibilitychange", () => {
    Five small things to do once a day, one in each part of the game. Ticking any 4 of them lets the player claim
    SET_PARTS parts, once a day. Every tick reads what the game already records for today, so nothing new is counted;
    S.sl only keeps whether today's parts were claimed (got) and which ticks have already played their animation
-   (seen), so a tick animates once, the first time it shows. */
+   (seen), so a tick animates once, the first time it shows. Each one is a link to where it's done (to). */
 export const SET_PARTS = 25,
   SET_NEED = 4;
 const SET = [
-  { id: "box", n: "Open a box", done: () => (dayChal().c.open || 0) >= 1 },
+  { id: "box", n: "Open a box", to: "packs", done: () => (dayChal().c.open || 0) >= 1 },
   {
     id: "gig",
     n: "Play a gig",
+    to: "gigs",
     done: () => !!(S.gig && S.gig.d === today() && (S.gig.best || []).some(x => x > 0))
   },
-  { id: "crate", n: "Dig a crate", done: () => !!(S.cd && S.cd.d === today() && S.cd.done) },
-  { id: "quiz", n: "Do the quiz", done: () => !!(S.dq && S.dq.d === today() && S.dq.n >= QUIZ_DAILY) },
-  { id: "win", n: "Win a battle", done: () => !!(S.bb && S.bb.pd && S.bb.pd.d === today() && S.bb.pd.n >= 1) }
+  { id: "crate", n: "Dig a crate", to: "crate", done: () => !!(S.cd && S.cd.d === today() && S.cd.done) },
+  {
+    id: "quiz",
+    n: "Do the quiz",
+    to: "challenges",
+    done: () => !!(S.dq && S.dq.d === today() && S.dq.n >= QUIZ_DAILY)
+  },
+  {
+    id: "win",
+    n: "Win a battle",
+    to: "battle",
+    done: () => !!(S.bb && S.bb.pd && S.bb.pd.d === today() && S.bb.pd.n >= 1)
+  }
 ];
 export function setList() {
   if (!S.sl || S.sl.d !== today()) S.sl = { d: today(), got: 0, seen: [] };
@@ -184,8 +195,8 @@ function renderSet() {
       isNew = ok && !sl.seen.includes(t.id);
     if (isNew && vis) fresh.push(t.id);
     return (
-      `<li class="${ok ? "ok" : ""}${isNew && vis ? " new" : ""}"><span class="sltick">${TICK}</span>` +
-      `<span class="slname">${t.n}</span></li>`
+      `<li class="${ok ? "ok" : ""}${isNew && vis ? " new" : ""}"><a href="#${t.to}" data-song="${t.id}"${ok ? ` aria-label="${t.n}, done"` : ""}>` +
+      `<span class="sltick">${TICK}</span><span class="slname">${t.n}</span></a></li>`
     );
   }).join("");
   const ready = !sl.got && n >= SET_NEED;
@@ -484,6 +495,15 @@ $("#rot").addEventListener("click", e => {
     renderChallenges();
     return;
   }
+  // the quiz is further down this same screen; the other four links open their own
+  if (e.target.closest('[data-song="quiz"]')) {
+    e.preventDefault();
+    $("#quiz").scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+    });
+    return;
+  }
   const b = e.target.closest("[data-rot]");
   if (!b) return;
   claimRot(b.dataset.rot);
@@ -692,6 +712,6 @@ $("#quiz").addEventListener("click", e => {
   save();
   stats();
   if (right) SFX.tier(2);
-  else SFX.click();
+  else SFX.wrong();
   renderChallenges();
 });

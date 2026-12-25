@@ -1,9 +1,9 @@
 /* Pedal Pull: sound and touch feedback.
-   Every sound is a recording, from Kenney's Casino Audio and Freesound (all CC0); see sfx/CREDITS.txt. */
+   The boxes, cards and rarity reveals are recordings, from Kenney's Casino Audio and Freesound (all CC0); see
+   sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string, power chord) is made in js/gear.js. */
 import { S } from "./core.js";
+import { GEAR } from "./gear.js";
 
-/* ---------- sound: every sound is a recording, from Kenney's Casino Audio and Freesound (all CC0), see
-   sfx/CREDITS.txt ---------- */
 export const SFX = {
   ctx: null,
   out: null,
@@ -102,15 +102,25 @@ export const SFX = {
       this.out.gain.value = 0.85;
       this.out.connect(comp).connect(c.destination);
       Object.keys(this.raw).forEach(n => this.decode(n));
+      // the gear sounds are worked out once, a moment after the first tap, one at a time so no frame waits for all four
+      Object.keys(GEAR).forEach((n, i) => setTimeout(() => this.gear(n), 60 + i * 60));
     }
     if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
     return this.ctx;
+  },
+  gear(n) {
+    if (this.rec[n]) return;
+    const d = GEAR[n](this.ctx.sampleRate),
+      b = this.ctx.createBuffer(1, d.length, this.ctx.sampleRate);
+    b.getChannelData(0).set(d);
+    this.rec[n] = b;
   },
   // play a recording; stays silent if it hasn't loaded yet
   play(n, o = {}) {
     const { gain = 0.8, delay = 0, vary = 0 } = o;
     const c = this.a();
     if (!c) return;
+    if (GEAR[n]) this.gear(n);
     const b = this.rec[n];
     if (!b) {
       this.wait[n] = { t: performance.now(), o };
@@ -126,6 +136,27 @@ export const SFX = {
   },
   click() {
     this.play("tick", { gain: 0.35, vary: 0.04 });
+  },
+  // a key on a pedal's faceplate: a footswitch pressed and latched
+  stomp() {
+    this.play("stomp", { gain: 0.5, vary: 0.03 });
+  },
+  // a pedal plugged into a board, or pulled out of it
+  jack(out) {
+    this.play("jack", { gain: out ? 0.38 : 0.55, vary: 0.04 });
+  },
+  // a wrong answer: a palm on the low string
+  wrong() {
+    this.play("mute", { gain: 0.6, vary: 0.02 });
+  },
+  // the big moments: a legendary switched on, and three stars
+  chord() {
+    this.play("chord", { gain: 0.6 });
+  },
+  // a finished game: one or two stars get their reveal sound, three stars the power chord
+  stars(n) {
+    if (n >= 3) this.chord();
+    else this.tier(n);
   },
   thud() {
     this.play("shake", { gain: 0.75 });

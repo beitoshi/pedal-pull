@@ -35,8 +35,6 @@ import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, 
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
-import { GIG_KIND, GIG_KN } from "./gig-night.js";
-import { BB_AB, BB_ABS, BB_POW, BB_ROW, BB_ROWS } from "./battle.js";
 
 let SALES = [];
 try {
@@ -278,13 +276,14 @@ const BYPASS_WORDS = {
   hardwire: "Hardwire bypass"
 };
 function inPlay(p) {
-  const ab = BB_ABS[BB_AB[p.id]],
-    bp = window.ppBypass ? window.ppBypass(p) : "";
+  const g = window.ppPlay && window.ppPlay(p); // js/games.js, a moment after the app opens
+  if (!g) return "";
+  const bp = window.ppBypass ? window.ppBypass(p) : "";
   return (
     `<div class="inplay"><p class="eyebrow">In play</p><div class="facts">` +
-    `<div><small>Battle</small>${BB_ROWS[BB_ROW[p.f]]} row, power ${BB_POW[p.t]}</div>` +
-    `<div><small>Ability</small><span><b>${esc(ab.n)}</b>: ${esc(ab.t)}</span></div>` +
-    `<div><small>Gig Night</small>Counts as ${GIG_KN[GIG_KIND[p.f]].toLowerCase()}</div>` +
+    `<div><small>Battle</small>${g.row} row, power ${g.power}</div>` +
+    `<div><small>Ability</small><span><b>${esc(g.ability.n)}</b>: ${esc(g.ability.t)}</span></div>` +
+    `<div><small>Gig Night</small>Counts as ${g.gig}</div>` +
     `<div><small>Bypass</small>${bp ? esc(BYPASS_WORDS[bp] || bp) : "Not confirmed yet"}</div></div></div>`
   );
 }

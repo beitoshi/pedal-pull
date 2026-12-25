@@ -822,7 +822,7 @@ export function boardUI() {
       const cable =
         k < PB_MAX - 1
           ? l
-            ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}" data-link="${k}" aria-label="${esc(l.h)}` +
+            ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}${S.tips.cable ? "" : " tip"}" data-link="${k}" aria-label="${esc(l.h)}` +
               `: ${VERDICT[l.v]}"><i></i></button>`
             : `<span class="pbcab none" aria-hidden="true"><i></i></span>`
           : "";
@@ -1045,7 +1045,7 @@ export function boardUI() {
     if (ch.includes(id)) {
       ch.splice(ch.indexOf(id), 1);
       UI.sel = null;
-      SFX.click();
+      SFX.jack(true);
       save();
       render();
       return;
@@ -1056,7 +1056,7 @@ export function boardUI() {
     }
     ch.push(id);
     UI.sel = ch.length > 1 ? { k: "l", i: ch.length - 2 } : { k: "p", i: 0 };
-    SFX.play("deal", { gain: 0.5, vary: 0.05 });
+    SFX.jack();
     buzz(6);
     save();
     render();
@@ -1076,7 +1076,7 @@ export function boardUI() {
     const f = t.closest("[data-fam]");
     if (f) {
       UI.fam = f.dataset.fam;
-      SFX.click();
+      SFX.stomp();
       render();
       return;
     }
@@ -1123,6 +1123,8 @@ export function boardUI() {
     const cb = t.closest("[data-link]");
     if (cb) {
       const k = +cb.dataset.link;
+      S.tips.cable = 1; // the pulse on the cables has done its job
+      save();
       UI.sel = UI.sel && UI.sel.k === "l" && UI.sel.i === k ? null : { k: "l", i: k };
       SFX.click();
       render();
@@ -1150,7 +1152,7 @@ export function boardUI() {
       if (act === "off") {
         chainNow().splice(i, 1);
         UI.sel = null;
-        SFX.click();
+        SFX.jack(true);
         save();
         render();
         return;
@@ -1180,7 +1182,7 @@ export function boardUI() {
     if (t.closest("#pbClear")) {
       S.board = [];
       UI.sel = null;
-      SFX.click();
+      SFX.jack(true);
       save();
       render();
       return;

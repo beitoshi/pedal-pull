@@ -76,6 +76,7 @@ export function readBackup(text) {
   if (Object.keys(j.owned).length && !Object.keys(out.owned).length) return null;
   out.board = out.board.filter(id => out.owned[id]).slice(0, 5);
   out.show = out.show.filter(id => out.owned[id]);
+  out.tips = Object.fromEntries(["hold", "cable"].filter(k => out.tips[k]).map(k => [k, 1]));
   if (!isPedal(out.wish)) out.wish = "";
   if (!out.picks[out.carry]) out.carry = "";
   for (const k of ["packs", "parts", "opened", "streak", "quiz", "dry", "pkN"]) out[k] = count(out[k]);

@@ -169,73 +169,90 @@ document.addEventListener(
   { passive: false }
 );
 document.addEventListener("touchcancel", foilLeave, { passive: true });
-/* foil follows the phone's tilt where the browser shares it (not inside the artifact viewer, which holds it back);
-   elsewhere it sweeps slowly by itself */
+/* foil follows the phone's tilt where the phone shares it; elsewhere it sweeps slowly by itself. Only the foil cards on
+   screen are moved, looked up a few times a second, so a full Collection stays smooth. */
 let tiltRaf = 0,
-  tilt = null;
+  tilt = null,
+  tiltFoils = [],
+  tiltSeen = 0;
+const tiltOn = () => document.documentElement.classList.contains("tilt");
 addEventListener("deviceorientation", e => {
   if (e.gamma == null || e.beta == null) return;
-  if (!document.documentElement.classList.contains("tilt")) {
+  if (!tiltOn()) {
     document.documentElement.classList.add("tilt");
     const b = $("#tiltBtn");
     if (b) b.closest(".tiltask").remove();
+    tiltRow();
   }
   tilt = { x: Math.max(0, Math.min(100, 50 + e.gamma * 1.6)), y: Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.6)) };
   if (tiltRaf) return;
-  tiltRaf = requestAnimationFrame(() => {
+  tiltRaf = requestAnimationFrame(now => {
     tiltRaf = 0;
-    for (const f of document.querySelectorAll(".foil")) {
+    if (now - tiltSeen > 250) {
+      tiltSeen = now;
+      tiltFoils = [...document.querySelectorAll(".foil")].filter(f => {
+        const r = f.getBoundingClientRect();
+        return r.width && r.bottom > 0 && r.top < innerHeight;
+      });
+    }
+    for (const f of tiltFoils) {
       f.style.setProperty("--fx", tilt.x + "%");
       f.style.setProperty("--fy", tilt.y + "%");
     }
   });
 });
-/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap */
+/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap. Settings always has a
+   row for it there; Collection offers it once, to a player with a foil card. */
+const TILT_BUTTON = true;
 const tiltAskable = () =>
-  typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function";
-const TILT_BUTTON = false; // the artifact viewer holds tilt back; turn on once Pedal Pull has its own web address
-export const needsTiltAsk = () =>
   TILT_BUTTON &&
-  tiltAskable() &&
-  !document.documentElement.classList.contains("tilt") &&
-  S.tiltOk !== "denied" &&
-  S.tiltOk !== "unsupported";
+  typeof DeviceOrientationEvent !== "undefined" &&
+  typeof DeviceOrientationEvent.requestPermission === "function";
 const foilCount = () => Object.values(S.owned).filter(o => o.foil).length;
+export const needsTiltAsk = () => tiltAskable() && !tiltOn() && !S.tiltOk && foilCount() > 0;
+function tiltRow() {
+  $("#tiltSet").hidden = !tiltAskable();
+  $("#tiltVal").textContent = tiltOn() ? "On" : "Turn on";
+}
+// an iPhone forgets the answer when the app is closed, so a player who said yes is asked again from their first tap on
+// a foil card
+let tiltWoken = false;
+export function wakeTilt() {
+  if (tiltWoken || S.tiltOk !== "granted" || tiltOn() || !tiltAskable()) return;
+  tiltWoken = true;
+  DeviceOrientationEvent.requestPermission().catch(() => {});
+}
 export async function askTiltPermission() {
-  let r = "denied";
+  let r = "blocked";
   try {
     r = await DeviceOrientationEvent.requestPermission();
-  } catch (e) {
-    r = "blocked";
-  }
-  const none = foilCount() ? "" : " You don't have a foil card yet: about 1 pull in 12 is foil.";
-  if (r === "granted") {
+  } catch (e) {}
+  // a yes counts once the phone really sends its tilt
+  if (r === "granted") await new Promise(res => setTimeout(res, 1000));
+  if (tiltOn()) {
     S.tiltOk = "granted";
-    save();
-    // the phone can say yes while the page's viewer still holds the motion data back, so wait for real data before
-    // saying it works
-    await new Promise(res => setTimeout(res, 1500));
-    if (document.documentElement.classList.contains("tilt"))
-      toast("Tilt shine is on. Tilt your phone over a foil card." + none);
-    else {
-      S.tiltOk = "unsupported";
-      save();
-      toast(
-        "Your iPhone said yes, but this viewer doesn't pass tilt to the page, so foil cards keep their slow shimmer." +
-          none
-      );
-    }
-  } else if (r === "denied") {
-    S.tiltOk = "denied";
-    save();
-    toast("Motion access was turned down, so foil cards keep their slow shimmer." + none);
+    toast(
+      "Tilt shine is on. Tilt your phone over a foil card." +
+        (foilCount() ? "" : " You don't have one yet: about 1 pull in 12 is foil.")
+    );
   } else {
-    S.tiltOk = "unsupported";
-    save();
-    toast("This viewer doesn't let the page ask for motion access, so foil cards keep their slow shimmer." + none);
+    S.tiltOk = r === "denied" ? "denied" : "unsupported";
+    toast(
+      r === "denied"
+        ? "Motion access was turned down, so foil cards keep their slow shimmer."
+        : "Your phone isn't sharing its tilt, so foil cards keep their slow shimmer."
+    );
   }
+  save();
+  tiltRow();
   if (!$("#v-collection").hidden) renderShelf();
 }
+$("#tiltSet").addEventListener("click", () => {
+  SFX.click();
+  if (tiltOn()) toast("Tilt shine is on. Tilt your phone over a foil card.");
+  else askTiltPermission();
+});
+tiltRow();
 $("#mute").addEventListener("click", () => {
   S.mute = !S.mute;
   save();

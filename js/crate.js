@@ -399,7 +399,7 @@ function shelve(slot, slotEl) {
   const el = A.querySelector(`.cdrow[data-id="${res.id}"]`);
   const settle = () => {
     if (res.ok) SFX.pop();
-    else SFX.click();
+    else SFX.wrong();
   };
   if (RM.matches || !el || !from) {
     settle();
@@ -443,7 +443,7 @@ function after(R) {
       stats();
       renderPlay();
       if (R.stars) {
-        SFX.tier(Math.min(4, R.stars + (R.stars === 3 ? 1 : 0)));
+        SFX.stars(R.stars);
         buzz(R.stars === 3 ? [20, 40, 20] : 15);
       }
       if (R.stars === 3 && !R.prac && !RM.matches) burst("var(--t4)");

@@ -32,7 +32,7 @@ Push the tin's lid up with your thumb, or tap it, to open a box of five cards. T
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
-The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands and Gig Night) and Challenges. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
+The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal) and Challenges. Tonight's set list on Challenges links to one small thing to do in each part of the game, and any four of its five pay 25 parts. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
 
 ## Pick case
 
@@ -60,7 +60,7 @@ Battle of the Bands is a card game against a made-up band, best of three rounds.
 - **Abilities:** every card also has one ability, like adding 1 to the cards in its row, drawing a card, or knocking out one of the band's cards.
 - **Passing:** you take turns until both sides pass, and the bigger total wins the round. You only get 3 new cards for the rest of the battle, so winning a round by a little and keeping cards pays off.
 - **Extras:** a pedal and its parent or child on your side both get +2, and each round's venue changes one rule. A rule that takes power away skips legendaries and Clean signal rows, but a boost helps them too. Legendaries can't be knocked out.
-- **Your hand:** each card shows its row (D, F or E), its power and an icon for its ability. Pass glows gold when passing wins the round.
+- **Your hand:** each card shows its row (D, F or E), its power on a gold stamp and one word for its ability. Tap a card and its row lights up in brass, then tap the row to play it. Pass glows gold when passing wins the round.
 
 Winning battles moves you up the ranks, from Open mic to Headliner. The first 3 wins each day pay full parts, and later wins pay 3. A five-page How to play guide explains the rules.
 
@@ -73,6 +73,24 @@ Gig Night is a daily puzzle in the Play tab. Each night three made-up bands each
 - **Stars:** each gig gives up to 3 stars, measured against the best board you could build from the pedals you own, so a small collection can still reach 3. Stars pay parts, and all 9 stars in one night earn a box. Each venue changes one rule, like room for five pedals or only three. New gigs come at midnight.
 
 The whole gig fits on one screen, and only your pedals scroll.
+
+## Crate Dig
+
+Crate Dig is a daily game about when each pedal first came out. One pedal is already on the shelf, and you shelve ten more in order of their first year, oldest at the top, by tapping the gap where each one goes.
+
+- **Picks:** a miss costs one of your 3 picks, and the pedal slides to where it belongs with its year stamped on. Two pedals from the same year can go either way round.
+- **Stars:** 4 right earns one star, 7 earns two and 9 earns three. The day's first crate pays parts by its stars, and three stars also earn a pick.
+
+Everyone gets the same crate each day, and only pedals whose first year is confirmed go in it. Practice crates are dealt at random and pay nothing.
+
+## Mystery Pedal
+
+Mystery Pedal asks you to name three pedals a day from their clues. You see the family and four names, then ask for clues one at a time: rarity, the decade it was first made, the country, its place in the family tree, its outline and at last the drawing.
+
+- **Points:** a pedal is worth 5 points with no clues and 1 with all of them. A wrong name greys out and shows the next clue.
+- **Stars:** 6 points earn one star, 9 earn two and 12 of the 15 earn three, for the same parts and pick as a crate.
+
+Everyone gets the same three each day, and a clue is only given where the pedal's data is sure of it.
 
 ## Running it
 
@@ -103,7 +121,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: the four pedal sounds it makes in code, the footswitch, the jack plug, the muted string and the power chord.
 - `js/pedal-art.js`: the pedal drawings and cards.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
@@ -112,8 +130,8 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
-- `js/start.js`: starts the game.
-- `js/gig-night.js`, `js/battle.js`, `js/board.js`: the three games.
+- `js/start.js`: starts the game, and fetches the games once the first screen is up. `js/games.js`: the list of what it fetches then.
+- `js/battle.js`, `js/gig-night.js`, `js/crate.js`, `js/mystery.js`, `js/board.js`: the four games and the Board.
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
 - `scripts/og-card.html`: draws `assets/og-card.png`, the picture a shared link shows.
@@ -149,5 +167,7 @@ The rarity reveal sounds are from Freesound (https://freesound.org), all release
 - `rare.mp3`: "Short Success Sound Glockenspiel Treasure Video Game" by FunWithSound (https://freesound.org/s/456965/)
 - `epic.mp3`: "Level Up" by qubodup (https://freesound.org/s/442943/)
 - `legendary.mp3`: "Angel Reveal" by MarknKris1996 (https://freesound.org/s/608892/)
+
+The footswitch, jack plug, muted string and power chord aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
 
 See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.
