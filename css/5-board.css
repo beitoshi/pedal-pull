@@ -771,7 +771,12 @@ html.pbon main{padding-bottom:0}
 .msstrip li.next{box-shadow:inset 0 0 0 1.5px var(--brass)}
 #chals{gap:8px}
 #chals .mscard{grid-column:1/-1}
-@media (min-width:700px) {
+/* tablets: the set list spans both columns, its words over its five ticks */
+@media (min-width:700px) and (max-width:899px) {
+  .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chals.rot > .chal.setl{grid-column:1 / -1}
+}
+@media (min-width:900px) {
   /* wide screens: the set list takes its own full-width strip above Today and This week, words left, ticks right */
   .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
   .chals.rot > .chal.setl{grid-column:1 / -1;flex-direction:row;align-items:center;gap:28px;padding:16px 22px}
