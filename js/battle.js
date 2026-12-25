@@ -36,27 +36,43 @@ const BB_RICON = [
 ];
 const bbRicon = r =>
   `<i class="bbri" aria-hidden="true"><svg viewBox="0 0 16 12"><path d="${BB_RICON[r]}` + `"/></svg></i>`;
-/* a small line icon for each ability, shown on hand cards */
-const BB_ICON = {
-  boost: "M6 10V2M3 5l3-3 3 3",
-  lift: "M3 7l3-3 3 3M3 11l3-3 3 3",
-  stack: "M2 3h8M2 6h8M2 9h8",
-  clean: "M6 1.5l4 1.5v3c0 2.5-2 4-4 4.5C4 10 2 8.5 2 6V3z",
-  encore: "M3 2h5v8H3zM10 5v4M8 7h4",
-  wall: "M1.5 3h9v6h-9zM1.5 6h9M6 3v3M4 6v3M8 6v3",
-  first: "M4.5 3.5L6.5 2v8M4.5 10h4",
-  squeal: "M1 6l2-3 2 6 2-6 2 6 2-3",
-  grow: "M2 10c3 0 6-3 8-8M7 2h3v3",
-  blowout: "M6 1v3M6 8v3M1 6h3M8 6h3M2.5 2.5l2 2M7.5 7.5l2 2M9.5 2.5l-2 2M4.5 7.5l-2 2",
-  sweep: "M1 8c2-5 4-5 5 0s3 5 5 0",
-  echo: "M3 3a4.5 4.5 0 0 1 0 6M6 2a6 6 0 0 1 0 8M9 1a7.5 7.5 0 0 1 0 10",
-  tempo: "M4 10h4L6.5 2h-1zM6 7l3-4",
-  reissue: "M9.5 4A4 4 0 1 0 10 7M10 1.5V4H7.5"
+/* what each ability does in a word, printed in the bar along the bottom of a hand card. The full name and rule show
+   under the hand once the card is tapped (BB_ABS). */
+const BB_WORD = {
+  boost: "+1",
+  lift: "+2",
+  stack: "Stack",
+  clean: "Shld",
+  encore: "Draw",
+  wall: "Wall",
+  first: "1st +3",
+  squeal: "−2",
+  grow: "Swell",
+  blowout: "K.O.",
+  sweep: "x2",
+  echo: "Echo",
+  tempo: "Next +3",
+  reissue: "Back"
 };
-const bbIcon = id => {
-  const d = BB_ICON[BB_AB[id]];
-  return d ? `<span class="bbai" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="${d}"/></svg></span>` : "";
+/* short family names, printed faintly in an empty row so the first turn shows what goes where */
+const BB_SHORT = {
+  ts: "TS",
+  kl: "Klon",
+  rat: "RAT",
+  bb: "BB",
+  bm: "Muff",
+  ff: "FF",
+  oct: "Oct",
+  wah: "Wah",
+  dly: "Dly",
+  rv: "Rev",
+  ch: "Mod" // chorus and phaser share one word
 };
+const bbMark = r =>
+  Object.keys(BB_SHORT)
+    .filter(f => BB_ROW[f] === r)
+    .map(f => BB_SHORT[f])
+    .join(" · ");
 /* the families in one row, as words: "Tube Screamer, Klon and RAT" */
 const bbRowFams = r => {
   const n = Object.keys(BB_ROW)
@@ -134,26 +150,69 @@ const BB_VENUES = [
   { id: "noise", n: "Noise complaint", t: "Fuzz cards count 1 each.", flat: 1 },
   { id: "unplugged", n: "Unplugged night", t: "Drive cards count 1 each.", flat: 0 },
   { id: "vintage", n: "Vintage night", t: "Pedals first made before 1980 get +2.", vintage: 1 },
-  { id: "small", n: "Small stage", t: "Each row holds three cards.", cap: 3 },
+  { id: "small", n: "Small stage", t: "Max 3 pedals in each row.", cap: 3 },
   { id: "echo", n: "Echo chamber", t: "Delays echo twice.", echo: 2 },
   { id: "open", n: "Open mic", t: "No special rules tonight." }
 ];
+/* g is the kind of music on the band's poster, lean the families its deck favours */
 const BB_BANDS = [
-  { id: "velvet", n: "The Velvet Static", lean: ["ff", "wah"], say: "Leans on Fuzz Faces and wah." },
-  { id: "lowlight", n: "Lowlight Choir", lean: ["bm", "dly"], say: "Walls of Big Muff and long echoes." },
-  { id: "desert", n: "Desert Kings", lean: ["ts", "wah"], say: "Tube Screamers and a talking wah." },
-  { id: "harbor", n: "Glass Harbor", lean: ["dly", "kl"], say: "Echo after echo, lifted by a Klon." },
-  { id: "copper", n: "The Copper Pennies", lean: ["kl", "ts"], say: "Stacks of drive pedals." },
-  { id: "static", n: "Static Bloom", lean: ["bm", "ff"], say: "All fuzz, all night." },
-  { id: "lanterns", n: "Paper Lanterns", lean: ["kl", "bm"], say: "Clean boosts into a wall of fuzz." },
-  { id: "riot", n: "Brick Lane Riot", lean: ["ff", "bm"], say: "Loud, early and very fuzzy." },
-  { id: "strut", n: "The Sunday Strut", lean: ["wah", "ts"], say: "Funky wah over a light drive." },
-  { id: "ghosts", n: "The Tape Ghosts", lean: ["dly", "ff"], say: "Old fuzz through old tape echoes." },
-  { id: "tide", n: "The Spring Tide", lean: ["rv", "dly"], say: "Spring reverb on everything, and echoes behind it." },
-  { id: "rats", n: "Basement Rats", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." },
-  { id: "coast", n: "Coastline Tapes", lean: ["ch", "rv"], say: "Chorus on every chord, washed in reverb." },
-  { id: "orbit", n: "Orbit Nine", lean: ["ph", "oct"], say: "Phaser swooshes over a screaming octave fuzz." },
-  { id: "crown", n: "Crown Street Blues", lean: ["bb", "ts"], say: "Amp-like drives stacked high." }
+  { id: "velvet", n: "The Velvet Static", g: "Psych rock", lean: ["ff", "wah"], say: "Leans on Fuzz Faces and wah." },
+  {
+    id: "lowlight",
+    n: "Lowlight Choir",
+    g: "Doom rock",
+    lean: ["bm", "dly"],
+    say: "Walls of Big Muff and long echoes."
+  },
+  { id: "desert", n: "Desert Kings", g: "Desert rock", lean: ["ts", "wah"], say: "Tube Screamers and a talking wah." },
+  { id: "harbor", n: "Glass Harbor", g: "Ambient", lean: ["dly", "kl"], say: "Echo after echo, lifted by a Klon." },
+  { id: "copper", n: "The Copper Pennies", g: "Bar-room rock", lean: ["kl", "ts"], say: "Stacks of drive pedals." },
+  { id: "static", n: "Static Bloom", g: "Shoegaze", lean: ["bm", "ff"], say: "All fuzz, all night." },
+  {
+    id: "lanterns",
+    n: "Paper Lanterns",
+    g: "Indie rock",
+    lean: ["kl", "bm"],
+    say: "Clean boosts into a wall of fuzz."
+  },
+  { id: "riot", n: "Brick Lane Riot", g: "Punk rock", lean: ["ff", "bm"], say: "Loud, early and very fuzzy." },
+  { id: "strut", n: "The Sunday Strut", g: "Funk", lean: ["wah", "ts"], say: "Funky wah over a light drive." },
+  {
+    id: "ghosts",
+    n: "The Tape Ghosts",
+    g: "Space rock",
+    lean: ["dly", "ff"],
+    say: "Old fuzz through old tape echoes."
+  },
+  {
+    id: "tide",
+    n: "The Spring Tide",
+    g: "Surf rock",
+    lean: ["rv", "dly"],
+    say: "Spring reverb on everything, and echoes behind it."
+  },
+  { id: "rats", n: "Basement Rats", g: "Garage punk", lean: ["rat", "bm"], say: "Distortion first, then more fuzz." },
+  {
+    id: "coast",
+    n: "Coastline Tapes",
+    g: "Dream pop",
+    lean: ["ch", "rv"],
+    say: "Chorus on every chord, washed in reverb."
+  },
+  {
+    id: "orbit",
+    n: "Orbit Nine",
+    g: "Prog rock",
+    lean: ["ph", "oct"],
+    say: "Phaser swooshes over a screaming octave fuzz."
+  },
+  {
+    id: "crown",
+    n: "Crown Street Blues",
+    g: "Electric blues",
+    lean: ["bb", "ts"],
+    say: "Amp-like drives stacked high."
+  }
 ];
 /* ---------- the Tour: what Battle becomes once you reach Headliner ----------
    Each day you play is one tour date in the next city on the list. The date has one twist that holds for the whole
@@ -623,6 +682,11 @@ function bbNew(band) {
     tour = b.rank === 4 ? bbDate() : null; // on tour, the date's twist rides along on every round's venue
   const m = {
     band,
+    ink:
+      Math.max(
+        0,
+        bbBands(b.rank).findIndex(x => x.id === band.id)
+      ) % 3, // the same ink as its poster on the bill
     day: today(),
     rank: b.rank,
     tour,
@@ -664,7 +728,7 @@ export function battleUI() {
   const beat = () => (RM.matches ? 300 : 850);
   const lights = (n, pop = -1) =>
     `<span class="bblights" aria-label="${n} of 2 rounds won">` +
-    [0, 1].map(i => `<i class="${i < n ? "on" : ""}${i === pop ? " pop" : ""}"></i>`).join("") +
+    [0, 1].map(i => `<i class="lamp${i < n ? " on" : ""}${i === pop ? " pop" : ""}"></i>`).join("") +
     `</span>`;
   const famName = f => famById[f].n;
 
@@ -887,9 +951,9 @@ export function battleUI() {
           (r, i) => `<span class="r${i}"><b>${bbRicon(i)}${r}</b>${bbRowFams(i)}</span>`
         ).join("")}</div>`,
       t:
-        `Each card in your hand shows its row (D, F or E) and a small icon for its ability. ` +
+        `Each card in your hand shows its row (D, F or E) and a word for its ability. ` +
         `Tap a card to see its number and its bonus. ` +
-        `Its row lights up, so tap that row to play it. ` +
+        `Its row gets a brass edge, so tap that row to play it. ` +
         `Press and hold any card to see it large. Every card also has its own ability, like ` +
         `adding 1 to the cards beside it, drawing a card, or knocking out one of the band's cards.`
     },
@@ -995,7 +1059,7 @@ export function battleUI() {
                 ? behind || !gap
                   ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.`
                   : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`
-                : "Your turn. Tap a card, then tap its glowing row."
+                : "Your turn. Tap a card, then tap its highlighted row."
               : `${esc(m.band.n)} is playing…`;
     const hint = tip(m, me.total, ai.total);
     const sel = B.sel >= 0 ? byId[m.hand.me[B.sel]] : null,
@@ -1021,7 +1085,8 @@ export function battleUI() {
     const pop = who => (fresh && (lastR === who || lastR === "tie") ? m.wins[who] - 1 : -1);
     const pk = m.pick && pickById[m.pick.id];
     const side = (who, name, count) =>
-      `<div class="bbside ${who}"><span><b>${name}</b> <small>${count} in hand</small>` +
+      `<div class="bbside ${who}${who === "ai" ? ` bbbill k${m.ink || 0}` : ""}"><span><b>${name}</b> ` +
+      `<small>${who === "ai" && m.band.g ? `${esc(m.band.g)} · ` : ""}${count} in hand</small>` +
       (who === "me" && pk
         ? ` <span class="bbpick${m.pick.used ? " used" : ""}" title="${esc(pk.n)}: +${m.pick.b} to your first ` +
           `${BB_ROWS[m.pick.row]} card${m.pick.used ? " (used)" : ""}">${pickArt(pk)}<small>+${m.pick.b} ` +
@@ -1050,7 +1115,7 @@ export function battleUI() {
       `</b></span></div>` +
       [0, 1, 2]
         .map(r =>
-          rowHTML("me", r, me.rows[r], v, r === selRow && m.phase === "play" ? (full ? " full" : " target") : "")
+          rowHTML("me", r, me.rows[r], v, r === selRow && m.phase === "play" ? (full ? " full" : " target") : "", sel)
         )
         .join("") +
       side("me", "You", m.hand.me.length) +
@@ -1059,15 +1124,16 @@ export function battleUI() {
       `<div class="bbhand" style="--n:${Math.max(m.hand.me.length, 6)}">${m.hand.me
         .map((id, k) => {
           const p = byId[id],
-            nofit = m.phase === "play" && bbCap(v, m.board.me[BB_ROW[p.f]]);
+            r = BB_ROW[p.f],
+            nofit = m.phase === "play" && bbCap(v, m.board.me[r]);
           return (
-            `<button class="bbh1 t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}` +
+            `<button class="bbh1 r${r} t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}` +
             (B.dealt && B.dealt.includes(id) ? " dealt" : "") +
-            `" data-card="${k}" data-id="${id}" aria-label="${esc(shortName(p))}, power ${bbPow(p)}, ${BB_ROWS[BB_ROW[p.f]]}` +
+            `" data-card="${k}" data-id="${id}" aria-label="${esc(shortName(p))}, power ${bbPow(p)}, ${BB_ROWS[r]}` +
             ` row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}` +
             `>` +
-            `<span class="gart">${art(p)}</span><b class="bbrp r${BB_ROW[p.f]}">${BB_ROWS[BB_ROW[p.f]][0]}` +
-            `</b><b class="bbhp">${bbPow(p)}</b>${bbIcon(id)}` +
+            `<span class="bbhd"><i>${BB_ROWS[r][0]}</i><b class="bbhp">${bbPow(p)}</b></span>` +
+            `<span class="gart">${art(p)}</span><span class="bbft" aria-hidden="true">${BB_WORD[bbAb(id)]}</span>` +
             (m.loan.includes(id) ? `<span class="bbloan">Loan</span>` : "") +
             twChip(p) +
             `</button>`
@@ -1098,11 +1164,14 @@ export function battleUI() {
       mine = m.board.me.flat().map(c => c.id);
     if (sel) {
       const kin = bbKin(sel.id, mine.concat(sel.id)),
-        ab = bbAbOf(sel);
+        ab = bbAbOf(sel),
+        go = m.phase === "play" && myTurn && !full;
       return (
         `<div class="bbinfo sel t${sel.t}"><div class="bbit"><b class="bbnm"><span class="bbselp">${bbPow(sel)}` +
         `</span><span class="bbnt">${esc(shortName(sel))}</span><span class="bbmeta">${TIERS[sel.t]}` +
-        ` · <span class="bbrn r${BB_ROW[sel.f]}">${BB_ROWS[BB_ROW[sel.f]]}</span></span></b>` +
+        (go ? "" : ` · <span class="bbrn r${BB_ROW[sel.f]}">${BB_ROWS[BB_ROW[sel.f]]}</span>`) +
+        `</span></b>` +
+        (go ? `<span class="bbgo">Tap your highlighted ${BB_ROWS[BB_ROW[sel.f]]} row.</span>` : "") +
         `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}` +
         (kin ? ` Kin on your side: both get +${BB_KIN}.` : "") +
         (sel.t === 4 ? " Venue rules that take power away skip it." : "") +
@@ -1128,15 +1197,20 @@ export function battleUI() {
     `<span class="bbvu" aria-hidden="true">` +
     [4, 3, 2, 1, 0].map(i => `<i class="${i < bbLvl(t) ? "on" : ""}"></i>`).join("") +
     `</span>`;
-  function rowHTML(who, r, tot, v, glow = "") {
+  function rowHTML(who, r, tot, v, glow = "", sel = null) {
     const row = B.m.board[who][r],
       tw = v.tw && v.tw.row === r && v.flat !== r ? `${v.tw.add > 0 ? "+" : "−"}${Math.abs(v.tw.add)}` : "",
       tag = [v.dbl === r ? "x2" : "", v.flat === r ? "1 each" : "", tw].filter(Boolean).join(" ");
     return (
-      `<div class="bbrow r${r}${tag ? " bent" : ""}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}` +
+      `<div class="bbrow r${r}${tag ? " bent" : ""}${row.length ? "" : " empty"}${glow}" data-side="${who}" data-r="${r}"${who === "me" ? ` data-row="${r}"` : ""}` +
       `><span class="bbrl">${bbRicon(r)}<span>${BB_ROWS[r]}</span>${tag ? `<em>${tag}</em>` : ""}` +
       `</span><div class="bbcs">` +
       row.map(c => cardHTML(c, who, B.hot && B.hot.who === who && B.hot.c === c)).join("") +
+      (row.length
+        ? ""
+        : glow === " target"
+          ? `<span class="bbwm go">+ Tap to drop ${esc(shortName(sel))}</span>`
+          : `<span class="bbwm" aria-hidden="true">${bbMark(r)}</span>`) +
       `</div><span class="bbrtw">${bbVu(tot)}<b class="bbrt">${tot}</b></span></div>`
     );
   }
