@@ -37,7 +37,8 @@
 .card .art svg{width:88%;height:auto;max-height:100%;filter:drop-shadow(0 7px 8px rgba(40,22,8,.28))}
 .card .meta{display:flex;justify-content:space-between;gap:6px;padding:8px 12px 11px;font-size:12px;color:var(--mute);align-items:center}
 .card .tier{
-  color:var(--tc);
+  /* the rarity's colour, deepened (light) or lifted (dark) enough to read at this size */
+  color:color-mix(in srgb,var(--tc) 66%,var(--ink));
   text-transform:uppercase;
   background:none!important;
   box-shadow:none!important;
@@ -160,10 +161,8 @@
   font:600 8.5px/1 var(--mono);
   letter-spacing:.04em;
   color:var(--mute);
-  opacity:.75;
   pointer-events:none;
 }
-.card.miss .art > .setno{opacity:.55}
 .card:has(.new) .art > .setno{display:none}
 .card.full .art > .setno{top:auto;bottom:44px;right:12px;color:rgba(255,255,255,.78);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 /* a dot on pedals you haven't looked at yet */
@@ -260,7 +259,7 @@
   color:#1b1e22;
   text-shadow:0 1px 0 rgba(255,255,255,.7);
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 .6px,rgba(0,0,0,0) .6px 1.7px,rgba(0,0,0,.07) 1.7px 2.3px,rgba(0,0,0,0) 2.3px 3px),
-    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#868c95 62%,#c9cdd3 82%,#737981);
+    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#969ca5 62%,#c9cdd3 82%,#8f959e);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
 }
 /* the plate under the art is silvered card, as a legendary's is gold */
@@ -282,12 +281,11 @@
 .card.full .meta .sno{
   display:inline-block;
   white-space:nowrap;
-  color:#b23a26;
+  color:#9c2a18;
   border:1px solid currentColor;
   border-radius:2px;
   padding:1.5px 3px .5px;
   transform:rotate(-2.5deg);
-  opacity:.88;
   font:800 8.5px/1 var(--sans);
   letter-spacing:.05em;
   flex:none;
@@ -663,7 +661,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   color:#1b1e22;
   text-shadow:0 1px 0 rgba(255,255,255,.7);
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 .6px,rgba(0,0,0,0) .6px 1.7px,rgba(0,0,0,.07) 1.7px 2.3px,rgba(0,0,0,0) 2.3px 3px),
-    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#868c95 62%,#c9cdd3 82%,#737981);
+    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#969ca5 62%,#c9cdd3 82%,#8f959e);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
 }
 /* the reveal: the card on top and the one under it get their own layers while the stack is dealt, so the face is ready before it turns, not drawn for the first time mid-turn */
