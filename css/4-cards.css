@@ -362,13 +362,15 @@
 @container (max-width:200px) {
   .card.full .meta .sfam{display:none}
 }
-@container (max-width:165px) {
-  .card.full .meta{gap:4px}
-  .card.full .meta > .tier{font-size:9px;letter-spacing:.02em}
+@container (max-width:172px) {
   /* the longest word and the most squares: a legendary closes up a little so its set number stays on the plate */
   .card.full.t4 .meta{padding-left:8px;padding-right:8px}
   .card.full.t4 .meta > .tier{letter-spacing:0}
   .card.full.t4 .meta > .tier::after{width:23px;margin-left:3px;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
+}
+@container (max-width:165px) {
+  .card.full .meta{gap:4px}
+  .card.full .meta > .tier{font-size:9px;letter-spacing:.02em}
 }
 @container (max-width:130px) {
   .card.full .meta .spec{display:none}
