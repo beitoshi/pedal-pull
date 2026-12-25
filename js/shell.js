@@ -350,6 +350,7 @@ export function renderView() {
   const changed = v !== lastView;
   drawnDay = today();
   if (changed && lastView) SCROLL[lastView] = scrollY;
+  if (changed && lastView) $("#v-packs").classList.remove("first");
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
   // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/3-shell.css)
   document.documentElement.classList.toggle("homeon", v === "packs");

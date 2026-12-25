@@ -259,6 +259,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;justify-conten
 }
 [hidden]{display:none!important}
 section:not([hidden]){animation:viewin var(--dur-3) var(--ease)}
+/* the very first screen is simply there; the fade is for moving between screens (js/shell.js takes this class off) */
+section.first:not([hidden]){animation:none}
 .eyebrow{margin:0 0 10px;font:700 var(--fs-caption)/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--mute)}
 /* on a screen's own heading the label runs into a brass rule */
 section > .eyebrow{align-items:center;gap:10px;display:none}
