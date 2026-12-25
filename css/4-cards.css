@@ -511,7 +511,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   border-radius:0;
   background:none;
   box-shadow:none;
-  margin:0 0 19px;
+  margin:0 0 23px;
 }
 #revealWrap.summary .thumb:nth-of-type(4){grid-column:2/span 2}
 #revealWrap.summary .thumb::before{
@@ -526,6 +526,8 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   box-shadow:0 7px 8px -4px rgba(0,0,0,.55);
 }
 #revealWrap.summary .thumb::after{content:none}
+/* the tape is a label on the shelf's edge, under its card, so it never covers the pedal */
+#revealWrap.summary .thumb .mtape{left:50%;bottom:-17px;translate:-50% 0;transform:rotate(-2deg);font-size:12px;padding:4px 9px 3px}
 #revealWrap.summary .thumb.filing .mtape{opacity:0}
 .rhead{text-align:center}
 .rhead .eyebrow{margin:0 0 6px}

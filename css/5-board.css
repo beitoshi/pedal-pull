@@ -55,7 +55,10 @@
 #grid .card .nm,.shelfrow .card .nm,.mcard .card .nm{min-height:46px;display:flex;align-items:center}
 @container (max-width:130px) {
   .shelfrow .card.full .nm{min-height:36px}
+  .shelfrow .card.full .nm.long{font-size:10.5px}
 }
+/* the longest name of all ends in dots rather than a third line */
+.shelfrow .nm span,.mcard .nm span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* cards off screen skip style, layout and paint until they scroll near. It sits on the card itself, not its button: the card already clips to its rounded edge, while the button's shelf and the copies peeking behind reach outside it and would be cut off. The remembered size keeps the scroll bar steady. */
 #grid .cardbtn > .card{content-visibility:auto;contain-intrinsic-size:auto 172px auto 241px}
 #grid .card.full:not(.foil) .art::after{background:url("../assets/paper-grain-flat.png") 0 0/96px 96px;mix-blend-mode:normal;opacity:1}

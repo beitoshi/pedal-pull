@@ -5151,7 +5151,9 @@ export function card(p, o = {}) {
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
-    `<div class="nm">${esc(noBreak(o.short ? shortName(p) : p.n))}</div><div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
+    `<div class="nm${o.short && shortName(p).length > 22 ? " long" : ""}">` +
+    `${o.short ? `<span>${esc(noBreak(shortName(p)))}</span>` : esc(noBreak(p.n))}</div>` +
+    `<div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
     // how many copies you hold: a tag across from the foil tag, so the plate keeps one height with or without it
