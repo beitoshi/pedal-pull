@@ -121,7 +121,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: the four pedal sounds it makes in code, the footswitch, the jack plug, the muted string and the power chord.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: the three pedal sounds it makes in code, the footswitch, the jack plug and the muted string.
 - `js/pedal-art.js`: the pedal drawings and cards.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
@@ -168,6 +168,10 @@ The rarity reveal sounds are from Freesound (https://freesound.org), all release
 - `epic.mp3`: "Level Up" by qubodup (https://freesound.org/s/442943/)
 - `legendary.mp3`: "Angel Reveal" by MarknKris1996 (https://freesound.org/s/608892/)
 
-The footswitch, jack plug, muted string and power chord aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
+The power chord is a real guitar, also from Freesound and released under CC0:
+
+- `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
+
+The footswitch, jack plug and muted string aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
 
 See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.

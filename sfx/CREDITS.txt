@@ -28,9 +28,14 @@ legendary.mp3  "Angel Reveal" by MarknKris1996
 
 These replace the Mixkit sounds used before 2026-12-16.
 
-Four short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
-a footswitch stomp, a jack plug going in or out, a muted string for a wrong answer, and a power chord for a
-legendary switched on or three stars. They are part of the code, under its MIT License.
+The power chord is a real guitar, also from Freesound under CC0 1.0, taken from its high-quality MP3 preview:
+chord.mp3      "g-powerchord.WAV" by stomachache
+               https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
+                                                                      - legendary switched on, three stars
+
+Three short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
+a footswitch stomp, a jack plug going in or out, and a muted string for a wrong answer. They are part of the
+code, under its MIT License.
 
 Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
 pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - tin lid pops free

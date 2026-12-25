@@ -136,7 +136,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 ### Sounds
 
 - Only add sounds whose licence lets anyone publish them, such as CC0.
-- Use recorded sounds for boxes, cards and rarity. The four pedal sounds (footswitch, jack plug, muted string and power chord) are made in code in `js/gear.js`; keep them short and quieter than the recordings.
+- Use recorded sounds for boxes, cards, rarity and the power chord. The three pedal sounds (footswitch, jack plug and muted string) are made in code in `js/gear.js`; keep them short and quieter than the recordings.
 - Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
 
 ### Look and feel

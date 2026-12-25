@@ -1,4 +1,4 @@
-/* Pedal Pull: the four sounds of the gear itself, made from scratch so they weigh nothing and belong to the game.
+/* Pedal Pull: three sounds of the gear itself, made from scratch so they weigh nothing and belong to the game.
    Each function returns one sound as samples between -1 and 1 at the given rate, and js/sound.js plays them like the
    recordings. Nothing here is recorded or copied: they are sums of decaying tones, filtered noise and a plucked
    string (the Karplus-Strong method: a burst of noise going round a delay line that softens it on every pass). */
@@ -92,36 +92,5 @@ export const GEAR = {
     tone(o, sr, 0, 98, 82.41, 0.05, 0.24);
     scrape(o, sr, 0, 0.004, 500, 2600, 0.35, 71);
     return finish(o, sr, 0.8, 0.06);
-  },
-  /* an E power chord through a warm overdrive, swelling in like a volume pedal and ringing out */
-  chord(sr) {
-    const secs = 2.3,
-      o = make(sr, secs);
-    [
-      [82.41, 1, 3],
-      [82.62, 0.7, 5],
-      [123.47, 0.85, 7],
-      [123.7, 0.55, 13],
-      [164.81, 0.6, 17]
-    ].forEach(([f, amp, seed]) => string(sr, secs, f, 0.9975, 0.45, seed).forEach((x, i) => (o[i] += x * amp)));
-    let max = 0;
-    for (const x of o) max = Math.max(max, Math.abs(x));
-    // the overdrive (a soft curve, a little lopsided like a valve), then a speaker, which hears nothing very high or low
-    const top = 1 - Math.exp((-TAU * 2900) / sr),
-      low = 1 - Math.exp((-TAU * 85) / sr);
-    let a = 0,
-      b = 0,
-      c = 0;
-    for (let i = 0; i < o.length; i++) {
-      const t = i / sr,
-        x = (o[i] / max) * 7 * Math.exp(-t * 0.35);
-      const y = Math.tanh(x + 0.18) - 0.178;
-      a += top * (y - a);
-      b += top * (a - b);
-      c += low * (b - c);
-      const swell = t < 0.28 ? Math.pow(t / 0.28, 1.6) : 1;
-      o[i] = (b - c) * swell * Math.exp(-Math.max(0, t - 0.7) * 1.5);
-    }
-    return finish(o, sr, 0.8, 0.4);
   }
 };

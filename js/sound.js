@@ -1,6 +1,6 @@
 /* Pedal Pull: sound and touch feedback.
-   The boxes, cards and rarity reveals are recordings, from Kenney's Casino Audio and Freesound (all CC0); see
-   sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string, power chord) is made in js/gear.js. */
+   The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
+   (all CC0); see sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string) is made in js/gear.js. */
 import { S } from "./core.js";
 import { GEAR } from "./gear.js";
 
@@ -22,11 +22,12 @@ export const SFX = {
     "uncommon",
     "rare",
     "epic",
-    "legendary"
+    "legendary",
+    "chord"
   ],
   // the sounds of opening a box load first and are decoded straight away, before any tap, so they are ready the
   // moment the app is;
-  // the bigger rarity sounds follow once those are in
+  // the bigger rarity sounds and the power chord follow once those are in
   core: ["tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
   wait: {},
   load() {
@@ -102,7 +103,7 @@ export const SFX = {
       this.out.gain.value = 0.85;
       this.out.connect(comp).connect(c.destination);
       Object.keys(this.raw).forEach(n => this.decode(n));
-      // the gear sounds are worked out once, a moment after the first tap, one at a time so no frame waits for all four
+      // the gear sounds are worked out once, a moment after the first tap, one at a time so no frame waits for all three
       Object.keys(GEAR).forEach((n, i) => setTimeout(() => this.gear(n), 60 + i * 60));
     }
     if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
