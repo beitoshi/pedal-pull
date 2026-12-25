@@ -2506,7 +2506,7 @@ body.mpon{overflow:hidden}
   /* a computer: a little more room */
   .mpin{gap:14px;padding-top:10px}
   .mpclue{min-height:52px}
-  .mpv{font-size:15px}
+  .mpv:not(.mphid){font-size:15px}
   .mpname{min-height:62px;font-size:15px}
 }
 @media (prefers-reduced-motion:reduce) {

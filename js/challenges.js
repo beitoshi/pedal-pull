@@ -120,7 +120,7 @@ export function renderPlay() {
     `<span><span class="pk">Daily history</span><b>Crate Dig</b><small>` +
     (cDone
       ? doneLine(`\u2605 ${cs.stars} of 3 today. A new crate`)
-      : `Put today's crate in order by year.${cs ? ` \u2605 ${cs.stars} of 3 today.` : ""}`) +
+      : `Put today's crate in order by year.${cs ? ` \u2605\u00a0${cs.stars}\u00a0of\u00a03 today.` : ""}`) +
     `</small></span>` +
     `<span class="btn small">${cs && cs.done ? "Practice" : cs && cs.live ? "Resume" : "Play"}</span></a>` +
     // Mystery Pedal: a manila envelope with a stompbox outline in its window
@@ -129,7 +129,7 @@ export function renderPlay() {
     `<span><span class="pk">Daily mystery</span><b>Mystery Pedal</b><small>` +
     (mDone
       ? doneLine(`\u2605 ${ms.stars} of 3. New ones`)
-      : `Name three pedals from their clues.${ms ? ` \u2605 ${ms.stars} of 3 today.` : ""}`) +
+      : `Name three pedals from their clues.${ms ? ` \u2605\u00a0${ms.stars}\u00a0of\u00a03 today.` : ""}`) +
     `</small></span>` +
     `<span class="btn small">${ms && ms.done ? "Practice" : ms && ms.live ? "Resume" : "Play"}</span></a>`;
 }

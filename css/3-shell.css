@@ -665,6 +665,13 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
   #v-packs .side{max-width:540px}
 }
+/* a tablet held upright has height to spare: the tin and its panel stand one above the other, like on a phone, only bigger */
+@media (min-width:761px) and (max-width:999px) and (min-height:900px) and (orientation:portrait) {
+  #v-packs .stage{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:calc(100svh - 160px)}
+  #v-packs .boxstage{align-self:stretch}
+  #v-packs .boxbtn{scale:1.35;margin-block:48px 34px}
+  #v-packs .side{width:min(520px,100%)}
+}
 @media (max-width:760px) {
   #v-packs{--big:.78}
   #v-packs .stage{display:flex;flex-direction:column;min-height:calc(100svh - 61px - 12px - 88px)}
