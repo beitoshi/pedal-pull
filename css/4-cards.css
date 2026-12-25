@@ -604,7 +604,8 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   transform-origin:50% 50%;
 }
 .stack .face.front .card .meta{font-size:13px}
-.stack .flip:focus-visible .face{outline:2px solid var(--pri);outline-offset:3px}
+/* the ring sits just inside the card, so nothing around the pile cuts it off */
+.stack .flip:focus-visible .face{outline:3px solid var(--pri);outline-offset:-5px}
 .stack .face.front .card .art > .new{position:absolute;z-index:2}
 /* commons turn faster with less bounce; rarer cards keep the slow turn */
 .stack .slot.quick .spin{transition:transform var(--turn-common) var(--turn-common-ease)}
