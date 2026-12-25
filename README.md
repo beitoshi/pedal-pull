@@ -13,19 +13,27 @@ Pedal Pull is a web game where you open tins of guitar pedal cards and learn eac
 There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, Season 2 has Klon, RAT, Big Muff and Reverb, and Season 3 has Blues Breaker, Octave Fuzz, Chorus and Phaser, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
 
 <p align="center">
-  <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the brushed-metal tin for all seasons, the Open a box button and three knob dials" width="30%">
+  <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the brushed-metal tin for all seasons, the Open a box button, three knob dials and tonight's set list" width="30%">
   &nbsp;
-  <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the Arbiter Fuzz Face printed on gold foil stock, with its gold name strip" width="30%">
+  <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the TS-808 Tube Screamer, with its gold name strip and gold foil stock" width="30%">
   &nbsp;
-  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Memory Man, with the Foil sticker and a rainbow sheen" width="30%">
+  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Deluxe Memory Man, with the Foil sticker and a rainbow sheen" width="30%">
 </p>
 
 <p align="center">
   <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves, each with its rarity, year and stamped set number" width="30%">
   &nbsp;
-  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer and a Copicat in a chain, with the sourced note for the cable between drive and delay" width="30%">
+  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer, a Fuzz Face and a Deluxe Memory Man in a chain, with notes on what's unusual about the order" width="30%">
   &nbsp;
-  <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: the first round, with the rows in their inks and the hand at the bottom" width="30%">
+  <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: a round under way, with the picked card's row lit and the hand at the bottom" width="30%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/gig.jpg" alt="Gig Night: three pedals on the board for a band that wants a drive and a wah" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/crate.jpg" alt="Crate Dig: six pedals shelved in order of the year they first came out, and the next one to place" width="30%">
+  &nbsp;
+  <img src="docs/screenshots/mystery.jpg" alt="Mystery Pedal: a pedal's silhouette with its rarity, country and family clues, and four names to pick from" width="30%">
 </p>
 
 Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next, and the best pull always comes last. Legendary cards come in full gold art. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
