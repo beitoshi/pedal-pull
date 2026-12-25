@@ -1074,6 +1074,11 @@ html.sharing.locked{scrollbar-gutter:stable}
 #inspect .iname{transition:opacity var(--dur-2) var(--ease);margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute);text-align:center}
 #inspect #iName{font-size:var(--fs-body-s);font-weight:700;color:var(--ink);margin-bottom:-12px}
 #inspect .iactions{transition:opacity var(--dur-2) var(--ease);justify-content:center}
+@media (max-width:389px) {
+  /* the three buttons stay on one line on the narrowest phones */
+  #inspect .iactions{gap:7px;flex-wrap:nowrap}
+  #inspect .iactions .btn{padding-inline:15px;white-space:nowrap}
+}
 #inspect.leaving .iname,#inspect.leaving .iactions,#inspect.leaving .ibg{opacity:0}
 #inspect .istage{
   width:min(76vw,330px,calc((100vh - 230px) * .714));
@@ -1691,7 +1696,7 @@ pre,.scroll{overflow-x:auto}
 @media (min-width:521px) and (max-width:1560px) {
   .stats .chip:first-child{display:none}
 }
-@media (min-width:521px) and (max-width:1180px) {
+@media (min-width:521px) and (max-width:1330px) {
   .stats .chip:not(:nth-child(2)){display:none}
 }
 @media (min-width:760px) {
