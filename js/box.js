@@ -1128,7 +1128,8 @@ function joinCollection() {
   const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup),
     parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
   const ups = current.filter(x => x.unlock);
-  // the very first duplicates: every spare in the collection came out of this box
+  // the very first duplicates (every spare in the collection came out of this box) say what parts are for, in place of
+  // what they unlocked, which the tape on each card says too
   const first =
     parts > 0 && Object.values(S.owned).reduce((a, o) => a + o.n - 1, 0) <= current.filter(x => x.dup).length;
   const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
@@ -1155,16 +1156,15 @@ function joinCollection() {
       : "") +
     (parts
       ? `<p class="jparts">Duplicates gave you ${parts} parts` +
-        (ups.length
-          ? `, and ` +
-            (ups.length === 1
-              ? `your ${esc(byId[ups[0].id].n)} unlocked its ${esc(ups[0].unlock.t.toLowerCase())}`
-              : `${ups.length} pedals unlocked more of their story`)
-          : "") +
+        (first
+          ? `. <button class="jtip" data-parts="1">They make any pedal you're missing</button>`
+          : ups.length
+            ? `, and ` +
+              (ups.length === 1
+                ? `your ${esc(byId[ups[0].id].n)} unlocked its ${esc(ups[0].unlock.t.toLowerCase())}`
+                : `${ups.length} pedals unlocked more of their story`)
+            : "") +
         `</p>`
-      : "") +
-    (first
-      ? `<button class="jtip" data-parts="1"><b>New: parts.</b> They make any pedal you're missing.</button>`
       : "") +
     (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
   wishFound = "";

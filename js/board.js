@@ -822,7 +822,7 @@ export function boardUI() {
       const cable =
         k < PB_MAX - 1
           ? l
-            ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}${S.tips.cable ? "" : " tip"}" data-link="${k}" aria-label="${esc(l.h)}` +
+            ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}${k || S.tips.cable ? "" : " tip"}" data-link="${k}" aria-label="${esc(l.h)}` +
               `: ${VERDICT[l.v]}"><i></i></button>`
             : `<span class="pbcab none" aria-hidden="true"><i></i></span>`
           : "";
@@ -1123,7 +1123,7 @@ export function boardUI() {
     const cb = t.closest("[data-link]");
     if (cb) {
       const k = +cb.dataset.link;
-      S.tips.cable = 1; // the pulse on the cables has done its job
+      S.tips.cable = 1; // the pulse on the first cable has done its job
       save();
       UI.sel = UI.sel && UI.sel.k === "l" && UI.sel.i === k ? null : { k: "l", i: k };
       SFX.click();

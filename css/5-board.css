@@ -419,7 +419,7 @@
   box-shadow:0 1px 0 rgba(255,255,255,.08);
 }
 .pbcab i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--pbc,transparent);box-shadow:0 0 0 2px #111}
-/* until the first cable is tapped, a ring like a jack socket's spreads from each one */
+/* until a cable has been tapped once, a ring like a jack socket's spreads from the first one */
 .pbcab.tip i::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--pbc);animation:pbtip 1.9s ease-out infinite}
 @keyframes pbtip {
   0%{transform:none;opacity:0}
