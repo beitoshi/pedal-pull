@@ -47,8 +47,8 @@
 <link rel="stylesheet" href="css/1-tokens.css?v=2026-12-25c">
 <link rel="stylesheet" href="css/2-parts.css?v=2026-12-25c">
 <link rel="stylesheet" href="css/3-shell.css?v=2026-12-25c">
-<link rel="stylesheet" href="css/4-cards.css?v=2026-12-25c">
-<!-- nothing on the first screen uses these two, so they load without holding it up; PP_THEME below turns them on -->
+<!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-25c" media="print" class="later">
 <link rel="stylesheet" href="css/5-board.css?v=2026-12-25c" media="print" class="later">
 <link rel="stylesheet" href="css/6-games.css?v=2026-12-25c" media="print" class="later">
 <script>
@@ -101,7 +101,7 @@
   } catch (e) {}
   if (!/^(system|light|dark)$/.test(t)) t = "system";
   apply(t);
-  // the styles for the Board and the games arrive after the first screen is drawn
+  // the styles for the cards, the Board and the games arrive after the first screen is drawn
   document.querySelectorAll("link.later").forEach(function (l) {
     function on() {
       l.media = "all";

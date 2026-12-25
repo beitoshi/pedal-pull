@@ -404,20 +404,6 @@
 }
 
 /* ======== Opening a box: the stack, the turn and the summary ======== */
-.pc{
-  position:absolute;
-  transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));
-  transition:transform 1s var(--spring),opacity var(--dur-2);
-  background:repeating-linear-gradient(135deg,#2a2622 0 6px,#34302b 6px 12px);
-  border:1.5px solid rgba(233,223,204,.7);
-  box-shadow:inset 0 0 0 3px #1c1916,0 6px 18px -4px rgba(0,0,0,.35);
-  opacity:1;
-  border-radius:11px;
-  width:120px;
-  height:168px;
-  left:-60px;
-  top:-84px;
-}
 html.nosel *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
 #revealWrap{
   position:fixed;
@@ -1416,7 +1402,6 @@ html.sharing #inspect .iname{visibility:hidden}
 }
 
 /* ======== A pedal's page ======== */
-.stats{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
 .lineage button:active{transform:scale(.95);transition-duration:var(--dur-press)}
 .lineage{flex-wrap:wrap}
 .lineage button{transition:transform var(--dur-3) var(--spring)}
@@ -1700,16 +1685,6 @@ pre,.scroll{overflow-x:auto}
 @media (max-width:600px) {
   .ehead{grid-template-columns:minmax(0,1fr)}
   .ehead .card{max-width:220px;margin-inline:auto}
-}
-@media (max-width:520px) {
-  .stats .chip:not(:nth-child(2)){display:none}
-}
-@media (min-width:521px) {
-  /* the box count is on the Open a box button */
-  .stats .chip:first-child{display:none}
-}
-@media (min-width:521px) and (max-width:1240px) {
-  .stats .chip:not(:nth-child(2)){display:none}
 }
 @media (min-width:760px) {
   #entry .facts{grid-template-columns:1fr 1fr}
