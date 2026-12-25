@@ -5166,6 +5166,6 @@ export function card(p, o = {}) {
     (full
       ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`
       : "") +
-    `</span></div></div>`
+    `</span></div>${foil ? `<i class="shine" aria-hidden="true"></i>` : ""}</div>`
   );
 }

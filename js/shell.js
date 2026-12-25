@@ -25,8 +25,9 @@ const FOIL_GAIN = 0.6,
 let foilDrag = null,
   foilRaf = 0,
   foilNoClick = 0;
+const shineOf = f => getComputedStyle(f.querySelector(".shine") || f, "::after");
 const foilNow = f => {
-  const bp = getComputedStyle(f, "::after").backgroundPosition.split(" ").map(parseFloat);
+  const bp = shineOf(f).backgroundPosition.split(" ").map(parseFloat);
   return { x: isNaN(bp[0]) ? 50 : bp[0], y: isNaN(bp[1]) ? 50 : bp[1] };
 };
 const foilDone = d => {
@@ -60,7 +61,7 @@ document.addEventListener(
     const r = f.getBoundingClientRect();
     if (!r.width) return;
     if (foilDrag && foilDrag.f !== f) foilDone(foilDrag);
-    const sweeping = getComputedStyle(f, "::after").animationName !== "none" && !f.classList.contains("touched");
+    const sweeping = shineOf(f).animationName !== "none" && !f.classList.contains("touched");
     const at = foilDrag && foilDrag.f === f ? { x: foilDrag.x, y: foilDrag.y } : foilNow(f);
     f.classList.add("touched");
     // where the shine rests when nobody touches it: the sweep's first frame, or the middle when there is no sweep
