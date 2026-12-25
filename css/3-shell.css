@@ -684,6 +684,9 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .side{margin-top:auto;width:100%}
 }
 /* the tin grows with the height the phone has, so the whole screen always fits above the tab bar */
+@media (max-width:760px) and (max-height:680px) {
+  #v-packs{--big:.72}
+}
 @media (max-width:760px) and (min-height:700px) {
   #v-packs{--big:.9}
 }

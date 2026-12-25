@@ -1823,7 +1823,9 @@ body.gigon{overflow:hidden}
 .gahb ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .gahb .gsecret{color:rgb(var(--bink) / .74)}
 .gahb .btn{align-self:center;margin-top:4px}
-.gback{display:inline-block;margin-bottom:8px;color:var(--mute);text-decoration:none}
+.gback{display:inline-block;position:relative;margin-bottom:8px;color:var(--mute);text-decoration:none}
+/* the way back is a small word with a finger-sized area round it */
+.gback::after{content:"";position:absolute;inset:-11px -14px}
 .gpk{
   display:inline-block;
   margin:3px 0 0 4px;
