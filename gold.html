@@ -6,16 +6,16 @@ body{margin:0;padding:0;background:#1b1713}
 #o{display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--gap,20px) var(--gap,20px);padding:18px}
 #o .cell{container-type:inline-size;width:var(--w)}
 #o .cap{font:800 calc(var(--w)*.062)/1.2 "Libre Franklin",sans-serif;color:#f4ead7;margin:0 0 .5em;text-align:center}
-body.lt{background:#efe6d6}body.lt .cap{color:#1d1206!important}
+body{background-image:none!important;background-color:#1b1713!important}body.lt{background-color:#efe6d6!important}body.lt .cap{color:#1d1206!important}
 #o .big .card .nm{font-size:19.5px!important;padding:16px 16px 22px!important}
 #o .big .card .meta{font-size:14px!important;padding:9px 12px!important}
 #o .big .card .tier{font-size:12px!important}
 #o .big .card .spec{font-size:10px!important}
 #o .sm .card .nm{min-height:46px;display:flex;align-items:center}
-</style></head><body><div id="o"></div>
+</style></head><body><div id="o"></div><div hidden><i id="revealWrap" hidden></i><i id="inspect" hidden></i><i id="share" hidden></i><i id="famDone" hidden></i><i id="toast"></i><i id="saveNote"></i><i id="partsBtn"></i><i id="mute"></i></div>
 <script src="data.js"></script>
 <script type="module">
-import {card,GOLD} from "./js/pedal-art.js";
+addEventListener("error",e=>document.body.append(e.message));import {card,GOLD} from "./js/pedal-art.js";
 const q=new URLSearchParams(location.search),P=window.PP,by=Object.fromEntries(P.pedals.map(p=>[p.id,p]));
 const N={"":"Today",plate:"1. Brushed plate",black:"2. Black and gold",record:"3. Gold record"};
 const looks=(q.get("l")??",plate,black,record").split(","),ids=(q.get("id")||"ts808").split(","),w=+(q.get("w")||300),z=+(q.get("z")||1);
