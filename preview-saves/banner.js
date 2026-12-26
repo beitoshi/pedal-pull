@@ -1,5 +1,5 @@
 const scheme=document.documentElement.dataset.theme==="dark"?"dark":"light";for(let i=0;i<30&&!document.querySelector("#grid .card");i++)await new Promise(r=>setTimeout(r,200));
-  const get = id => document.querySelector(`.cardbtn[data-id="${id}"] .card`).outerHTML.replace(/ hasdot/, '');
+  const get = id => document.querySelector(`#grid .cardbtn[data-id="${id}"] .card`).outerHTML.replace(/ hasdot/, '');
   const dark = scheme === 'dark';
   const cards = [get('ts-od855'), get('bm-ram'), get('ts808')];
   const css = `
