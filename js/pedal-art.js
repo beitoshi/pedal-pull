@@ -4868,7 +4868,7 @@ export function scene(p, wide) {
    The ring fills a 200 by 200 box round (100, 100), which css/4-cards.css sets in the middle of the art window at every
    card size, with the rays running on past it; the pedal sits in the same box (SEAT, below). wide: a bigger square
    cut from the same drawing, for the share picture, which has nothing to run on into. */
-const GLOW = { r: 92, mid: 0.8, edge: 0.25, stock: 0.07 };
+const GLOW = { r: 116, mid: 0.84, edge: 0.38, stock: 0.12 };
 const RAYS = (() => {
   // long and short rays by turns, from just outside the ring to past the card's corners
   let d = "";
