@@ -467,6 +467,7 @@ export const TIMING = {
   toSummary: 280,
   best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
   revealAll: { step: 160, end: 200 },
+  sayBox: 700,
   summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
   inspectClose: 420, // big card flies home and hands over to the grid card
   entryOpen: 480, // the pedal page grows out of the tapped card (growEntry)
@@ -745,10 +746,28 @@ function showReveal() {
   }
   stats();
 }
+/* what a screen reader reads out during a box: each card once, as it turns face up, and the whole box at the end.
+   The line is there for screen readers only, and it is emptied between cards so two alike are both read. */
+let sayT = 0;
+function say(text, wait = 0) {
+  clearTimeout(sayT);
+  const line = $("#rSay");
+  line.textContent = "";
+  if (text) sayT = setTimeout(() => (line.textContent = text), wait);
+}
+function sayCard(x) {
+  const p = byId[x.id];
+  return (
+    `${p.n}, ${TIERS[p.t]}${x.foil ? ", foil" : ""}. ` +
+    (x.dup ? `Duplicate, ${x.parts} parts.` : "New to your collection.") +
+    (x.unlock ? ` It unlocked its ${x.unlock.t.toLowerCase()}.` : "")
+  );
+}
 function slots() {
   return [...$("#reveal").querySelectorAll(".slot")];
 }
-function setStack() {
+function setStack(focus = true) {
+  say("");
   slots().forEach((s, i) => {
     const k = i - rIdx;
     s.classList.toggle("gone", k < 0);
@@ -772,7 +791,7 @@ function setStack() {
         : "Swipe to flip. Then swipe again for the next one";
   $("#rLore").classList.remove("on");
   $("#rRead").hidden = true;
-  if (top)
+  if (top && focus)
     try {
       top.querySelector(".flip").focus({ preventScroll: true });
     } catch (e) {}
@@ -824,7 +843,13 @@ function flipTop(dir = 0, ms = 0) {
         slot.classList.add("done");
         slot.dataset.state = "done";
         rBusy = false;
-        f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}. Swipe it away for the next card.`);
+        // the card's name is read out once, by the line above; some screen readers read a changed label too
+        f.setAttribute(
+          "aria-label",
+          `Card ${rIdx + 1} of ${current.length}, face up. Swipe it away or press Enter ` +
+            (rIdx === current.length - 1 ? "to see them all." : "for the next card.")
+        );
+        say(sayCard(x));
         $("#rLore").textContent = p.lore;
         $("#rLore").classList.add("on");
         $("#rRead").hidden = false;
@@ -1080,10 +1105,23 @@ function finished() {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
   joinCollection();
+  sayBox(best);
   RW.scrollTop = 0;
   // the family moment comes once the new pedals have flown into the collection bar
   if (famQueue.length) celebrateSoon(RM.matches ? 500 : 650 + current.filter(x => !x.dup).length * 240 + 650);
   if (!RM.matches && Element.prototype.animate) settleSummary(thumbs, from);
+}
+/* one line for the whole box, once the button that takes the focus has been read */
+function sayBox(best) {
+  const fresh = current.filter(x => !x.dup).length,
+    parts = [...document.querySelectorAll("#rJoin .jparts")].map(p => p.textContent.replace(/\.?$/, ".")).join(" ");
+  say(
+    `Best pull: ${best.n}, ${TIERS[best.t]}. ` +
+      (fresh ? `${fresh} new pedal${fresh === 1 ? "" : "s"}` : "Nothing new this time") +
+      `. You have ${Object.keys(S.owned).length} of ${P.pedals.length}.` +
+      (parts ? " " + parts : ""),
+    TIMING.sayBox
+  );
 }
 /* each card moves from where it was to where it now sits in one eased glide, and the title, bar and buttons fade in
    around them */
@@ -1428,6 +1466,7 @@ $("#rTray").addEventListener("click", e => {
 });
 $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
+  rBusy = true; // until the next box: nothing else may turn a card while they all turn
   $("#revealAll").hidden = true;
   const left = current.length - rIdx;
   for (let k = 0; k < left; k++)
@@ -1439,7 +1478,7 @@ $("#revealAll").addEventListener("click", () => {
       thumb(rIdx);
       SFX.flip();
       rIdx++;
-      setStack();
+      setStack(false);
     }, k * TIMING.revealAll.step);
   setTimeout(
     () => {

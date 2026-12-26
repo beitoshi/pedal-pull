@@ -336,3 +336,43 @@ module.exports.backup = async ({ load, tick, snap, fail, mod }) => {
   snap(w, "backup in the middle of the games");
 };
 const b64 = s => Buffer.from(s, "utf8").toString("base64");
+
+// What a screen reader reads out during a box (#rSay in js/box.js). There is no screen reader here, so this keeps every
+// line put there, and checks that each card is read once, only when it is face up, and the whole box once at the end.
+module.exports.spoken = async ({ load, tick, snap, fail }) => {
+  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
+  const t = tools(w, tick), line = t.$("#rSay"), said = [];
+  const S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  const cur = () => t.$("#reveal .slot.cur"), enter = async ms => { cur().querySelector(".flip").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await tick(ms); };
+  new w.MutationObserver(() => { if (line.textContent) said.push({ text: line.textContent, up: cur()?.dataset.state === "done", box: t.$("#revealWrap").classList.contains("summary") }); }).observe(line, { childList: true, characterData: true, subtree: true });
+  const took = () => said.splice(0), live = t.$$("#revealWrap [aria-live], #revealWrap [role=status], #revealWrap [role=alert]");
+  if (live.length !== 1 || live[0] !== line) fail("something besides #rSay is read out by itself during a box");
+  await tick(2000); const had = S().packs;
+  // box 1, card by card from the keyboard, each one waited for and watched as it turns
+  await t.click("#openBtn", 2600);
+  if (took().length) fail("something is read out before the first card is turned");
+  const names = [];
+  for (let i = 0; i < 5; i++) {
+    const name = t.$$("#reveal .slot")[i].querySelector(".front .card").getAttribute("data-id") || "";
+    await enter(100); if (took().length) fail(`card ${i + 1} is read out before it is face up`);
+    if (!/face down/.test(cur().querySelector(".flip").getAttribute("aria-label"))) fail(`card ${i + 1} is named before it is face up`);
+    await tick(3500);
+    const one = took(); names.push(one[0]?.text || "");
+    if (one.length !== 1 || !one[0].up || !/, (Common|Uncommon|Rare|Epic|Legendary)(, foil)?\. (New to your collection|Duplicate, \d+ parts)\./.test(one[0].text)) fail(`card ${i + 1} ${name} is read out as ${JSON.stringify(one)}`);
+    if (i === 4) snap(w, "spoken last card");
+    await enter(i < 4 ? 1500 : 4000);
+    if (i < 4 && took().length) fail(`something is read out again after card ${i + 1}`);
+  }
+  const best = names[4].split(".")[0].replace(", foil", "");
+  let end = took();
+  if (end.length !== 1 || !end[0].box || !end[0].text.startsWith(`Best pull: ${best}. `) || !end[0].text.includes(`You have ${Object.keys(S().owned).length} of 195.`)) fail(`the end of the box is read out as ${JSON.stringify(end)}`);
+  snap(w, "spoken box");
+  // box 2 with Reveal all: only the end is read out, and a second Escape on the way changes nothing
+  await t.click("#nextPack", 4000); took();
+  await t.key("Escape", 100); await t.key("Escape", 100); await t.key("ArrowRight", 5000);
+  end = took();
+  if (end.length !== 1 || !end[0].text.startsWith("Best pull: ")) fail(`Reveal all is read out as ${JSON.stringify(end)}`);
+  if (t.$$("#rTray .thumb").length !== 5 || S().packs !== had - 2) fail("Reveal all doesn't end with five cards");
+  snap(w, "spoken reveal all");
+  await t.click("#doneBtn", 2500);
+};
