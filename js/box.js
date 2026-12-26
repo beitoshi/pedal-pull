@@ -467,7 +467,8 @@ export const TIMING = {
   toSummary: 280,
   best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
   revealAll: { step: 160, end: 200 },
-  sayBox: 700,
+  sayFirst: 700, // after the reveal and its button have been read
+  sayBox: 700, // and after the summary's button
   summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
   inspectClose: 420, // big card flies home and hands over to the grid card
   entryOpen: 480, // the pedal page grows out of the tapped card (growEntry)
@@ -693,6 +694,7 @@ function showReveal() {
   RW.classList.remove("summary", "leaving", "hush");
   RW.hidden = false;
   syncLock();
+  TURN.hidden = false;
   $("#revealAll").hidden = S.opened <= 1;
   $("#nextPack").hidden = true;
   $("#doneBtn").hidden = true;
@@ -722,8 +724,7 @@ function showReveal() {
         return (
           `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip` +
           (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
-          `" role="button" tabindex="-1" aria-label="Card ${i + 1} of ${current.length}` +
-          `, face down. Swipe or press Enter to flip." style="--g:var(--t${p.t})">` +
+          `" role="img" aria-label="Card ${i + 1} of ${current.length}, face down" style="--g:var(--t${p.t})">` +
           `<div class="spin"><div class="face back"><i class="bkmark" aria-hidden="true"></i><span>Pedal Pull</span>` +
           `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front">` +
           card(p, { force: true, foil: x.foil, badge }) +
@@ -746,7 +747,17 @@ function showReveal() {
   }
   stats();
 }
-/* what a screen reader reads out during a box: each card once, as it turns face up, and the whole box at the end.
+/* Fingers and mice swipe the cards. A keyboard, and a screen reader's double tap, which reaches a card as a plain tap,
+   press this button instead. It isn't drawn, and it sits in the reveal's corner, clear of the cards: js/zoom.js keeps
+   touches on a card from the phone, and iPhone's VoiceOver then never presses what is under them. It keeps the focus and
+   the same name for the whole box, so only the line below speaks. */
+const TURN = $("#rTurn");
+TURN.addEventListener("click", () => flipTop());
+// pressing a card with a mouse leaves the focus on the button, so Enter goes on working
+$("#reveal").addEventListener("mousedown", e => e.preventDefault());
+
+/* what a screen reader reads out during a box: where you are, each card once as it turns face up, and the whole box at
+   the end.
    The line is there for screen readers only, and it is emptied between cards so two alike are both read. */
 let sayT = 0;
 function say(text, wait = 0) {
@@ -774,12 +785,9 @@ function setStack(focus = true) {
     s.classList.toggle("cur", k === 0);
     s.classList.toggle("under", k > 0);
     s.style.setProperty("--k", Math.max(0, Math.min(k, 4)));
-    const f = s.querySelector(".flip");
-    f.tabIndex = k === 0 ? 0 : -1;
     s.setAttribute("aria-hidden", String(k !== 0));
   });
-  const n = current.length,
-    top = slots()[rIdx];
+  const n = current.length;
   RW.classList.toggle("finale", n > 1 && rIdx === n - 1);
   RW.classList.remove("landed");
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
@@ -791,10 +799,13 @@ function setStack(focus = true) {
         : "Swipe to flip. Then swipe again for the next one";
   $("#rLore").classList.remove("on");
   $("#rRead").hidden = true;
-  if (top && focus)
-    try {
-      top.querySelector(".flip").focus({ preventScroll: true });
-    } catch (e) {}
+  if (!focus || rIdx >= n) return;
+  TURN.focus({ preventScroll: true });
+  const last = n > 1 && rIdx === n - 1;
+  say(
+    `Card ${rIdx + 1} of ${n}, ${last ? "the best pull, " : ""}face down.`,
+    rIdx === 0 ? TIMING.sayFirst : last && !RM.matches ? TIMING.best.lock : 0
+  );
 }
 function flipTop(dir = 0, ms = 0) {
   const slot = slots()[rIdx];
@@ -843,12 +854,7 @@ function flipTop(dir = 0, ms = 0) {
         slot.classList.add("done");
         slot.dataset.state = "done";
         rBusy = false;
-        // the card's name is read out once, by the line above; some screen readers read a changed label too
-        f.setAttribute(
-          "aria-label",
-          `Card ${rIdx + 1} of ${current.length}, face up. Swipe it away or press Enter ` +
-            (rIdx === current.length - 1 ? "to see them all." : "for the next card.")
-        );
+        f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}`);
         say(sayCard(x));
         $("#rLore").textContent = p.lore;
         $("#rLore").classList.add("on");
@@ -1104,6 +1110,7 @@ function finished() {
   try {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
+  TURN.hidden = true;
   joinCollection();
   sayBox(best);
   RW.scrollTop = 0;
@@ -1450,14 +1457,7 @@ $("#reveal").addEventListener("click", e => {
   if (e.detail === 0) {
     flipTop();
     return;
-  } // Enter or Space from the keyboard
-});
-$("#reveal").addEventListener("keydown", e => {
-  // the card is a div acting as a button, so Enter and Space flip it here
-  if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) {
-    e.preventDefault();
-    flipTop();
-  }
+  } // a click with no finger or mouse behind it, as some assistive tools send
 });
 $("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
 $("#rTray").addEventListener("click", e => {
@@ -1497,7 +1497,7 @@ document.addEventListener("keydown", e => {
   if (
     (e.key === "ArrowRight" || e.key === " ") &&
     !RW.classList.contains("summary") &&
-    document.activeElement?.closest?.(".slot.cur") == null
+    document.activeElement !== TURN
   ) {
     e.preventDefault();
     flipTop();

@@ -439,6 +439,20 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 #revealWrap.summary .thumb .tn{display:block;font-size:var(--fs-label);font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
 /* the description gets its own room and never slides under the button */
 #revealWrap > *{flex-shrink:0;position:relative;z-index:1}
+/* the button that keyboards and screen readers press to flip a card (see TURN in js/box.js). It takes up a single clear
+   pixel in the corner and must stay off the cards; its focus ring is drawn on the card */
+#revealWrap #rTurn{
+  position:absolute;
+  top:max(14px,env(safe-area-inset-top));
+  left:max(16px,env(safe-area-inset-left));
+  width:1px;
+  height:1px;
+  padding:0;
+  border:0;
+  opacity:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
 /* the stage keeps its layout when a card turns: the story line and its button keep their room while hidden */
 #revealWrap .lore{height:calc(2em * 1.45)}
 /* Read the story sits beside Reveal all and shows once a card is face up; while hidden it keeps its room, so the stage never recentres when a card turns */
@@ -490,7 +504,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 }
 /* summary: new pulls marked, then they fly into the collection bar */
 #revealWrap.summary{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
-#revealWrap.summary > :first-child{margin-top:auto}
+#revealWrap.summary > .rhead{margin-top:auto}
 #revealWrap.summary > .ractions{margin-bottom:auto}
 #revealWrap .stack{-webkit-user-select:none;user-select:none}
 #revealWrap .stack svg,#inspect .istage svg{-webkit-user-drag:none}
@@ -618,7 +632,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 }
 .stack .face.front .card .meta{font-size:13px}
 /* the ring sits just inside the card, so nothing around the pile cuts it off */
-.stack .flip:focus-visible .face{outline:3px solid var(--pri);outline-offset:-5px}
+#rTurn:focus-visible ~ .stack .slot.cur .flip .face{outline:3px solid var(--pri);outline-offset:-5px}
 .stack .face.front .card .art > .new{position:absolute;z-index:2}
 /* commons turn faster with less bounce; rarer cards keep the slow turn */
 .stack .slot.quick .spin{transition:transform var(--turn-common) var(--turn-common-ease)}

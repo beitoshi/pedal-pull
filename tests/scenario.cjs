@@ -337,42 +337,46 @@ module.exports.backup = async ({ load, tick, snap, fail, mod }) => {
 };
 const b64 = s => Buffer.from(s, "utf8").toString("base64");
 
-// What a screen reader reads out during a box (#rSay in js/box.js). There is no screen reader here, so this keeps every
-// line put there, and checks that each card is read once, only when it is face up, and the whole box once at the end.
+// A box with a screen reader. Its double tap reaches a card as a plain tap, so all of a first box has to work by pressing
+// real buttons (#rTurn in js/box.js), and #rSay is what gets read out. There is no screen reader here, so this presses the
+// button that has the focus, keeps every line, and checks that each card is read once and only when it is face up.
 module.exports.spoken = async ({ load, tick, snap, fail }) => {
-  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
-  const t = tools(w, tick), line = t.$("#rSay"), said = [];
+  const w = await load(url), t = tools(w, tick), line = t.$("#rSay"), said = [];
   const S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
-  const cur = () => t.$("#reveal .slot.cur"), enter = async ms => { cur().querySelector(".flip").dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); await tick(ms); };
+  const cur = () => t.$("#reveal .slot.cur"), now = () => w.document.activeElement;
+  const press = async ms => { if (!now().matches("button:not([hidden])")) fail("a box leaves the focus on something that isn't a button"); await t.click(now(), ms); };
   new w.MutationObserver(() => { if (line.textContent) said.push({ text: line.textContent, up: cur()?.dataset.state === "done", box: t.$("#revealWrap").classList.contains("summary") }); }).observe(line, { childList: true, characterData: true, subtree: true });
   const took = () => said.splice(0), live = t.$$("#revealWrap [aria-live], #revealWrap [role=status], #revealWrap [role=alert]");
   if (live.length !== 1 || live[0] !== line) fail("something besides #rSay is read out by itself during a box");
-  await tick(2000); const had = S().packs;
-  // box 1, card by card from the keyboard, each one waited for and watched as it turns
-  await t.click("#openBtn", 2600);
-  if (took().length) fail("something is read out before the first card is turned");
-  const names = [];
+  const only = (got, what, ok) => { if (got.length !== 1 || !ok(got[0])) fail(`${what} is read out as ${JSON.stringify(got)}`); return got[0]?.text || ""; };
+  // the very first box, from the welcome to Done
+  await tick(2000); await t.click("#wGo", 600); if (t.$("#revealWrap").hidden) await t.click("#boxbtn", 2600);
+  if (!t.$("#revealAll").hidden) fail("Reveal all shows in the first box");
+  const turn = t.$("#rTurn"); let best = "";
+  if (t.$("#reveal").contains(turn)) fail("the flip button sits in the cards, where js/zoom.js keeps touches from the phone");
   for (let i = 0; i < 5; i++) {
-    const name = t.$$("#reveal .slot")[i].querySelector(".front .card").getAttribute("data-id") || "";
-    await enter(100); if (took().length) fail(`card ${i + 1} is read out before it is face up`);
-    if (!/face down/.test(cur().querySelector(".flip").getAttribute("aria-label"))) fail(`card ${i + 1} is named before it is face up`);
-    await tick(3500);
-    const one = took(); names.push(one[0]?.text || "");
-    if (one.length !== 1 || !one[0].up || !/, (Common|Uncommon|Rare|Epic|Legendary)(, foil)?\. (New to your collection|Duplicate, \d+ parts)\./.test(one[0].text)) fail(`card ${i + 1} ${name} is read out as ${JSON.stringify(one)}`);
+    await tick(1000);
+    if (now() !== turn) fail(`card ${i + 1} doesn't have the flip button in focus`);
+    only(took(), `the start of card ${i + 1}`, x => !x.up && x.text === `Card ${i + 1} of 5, ${i === 4 ? "the best pull, " : ""}face down.`);
+    const img = cur().querySelector(".flip");
+    await press(100); if (took().length) fail(`card ${i + 1} is read out before it is face up`);
+    if (!/face down$/.test(img.getAttribute("aria-label"))) fail(`card ${i + 1} is named before it is face up`);
+    await tick(3000);
+    best = only(took(), `card ${i + 1}`, x => x.up && /, (Common|Uncommon|Rare|Epic|Legendary)(, foil)?\. (New to your collection|Duplicate, \d+ parts)\./.test(x.text));
+    if (!best.startsWith(img.getAttribute("aria-label"))) fail(`card ${i + 1} has another name on the card`);
     if (i === 4) snap(w, "spoken last card");
-    await enter(i < 4 ? 1500 : 4000);
-    if (i < 4 && took().length) fail(`something is read out again after card ${i + 1}`);
+    await press(i < 4 ? 0 : 4000);
   }
-  const best = names[4].split(".")[0].replace(", foil", "");
-  let end = took();
-  if (end.length !== 1 || !end[0].box || !end[0].text.startsWith(`Best pull: ${best}. `) || !end[0].text.includes(`You have ${Object.keys(S().owned).length} of 195.`)) fail(`the end of the box is read out as ${JSON.stringify(end)}`);
+  best = best.split(".")[0].replace(", foil", "");
+  only(took(), "the end of the box", x => x.box && x.text.startsWith(`Best pull: ${best}. `) && x.text.includes(`You have ${Object.keys(S().owned).length} of 195.`));
+  if (!turn.hidden) fail("the flip button is still there in the summary");
   snap(w, "spoken box");
-  // box 2 with Reveal all: only the end is read out, and a second Escape on the way changes nothing
-  await t.click("#nextPack", 4000); took();
+  // box 2 with Reveal all: only its first card and the end are read out, and more presses on the way change nothing
+  const had = S().packs; await press(5000); took();
+  if (had - S().packs !== 1 || now() !== turn) fail("the summary's button doesn't open the next box");
   await t.key("Escape", 100); await t.key("Escape", 100); await t.key("ArrowRight", 5000);
-  end = took();
-  if (end.length !== 1 || !end[0].text.startsWith("Best pull: ")) fail(`Reveal all is read out as ${JSON.stringify(end)}`);
-  if (t.$$("#rTray .thumb").length !== 5 || S().packs !== had - 2) fail("Reveal all doesn't end with five cards");
+  only(took(), "Reveal all", x => x.text.startsWith("Best pull: "));
+  if (t.$$("#rTray .thumb").length !== 5 || S().packs !== had - 1) fail("Reveal all doesn't end with five cards");
   snap(w, "spoken reveal all");
   await t.click("#doneBtn", 2500);
 };
