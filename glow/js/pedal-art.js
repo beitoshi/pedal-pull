@@ -5187,10 +5187,13 @@ const centred = (svg, id) => {
   if (SEAT[id]) {
     const [cy, far] = SEAT[id],
       w = (200 * far) / SEAT_R;
-    return svg.replace(
-      'viewBox="0 0 200 200"',
-      `viewBox="${(100 - w / 2).toFixed(2)} ${(cy - w / 2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}"`
-    );
+    // no floor shadow: the pedal hangs in its ring, and the shadow would dull the gold at one side
+    return svg
+      .replace(/<ellipse class="fs"[^>]*>/, "")
+      .replace(
+        'viewBox="0 0 200 200"',
+        `viewBox="${(100 - w / 2).toFixed(2)} ${(cy - w / 2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}"`
+      );
   }
   const f = FIT[id] || [0, 0],
     s = SCALE[id] || 1;
