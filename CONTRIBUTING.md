@@ -30,7 +30,7 @@ npm install
 npm test
 ```
 
-`npm test` plays eight scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays nine scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
 - **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, and does it again with every pedal owned.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.

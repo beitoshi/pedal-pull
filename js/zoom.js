@@ -55,7 +55,8 @@ document.addEventListener("touchend", e => !e.touches.length && zoomed() && putB
 document.addEventListener("gesturestart", e => {
   if (playing() && !zoomed()) e.preventDefault();
 });
-// the card being flipped and the big card are only ever swiped (pointer events), so no touch on them is the phone's
+// the card being flipped and the big card take their taps and swipes from pointer events, so no touch on them is the
+// phone's
 const byHand = (el, on) => el.addEventListener("touchstart", e => on(e) && !zoomed() && stop(e), { passive: false });
 byHand($("#revealWrap"), e => {
   const summary = $("#revealWrap").classList.contains("summary");

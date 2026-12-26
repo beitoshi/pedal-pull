@@ -44,13 +44,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-26f">
-<link rel="stylesheet" href="css/2-parts.css?v=2026-12-26f">
-<link rel="stylesheet" href="css/3-shell.css?v=2026-12-26f">
+<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-26k">
+<link rel="stylesheet" href="css/2-parts.css?v=2026-12-26k">
+<link rel="stylesheet" href="css/3-shell.css?v=2026-12-26k">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2026-12-26f" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2026-12-26f" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2026-12-26f" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-26k" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-26k" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-26k" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -142,6 +142,14 @@
   };
 })();
 </script>
+<!-- with JavaScript off there is no game, so its buttons and links go and the message at the top of <main> stands in for them -->
+<noscript><style>
+header nav,header .stats,main>section{display:none!important}
+main.wrap{display:grid;place-items:center;padding-block:40px}
+.nojs{max-width:460px;padding:30px 28px;border-radius:14px;background:var(--sheen),var(--surf);box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge),0 3px 0 var(--lip)}
+.nojs h2{font-size:var(--fs-title-s);line-height:1}
+.nojs p{margin:14px 0 0}
+</style></noscript>
 </head>
 <body>
 <header>
@@ -164,6 +172,7 @@
 </header>
 
 <main class="wrap">
+  <noscript><div class="nojs"><h2>Pedal Pull needs JavaScript</h2><p>JavaScript is off in this browser, so the game can't start. Turn it on in your browser's settings, then load this page again.</p><p class="muted">If you've played here before, your collection is still saved in this browser.</p></div></noscript>
   <section id="v-packs" class="first">
     <div class="stage" id="stage">
       <div class="boxstage">
@@ -429,15 +438,16 @@
       <div class="rhead">
         <p class="eyebrow">Fresh out of the box</p>
         <h2 id="revealTitle">Your pulls</h2>
-        <p class="rcount" id="rCount" aria-live="polite"></p>
+        <p class="rcount" id="rCount"></p>
       </div>
       <div class="stack" id="reveal"></div>
+      <p class="vh" id="rSay" aria-live="polite" aria-atomic="true"></p>
       <div class="rinfo">
         <p class="rhint" id="rHint"></p>
         <p class="lore" id="rLore"></p>
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
-      <div class="join" id="rJoin" aria-live="polite" hidden></div>
+      <div class="join" id="rJoin" hidden></div>
       <div class="row ractions"><button class="btn ghost" id="rRead" hidden>Read the story</button><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>
@@ -584,34 +594,34 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-26f" defer></script>
+<script src="data.js?v=2026-12-26k" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2026-12-26f",
-  "./js/core.js": "./js/core.js?v=2026-12-26f",
-  "./js/sound.js": "./js/sound.js?v=2026-12-26f",
-  "./js/gear.js": "./js/gear.js?v=2026-12-26f",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-26f",
-  "./js/picks.js": "./js/picks.js?v=2026-12-26f",
-  "./js/box.js": "./js/box.js?v=2026-12-26f",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-26f",
-  "./js/collection.js": "./js/collection.js?v=2026-12-26f",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-26f",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-26f",
-  "./js/shell.js": "./js/shell.js?v=2026-12-26f",
-  "./js/start.js": "./js/start.js?v=2026-12-26f",
-  "./js/games.js": "./js/games.js?v=2026-12-26f",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-26f",
-  "./js/crate.js": "./js/crate.js?v=2026-12-26f",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-26f",
-  "./js/battle.js": "./js/battle.js?v=2026-12-26f",
-  "./js/board.js": "./js/board.js?v=2026-12-26f",
-  "./js/backup.js": "./js/backup.js?v=2026-12-26f",
-  "./js/offline.js": "./js/offline.js?v=2026-12-26f",
-  "./js/tilt.js": "./js/tilt.js?v=2026-12-26f",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-26f"
+  "./board-notes.js": "./board-notes.js?v=2026-12-26k",
+  "./js/core.js": "./js/core.js?v=2026-12-26k",
+  "./js/sound.js": "./js/sound.js?v=2026-12-26k",
+  "./js/gear.js": "./js/gear.js?v=2026-12-26k",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-26k",
+  "./js/picks.js": "./js/picks.js?v=2026-12-26k",
+  "./js/box.js": "./js/box.js?v=2026-12-26k",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-26k",
+  "./js/collection.js": "./js/collection.js?v=2026-12-26k",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-26k",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-26k",
+  "./js/shell.js": "./js/shell.js?v=2026-12-26k",
+  "./js/start.js": "./js/start.js?v=2026-12-26k",
+  "./js/games.js": "./js/games.js?v=2026-12-26k",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-26k",
+  "./js/crate.js": "./js/crate.js?v=2026-12-26k",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-26k",
+  "./js/battle.js": "./js/battle.js?v=2026-12-26k",
+  "./js/board.js": "./js/board.js?v=2026-12-26k",
+  "./js/backup.js": "./js/backup.js?v=2026-12-26k",
+  "./js/offline.js": "./js/offline.js?v=2026-12-26k",
+  "./js/tilt.js": "./js/tilt.js?v=2026-12-26k",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-26k"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-26f"></script>
+<script type="module" src="js/main.js?v=2026-12-26k"></script>
 </body>
 </html>
