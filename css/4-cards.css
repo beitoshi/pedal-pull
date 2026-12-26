@@ -1189,6 +1189,7 @@ html.sharing.locked{scrollbar-gutter:stable}
 }
 /* the shelf behind the open card is out of sight, so its foils rest until the card has landed, then wake a few at a time (foilsWake in js/collection.js) */
 .foil.asleep > .shine{display:none}
+main.still .ndot::after{animation:none;opacity:0}
 /* the hot spot in the picture stays still here: the light above moves over it */
 #inspect .card.full.foil .art{--fx:50%;--fy:50%}
 #inspect .icard .card .art > .setno{font-size:10px}

@@ -6,6 +6,9 @@ import { $, toast } from "./core.js";
 import { SFX } from "./sound.js";
 
 const KEY = "pedalpull.tilt", // kept on this phone, apart from the save, like the light and dark choice
+  RUNNING = KEY + ".running", // there only while a card follows the phone: found at the start, the game stopped then
+  SLOW = { fps: 14, ms: 1500, times: 2 }, // this few frames a second, for this long, this many times in a row
+  STUCK = 2500, // ms with readings coming in and no frame drawn
   DRIFT = 12000, // ms for the resting place to move most of the way to where the phone is now
   MAX = 32, // degrees from rest; beyond this the resting place comes along
   CALM = matchMedia("(prefers-reduced-motion:reduce)");
@@ -52,6 +55,7 @@ function read(e) {
     now = performance.now(),
     gap = now - at;
   at = now;
+  if (now - watch.last > STUCK) return tooMuch();
   if (!rest) rest = q;
   const far = turn(rest, q),
     over = Math.max(Math.abs(far.x), Math.abs(far.y)),
@@ -67,6 +71,7 @@ function read(e) {
 }
 function deaf() {
   removeEventListener("deviceorientation", read);
+  mark(false);
   rest = null;
   tiltNow.x = tiltNow.y = 0;
   tiltNow.live = false;
@@ -75,7 +80,40 @@ function listen() {
   deaf();
   if (!on || !open || document.hidden || !can()) return;
   at = performance.now();
+  watch.t = 0;
+  watch.last = at;
+  mark(true);
   addEventListener("deviceorientation", read);
+}
+/* The way out. A phone that can't keep up must never leave the player with a game that is stuck, so tilt turns itself
+   off when the open card gets only a few frames a second for a while, and at the next start when the game was closed or
+   stopped by force while a card was following the phone. */
+function mark(yes) {
+  try {
+    yes ? localStorage.setItem(RUNNING, "1") : localStorage.removeItem(RUNNING);
+  } catch (e) {}
+}
+const watch = { t: 0, n: 0, slow: 0, last: 0 };
+function tooMuch() {
+  set(false);
+  deaf();
+  toast("Tilt was slowing the game down, so it's off now.");
+}
+// the card view calls this once for every frame it draws while the card follows the phone
+export function tiltFrame(now) {
+  watch.last = performance.now();
+  if (!watch.t) {
+    watch.t = now;
+    watch.n = watch.slow = 0;
+    return;
+  }
+  watch.n++;
+  const ms = now - watch.t;
+  if (ms < SLOW.ms) return;
+  watch.slow = (watch.n * 1000) / ms < SLOW.fps ? watch.slow + 1 : 0;
+  watch.t = now;
+  watch.n = 0;
+  if (watch.slow >= SLOW.times) tooMuch();
 }
 /* An iPhone asks the player before it shares its tilt, only from a tap, and forgets the answer when the game is closed.
    So a player who turned this on is asked again by the phone at the first card they open. */
@@ -97,6 +135,7 @@ export function tiltStop() {
   deaf();
 }
 document.addEventListener("visibilitychange", listen);
+addEventListener("pagehide", () => mark(false));
 
 function row() {
   $("#tiltSet").hidden = !can();
@@ -118,4 +157,13 @@ $("#tiltSet").addEventListener("click", async () => {
   } else toast("Your phone turned motion access down, so cards keep their slow sway.");
 });
 CALM.addEventListener("change", row);
+try {
+  if (localStorage.getItem(RUNNING)) {
+    mark(false);
+    if (on) {
+      set(false);
+      setTimeout(toast, 1200, "The game stopped while a card followed your tilt, so tilt is off now.");
+    }
+  }
+} catch (e) {}
 row();

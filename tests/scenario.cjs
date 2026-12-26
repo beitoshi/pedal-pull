@@ -190,7 +190,7 @@ module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
   await t.click("#iClose", 700); if (open()) fail("Close leaves the card open when the end of its flight is never reported");
   await t.click(pick, 900); await t.click("#iClose", 60); await t.click("#iClose", 20); if (open()) fail("a second press on Close doesn't close the card");
   await tick(1500);
-  if (t.$(".asleep")) fail("the shelf's foils stay asleep after a card closes");
+  if (t.$(".asleep, main.still")) fail("the shelf's foils or red dots stay asleep after a card closes");
   // straight on to the next card: a quick tap just after Close opens it as the finger lifts, even if the phone sends no click
   await t.click(pick, 900); await t.click("#iClose", 60);
   const finger = type => { const e = new w.Event(type, { bubbles: true, cancelable: true }), p = { clientX: 40, clientY: 40 }; e.touches = type === "touchend" ? [] : [p]; e.changedTouches = [p]; t.$$("#grid [data-id]")[1].dispatchEvent(e); };
@@ -225,6 +225,38 @@ module.exports.loans = async ({ load, tick, snap, fail }) => {
   if (dealt.length < 8) fail(`only ${dealt.length} borrowed cards dealt from an empty deck`);
   if (wrong.length) fail(`Battle lends back pedals you took out: ${wrong.join(", ")}`);
   snap(w, "loans dealt");
+};
+
+// The open card following the phone's tilt (js/tilt.js), with a made-up phone: tilt has to turn itself off when the phone
+// can't keep up, and at the next start when the game was stopped while a card followed it.
+module.exports.tilt = async ({ load, tick, snap, fail }) => {
+  const owned = { "ts-od855": { n: 1, at: 1 }, ts808: { n: 1, foil: true, at: 2 } };
+  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned }), "pedalpull.tilt": "1", "pedalpull.tilt.running": "1" });
+  const t = tools(w, tick), ls = k => w.localStorage.getItem(k), want = (ok, what) => { if (!ok) fail(what); };
+  const isOn = () => ls("pedalpull.tilt") === "1" && t.$("#tiltVal").textContent === "On", said = () => t.$("#toast").classList.contains("on") && t.$("#toast").textContent;
+  w.matchMedia = q => ({ matches: /coarse/.test(q), media: q, addEventListener() {}, removeEventListener() {} });
+  globalThis.DeviceOrientationEvent = { requestPermission: async () => "granted" };
+  await tick(1500);
+  want(!isOn() && /stopped while a card followed/.test(said()), "tilt stays on after the game was stopped with a card following the phone");
+  want(!ls("pedalpull.tilt.running"), "the note that a card was following the phone is never cleared");
+  await tick(4000); await t.go("#collection", 400);
+  const phone = async ms => { for (let i = 0; i < ms; i += 32) { const e = new w.Event("deviceorientation"); Object.assign(e, { alpha: 0, beta: 45 + 15 * Math.sin(i / 300), gamma: 15 * Math.sin(i / 400) }); w.dispatchEvent(e); await tick(32); } };
+  const start = async () => { await t.click("#tiltSet", 100); want(isOn(), "the Settings row doesn't turn tilt on"); await t.click('#grid [data-id="ts808"]', 100); };
+  // a phone that keeps up
+  await start(); await phone(8000);
+  want(isOn() && ls("pedalpull.tilt.running") === "1" && /rotateY\(-?\d/.test(t.$("#inspect .icard").style.transform), "a phone that keeps up loses tilt");
+  want(t.$("main").classList.contains("still"), "the shelf's red dots keep moving behind the open card");
+  await t.click("#iClose", 2500);
+  want(isOn() && !ls("pedalpull.tilt.running"), "closing a card turns tilt off, or leaves the note behind");
+  await t.click("#tiltSet", 100);
+  // one that draws only a few frames a second, then one that stops drawing
+  const raf = globalThis.requestAnimationFrame;
+  for (const [what, slow] of [["is far too slow", fn => setTimeout(() => fn(performance.now()), 150)], ["draws nothing any more", () => 0]]) {
+    await start(); globalThis.requestAnimationFrame = slow; await phone(5000); globalThis.requestAnimationFrame = raf;
+    want(!isOn() && !ls("pedalpull.tilt.running") && /slowing the game down/.test(said()), `tilt stays on when the phone ${what}`);
+    await t.click("#iClose", 2500); await tick(3000);
+  }
+  snap(w, "tilt");
 };
 
 // The phone's own page zoom (js/zoom.js). There is no real zoom without a phone, so this looks at which touches are
@@ -268,6 +300,14 @@ module.exports.zoom = async ({ load, tick, snap, fail }) => {
   // and one the phone won't undo can be pinched back
   vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
   want(w.document.documentElement.classList.contains("zoomed") && !pinch(face()) && !touch(face(), "touchstart", 2), "a zoom that stays can't be pinched back");
+  // a phone that answers every try with a new size must not keep the game laying the page out for ever
+  vv.scale = 1; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  let laid = 0; const again = new w.MutationObserver(() => { laid++; vv.dispatchEvent(new w.Event("resize")); });
+  again.observe(t.$('meta[name="viewport"]'), { attributes: true });
+  vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(10000);
+  const first = laid; await tick(10000); again.disconnect();
+  want(first > 0 && first <= 8 && laid === first, `a zoom that stays has the page laid out again ${laid} times`);
+  want(held() && w.document.documentElement.classList.contains("zoomed"), "after its last try the game doesn't leave the zoom to two fingers");
   vv.scale = 1; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
   want(!w.document.documentElement.classList.contains("zoomed") && pinch(face()), "the reveal isn't held again after pinching back");
   await t.click("#revealAll", 2500);

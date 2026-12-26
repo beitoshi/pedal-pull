@@ -26,7 +26,7 @@ import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
-import { tiltNow, tiltStart, tiltStop } from "./tilt.js";
+import { tiltFrame, tiltNow, tiltStart, tiltStop } from "./tilt.js";
 
 /* ---------- collection ---------- */
 $("#ff").innerHTML =
@@ -298,8 +298,10 @@ function inspStep(now) {
     // a phone that shares its tilt turns the card instead, a little further than the phone itself (js/tilt.js)
     if (tiltNow.live) {
       const cl = (v, m) => Math.max(-m, Math.min(m, v));
-      insp.tx = cl(tiltNow.x * -1.2, 24);
-      insp.ty = cl(tiltNow.y * 1.2, 28);
+      // in quarter degrees, so a phone that is held still draws nothing new
+      insp.tx = Math.round(cl(tiltNow.x * -1.2, 24) * 4) / 4;
+      insp.ty = Math.round(cl(tiltNow.y * 1.2, 28) * 4) / 4;
+      tiltFrame(now);
     }
   }
   // a light spring: quick to follow, a small overshoot when let go
@@ -415,8 +417,11 @@ ISTAGE.addEventListener("pointercancel", inspRelease);
 /* The shelf's foils rest while a card covers them (.asleep in css/4-cards.css). Each foil is a moving, blended layer of
    its own, so a phone that has to start them all in one frame stops for a moment. They used to start together at the
    very moment the open card set off for home, which held it on screen after its sound had played. So they wait until
-   the card has landed, then wake a few at a time: the ones on screen first, then the rest. */
+   the card has landed, then wake a few at a time: the ones on screen first, then the rest.
+   The red new-card dots stop pulsing too (main.still). One moving dot is enough to make a phone keep every card after it
+   as a picture of its own, and go through all of them again for each frame of the open card. */
 const asleep = new Set(),
+  MAIN = document.querySelector("main"),
   WAKE = { near: 2, far: 8 }; // foils woken in one frame, on screen and off it
 let wakeT = 0,
   wakeF = 0;
@@ -426,6 +431,7 @@ function foilsStay() {
 }
 function foilsRest() {
   foilsStay();
+  MAIN.classList.add("still");
   for (const c of document.querySelectorAll("main .foil")) {
     c.classList.add("asleep");
     asleep.add(c);
@@ -447,6 +453,7 @@ function foilsWake(wait) {
       const n = list[0]?.[1] ? WAKE.far : WAKE.near;
       list.splice(0, n).forEach(([c]) => wake(c));
       if (list.length) wakeF = requestAnimationFrame(step);
+      else MAIN.classList.remove("still");
     };
     wakeF = requestAnimationFrame(step);
   }, wait);
