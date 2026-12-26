@@ -4865,7 +4865,7 @@ export function scene(p) {
 /* a legendary's scene: black card stock with a sunburst and a double ring stamped in gold foil behind the pedal, and
    the family's colour glowing in the middle, so a black or a gold pedal both stand out. One gradient runs across all
    the foil, from deep brown to nearly white, as light does on metal. Everything is still and drawn once. */
-const GLOW = { r: 124, mid: 0.88, edge: 0.44, stock: 0.15 };
+const GLOW = { r: 116, mid: 0.84, edge: 0.38, stock: 0.12 };
 const RAYS = (() => {
   // long and short rays by turns, from just outside the ring to past the card's corners
   let d = "";
