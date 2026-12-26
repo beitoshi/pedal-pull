@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const id=new URLSearchParams(parent.location.search).get("id")||"klon-gold";const c=d.querySelector('#grid [data-id="'+id+'"]');c.scrollIntoView({block:"center"});await z(300);c.click();await z(900);d.querySelector("#inspect .icard").classList.add("on");await z(1200);
