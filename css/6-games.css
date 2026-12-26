@@ -805,6 +805,7 @@ body.bbon{overflow:hidden}
   position:absolute;
   left:2px;
   top:20px;
+  bottom:auto;
   min-width:16px;
   padding:0 3px;
   border-radius:3px;
@@ -2029,6 +2030,10 @@ body.cdon{overflow:hidden}
 .cdcard .card{container-type:inline-size;box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
 /* the hand card's plate keeps only its rarity and the hidden year */
 .cdcard .card .meta .spec{display:none}
+/* on a foil card that second line stays as empty room, so the foil tag sits under the rarity, as on every other card */
+@container (min-width:131px) {
+  .cdcard .card.foil .meta .spec{display:flex;width:0;overflow:hidden;visibility:hidden}
+}
 /* the rarity squares keep clear of the hidden year */
 .cdcard .card .meta{gap:6px}
 .cdq{font-style:normal;opacity:.6}
@@ -2472,7 +2477,8 @@ body.mpon{overflow:hidden}
 }
 .mpcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* the card itself, small: its drawing and rarity; the name is beside it */
-.mpcard .card{flex:none;height:100%;width:auto;aspect-ratio:5/7;max-width:96px;pointer-events:none}
+/* a container, so these small cards get the slim plate of the Showcase (squares, and the foil tag under them) */
+.mpcard .card{flex:none;height:100%;width:auto;aspect-ratio:5/7;max-width:96px;pointer-events:none;container-type:inline-size}
 .mpcard .card .nm,.mpcard .card .meta > span:last-child,.mpcard .card .setno{display:none}
 .mpct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .mpct small{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--bink) / .74)}
