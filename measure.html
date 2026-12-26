@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset="utf-8"><title>measure</title><pre id="p">x</pre><div hidden><i id="revealWrap" hidden></i><i id="inspect" hidden></i><i id="share" hidden></i><i id="famDone" hidden></i><i id="toast"></i><i id="saveNote"></i><i id="partsBtn"></i><i id="mute"></i></div>
+<script src="data.js"></script><script type="module">
+const A=await import("./js/pedal-art.js");const out=[];const N=1000;
+for(const p of window.PP.pedals.filter(p=>p.t===4)){let s=A.art(p,false);const d=new DOMParser().parseFromString(s,"text/html").querySelector("svg");d.querySelectorAll(".fs").forEach(e=>e.remove());d.setAttribute("xmlns","http://www.w3.org/2000/svg");d.setAttribute("width",N);d.setAttribute("height",N);d.setAttribute("viewBox","0 0 200 200");
+ const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src="data:image/svg+xml,"+encodeURIComponent(new XMLSerializer().serializeToString(d))});const c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,N,N).data;
+ const row=new Array(N).fill(0),col=new Array(N).fill(0);for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(D[(y*N+i)*4+3]>150){row[y]++;col[i]++}
+ const ext=(a,k)=>{const m=Math.max(...a)*k;let i=0,j=N-1;while(a[i]<=m)i++;while(a[j]<=m)j--;return[i/5,(j+1)/5]};
+ const X=ext(col,.5),Y=ext(row,.5),X0=ext(col,0),Y0=ext(row,0),cx=(X[0]+X[1])/2,cy=(Y[0]+Y[1])/2;
+ let far=0,farAll=0;for(let y=0;y<N;y+=2)for(let i=0;i<N;i+=2)if(D[(y*N+i)*4+3]>150){const h=Math.hypot(i/5-cx,y/5-cy);farAll=Math.max(farAll,h);if(i/5>=X[0]&&i/5<=X[1]&&y/5>=Y[0]&&y/5<=Y[1])far=Math.max(far,h)}
+ out.push([p.id,"body x",X.join("-"),"y",Y.join("-"),"all x",X0.join("-"),"y",Y0.join("-"),"centre",cx.toFixed(1),cy.toFixed(1),"far",far.toFixed(1),farAll.toFixed(1),"fs",new DOMParser().parseFromString(s,"text/html").querySelectorAll(".fs").length].join(" "))}
+document.querySelector("#p").textContent=out.join("\n");document.title="ready";
+</script>
