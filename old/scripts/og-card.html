@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Draws assets/og-card.png, the picture a shared link shows (1200 by 630), from the game's own cards and lettering.
+     Not part of the game. To redo it: npm start, open /scripts/og-card.html in a window 1200 by 630, light mode, and
+     save a screenshot of it over assets/og-card.png. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Pedal Pull: link picture</title>
+<style>
+html{color-scheme:light}
+#og{
+  position:relative;
+  width:1200px;
+  height:630px;
+  overflow:hidden;
+  background:radial-gradient(circle at 70% 30%,#fffaf0 0,rgba(255,250,240,0) 46%),url("../assets/paper-grain-flat.png") 0 0/96px 96px,#eee4d2;
+}
+#og .words{position:absolute;left:64px;top:0;bottom:0;width:330px;display:flex;flex-direction:column;justify-content:center}
+#og img{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 22px -8px rgba(60,35,10,.6)}
+#og h1{margin:28px 0 14px;font:900 116px/.86 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#1f1711}
+#og p{margin:0;font:700 34px/1.22 "Libre Franklin",sans-serif;color:#1f1711}
+#og p+p{margin-top:14px;font-weight:500;font-size:23px;color:#5c4c3c}
+#og .shelfrow{position:absolute;left:414px;width:750px;bottom:99px;display:flex;gap:16px;align-items:flex-end}
+#og .shelfrow .card{zoom:1.32}
+#og .shelfrow>*{flex:1 1 0}
+#og .plank{position:absolute;left:392px;right:0;bottom:66px;height:32px;background:linear-gradient(180deg,#a86d38,#7d4a21 55%,#5d3515);box-shadow:0 20px 26px -12px rgba(50,26,6,.55),inset 0 2px 0 rgba(255,222,176,.4)}
+</style>
+</head>
+<body>
+<div id="og">
+  <div class="words"><img src="../assets/icon-512.png" alt=""><h1>Pedal Pull</h1><p>Open the box.<br>Learn the pedal.</p><p>195 guitar pedal cards to collect. Free in your browser.</p></div>
+  <div class="plank"></div><div class="shelfrow grid" id="row"></div>
+</div>
+<script src="../data.js"></script>
+<script type="module">
+// the same styles and lettering as the game, whichever files index.html lists
+const page = new DOMParser().parseFromString(await (await fetch("../index.html")).text(), "text/html");
+const own = document.querySelector("style");
+for (const x of page.querySelectorAll('head > link[rel="stylesheet"]')) {
+  const l = document.createElement("link"), h = x.getAttribute("href");
+  l.rel = "stylesheet"; l.href = /^https:/.test(h) ? h : "../" + h;
+  document.head.append(l);
+}
+document.head.append(own);
+const { card } = await import("../js/pedal-art.js");
+const by = Object.fromEntries(window.PP.pedals.map(p => [p.id, p]));
+document.querySelector("#row").innerHTML = ["ph-p90script", "ts808", "bm-ram"].filter(id => by[id]).map(id => card(by[id], { force: true })).join("");
+</script>
+</body>
+</html>

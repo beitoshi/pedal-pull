@@ -1,0 +1,7 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document,o=[];
+for(const s of d.styleSheets){const walk=rs=>{for(const r of rs){if(r.media&&/hover: ?none/.test(r.media.mediaText))r.media.mediaText=r.media.mediaText.replace(/\((any-)?hover: ?none\)/g,"(min-width:1px)");if(r.cssRules&&!(r instanceof CSSStyleRule))walk(r.cssRules)}};try{walk(s.cssRules)}catch(e){}}
+const mm=window.matchMedia.bind(window);window.matchMedia=q=>/pointer: ?coarse/.test(q)?{matches:true,addEventListener(){}}:mm(q);const v=d.querySelector("#tiltVal");if(v&&v.textContent==="Off"){d.querySelector("#tiltSet").click();await z(200)}
+const c=d.querySelector("#grid [data-id=ts808]");c.scrollIntoView({block:"center"});await z(300);c.click();await z(1500);
+let feed=false;const iv=setInterval(()=>{if(feed){const t=performance.now()/1000;dispatchEvent(new DeviceOrientationEvent("deviceorientation",{alpha:0,beta:45+12*Math.sin(t*2.1),gamma:15*Math.sin(t*3)}))}},16);
+const run=async()=>{let k=0,w=0;const t0=performance.now(),mc=new MessageChannel();let s=0;mc.port1.onmessage=()=>{w+=performance.now()-s};await new Promise(r=>{const f=t=>{k++;s=performance.now();mc.port2.postMessage(0);t-t0>3000?r():requestAnimationFrame(f)};requestAnimationFrame(f)});return (k/(performance.now()-t0)*1000).toFixed(0)+" fps, main thread "+(w/k).toFixed(1)+" ms a frame"};
+o.push("still "+await run());feed=true;await z(200);o.push("tilting "+await run()+", layers moving "+d.getAnimations().length);clearInterval(iv);d.querySelector("#iClose").click();await z(700);d.body.style.display="none";return o.join("; ")

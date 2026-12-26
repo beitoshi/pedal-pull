@@ -1,0 +1,1 @@
+document.querySelector('#grid [data-id="ph-smallstone"]').click();await new Promise(r=>setTimeout(r,1300));const b=[...document.querySelectorAll("#inspect button")].find(b=>/page|read|story|history/i.test(b.textContent+b.id));b.click();await new Promise(r=>setTimeout(r,1500));return b.textContent;

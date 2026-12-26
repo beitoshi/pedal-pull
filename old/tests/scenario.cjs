@@ -1,0 +1,315 @@
+// Scripted sessions. Every step is recorded by snap(); both builds must record the same pages.
+const setups = require("./setups.cjs");
+const url = "https://x.test/pedal-pull/";
+function tools(w, tick) {
+  const d = w.document, $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
+  const ev = (el, type, o = {}) => el.dispatchEvent(new w.MouseEvent(type, { bubbles: true, cancelable: true, ...o }));
+  const click = async (s, ms = 40) => { const el = typeof s === "string" ? $(s) : s; if (el) ev(el, "click"); await tick(ms); return !!el; };
+  const go = async (h, ms = 200) => { w.location.hash = h; w.dispatchEvent(new w.HashChangeEvent("hashchange")); await tick(ms); };
+  const key = async (k, ms = 40) => { d.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true })); await tick(ms); };
+  return { d, $, $$, click, go, key };
+}
+async function openBox(t, tick, snap, w, label, oneByOne) {
+  await t.click("#openBtn", 2600); snap(w, label + " opened");
+  if (oneByOne) {
+    for (let i = 0; i < 5; i++) { await t.click("#reveal .slot.cur", 900); await t.click("#reveal .slot.cur", 900); }
+    snap(w, label + " flipped one by one");
+  }
+  await t.click("#revealAll", 2500); snap(w, label + " all shown");
+  await t.click("#doneBtn", 2500); snap(w, label + " done");
+}
+module.exports.main = async ({ load, tick, snap, mod }) => {
+  // a new player
+  let w = await load(url);
+  let t = tools(w, tick);
+  const set = await setups(w, mod);
+  snap(w, "first load");
+  await tick(2000); snap(w, "welcome shown");
+  await t.click("#wGo", 600); snap(w, "welcome closed");
+  await openBox(t, tick, snap, w, "box 1", true);
+  await openBox(t, tick, snap, w, "box 2", false);
+  await t.click("#oddsBtn", 300); snap(w, "odds"); await t.click("#closeOdds", 300);
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#gigs", "#battle", "#board", "#boxes"]) { await t.go(h, 400); snap(w, "tab " + h); }
+  // a pedal page and the big card view
+  await t.go("#collection", 300);
+  const first = t.$("#grid [data-id]");
+  if (first) {
+    await t.click(first, 900); snap(w, "inspect");
+    await t.click("#iShare", 900); snap(w, "share sheet"); await t.key("Escape", 600);
+    await t.click("#iRead", 900); snap(w, "pedal page"); await t.key("Escape", 900); snap(w, "pedal page closed");
+  }
+  // every pedal, then every screen again
+  await tick(40); set.all(); await tick(400); snap(w, "every pedal");
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#boxes"]) { await t.go(h, 400); snap(w, "full " + h); }
+  // family trees: open each family
+  await t.go("#families", 300);
+  for (const b of t.$$("#fams [data-f]")) { await t.click(b, 200); snap(w, "family " + b.dataset.f); }
+  // pedal pages for a spread of pedals
+  await t.go("#collection", 300);
+  const ids = t.$$("#grid [data-id]");
+  for (let i = 0; i < ids.length; i += 9) { await t.click(ids[i], 900); snap(w, "page " + ids[i].dataset.id); await t.key("Escape", 900); }
+  // quiz and challenges
+  await t.go("#challenges", 300);
+  for (let i = 0; i < 4; i++) { const o = t.$("#quiz [data-o]"); if (o) await t.click(o, 600); snap(w, "quiz " + i); await t.click("#nextQ", 300); }
+  snap(w, "quiz answered");
+  const claim = t.$$("[data-claim], [data-rot]"); for (const c of claim) await t.click(c, 300); snap(w, "claims");
+  // Gig Night
+  await t.go("#gigs", 300); await t.click('[data-gig="0"]', 200); snap(w, "gig open");
+  await t.click('[data-fam="all"]', 100);
+  for (let i = 0; i < 4; i++) { const g = t.$(".gtile:not(.used)"); if (g) await t.click(g, 100); }
+  snap(w, "gig board"); await t.click("#gPlay", 6000); snap(w, "gig played");
+  await t.click("#gAgain", 100); await t.click("#gBack", 200); snap(w, "gig back");
+  // Board
+  await t.go("#board", 300);
+  for (let i = 0; i < 5; i++) { const b = t.$(".pbtile:not(.used)"); if (b) await t.click(b, 100); }
+  snap(w, "board built");
+  await t.click('.pbslot[data-slot="0"]', 60); await t.click('.pbslot[data-slot="2"]', 60); snap(w, "board swapped");
+  const cable = t.$(".pblink, [data-link]"); if (cable) { await t.click(cable, 200); snap(w, "board cable"); }
+  // Battle of the Bands: a whole match against the first band, always playing the first card
+  await t.go("#battle", 400); snap(w, "battle home");
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  const band = t.$("[data-band]"); if (band) await t.click(band, 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  await tick(3000); if (t.$("#bbStart")) await t.click("#bbStart", 3000);
+  snap(w, "battle start");
+  for (let turn = 0; turn < 80; turn++) {
+    const card = t.$("#bbArena [data-card]");
+    if (t.$("#bbNext")) { await t.click("#bbNext", 3500); snap(w, "battle next round " + turn); continue; }
+    if (t.$("#bbAgain")) break;
+    if (!card || !t.$("#bbPass.myturn")) { await tick(1500); continue; }
+    if (turn % 7 === 6) { await t.click("#bbPass", 2500); continue; }
+    await t.click(card, 120);
+    for (const r of [0, 1, 2]) { const row = t.$(`#bbArena [data-row="${r}"]`); if (row && t.$("#bbArena [data-card].sel, #bbArena [data-card].on, #bbArena [data-card][aria-pressed=true]")) await t.click(row, 60); }
+    await tick(2500);
+    if (turn % 4 === 0) snap(w, "battle turn " + turn);
+  }
+  snap(w, "battle end");
+  // share sheet and inspect from the shelf
+  await t.go("#collection", 300);
+  const leg = t.$("#grid .t4[data-id], #grid [data-id]"); if (leg) { await t.click(leg, 900); snap(w, "inspect full"); await t.click("#iShare", 900); snap(w, "share full"); await t.key("Escape", 600); await t.click("#iClose", 900); }
+  // more boxes
+  await t.go("#boxes", 300); set.boxes(5); await tick(100);
+  for (let i = 0; i < 6; i++) await openBox(t, tick, snap, w, "box " + (i + 3), i === 0);
+  // a day passes
+  set.day(); await tick(300); snap(w, "a day passed");
+};
+// an existing player comes back with an older save
+module.exports.returning = async ({ load, tick, snap }) => {
+  const save = require("fs").readFileSync(__dirname + "/oldsave.json", "utf8");
+  const w = await load(url, { "pedalpull.v1": save, "pedalpull.theme": "dark" });
+  const t = tools(w, tick);
+  await tick(2000); snap(w, "returning load");
+  for (const h of ["#collection", "#families", "#challenges", "#play", "#gigs", "#battle", "#board", "#boxes"]) { await t.go(h, 400); snap(w, "ret " + h); }
+  await openBox(t, tick, snap, w, "ret box", true);
+};
+
+// every pedal drawing, in every look, as text
+module.exports.art = async ({ load, fn, rec }) => {
+  const w = await load(url);
+  const P = w.PP, art = await fn("art"), scene = await fn("scene"), card = await fn("card");
+  for (const p of P.pedals) {
+    rec("art " + p.id, art(p) + "\n" + art(p, true) + "\n" + art(p, false, true) + "\n" + scene(p) + "\n" + card(p, { force: true }) + "\n" + card(p, { force: true, foil: true, dot: true, count: true }) + "\n" + card(p));
+  }
+};
+
+// every pedal in every family tree pressed for real, first as a new player and then with every pedal owned: each
+// press must open that pedal's own page and the close button must close it again. A press that does nothing fails.
+module.exports.presses = async ({ load, tick, snap, fail, mod }) => {
+  const w = await load(url);
+  const t = tools(w, tick);
+  await tick(2000); await t.click("#wGo", 600);
+  const openPage = () => t.$$("dialog").find(x => x.open);
+  for (const who of ["new player", "every pedal"]) {
+    if (who === "every pedal") { const set = await setups(w, mod); await tick(40); set.all(); await tick(400); }
+    await t.go("#families", 300);
+    let n = 0;
+    for (const key of t.$$("#fams [data-f]")) {
+      await t.click(key, 60);
+      for (const id of t.$$("#tree [data-id]").map(b => b.dataset.id)) {
+        const b = t.$(`#tree [data-id="${id}"]`), name = b.querySelector("b").textContent;
+        await t.click(b.querySelector("svg *") || b, 200);
+        const title = openPage()?.querySelector(".ehead h2")?.textContent;
+        if (title !== name) fail(`${who}: pressing ${id} in Family trees opened ${title || "nothing"}`);
+        await t.click("#closeEntry", 700);
+        if (openPage()) fail(`${who}: the page of ${id} didn't close`);
+        n++;
+      }
+    }
+    if (n !== w.PP.pedals.length) fail(`${who}: ${n} of ${w.PP.pedals.length} pedals are in the family trees`);
+    snap(w, "pressed every pedal, " + who);
+  }
+};
+
+// things that once broke, each played again: leaving a screen part way, midnight with a game open, odd saves.
+module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
+  const anim = () => { const a = { cancel() {}, finished: null }; a.finished = new Promise(r => w.setTimeout(() => { r(a); a.onfinish?.(); }, 300)); return a; };
+  const old = { v: 1, welcomed: true, packs: 3, opened: 5, owned: {}, dc: { d: "2026-12-21", id: "gone", c: {}, seen: {}, got: 0 }, wc: { w: "2026-12-21", ids: ["gone"], c: {}, seen: {}, got: 0 } };
+  const w = await load(url, { "pedalpull.v1": JSON.stringify(old) });
+  const t = tools(w, tick), S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  w.Element.prototype.animate = anim;
+  const locked = () => w.document.documentElement.classList.contains("locked");
+  const midnight = async day => { setNow(new Date(2026, 11, day, 23, 59, 50).getTime()); await tick(0); };
+  await tick(2000);
+  if (!w.PP || !t.$("#rot").innerHTML) { await t.go("#challenges", 300); if (!t.$("#rot").innerHTML) fail("a challenge that no longer exists leaves Challenges blank"); }
+  // leaving Boxes during a reveal must not leave the next screen stuck
+  await t.go("#packs", 300); await t.click("#openBtn", 2600);
+  if (!locked()) fail("the page behind an open reveal can scroll");
+  await t.go("#collection", 300); if (locked()) fail("Collection can't scroll after leaving a reveal part way");
+  await t.go("#packs", 300); if (!locked()) fail("coming back to the reveal lets the page behind scroll");
+  await t.click("#revealAll", 2500); await t.click("#doneBtn", 2500); if (locked()) fail("Boxes stays stuck after a reveal");
+  // going back takes an open sheet with it
+  await t.click("#gear", 300); await t.go("#play", 300);
+  if (t.$$("dialog").some(x => x.open)) fail("a sheet stays open over the next screen");
+  const set = await setups(w, mod); await tick(40); set.all(); await tick(400);
+  // a curly quote from a phone's keyboard finds the same pedals as a straight one
+  await t.go("#collection", 300);
+  const find = async q => { t.$("#fq").value = q; t.$("#fq").dispatchEvent(new w.Event("input", { bubbles: true })); await tick(500); return t.$$("#grid [data-id]:not([hidden])").length; };
+  const a = await find("ram's"), b = await find("ram\u2019s"); await find("");
+  if (!a || a !== b) fail(`searching ram's finds ${a}, with a curly quote ${b}`);
+  // midnight part way through each daily game
+  await midnight(21); await t.go("#crate", 200); await t.click("#cdGo", 400);
+  await tick(20000);
+  for (let i = 0; i < 12 && S().cd.run && !S().cd.run.over; i++) await t.click(".cdslot", 1500);
+  if (!S().cd?.run?.over || !t.$("#cdPractice")) fail("a crate that runs past midnight never ends");
+  await t.go("#play", 200); await midnight(22); await t.go("#mystery", 200); await t.click("#mpGo", 400);
+  await tick(20000);
+  for (let i = 0; i < 30 && !S().mp.run?.over; i++) {
+    const next = t.$("#mpNext"); if (next) { await t.click(next, 900); continue; }
+    const R = S().mp.run; await t.click(t.$(`[data-guess="${R.ids[R.i]}"]`), 1200);
+  }
+  if (!S().mp?.run?.over) fail("a mystery set that runs past midnight never ends");
+  await t.go("#play", 200); await midnight(23); await t.go("#gigs", 200); await t.click('[data-gig="0"]', 200); await t.click(".gtile", 100);
+  await tick(20000);
+  if (!t.$("#gigArena").hidden) await t.click("#gPlay", 300);
+  if (!t.$("#gigArena").hidden || !t.$("[data-gig]")) fail("Gig Night left open past midnight doesn't bring tonight's gigs");
+  snap(w, "snags");
+};
+
+// Battle's borrowed cards. This player owns all but 8 commons and has taken every pedal but 7 out of the deck at some
+// point, so an empty deck has to be lent just those 8 and 7: pedals you don't own first, taken-out ones last.
+module.exports.loans = async ({ load, tick, snap, fail }) => {
+  global.window = {}; require("../data.js");
+  const all = global.window.PP.pedals.map(p => p.id), commons = global.window.PP.pedals.filter(p => p.t === 0).map(p => p.id);
+  delete global.window;
+  const free = commons.slice(0, 8), kept = commons.slice(8, 15), last = commons[15], may = free.concat(kept);
+  const owned = Object.fromEntries(all.filter(id => !free.includes(id)).map((id, k) => [id, { n: 1, foil: false, at: k }]));
+  const out = Object.keys(owned).filter(id => !kept.includes(id) && id !== last);
+  const save = { v: 1, welcomed: true, packs: 3, opened: 5, owned, bb: { rank: 0, w: 0, won: 0, played: 1, deck: [last], out } };
+  const w = await load(url, { "pedalpull.v1": JSON.stringify(save) });
+  const t = tools(w, tick), bb = () => JSON.parse(w.localStorage.getItem("pedalpull.v1")).bb;
+  await tick(500); await t.go("#battle", 400);
+  const closeGuide = async () => { for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60); };
+  await closeGuide(); await t.click("#bbDeck", 100);
+  // take the last pedal out, put it back, and take it out again
+  const tap = async () => { await t.click(`[data-pick="${last}"]`, 60); return bb().out.includes(last); };
+  if (!(await tap()) || (await tap()) || !(await tap())) fail("the deck doesn't remember which pedal you took out");
+  if (bb().deck.length) fail("the deck isn't empty");
+  snap(w, "loans deck");
+  await t.click("#bbBack", 100); await t.click("[data-band]", 400); await closeGuide(); await tick(3000);
+  const dealt = t.$$(".bbloan").map(e => e.closest("[data-id]").dataset.id), wrong = dealt.filter(id => !may.includes(id));
+  if (dealt.length < 8) fail(`only ${dealt.length} borrowed cards dealt from an empty deck`);
+  if (wrong.length) fail(`Battle lends back pedals you took out: ${wrong.join(", ")}`);
+  snap(w, "loans dealt");
+};
+
+// The phone's own page zoom (js/zoom.js). There is no real zoom without a phone, so this looks at which touches are
+// kept from the phone, that the swipes still work, and what happens when a zoom gets through all the same.
+module.exports.zoom = async ({ load, tick, snap, fail }) => {
+  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 9, opened: 5, owned: {} }) });
+  const t = tools(w, tick), vv = w.visualViewport, held = () => /maximum-scale=1/.test(t.$('meta[name="viewport"]').content);
+  for (const m of ["setPointerCapture", "releasePointerCapture"]) w.Element.prototype[m] = () => {};
+  // true when the touch was kept from the phone
+  const touch = (el, type, n) => { const e = new w.Event(type, { bubbles: true, cancelable: true }); e.touches = Array(n).fill({ clientX: 100, clientY: 100 }); el.dispatchEvent(e); return e.defaultPrevented; };
+  const pinch = el => touch(el, "gesturestart", 2);
+  const point = (el, type, x) => { const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: 300 }); Object.defineProperty(e, "pointerId", { value: 1 }); el.dispatchEvent(e); };
+  const want = (ok, what) => { if (!ok) fail(what); };
+  await tick(2000);
+  want(!held() && !pinch(w.document.body), "the Boxes screen can't be zoomed with two fingers");
+  // the tin: a tap opens it, and only a second quick one is dropped
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "the first tap on the tin is dropped"); await tick(150);
+  want(touch(t.$("#boxbtn"), "touchend", 0), "a double tap on the tin reaches the phone"); await tick(1000);
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "a later tap on the tin is dropped");
+  await t.click("#boxbtn", 2600);
+  want(held(), "the page isn't held during a reveal");
+  const face = () => t.$("#reveal .slot.cur .flip *");
+  want(touch(face(), "touchstart", 1) && touch(face(), "touchstart", 2), "a touch on the card reaches the phone");
+  want(!touch(t.$("#revealAll"), "touchstart", 1) && touch(t.$("#revealAll"), "touchstart", 2), "taps on the reveal's buttons are stopped, or two fingers aren't");
+  want(pinch(face()), "two fingers zoom the page during a reveal");
+  // the swipe still turns the card, and the next one takes it away
+  const swipe = async () => {
+    const el = face();
+    point(el, "pointerdown", 80); await tick(16);
+    for (let x = 100; x <= 340; x += 40) { point(el, "pointermove", x); await tick(16); }
+    point(el, "pointerup", 340); await tick(1500);
+  };
+  await swipe(); want(t.$("#reveal .slot.cur").dataset.state === "done", "a swipe doesn't flip the card");
+  const n = t.$(".rcount")?.textContent; await swipe(); want(t.$(".rcount")?.textContent !== n, "a swipe doesn't take the card away");
+  // a zoom that gets through: the page is let go and held again, which puts a phone back
+  let let_go = 0; const seen = new w.MutationObserver(() => { if (!held()) { let_go++; vv.scale = 1; } });
+  seen.observe(t.$('meta[name="viewport"]'), { attributes: true });
+  vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(let_go === 1 && held() && !w.document.documentElement.classList.contains("zoomed"), "a zoom during a reveal isn't undone");
+  seen.disconnect();
+  // and one the phone won't undo can be pinched back
+  vv.scale = 1.6; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(w.document.documentElement.classList.contains("zoomed") && !pinch(face()) && !touch(face(), "touchstart", 2), "a zoom that stays can't be pinched back");
+  vv.scale = 1; vv.dispatchEvent(new w.Event("resize")); await tick(1000);
+  want(!w.document.documentElement.classList.contains("zoomed") && pinch(face()), "the reveal isn't held again after pinching back");
+  await t.click("#revealAll", 2500);
+  want(!touch(t.$("#revealWrap"), "touchstart", 1), "the summary can't be scrolled");
+  await t.click("#doneBtn", 2500); want(!held(), "the page stays held after a reveal");
+  // the games hold it too, and let go on the way out
+  await t.go("#battle", 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  want(!held(), "Battle's front page is held"); await t.click("[data-band]", 400);
+  for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  await tick(3000); want(held() && pinch(t.$("#bbArena")), "a battle can be zoomed");
+  await t.go("#gigs", 400); want(!held(), "Gig Night's list is held"); await t.click('[data-gig="0"]', 400); want(held() && pinch(t.$("#gigArena")), "a gig can be zoomed");
+  await t.go("#crate", 400); await t.click("#cdGo", 400); want(held() && pinch(t.$("#cdArena")), "a crate can be zoomed");
+  await t.go("#mystery", 400); await t.click("#mpGo", 400); want(held() && pinch(t.$("#mpArena")), "a mystery can be zoomed");
+  await t.go("#collection", 400); want(!held() && !pinch(w.document.body), "Collection can't be zoomed with two fingers");
+  snap(w, "zoom");
+};
+
+// Export and Import save (js/backup.js): a backup made here comes back whole, the player is asked first, and a file that
+// isn't a backup, or was made to do harm, changes nothing or loses only its bad parts.
+module.exports.backup = async ({ load, tick, snap, fail, mod }) => {
+  const old = require("fs").readFileSync(__dirname + "/oldsave.json", "utf8");
+  const w = await load(url, { "pedalpull.v1": old });
+  const t = tools(w, tick), b = await mod("backup.js"), saved = () => JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  const want = (ok, what) => { if (!ok) fail(what); };
+  let reloads = 0, code = ""; b.page.reload = () => reloads++;
+  Object.defineProperty(w.navigator, "clipboard", { configurable: true, value: { writeText: async s => { code = s; } } });
+  await tick(500); await t.click("#gear", 300);
+  want(t.$("#bkWhen").textContent === "Not backed up yet", "a new device says it was backed up");
+  await t.click("#bkCode", 300);
+  want(code.length > 1000 && /^[\w+/=]+$/.test(code), "Copy as a code doesn't copy a code");
+  want(t.$("#bkWhen").textContent === "Last backed up today", "the row doesn't say it was backed up today");
+  const before = (await mod("core.js")).S, kept = JSON.stringify(before.owned);
+  // what comes back is the same collection, fields and all
+  const back = b.readBackup(code);
+  for (const k of Object.keys(before)) if (JSON.stringify(back[k]) !== JSON.stringify(before[k])) fail(`a backup changes ${k}`);
+  // it asks first, and No changes nothing
+  const paste = async s => { t.$("#bkText").value = s; await t.click("#bkRead", 100); };
+  const mine = JSON.parse(JSON.stringify(before)); mine.parts = 77; delete mine.owned[Object.keys(mine.owned)[0]];
+  await paste(JSON.stringify(mine));
+  want(!t.$("#bkAsk").hidden && /and 77 parts/.test(t.$("#bkSum").textContent), "Import doesn't say what is in the backup");
+  want(JSON.stringify(saved().owned) === kept, "Import changes the save before the player says yes"); snap(w, "backup asks");
+  await t.click("#bkNo", 100); want(t.$("#bkAsk").hidden && !reloads && JSON.stringify(saved().owned) === kept, "No doesn't keep the save");
+  // things that aren't backups
+  for (const bad of ["", "hello", "{}", "{\"v\":2,\"owned\":{}}", "{\"v\":1,\"owned\":[]}", "[1]", "null", "e30=", "{\"v\":1,\"owned\":{\"nope\":{\"n\":1}}}"]) {
+    await paste(bad); want(t.$("#bkAsk").hidden && !t.$("#bkBad").hidden, `Import accepts ${bad || "nothing"}`);
+  }
+  // one made to do harm keeps only what is safe
+  const id = Object.keys(before.owned)[0], evil = '<img src=x onerror=alert(1)>';
+  const e = b.readBackup(JSON.stringify({ v: 1, parts: -5, packs: 1e99, season: evil, wish: evil, carry: evil, board: [evil, id], show: [id, evil], bb: { rank: evil }, gig: { d: evil }, dc: "x", tiltOk: evil,
+    owned: { [id]: { n: "2", foil: evil, at: evil, nw: evil }, ts9: { n: 3, x: evil } }, picks: { constructor: { n: 1 } } }).replace('"parts"', '"__proto__":{"polluted":1},"parts"'));
+  want(e === null || !JSON.stringify(e).includes("<"), "a harmful backup gets page code through"); want(!{}.polluted, "a backup reaches every object");
+  const e2 = b.readBackup(JSON.stringify({ v: 1, parts: -5, packs: 2, wish: evil, board: ["nope", id], owned: { [id]: { n: 2 }, nope: { n: 1 } }, bb: { rank: evil }, extra: evil }));
+  want(e2 && e2.parts === 0 && e2.packs === 2 && e2.wish === "" && e2.bb === null && !("extra" in e2) && Object.keys(e2.owned).join() === id && e2.board.join() === id, "a backup with bad parts doesn't keep the good ones");
+  // Yes puts it in and starts the page again
+  await paste(b64(JSON.stringify(mine))); await t.click("#bkYes", 100);
+  want(reloads === 1 && saved().parts === 77 && JSON.stringify(saved().owned) === JSON.stringify(mine.owned), "Replace doesn't put the backup in");
+  snap(w, "backup back in");
+};
+const b64 = s => Buffer.from(s, "utf8").toString("base64");

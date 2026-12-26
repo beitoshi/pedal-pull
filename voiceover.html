@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull tap test</title>
+<style>body{margin:0;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui;padding:28px 22px;max-width:520px}h1{font-size:24px;margin:0 0 8px}h2{font-size:19px;margin:26px 0 4px}p,li{color:#cfc6b8}li{margin:6px 0}p{margin:6px 0}ol{padding-left:22px;margin:6px 0}button{display:block;width:100%;margin:14px 0;padding:16px;border:0;border-radius:10px;font:700 17px system-ui;background:#f2e6cc;color:#1b1712}</style></head>
+<body><h1>Pedal Pull tap test</h1><p>Both start as a brand new player, with their own save. Your real one isn't touched.</p>
+<h2>1. Normal taps</h2><p>Open the first box, then tap each card to flip it and again for the next. Swiping still works.</p>
+<button data-to="index.html">Start with normal taps</button>
+<h2>2. VoiceOver</h2><ol><li>Tell Siri: "Turn on VoiceOver".</li><li>Tap the button below once to select it, then double-tap to press it.</li><li>Open the first box. Double-tap each card to flip it, and again for the next.</li><li>If a card doesn't flip, take a screenshot. The green text at the top shows what happened.</li><li>Tell Siri: "Turn off VoiceOver".</li></ol>
+<button data-to="index-vo.html">Start with VoiceOver</button>
+<script>
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","0");location.href=b.dataset.to+"?sw=0"});
+</script></body></html>

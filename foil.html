@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Foil corners test</title>
+<style>body{margin:0;padding:28px 20px;background:#17130f;color:#f2ede4;font:17px/1.45 -apple-system,system-ui,sans-serif}h1{font-size:24px;margin:0 0 8px}p{margin:0 0 18px;color:#cfc6b8}button{display:block;width:100%;margin:0 0 12px;padding:17px;border:0;border-radius:12px;font:700 17px/1.2 inherit;font-size:17px;font-weight:700;background:#d8591f;color:#fff}button.o{background:#3a332b}</style></head><body>
+<h1>Foil corners test</h1><p>Each button opens Pedal Pull with a small test collection, on this test address only. Your own collection isn't touched.</p>
+<button data-b="new" data-t="dark">With the fix, dark</button><button data-b="new" data-t="light">With the fix, light</button><button class="o" data-b="old" data-t="dark">As it is now, dark</button>
+<p>Look at the foil cards in Collection. In the fixed game, every corner should be round.</p>
+<script>
+addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const s=await(await fetch("preview-saves/foil-few.json")).text();
+localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",s);localStorage.setItem("pedalpull.theme",b.dataset.t);
+location.href=(b.dataset.b==="old"?"/beitoshi/pedal-pull/1eb85b6af362493e8db8a8ec8982bc60da2191b1/":"")+"index.html?sw=0&t="+Date.now()+"#collection"});
+</script></body></html>

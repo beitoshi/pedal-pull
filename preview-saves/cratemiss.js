@@ -1,0 +1,4 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document,c=await import(performance.getEntriesByType("resource").find(e=>/js\/core\.js/.test(e.name)).name);
+for(let i=0;i<30&&!d.querySelector("#cdGo");i++)await z(200);d.querySelector("#cdGo").click();await z(1600);
+for(let n=0;n<8;n++){const R=c.S.cd.run;if(!R||R.over||!R.hand.length)break;const p=c.byId[R.hand[0]];const ys=R.shelf.map(i=>c.byId[i].y);let k=ys.findIndex(y=>y>p.y);if(k<0)k=ys.length;const L=ys.length;if(n===7||n===2)k=k===0?L:0;d.querySelector('#cdArena .cdslot[data-slot="'+k+'"]').click();await z(1700)}
+await z(800);const h=d.querySelector(".cdhand"),t=d.querySelector(".cdhtxt"),s=d.querySelector(".cdshelf"),A=d.querySelector("#cdArena");return innerWidth+"x"+innerHeight+" hand "+h.offsetHeight+" text "+t.offsetHeight+" shelf "+s.offsetHeight+" arena scroll "+(A.scrollHeight-A.clientHeight)+" side "+(A.scrollWidth-A.clientWidth)

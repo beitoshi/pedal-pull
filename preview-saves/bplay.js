@@ -1,0 +1,6 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<30&&!document.querySelector(".bbband");i++)await z(300);
+document.querySelector(".bbband").click();await z(2200);document.querySelector("#bbStart").click();await z(2000);
+const want=+(document.documentElement.dataset.turns||4),q=s=>document.querySelector("#bbArena "+s);let n=0;
+for(let i=0;i<150&&n<want;i++){if(q("#bbNext")||q("#bbAgain"))break;const p=q("#bbPass");if(p&&!p.disabled){const c=[...document.querySelectorAll("#bbArena .bbh1")];let ok=false;for(const k of c.keys()){[...document.querySelectorAll("#bbArena .bbh1")][k].click();await z(150);const b=q("#bbPlay");if(b&&!b.disabled){b.click();n++;ok=true;break}}if(!ok)p.click();await z(900)}else await z(250)}
+await z(1500);const h=q(".bbh1");if(!q("#bbNext")&&h&&n>=want&&want<9)h.click();if(want>=9)for(let i=0;i<80&&!q("#bbNext")&&!q("#bbAgain");i++){const p=q("#bbPass");if(p&&!p.disabled)p.click();await z(300)}await z(1800);
+document.activeElement.blur();const bad=[];document.querySelectorAll("#bbArena *").forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>innerWidth+1&&!e.closest("svg"))bad.push(e.className||e.tagName)});return innerWidth+" "+n+" turns "+[...new Set(bad)].slice(0,5).join(",")

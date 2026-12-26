@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull test copy</title>
+<style>body{margin:0;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui;padding:28px 22px;max-width:520px}h1{font-size:24px;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}button{display:block;width:100%;margin:14px 0;padding:16px;border:0;border-radius:10px;font:700 17px system-ui;background:#f2e6cc;color:#1b1712}button+button{background:#2d2822;color:#f2ede4}</style></head>
+<body><h1>Pedal Pull test copy</h1><p>This has its own save. Your real one isn't touched.</p>
+<ol><li>Start with the small collection below.</li><li>Tap the gear, then <b>Open card follows your tilt</b>, and allow motion.</li><li>Close Settings, open a card and tilt your phone.</li></ol>
+<button data-s="foil-few">1. Small collection, 17 pedals</button><button data-s="everything">2. Everything, 195 pedals</button><p>Try the second one only if the first runs smoothly.</p>
+<script>
+document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{b.textContent="Opening...";const s=await(await fetch("preview-saves/"+b.dataset.s+".json")).text();localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",s);location.href="index.html?sw=0#collection"});
+</script></body></html>

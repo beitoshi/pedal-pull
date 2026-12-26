@@ -1,0 +1,22 @@
+{
+  "name": "pedal-pull",
+  "private": true,
+  "description": "Pedal Pull, a web game about guitar pedal cards. The game itself needs no install or build; this file is only for the checks in tests/.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/check.cjs && node tests/offline.cjs",
+    "test:update": "node tests/check.cjs --update",
+    "test:base": "node tests/check.cjs --base",
+    "start": "python3 -m http.server 8000",
+    "format:check": "prettier --check js",
+    "format": "prettier --write js"
+  },
+  "devDependencies": {
+    "jsdom": "31.3.0",
+    "prettier": "3.8.1"
+  },
+  "engines": {
+    "node": ">=22.22"
+  }
+}

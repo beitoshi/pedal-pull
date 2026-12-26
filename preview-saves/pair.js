@@ -1,0 +1,1 @@
+for(const b of document.querySelectorAll("#board .btn"))if(b.textContent==="Clear")b.click();const z=ms=>new Promise(r=>setTimeout(r,ms));for(const n of [0,1]){document.querySelectorAll("#board .pbtile:not(.used)")[n].click();await z(700)}return document.querySelectorAll(".pbcab.tip").length+" cables pulsing"

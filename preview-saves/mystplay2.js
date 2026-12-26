@@ -1,0 +1,2 @@
+for(let i=0;i<1;i++){}const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;for(let i=0;i<30&&!d.querySelector("#mpGo");i++)await z(200);d.querySelector("#mpGo").click();await z(1600);for(let i=0;i<(window.__clues||3);i++){d.querySelector("#mpClue").click();await z(1300)}await z(800);
+document.activeElement.blur();return document.querySelector("#mpArena").innerText

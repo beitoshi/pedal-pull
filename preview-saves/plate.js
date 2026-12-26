@@ -1,0 +1,3 @@
+const o=[];for(const c of document.querySelectorAll("#grid .card.full")){c.style.contentVisibility="visible"}await new Promise(r=>setTimeout(r,500));
+for(const c of document.querySelectorAll("#grid .card.full,.shelfrow .card.full")){const m=c.querySelector(".meta"),s=m&&m.querySelector(".sno"),t=m&&m.querySelector(".tier");if(!s||!s.offsetWidth)continue;const R=m.getBoundingClientRect(),a=s.getBoundingClientRect(),b=t.getBoundingClientRect();if(a.right>R.right-5||b.right>a.left-1&&b.bottom>a.top+1)o.push(c.querySelector(".nm").textContent.slice(0,20)+" gapR "+(R.right-a.right).toFixed(0)+" tier-stamp "+(a.left-b.right).toFixed(0))}
+return innerWidth+" cardw "+document.querySelector("#grid .card").offsetWidth+": "+(o.length+" off "+o.slice(0,4).join(" / "))

@@ -1,0 +1,167 @@
+# Contributing to Pedal Pull
+
+Thanks for helping. This guide covers how to run the game, how to check a change, and the house rules that keep the cards accurate and safe to publish. The README's "How the code is laid out" section says what each file holds.
+
+## The short version
+
+1. Serve the folder with any static web server and play it.
+2. Run `npm test` before and after your change.
+3. Bump every `?v=` date in `index.html` when you change a file.
+4. Open a pull request with what a player sees before and after.
+
+## Running the game
+
+The game is plain HTML, CSS and JavaScript with no framework and no build step. Serve the repo folder with any static web server:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Opening `index.html` straight from disk won't work, because browsers only load the game's modules from a web address.
+
+To look at a screen that takes a while to reach, change the save instead of playing up to it: export it from the settings sheet (the gear in the top bar), edit the file ([docs/save-format.md](docs/save-format.md) says what each field holds) and import it again.
+
+## Checking a change
+
+The checks need Node.js 22.22 or later. They are only for development; the game itself still needs nothing installed.
+
+```
+npm install
+npm test
+```
+
+`npm test` plays eight scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+
+- **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, and does it again with every pedal owned.
+- **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
+- **art:** every pedal drawn in every look.
+- **presses:** every pedal in every family tree is pressed, unowned and owned, and has to open its page.
+- **snags:** things that once broke, played again: leaving a screen part way, midnight with a game open, odd saves.
+- **loans:** a Battle deck with empty places is lent pedals you don't own first, and ones you took out last.
+- **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
+- **backup:** Export and Import save: a backup comes back whole, the player is asked first, and a file that isn't one, or was made to do harm, changes nothing.
+
+It then checks the offline cache (`tests/offline.cjs`): after a first visit, the page and every file it needs have to open with no connection.
+
+It takes about 20 seconds. The same check runs on every pull request.
+
+- If your change shouldn't change what players see (a refactor, comments, a speed-up), every step must still match.
+- If it should, run `npm run test:update` and commit the new `tests/expected.json` with your change. Say in the pull request which screens changed and why.
+- To see exactly what changed: stash your change, run `npm run test:base`, put your change back and run `npm test`. It then prints the page before and after at each difference.
+
+The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add steps for it there. `tests/setups.cjs` holds the shortcuts they use to own every pedal or let a day pass; the game itself has none.
+
+## Code style
+
+- Vanilla JavaScript modules, CSS and HTML only. No framework, no bundler and no build step, so the repo is the site.
+- JavaScript in `js/` is formatted with Prettier using `.prettierrc.json` (`npx prettier --write js`). `.editorconfig` sets the basics for every file.
+- The styles in `css/` are six files, one for each layer, and they load in number order: `1-tokens.css` (colours, type, light and dark), `2-parts.css` (keys, slots, lamps, meters, tape), `3-shell.css` (bars, sheets, Boxes and the tins), `4-cards.css` (cards, the reveal, a pedal's page), `5-board.css` (Collection, trees, picks, Pedalboard, Challenges) and `6-games.css` (the Play tab). Each file is split into sections by screen. To change something, edit its rule where it stands; don't add a second rule further down that overrides it. Check light and dark mode. Build new controls from the shared parts in `2-parts.css` (a raised key to press, a lamp for on or done, a slot or groove for a choice or a meter, tape for a count) instead of drawing a new kind of button.
+- Picks live in `js/picks.js`, with the same house rules as pedals: every fact sourced in `src`, no makers' names, logos or people's names on the drawings, and `ph` for the photo a drawing follows. Never rename a pick id that has shipped, since saves key `picks` and `carry` by id. Keep each era to 8 picks or fewer, so the Pick case stays one row per era.
+- Comments say what a rule is for and why, in plain words. Name tuning numbers as constants with a comment, like the ones at the top of `js/core.js` and `js/battle.js`.
+
+## Every change: bump the version dates
+
+Each file and link in `index.html` ends in `?v=` and a date, including the import map that lists every file in `js/`. Change that value on all of them whenever you change any file, so phones don't mix new files with old ones they kept. Use the day's date, and add a letter (`2026-12-21b`) for a second change on the same day.
+
+### The offline cache
+
+`sw.js` keeps a copy of the game on players' devices. It needs nothing from you on a normal change, as long as you bump the `?v=` dates above:
+
+- Every file with `?v=` is kept by its full address and never checked again, so a file you change but whose `?v=` you don't bump stays old on phones that have it. A new `?v=` is a new address, so it is fetched fresh, and copies with a `?v=` the new `index.html` no longer uses are deleted.
+- `index.html` is always fetched from the network first (the kept copy is used only offline, or after 3 seconds on a slow connection). Files without `?v=` (`sfx/`, `assets/`, the manifest) are served from the copy and refreshed in the background, so they update one launch later.
+- A new file in `js/` goes in the import map with a `?v=` like the others. A new file that is only loaded from code, like a sound, is kept the first time it loads.
+- Change `CACHE_VERSION` at the top of `sw.js` only when you change the caching rules in that file. That deletes every copy on the next launch. Changing `sw.js` at all makes browsers install the new worker on their next visit.
+- To take the cache away from everyone, replace `sw.js` with one that unregisters itself and deletes its caches. One player can turn it off with `?sw=0`.
+- On `localhost` the cache stays off unless you open the page once with `?sw=1` (and `?sw=0` to turn it off again), so files you are editing are never served from a copy.
+
+## Adding a pedal
+
+Pedals live in `data.js`. The comment at the top lists every field. The ones you will always set:
+
+| Field | What it holds |
+| --- | --- |
+| `id` | Permanent id, in lower case with hyphens |
+| `f` | Family id, such as `ts` or `bm` |
+| `n` / `m` | Product name, and who made it |
+| `yr` / `y` | Years as shown, and the first year as a number for sorting (`null` if unknown) |
+| `c` | Country |
+| `t` | Rarity: 0 Common, 1 Uncommon, 2 Rare, 3 Epic, 4 Legendary |
+| `p` / `r` | Parent pedal id and how it relates, or `null` and `""` for a family's root |
+| `lore` / `h` / `v` / `tip` / `u` | Reveal line, history, versions (a list, even for one), collector tip, notable users |
+| `fl` | Facts the sources didn't confirm |
+| `s` | Source ids, defined in `sources` |
+| `a` | The drawing: `s` shape, `v` variant, `c` colour, `k` knobs and the rest read by `js/pedal-art.js` |
+| `rq` | Optional: what to search for on Reverb, when the name alone isn't enough |
+
+Things to know:
+
+- **An id never changes once it ships.** Players' saves use pedal ids as keys, and Battle of the Bands picks each card's ability from its id. Renaming one removes the pedal from every collection that has it.
+- **Rarity is fixed for the season.** Don't change a shipped pedal's `t` within a season.
+- **Every fact needs a source.** Write facts in your own words from the sources in `s`. Anything you couldn't confirm goes in `fl`, not in the history.
+- **Give it Board notes.** Add an entry for the id in `board-notes.js` (see below).
+- **Check the drawing.** The shape in `a.s` must be one that `js/pedal-art.js` draws. The `kit` shape draws a pedal from its own data (case, knobs, knob names, printed words, switches and lights), so a new pedal can often be drawn without new code; the comment above `kitArt` lists the fields. Open the pedal's card in light and dark mode, normal, foil and road-worn.
+
+## Adding a family
+
+A new family touches more than `data.js`. Add its id to each of these:
+
+- `data.js`: the family itself (`id`, `n`, `place`, `c`, `blurb`, `story`, `root`) and its season in `SEASON_OF` at the end of the file.
+- `js/battle.js`: its row in `BB_ROW` and its abilities by rarity in `BB_POOL`.
+- `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `chorus`, `phaser`, `delay` or `reverb`).
+- `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
+- `js/pedal-art.js`: drawings for its shapes.
+- `js/family-plates.js`: its faceplate (`PLATES`), the colour of the button's side (`PLATE_SIDE`) and its name as lettered on the plate (`NAMES`). Keep the family's `c` in `data.js` close to the plate's colour, so its cards match.
+- `README.md`: the family lists and the counts of pedals.
+
+Then run `npm test`, look at every tab, and update `tests/expected.json`.
+
+## House rules
+
+These keep the game accurate and safe to publish. Pull requests that break them can't be merged.
+
+### Card art
+
+- No company names, logos or web addresses on the card art. Product names, knob names and colours are fine.
+- No people's names on the art either, including signature models.
+- Each drawing roughly matches the real pedal's shape, from photos of it.
+- All text on a pedal's face fits inside the face.
+- Every pedal is drawn in the game's own illustrated style. No photos.
+
+### Facts and sources
+
+- Every fact on a pedal's page comes from a source listed for it, written in our own words.
+- Every Board note in `board-notes.js` cites its sources (`s`: name `n` and link `u`) and says only what those sources say about that exact model. Bypass type (`bp`) goes in only where a source states it, with its source in `bs`.
+- Price history stays off (`SHOW_PRICES` in `js/pedal-page.js`) until there is an automated source whose terms allow it. Scraping Reverb is against its terms. Each pedal has a "Search Reverb" button instead.
+
+### Sounds
+
+- Only add sounds whose licence lets anyone publish them, such as CC0.
+- Use recorded sounds for boxes, cards, rarity and the power chord. The three pedal sounds (footswitch, jack plug and muted string) are made in code in `js/gear.js`; keep them short and quieter than the recordings.
+- Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
+
+### Look and feel
+
+- Screens should fit on one phone screen where possible, without scrolling or empty space. When something must scroll, scroll only the list, not the whole page.
+- The look is a solid stompbox: glass only on the header, the tab bar and sheets.
+- Every screen must work in light and dark mode.
+
+### No shortcuts for players
+
+The game ships with no tester tools, hidden switches or cheats. A shortcut a check needs goes in `tests/setups.cjs`.
+
+## Changing the save
+
+Players' collections live in their browser. A careless change to the save can wipe them. Read [docs/save-format.md](docs/save-format.md) before you add, rename or remove a saved field.
+
+## Pull requests
+
+- Keep each pull request to one change.
+- Describe what a player sees before and after, with screenshots at phone width for anything visual, in light and dark mode.
+- Run `npm test`. If `tests/expected.json` changed, say why.
+- Bump the `?v=` dates.
+
+By contributing, you agree that your work is released under the project's [MIT License](LICENSE). Sounds and other assets keep the licences listed in their credits.
+
+## Reporting problems
+
+Use the issue templates for bugs, pedal facts and ideas. For security problems, follow [SECURITY.md](SECURITY.md) and don't open a public issue.

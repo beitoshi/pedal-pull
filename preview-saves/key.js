@@ -1,0 +1,2 @@
+const a=document.querySelector(".seg [aria-current=page]").getBoundingClientRect(),l=document.querySelector(".lens").getBoundingClientRect(),s=document.querySelector(".dial span"),n=document.querySelector("nav").getBoundingClientRect();
+return innerWidth+" "+location.hash+" key off by "+(l.left-a.left).toFixed(1)+"/"+(l.right-a.right).toFixed(1)+", room to bar's end "+(n.right-l.right).toFixed(1)+(s&&s.offsetWidth?" | "+s.textContent+" lines "+Math.round(s.getBoundingClientRect().height/13.75):"")

@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><title>slow</title><meta name="robots" content="noindex"><style>body{margin:0;background:#555}#r{display:flex;gap:10px}iframe{border:0;background:#fff}#s{position:fixed;right:0;bottom:0;background:#fff;font:12px monospace;white-space:pre-wrap;max-width:70vw}</style><div id="r" aria-hidden="true"></div><div id="s">loading</div>
+<script>
+// the pages in ?f=<dir><hash>|... with css 4 to 6 answered d ms late, watched every 30 ms
+const q=new URLSearchParams(location.search),D=+q.get("d")||3000,out=[],wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ localStorage.setItem("pedalpull.theme",q.get("theme")||"dark");localStorage.setItem("pedalpull.sw","0");
+ localStorage.setItem("pedalpull.v1",await(await fetch("preview-saves/full.json")).text());
+ const runs=await Promise.all(q.get("f").split("|").map(async it=>{
+  const [dir,h]=it.split("~");const reg=await navigator.serviceWorker.register("slow-sw.js?d="+D,{scope:"./"});
+  for(let i=0;i<100&&!(reg.active&&reg.active.state==="activated");i++)await wait(50);
+  const f=document.createElement("iframe");f.width=230;f.style.display="inline-block";f.height=844;(window.R=window.R||document.querySelector("#r").attachShadow({mode:"closed"})).append(f);
+  const t0=performance.now();f.src=dir+"index.html?n="+Math.random()+"#"+h;
+  let bad=0,first=null,styled=null,draw=null,last=t0,ctl=null;
+  while(performance.now()-t0<D+4000){await new Promise(r=>setTimeout(r,30));const now=performance.now(),d=f.contentDocument,w=f.contentWindow,m=d&&d.querySelector("main");
+   if(m){ctl=ctl||!!w.navigator.serviceWorker?.controller;const L=[...d.querySelectorAll("link.later")],ok=L.length===3&&L.every(l=>l.sheet&&l.media==="all"),v=[...m.querySelectorAll(":scope section:not([hidden])")].some(s=>s.textContent.trim().length>60);
+    const vis=w.getComputedStyle(m).visibility==="visible"&&d.styleSheets.length>2;
+    if(v&&draw===null)draw=now-t0;if(ok&&styled===null)styled=now-t0;if(v&&vis&&first===null)first=now-t0;if(v&&vis&&!ok)bad+=now-last}
+   last=now}
+  return it+": slow="+ctl+" drawn "+Math.round(draw)+" seen "+Math.round(first)+" styled "+Math.round(styled)+" UNSTYLED FOR "+Math.round(bad)+"ms, class "+f.contentDocument.documentElement.className}));
+ for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();
+ document.querySelector("#s").textContent=runs.join("\n")+"\ndone";
+})().catch(e=>document.querySelector("#s").textContent="done "+e.stack);
+</script>
