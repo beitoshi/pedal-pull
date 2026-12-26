@@ -4799,19 +4799,20 @@ export const rng = seed => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-export function scene(p) {
+export function scene(p, wide) {
   /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
      as light: commons are one flat ink, uncommons add a halftone screen (and a black name strip, in
      css/4-cards.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
-     gold foil (the only card that glows). */
+     gold foil on black stock (the only card that glows; see goldScene below). */
+  if (p.t >= 4) return goldScene(p, wide);
   const id = "s" + ++uid,
     W = 200,
     H = 280,
     t = p.t,
     fc = famCol(p.f),
-    paper = t >= 4 ? "#e9d39a" : "#efe6d3",
+    paper = "#efe6d3",
     deep = mix(fc, "#15110d", 0.5),
-    tint = mix(fc, paper, t >= 4 ? 0.82 : 0.66),
+    tint = mix(fc, paper, 0.66),
     // a small shift between inks, like a press that is a hair out of register; each card drifts its own way
     sd = seedOf(p.id),
     dx = (((sd >> 3) % 5) - 2) * 0.35,
@@ -4832,7 +4833,7 @@ export function scene(p) {
     (t >= 1
       ? `<rect x="${dx - 3}" y="${dy - 3}" width="${W + 6}" height="${H + 6}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
       : "");
-  if (t >= 2 && t < 4) {
+  if (t >= 2) {
     // a third ink: a band of the family's bright colour behind the pedal's floor, printed slightly out of register
     const ink3 = t === 3 ? `url(#${id}s)` : fc;
     if (t === 3)
@@ -4854,18 +4855,60 @@ export function scene(p) {
         `<path d="M0 ${171 + dy}L${W} ${153 + dy}" stroke="#4a5058" stroke-width=".8" opacity=".35"/>` +
         `<path d="M0 ${254 + dy}L${W} ${236 + dy}" stroke="#3e434a" stroke-width="2.2" opacity=".7"/>`;
   }
-  if (t >= 4) {
-    defs +=
-      `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/>` +
-      `<stop offset=".4" stop-color="#c99a3a"/><stop offset=".6" stop-color="#ecd28a"/>` +
-      `<stop offset="1" stop-color="#a7782a"/></linearGradient>`;
-    g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="url(#${id}g)"/>`;
-  }
   // a pale spot of bare card behind the pedal, so a green pedal still reads on green stock
   g += `<rect width="${W}" height="${H}" fill="url(#${id}o)"/>`;
   return (
     `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
     `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`
+  );
+}
+/* a legendary's scene: black card stock with a sunburst and a double ring stamped in gold foil behind the pedal, and
+   the family's colour glowing in the middle, so a black or a gold pedal both stand out. One gradient runs across all
+   the foil, from deep brown to nearly white, as light does on metal. Everything is still and drawn once.
+   The ring fills a 200 by 200 box round (100, 100), which css/4-cards.css sets in the middle of the art window at every
+   card size, with the rays running on past it; the pedal sits in the same box (SEAT, below). wide: a bigger square
+   cut from the same drawing, for the share picture, which has nothing to run on into. */
+const GLOW = { r: 116, mid: 0.84, edge: 0.38, stock: 0.12 };
+const RAYS = (() => {
+  // long and short rays by turns, from just outside the ring to past the card's corners
+  let d = "";
+  const N = 64,
+    at = (r, a) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(100 + r * Math.sin(a)).toFixed(1)}`;
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) / N) * 2 * Math.PI,
+      w = i % 2 ? 0.0045 : 0.016;
+    d += `M${at(i % 2 ? 108 : 94, a)}L${at(240, a - w)}L${at(240, a + w)}Z`;
+  }
+  return d;
+})();
+export const WIDE = 320;
+function goldScene(p, wide) {
+  const id = "s" + ++uid,
+    fc = famCol(p.f),
+    stop = (o, c, a = 1) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`,
+    foil = [
+      [0, "#8a5a18"],
+      [0.18, "#e3b653"],
+      [0.3, "#fffbe6"],
+      [0.42, "#d9a740"],
+      [0.58, "#8f5f1b"],
+      [0.72, "#f3d586"],
+      [0.8, "#fff6d2"],
+      [1, "#8a5a18"]
+    ];
+  return (
+    `<svg class="scene-art" viewBox="${wide ? `${100 - WIDE / 2} ${100 - WIDE / 2} ${WIDE} ${WIDE}` : "0 0 200 200"}" aria-hidden="true"><defs>` +
+    `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="200" y2="220">` +
+    foil.map(([o, c]) => stop(o, c)).join("") +
+    `</linearGradient><radialGradient id="${id}l" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="${GLOW.r}">` +
+    stop(0, mix(fc, "#fff2cf", 0.55)) +
+    stop(0.5, fc, GLOW.mid) +
+    stop(0.78, fc, GLOW.edge) +
+    stop(1, fc, 0) +
+    `</radialGradient></defs><rect x="-100" y="-100" width="400" height="400" fill="${mix(fc, "#0f0b08", GLOW.stock)}"/>` +
+    `<rect x="-100" y="-100" width="400" height="400" fill="url(#${id}l)"/><path d="${RAYS}" fill="url(#${id}g)"/>` +
+    `<g fill="none" stroke="url(#${id}g)"><circle cx="100" cy="100" r="88" stroke-width="2.2"/>` +
+    `<circle cx="100" cy="100" r="83.5" stroke-width=".7"/></g></svg>`
   );
 }
 // mixes two #rrggbb colours: a share of the first, the rest of the second
@@ -5122,7 +5165,36 @@ const SCALE = {
   "little-bm": 0.68,
   "wah-cbm95": 0.9
 };
+/* a legendary sits in the middle of its gold ring: how far down its box the middle of the pedal's own body is, and how
+   far the body reaches from there (its corners, or the edge of a round one). Measured from the drawings without the
+   floor shadow, and without jacks, switches or a handle that stick out. */
+const SEAT = {
+  ts808: [99.5, 87],
+  "bm-tri": [99.5, 96],
+  "ff-arb": [104.5, 84],
+  "klon-gold": [115.5, 88],
+  "wah-clyde-pic": [102.5, 89],
+  "dly-echoplex": [102.5, 105],
+  "rv-6g15": [112.5, 98],
+  "rat-bud": [103.5, 96],
+  "bb-original": [100.5, 85],
+  "oct-octavia": [101.5, 85],
+  "ch-ce1": [102.5, 93],
+  "ph-ps1": [108.5, 93]
+};
+const SEAT_R = 76; // the body reaches this far, and the ring's inner line is at 83.5
 const centred = (svg, id) => {
+  if (SEAT[id]) {
+    const [cy, far] = SEAT[id],
+      w = (200 * far) / SEAT_R;
+    // no floor shadow: the pedal hangs in its ring, and the shadow would dull the gold at one side
+    return svg
+      .replace(/<ellipse class="fs"[^>]*>/, "")
+      .replace(
+        'viewBox="0 0 200 200"',
+        `viewBox="${(100 - w / 2).toFixed(2)} ${(cy - w / 2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}"`
+      );
+  }
   const f = FIT[id] || [0, 0],
     s = SCALE[id] || 1;
   if (!FIT[id] && s === 1) return svg;

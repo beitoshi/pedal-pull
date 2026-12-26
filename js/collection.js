@@ -21,7 +21,7 @@ import {
   shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card, cardArt, famColour, famLabel, scene, setNo } from "./pedal-art.js";
+import { art, card, cardArt, famColour, famLabel, scene, setNo, WIDE } from "./pedal-art.js";
 import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
@@ -527,12 +527,33 @@ function wrapText(x, text, maxW, maxLines) {
   return lines;
 }
 /* The share picture is the card as it is printed in the app: the name in its ink strip (the family's ink for a
-   common, black for uncommons and rares, brushed silver for an epic, gold foil for a legendary), the family's
+   common, black for uncommons and rares, brushed silver for an epic, black with the name in gold foil for a legendary), the family's
    printed stock with the pedal and its hard shadow, paper grain, and the cream plate with the rarity, its printed
    squares, the year and the red stamped set number. It sits on dark tolex under a warm light, like a card held up
    at the shop counter; the picture stays dark in light mode too. Only a legendary glows. */
 const SHARE_KEY = "#15110d",
   SHARE_PAPER = "#efe6d3";
+// a legendary's black stock and gold foil, the same as on the card (css/4-cards.css): the name, and the frame
+const GOLD_STOCK = "#15100b",
+  GOLD_INK = "#f3d58a",
+  GOLD_NAME = [
+    [0, "#e6b954"],
+    [0.24, "#fff6d2"],
+    [0.42, "#e8c063"],
+    [0.56, "#d6a344"],
+    [0.76, "#fff1c0"],
+    [1, "#e3b653"]
+  ],
+  GOLD_FRAME = [
+    [0, "#fff8dc"],
+    [0.12, "#e0b04a"],
+    [0.3, "#8c5c1a"],
+    [0.46, "#f8e2a0"],
+    [0.58, "#c58f36"],
+    [0.74, "#7d5118"],
+    [0.9, "#fff1c0"],
+    [1, "#c08a30"]
+  ];
 const mixHex = (a, b, k) => {
   const A = parseInt(a.slice(1), 16),
     B = parseInt(b.slice(1), 16),
@@ -583,7 +604,7 @@ async function drawShare(p, best) {
   x.fillStyle = "#1b1713";
   x.fillRect(0, 0, W, H);
   // both drawings load together, while the counter and the name strip are set
-  const sceneP = svgImage(scene(p), 720, 1008),
+  const sceneP = t >= 4 ? svgImage(scene(p, true), 1040, 1040) : svgImage(scene(p), 720, 1008),
     artP = svgImage(cardArt(p), 600, 600);
   const grain = await grainP;
   grainOver(0, 0, W, H, 0.9, 2);
@@ -631,9 +652,13 @@ async function drawShare(p, best) {
     ay = cy + sh,
     ah = ch - sh - plateH;
   // the printed stock (the scene is drawn for the whole card, so the art window shows its middle, as in the app)
-  x.drawImage(await sceneP, cx, ay - (ch - ah) / 2 + 0, cw, ch);
+  if (t >= 4) {
+    // a legendary's gold ring fits the art window, and the pedal sits in the same box
+    const box = (Math.min(cw, ah) * WIDE) / 200;
+    x.drawImage(await sceneP, W / 2 - box / 2, ay + (ah - box) / 2, box, box);
+  } else x.drawImage(await sceneP, cx, ay - (ch - ah) / 2 + 0, cw, ch);
   // the pedal, with its hard printed shadow to the right (lit from the left)
-  const ps = Math.min(cw * 0.84, ah);
+  const ps = t >= 4 ? Math.min(cw, ah) : Math.min(cw * 0.84, ah);
   x.save();
   x.shadowColor = "rgba(21,17,13,.26)";
   x.shadowOffsetX = 5 * K;
@@ -680,23 +705,17 @@ async function drawShare(p, best) {
   }
 
   // the name strip
-  if (t >= 4 || t === 3) {
+  if (t === 3) {
     g = x.createLinearGradient(cx, cy, cx + cw, cy + sh);
-    (t >= 4
-      ? [
-          [0, "#f6e3a6"],
-          [0.4, "#c99a3a"],
-          [0.6, "#ecd28a"],
-          [1, "#a7782a"]
-        ]
-      : [
-          [0, "#d9dde2"],
-          [0.45, "#9aa0a8"],
-          [0.55, "#c3c8ce"],
-          [1, "#848a92"]
-        ]
-    ).forEach(([o, c]) => g.addColorStop(o, c));
+    [
+      [0, "#d9dde2"],
+      [0.45, "#9aa0a8"],
+      [0.55, "#c3c8ce"],
+      [1, "#848a92"]
+    ].forEach(([o, c]) => g.addColorStop(o, c));
     x.fillStyle = g;
+  } else if (t >= 4) {
+    x.fillStyle = GOLD_STOCK;
   } else x.fillStyle = t === 0 ? mixHex(fc, SHARE_KEY, 0.5) : SHARE_KEY;
   x.fillRect(cx, cy, cw, sh);
   if (t === 3) {
@@ -713,44 +732,54 @@ async function drawShare(p, best) {
     }
     x.restore();
   }
-  x.fillStyle = t >= 3 ? SHARE_KEY : SHARE_PAPER;
+  if (t >= 4) {
+    x.fillStyle = "#c58f36";
+    x.fillRect(cx, cy + sh - 1.5 * K, cw, 1.5 * K);
+    g = x.createLinearGradient(cx, cy, cx + cw, cy + sh);
+    GOLD_NAME.forEach(([o, c]) => g.addColorStop(o, c));
+    x.fillStyle = g;
+  } else x.fillStyle = t === 3 ? SHARE_KEY : SHARE_PAPER;
   x.textAlign = "left";
   x.textBaseline = "alphabetic";
   x.font = `800 ${Math.round(15 * K)}px ${disp}`;
-  lines.forEach((l, i) => x.fillText(l, cx + 10 * K, cy + 7.5 * K + (i + 0.8) * lh));
+  lines.forEach((l, i) => x.fillText(l, cx + (t >= 4 ? 12 : 10) * K, cy + 7.5 * K + (i + 0.8) * lh));
 
-  // the cream plate, printed in the key ink
+  // the cream plate, printed in the key ink; a legendary's is black, printed in gold
   const py = cy + ch - plateH;
-  x.fillStyle = t >= 4 ? "#f3e2b0" : SHARE_PAPER;
+  x.fillStyle = t >= 4 ? GOLD_STOCK : SHARE_PAPER;
   x.fillRect(cx, py, cw, plateH);
-  x.fillStyle = SHARE_KEY;
+  x.fillStyle = t >= 4 ? "#c58f36" : SHARE_KEY;
   x.fillRect(cx, py, cw, 1.5 * K);
-  const base = py + plateH / 2 + 4 * K;
+  if (t >= 4) x.fillStyle = GOLD_INK;
+  // a legendary's print keeps clear of its frame
+  const up = t >= 4 ? 2 * K : 0,
+    side = t >= 4 ? 12 * K : 10 * K;
+  const base = py + plateH / 2 + 4 * K - up;
   x.font = `800 ${Math.round(9.5 * K)}px ${sans}`;
   spacing("2px");
   const tier = TIERS[t].toUpperCase(),
     tw = x.measureText(tier).width;
-  x.fillText(tier, cx + 10 * K, base);
+  x.fillText(tier, cx + side, base);
   spacing("0px");
-  for (let i = 0; i <= t; i++) x.fillRect(cx + 10 * K + tw + 5 * K + i * 6 * K, base - 6.4 * K, 4 * K, 4 * K);
+  for (let i = 0; i <= t; i++) x.fillRect(cx + side + tw + 5 * K + i * 6 * K, base - 6.4 * K, 4 * K, 4 * K);
   x.textAlign = "right";
   x.font = `800 ${Math.round(15 * K)}px ${disp}`;
-  if (p.y) x.fillText(String(p.y), cx + cw - 10 * K, py + 19 * K);
+  if (p.y) x.fillText(String(p.y), cx + cw - side, py + 19 * K - up);
   // the family, then the set number in a crooked red stamp
   x.font = `600 ${Math.round(9 * K)}px ${sans}`;
-  x.fillStyle = "rgba(21,17,13,.66)";
+  x.fillStyle = t >= 4 ? "rgba(243,220,160,.8)" : "rgba(21,17,13,.66)";
   const sno = setNo(p);
   x.save();
   x.font = `800 ${Math.round(8.5 * K)}px ${sans}`;
   spacing("2px");
   const nw = x.measureText(sno).width + 6 * K,
     nh = 12 * K,
-    nx = cx + cw - 10 * K - nw,
-    ny = py + 24 * K;
+    nx = cx + cw - side - nw,
+    ny = py + 24 * K - up;
   x.translate(nx + nw / 2, ny + nh / 2);
   x.rotate((-2.5 * Math.PI) / 180);
   x.globalAlpha = 0.88;
-  x.strokeStyle = x.fillStyle = "#b23a26";
+  x.strokeStyle = x.fillStyle = t >= 4 ? GOLD_INK : "#b23a26";
   x.lineWidth = K;
   x.strokeRect(-nw / 2, -nh / 2, nw, nh);
   x.textAlign = "center";
@@ -764,9 +793,19 @@ async function drawShare(p, best) {
   x.restore();
 
   // the card's edge: a thin dark line, silver for an epic, gold for a legendary
+  if (t >= 4) {
+    // the frame, inside the edge
+    const fw = 3.5 * K;
+    g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
+    GOLD_FRAME.forEach(([o, c]) => g.addColorStop(o, c));
+    rrect(x, cx + fw / 2, cy + fw / 2, cw - fw, ch - fw, R - fw / 2);
+    x.lineWidth = fw;
+    x.strokeStyle = g;
+    x.stroke();
+  }
   rrect(x, cx, cy, cw, ch, R);
-  x.lineWidth = t >= 3 ? 6 : 3;
-  x.strokeStyle = t >= 4 ? "#c99a3a" : t === 3 ? "#b9bec5" : "rgba(0,0,0,.45)";
+  x.lineWidth = t === 3 ? 6 : 3;
+  x.strokeStyle = t >= 4 ? "#6b4412" : t === 3 ? "#b9bec5" : "rgba(0,0,0,.45)";
   x.stroke();
 
   x.textAlign = "center";

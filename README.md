@@ -15,7 +15,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
 <p align="center">
   <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the brushed-metal tin for all seasons, the Open a box button, three knob dials and tonight's set list" width="30%">
   &nbsp;
-  <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the TS-808 Tube Screamer, with its gold name strip and gold foil stock" width="30%">
+  <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the TS-808 Tube Screamer, black card with its name, frame and a sunburst in gold foil, and the pedal in a gold ring" width="30%">
   &nbsp;
   <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Deluxe Memory Man, with the Foil sticker and a rainbow sheen" width="30%">
 </p>

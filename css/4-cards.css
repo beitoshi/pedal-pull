@@ -254,11 +254,52 @@
 /* the plate on narrow cards (a wide screen's Collection grid, the showcase): the rarity badge keeps its whole word, the year and set number keep their room, and the family name gives way first */
 .card.full .meta > .tier{flex:none}
 .card.full:not(.miss){box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
-.card.full.t4:not(.miss){box-shadow:0 0 0 1.5px #c99a3a,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important}
+/* a legendary: black card in a gold frame, its name stamped in foil. The frame is one still picture (a rounded line that changes from deep brown to nearly white), so nothing on it is masked or redrawn */
+.card.full.t4:not(.miss){
+  --gline:#c58f36;
+  background:#15100b;
+  border-color:#6b4412;
+  box-shadow:0 0 0 1px #6b4412,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important;
+}
+.card.full.t4:not(.miss)::before{
+  z-index:4;
+  border-radius:var(--rin);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff8dc'/%3E%3Cstop offset='.12' stop-color='%23e0b04a'/%3E%3Cstop offset='.3' stop-color='%238c5c1a'/%3E%3Cstop offset='.46' stop-color='%23f8e2a0'/%3E%3Cstop offset='.58' stop-color='%23c58f36'/%3E%3Cstop offset='.74' stop-color='%237d5118'/%3E%3Cstop offset='.9' stop-color='%23fff1c0'/%3E%3Cstop offset='1' stop-color='%23c08a30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+}
 .card.full.t1 .nm,.card.full.t2 .nm,.stack .face.front .card.full.t1 .nm,.stack .face.front .card.full.t2 .nm{background:var(--key)}
-.card.full.t4 .nm{color:var(--key);background:linear-gradient(100deg,#f6e3a6,#c99a3a 40%,#ecd28a 60%,#a7782a)}
-.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{background:#f3e2b0}
+.card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{color:#f3d58a;background:#15100b;box-shadow:inset 0 -1.5px 0 var(--gline)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)) {
+  /* the light runs across the letters */
+  .card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{
+    color:transparent;
+    background:linear-gradient(100deg,#e6b954,#fff6d2 24%,#e8c063 42%,#d6a344 56%,#fff1c0 76%,#e3b653),#15100b;
+    -webkit-background-clip:text,border-box;
+    background-clip:text,border-box;
+  }
+}
+.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{color:#f3dca0;background:#15100b;border-top-color:var(--gline)}
 .card.full:not(.miss) .tier{color:var(--key)!important}
+.card.full.t4:not(.miss) .tier{color:#f3d58a!important}
+.card.full.t4 .meta .spec{color:rgba(243,220,160,.8)}
+.card.full.t4 .meta .sno{color:#f3d58a}
+/* the ring and the pedal share one box in the middle of the art window, so the pedal is centred in its ring at every size; the rays and the black run on past the box to the window's edges */
+.card.full.t4 .art{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:0;border-radius:0;overflow:hidden}
+.card.full.t4 .art > svg.scene-art,.card.full.t4 .art > svg:not(.scene-art){
+  position:relative;
+  inset:auto;
+  grid-area:1/1;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+}
+.card.full.t4 .art > svg.scene-art{border-radius:0;overflow:visible}
+/* the New tag is black elsewhere, so on black card it is gold */
+.card.full.t4 .art > .new{background:#f3d58a;color:var(--key)}
+/* what sits near the edge moves in, clear of the frame */
+.card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{padding:9px 13px 7px}
+.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{padding:7px 12px 9px}
+.card.full.t4 .art > .cnt{right:8px}
+.card.full.t4 .art > .foiltag{left:11px;bottom:8px}
 /* the name strip is a pressed metal plate: brushed grain, a bright top bevel, a dark lower edge, and the name stamped in with a light line under each letter */
 .card.full.t3 .nm{
   color:#1b1e22;
@@ -373,7 +414,7 @@
 }
 @container (max-width:172px) {
   /* the longest word and the most squares: a legendary closes up a little so its set number stays on the plate */
-  .card.full.t4 .meta{padding-left:8px;padding-right:8px}
+  .card.full.t4 .meta{padding-left:9px;padding-right:9px}
   .card.full.t4 .meta > .tier{letter-spacing:0}
   .card.full.t4 .meta > .tier::after{width:23px;margin-left:3px;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
 }
@@ -392,6 +433,11 @@
   .card.full .art > svg:not(.scene-art){width:104%;height:108%;max-height:none}
   .card.full .art > .foiltag{left:7px;bottom:4px;padding:2px 4px;font-size:7px}
   .card.full.foil .meta > .tier{margin-top:-1px}
+  /* a legendary this small wears a thinner frame */
+  .card.full.t4 .nm{padding:6px 9px 5px}
+  .card.full.t4 .meta{padding:4px 9px 7px}
+  .card.full.t4 .art > .foiltag{left:8px;bottom:5px}
+  .card.full.t4:not(.miss)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff8dc'/%3E%3Cstop offset='.12' stop-color='%23e0b04a'/%3E%3Cstop offset='.3' stop-color='%238c5c1a'/%3E%3Cstop offset='.46' stop-color='%23f8e2a0'/%3E%3Cstop offset='.58' stop-color='%23c58f36'/%3E%3Cstop offset='.74' stop-color='%237d5118'/%3E%3Cstop offset='.9' stop-color='%23fff1c0'/%3E%3Cstop offset='1' stop-color='%23c08a30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='url(%23g)' stroke-width='4.4'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;}
 }
 @media (hover:none) and (prefers-reduced-motion:no-preference) {
   /* foil sweep on phones: the rainbow used to slide by background-position (a full repaint of the blended layer each frame). Now the layer is three times the card's size, with the rainbow drawn across all of it, and it slides by transform, which shows exactly the same part of the rainbow at each moment. .shine clips it. A finger on the card (.touched) and the card view still use the old way. */
@@ -668,7 +714,6 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 /* Uncommon cards get a fainter version: a gentle green edge pulse and no shine sweep, so rares still stand out */
 .stack .slot.cur:not([data-state]) .flip.tease.soft .back::after{animation:none;opacity:0}
 .stack .slot.cur:not([data-state]) .flip.tease.soft .back{animation:tedgesoft 2.8s ease-in-out .5s infinite}
-.stack .face.front .card.full.t4 .nm{color:var(--key);background:linear-gradient(100deg,#f6e3a6,#c99a3a 40%,#ecd28a 60%,#a7782a)}
 /* on a small card the name and the line under it shrink with the card, so they stay inside the printed frame */
 .stack .flip .back span{font-size:min(26px,calc(var(--cw) * .12))}
 .stack .flip .back small{font-size:min(10px,calc(var(--cw) * .044));letter-spacing:min(.8px,calc(var(--cw) * .0032))}
@@ -1109,6 +1154,10 @@ html.sharing.locked{scrollbar-gutter:stable}
 #inspect .icard .card.full .nm{padding-bottom:22px}
 #inspect .icard .card .meta{font-size:14px}
 #inspect .icard .card.full .meta{padding:9px 12px}
+/* a legendary's print keeps clear of its frame */
+#inspect .icard .card.full.t4 .nm{padding-left:20px;padding-right:20px}
+#inspect .icard .card.full.t4 .meta{padding:8px 18px 12px}
+#inspect .icard .card.full.t4 .art > .foiltag{left:17px}
 #inspect .icard .card .tier{font-size:12px}
 #inspect .iglare{
   position:absolute;
