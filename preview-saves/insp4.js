@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<30&&!document.querySelector('#grid [data-id="ts808"]');i++)await z(200);document.querySelector('#grid [data-id="ts808"]').click();await z(1500);

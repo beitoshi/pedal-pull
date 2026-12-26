@@ -1,0 +1,2 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const c=d.querySelector("#grid [data-id=ts808]");c.scrollIntoView({block:"center"});await z(300);c.click();await z(900);
+document.activeElement.blur();const q=d.createElement("style");q.textContent="#inspect *,#inspect *::after{will-change:auto!important}#inspect .icard{transform:none!important}#inspect .istage{perspective:none!important}#inspect #iHint.tip{animation:none!important}";d.head.append(q);await z(700);

@@ -1,0 +1,1 @@
+return [...document.querySelectorAll("#dials,#setStrip,.sbar,.sbar>*,.hint,#ctaSub,.boxstage,header,.side,#openBtn")].map(e=>(e.id||e.className)+" "+e.getBoundingClientRect().height+(e.innerHTML?"":" empty")).join("\n")

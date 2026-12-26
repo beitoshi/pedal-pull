@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>compare</title><meta name="robots" content="noindex"></head><body style="margin:0;font:12px monospace"><pre id="s">loading</pre><div id="r" aria-hidden="true" style="position:absolute;left:0;top:0;opacity:.01;pointer-events:none"></div>
+<script>
+// ?a=<other build's address>&f=<hash>~<theme>~<steps>|...&w=&h=   compares every element's computed styles between that build and this one
+const q=new URLSearchParams(location.search),A=q.get("a"),W=+q.get("w")||390,H=+q.get("h")||844,wait=ms=>new Promise(r=>setTimeout(r,ms));const R=document.querySelector("#r").attachShadow({mode:"closed"});
+const say=[];const show=t=>document.querySelector("#s").textContent=t;
+async function open(base,hash,steps){const f=document.createElement("iframe");f.width=W;f.height=H;f.style="border:0;position:absolute;left:0;top:0";f.src=base+"index.html?sw=0#"+hash;R.append(f);await new Promise(r=>f.onload=r);const w=f.contentWindow,d=f.contentDocument;let seed=7;w.Math.random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};await d.fonts.ready;await wait(700);
+ for(const s of steps.split(";").filter(Boolean)){if(/^\d+$/.test(s)){await wait(+s);continue}if(s[0]==="="){await w.eval("(async()=>{"+s.slice(1)+"})()");continue}const [sel,n]=s.split("@"),el=d.querySelectorAll(sel)[+n||0];if(!el){say.push("no "+s);continue}el.click();await wait(300)}
+ d.getAnimations().forEach(a=>{try{a.cancel()}catch(e){}});await wait(60);return f}
+const PE=["","::before","::after"];
+function read(f){const w=f.contentWindow,d=f.contentDocument,o=[];for(const e of d.documentElement.querySelectorAll("body,body *")){if(/^(SCRIPT|STYLE)$/.test(e.tagName))continue;if(e.ownerSVGElement&&!e.getAttribute("class"))continue;o.push(e)}return{w,o}}
+const path=e=>{let s="";for(let i=0;e&&i<4;i++,e=e.parentElement)s=e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(typeof e.className==="string"&&e.className?"."+e.className.trim().replace(/\s+/g,"."):"")+" "+s;return s};
+(async()=>{const saves=q.get("save")==="new"?null:await(await fetch("preview-saves/"+(q.get("save")||"sample-save")+".json")).text();localStorage.setItem("pedalpull.sw","0");let tot=0,bad=0;const kinds={};
+ for(const it of q.get("f").split("|")){const [hash,theme="light",steps=""]=it.split("~");const F=[];for(const b of [A,"./"]){localStorage.removeItem("pedalpull.v1");if(saves)localStorage.setItem("pedalpull.v1",saves);localStorage.setItem("pedalpull.theme",theme);F.push(await open(b,hash,steps))}
+  const [x,y]=F.map(read);if(x.o.length!==y.o.length)say.push(it+": "+x.o.length+" / "+y.o.length+" elements");let n=0;
+  const names=[...x.w.getComputedStyle(x.o[0])];for(let i=0;i<Math.min(x.o.length,y.o.length);i++){const a=x.o[i],b=y.o[i];if(a.tagName!==b.tagName||a.getAttribute("class")!==b.getAttribute("class")){say.push(it+": differs at "+path(a)+" / "+path(b));break}
+   for(const p of PE){const s=x.w.getComputedStyle(a,p||null),t=y.w.getComputedStyle(b,p||null);if(p&&s.content==="none"&&t.content==="none")continue;tot++;for(const k of names){const u=s.getPropertyValue(k),v=t.getPropertyValue(k);if(u!==v&&u.split(new URL(A).pathname).join("")!==v.split(new URL("./",location).pathname).join("")){bad++;n++;const kk=hash+" "+theme+" "+path(a)+p+" {"+k+"}";if(Object.keys(kinds).length<60&&n<25)kinds[kk]=u.slice(0,80)+"  =>  "+v.slice(0,80)}}}}
+  say.push(it.slice(0,60)+": "+x.o.length+" elements, "+n+" differences");show(say.join("\n"));F.forEach(f=>f.remove())}
+ show("done "+tot+" boxes, "+bad+" differences\n"+say.join("\n")+"\n"+Object.entries(kinds).map(e=>e.join("  ")).join("\n"));document.title="ready"})();
+</script></body></html>

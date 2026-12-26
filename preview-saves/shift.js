@@ -1,0 +1,1 @@
+return await new Promise(r=>{const o=[];new PerformanceObserver(l=>{for(const e of l.getEntries())o.push(e.value.toFixed(4)+" @"+Math.round(e.startTime)+" "+e.sources.map(s=>s.node&&(s.node.id||s.node.className||s.node.nodeName)).join(","))}).observe({type:"layout-shift",buffered:true});setTimeout(()=>r(o.join("\n")||"no shift"),600)})

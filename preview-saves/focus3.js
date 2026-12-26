@@ -1,0 +1,11 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document,q=s=>d.querySelector(s),o=[];
+HTMLCanvasElement.prototype.toBlob=function(cb){const c=d.createElement("canvas");c.width=c.height=8;fetch(c.toDataURL()).then(r=>r.blob()).then(cb)};
+const nm=()=>{const a=d.activeElement;return a===d.body?"BODY":(a.id||a.className||a.localName)+(a.dataset?.id?":"+a.dataset.id:"")};
+const key=(k,s)=>{const e=new KeyboardEvent("keydown",{key:k,shiftKey:!!s,bubbles:true,cancelable:true});(d.activeElement||d).dispatchEvent(e);return e.defaultPrevented};
+const F="a[href],button,input,select,textarea,summary,[tabindex]";
+const ends=el=>{const a=[...el.querySelectorAll(F)].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length&&getComputedStyle(x).visibility!=="hidden");if(!a.length)return "NONE hidden="+el.hidden;a.at(-1).focus();key("Tab");const f=d.activeElement===a[0];a[0].focus();key("Tab",1);const l=d.activeElement===a.at(-1);return a.length+(f&&l?" wraps":" LEAKS")};
+location.hash="#collection";await z(900);
+let c=[...d.querySelectorAll("#grid .cardbtn")].find(x=>!x.disabled&&x.getClientRects().length);c.focus();c.click();await z(900);
+q("#iShare").focus();q("#iShare").click();await z(40);o.push("share at once: "+nm()+" "+ends(q("#share")));await z(2500);o.push("share ready: "+nm()+" "+ends(q("#share")));key("Escape");await z(400);o.push("share closed: "+q("#share").hidden+" "+nm()+" card view open "+!q("#inspect").hidden);key("Escape");await z(1200);o.push("card closed "+(d.activeElement===c));
+location.hash="#board";await z(1200);const s=q("#board .pbslots button, #bView button[data-slot], .pbslots button");if(s){s.click();await z(500)}const m=q("#pbMore");if(m){m.hidden=false;m.focus();m.click();await z(300);o.push("note: open "+!q("#pbSheet").hidden+" "+nm()+" "+ends(q("#pbSheet")));key("Escape");await z(300);o.push("note closed: "+q("#pbSheet").hidden+" "+nm())}else o.push("no pbMore");
+const u=performance.getEntriesByType("resource").find(e=>/js\/box\.js/.test(e.name)).name,B=await import(u);location.hash="#packs";await z(900);q("#boxbtn").focus();B.famQueue.push("ts");B.celebrateSoon(0);await z(3500);o.push("family: open "+!q("#famDone").hidden+" "+nm()+" "+ends(q("#famDone")));key("Escape");await z(700);o.push("family closed: "+q("#famDone").hidden+" "+nm());return o.join("\n")

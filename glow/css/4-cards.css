@@ -1,0 +1,1742 @@
+/* Pedal Pull styles, 4 of 6. A card and everywhere one is the star: opening a box, the big card view, sharing it, and the pedal's own page. */
+
+/* ======== The card ======== */
+.card{
+  border:1px solid var(--edge);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  aspect-ratio:5/7;
+  border-radius:var(--r);
+  overflow:hidden;
+  text-align:left;
+  padding:0;
+  width:100%;
+  background:var(--sheen),var(--card);
+}
+.card .nm{
+  padding:10px 12px 0;
+  font-size:14px;
+  line-height:1.2;
+  min-height:2.7em;
+  font-family:var(--display);
+  font-weight:700;
+  font-stretch:106%;
+  letter-spacing:-.01em;
+}
+.card .art{
+  flex:1;
+  display:grid;
+  place-items:center;
+  padding:4px;
+  margin:4px 8px 0;
+  border-radius:16px;
+  position:relative;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 24%,transparent),transparent 70%),color-mix(in srgb,var(--ink) 4%,transparent);
+}
+.card .art svg{width:88%;height:auto;max-height:100%;filter:drop-shadow(0 7px 8px rgba(40,22,8,.28))}
+.card .meta{display:flex;justify-content:space-between;gap:6px;padding:8px 12px 11px;font-size:12px;color:var(--mute);align-items:center}
+.card .tier{
+  /* the rarity's colour, deepened (light) or lifted (dark) enough to read at this size */
+  color:color-mix(in srgb,var(--tc) 66%,var(--ink));
+  text-transform:uppercase;
+  background:none!important;
+  box-shadow:none!important;
+  border-radius:0;
+  padding:0!important;
+  font:800 9.5px/1 var(--sans);
+  letter-spacing:.05em;
+  --n:1;
+}
+.card.miss{box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--edge),var(--shadow)}
+.card.miss .nm{color:var(--mute)}
+.card.miss .art{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.card .cnt{font-weight:700;color:var(--ink)}
+/* the badge never covers the pedal's name */
+.card .new + .nm{padding-right:58px}
+.card .new.dup + .nm{padding-right:92px}
+/* the New / parts badge sits in the top corner of the picture, so the pedal's name always has the full width */
+.card .art > .new{border-radius:2px;box-shadow:none;background:var(--key);color:var(--paper);font:800 9.5px/1 var(--sans);letter-spacing:.05em}
+.card .meta > .tier{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta > span:last-child{flex:none}
+/* foil: a clear tag, and a shine strong enough to see on the solid cards */
+.card .art > .foiltag{
+  position:absolute;
+  left:8px;
+  z-index:2;
+  text-transform:uppercase;
+  padding:3px 7px;
+  border-radius:2px;
+  color:var(--key);
+  background:linear-gradient(110deg,#ffd1ec,#c8f1ff 45%,#fff0b3);
+  box-shadow:inset 0 0 0 1px rgba(21,17,13,.3);
+  font:800 9.5px/1 var(--sans);
+  letter-spacing:.05em;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);
+  border-radius:calc(var(--r) - 5px);
+  pointer-events:none;
+  z-index:1;
+}
+.card .art::before{position:absolute;top:6px;left:8px;font:700 9px/1 var(--mono);letter-spacing:2px;color:var(--tc);opacity:.9}
+.card.t0 .art::before{content:"\25CF"}
+.card.t1 .art::before{content:"\25CF\25CF"}
+.card.t2 .art::before{content:"\25CF\25CF\25CF"}
+.card.t3 .art::before{content:"\25CF\25CF\25CF\25CF"}
+.card.t4 .art::before{content:"\2605\2605\2605\2605\2605";color:var(--gold)}
+.card.miss .art::before{content:none}
+.card.t4:not(.miss){
+  background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 20%,var(--card)),var(--card) 45%,color-mix(in srgb,var(--gold) 14%,var(--card)));
+}
+/* every part that reaches a corner is round by itself (--rin, the card's corner inside its 1px border). The card's
+   overflow:hidden is not enough: as soon as something blended moves on a card, iPhone Safari clips the parts to a plain
+   rectangle (WebKit bug 230636), so foil cards got square corners. */
+.card.full{--rin:calc(var(--r) - 1px)}
+/* full art: epic and legendary cards carry a whole-card scene */
+.card.full .art{
+  margin:0;
+  border-radius:inherit;
+  background:none!important;
+  place-items:center;
+  position:static;
+  inset:auto;
+  flex:1 1 0;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:4px 0 8px;
+  overflow:visible;
+}
+.card.full .art > svg.scene-art{position:absolute;inset:0;border-radius:var(--rin);width:100%!important;height:100%!important;max-height:none!important;filter:none!important}
+.card.full .art > svg:not(.scene-art){
+  position:relative;
+  width:84%;
+  height:100%;
+  max-height:100%;
+  margin:0;
+  z-index:1;
+  /* a crisp dark key line round the pedal, then the printed shadow */
+  filter:drop-shadow(0 0 .7px #15110d) drop-shadow(0 0 .7px #15110d) drop-shadow(5px 3px 0 rgba(21,17,13,.24))!important;
+}
+/* the key line would thicken the soft shadow on the floor, so it starts fainter here */
+.card.full .art > svg:not(.scene-art) > .fs{opacity:.12}
+.card.full .art::before{content:none!important}
+.card.full .nm,.stack .face.front .card.full .nm{
+  position:relative;
+  z-index:2;
+  min-height:0;
+  font:800 15px/1.02 var(--display);
+  text-transform:uppercase;
+  letter-spacing:.01em;
+  color:var(--paper);
+  text-shadow:none;
+  border-radius:var(--rin) var(--rin) 0 0;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+  padding:8px 10px 7px;
+  margin:0;
+}
+.card.full .meta,.stack .face.front .card.full .meta{
+  position:relative;
+  z-index:2;
+  align-items:center;
+  margin:0;
+  padding:7px 10px 8px;
+  border-radius:0 0 var(--rin) var(--rin);
+  border:0;
+  border-top:1.5px solid var(--key);
+  background:var(--paper);
+  color:var(--key);
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.card.full .cnt{color:#fff}
+.card.full::before{inset:0;border:0;border-radius:inherit;z-index:3;box-shadow:none!important}
+/* set numbers, like 012/068, in the art's top-right corner; hidden while a reveal badge sits there */
+.card .art > .setno{
+  position:absolute;
+  top:6px;
+  right:9px;
+  z-index:2;
+  font:600 8.5px/1 var(--mono);
+  letter-spacing:.04em;
+  color:var(--mute);
+  pointer-events:none;
+}
+.card:has(.new) .art > .setno{display:none}
+.card.full .art > .setno{top:auto;bottom:44px;right:12px;color:rgba(255,255,255,.78);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+/* a dot on pedals you haven't looked at yet */
+.card > .ndot{
+  position:absolute;
+  top:11px;
+  right:10px;
+  z-index:3;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--red);
+  transition:transform var(--dur-2) var(--ease),opacity var(--dur-2);
+}
+.card > .ndot::after{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  border:1.5px solid rgba(226,72,61,.55);
+  animation:ndot 2.2s ease-out infinite;
+}
+.card > .ndot.out{transform:scale(0);opacity:0}
+.card.full > .ndot{box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 10px rgba(226,72,61,.8)}
+.card .new.up + .nm{padding-right:120px}
+/* road-worn art: the paint fades a little, the scuffs are drawn into the pedal itself */
+.card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04) drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+.card:not(.full):not(.miss){background:var(--sheen),var(--card)}
+.card:not(.full):not(.miss)::before{border-color:color-mix(in srgb,var(--fc) 34%,transparent)}
+.card:not(.full):not(.miss) .art{
+  --mot:color-mix(in srgb,var(--fc) 18%,transparent);
+  background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 66%),
+    var(--motif,none),
+    color-mix(in srgb,var(--fc) 9%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fc) 18%,transparent),inset 0 -10px 18px -12px rgba(0,0,0,.25);
+}
+/* drives: tweed hatching */
+.card.g0{
+  --motif:repeating-linear-gradient(45deg,var(--mot) 0 1.4px,transparent 1.4px 5px),repeating-linear-gradient(-45deg,var(--mot) 0 1.4px,transparent 1.4px 5px);
+}
+/* fuzzes: a speaker grille */
+.card.g1{--motif:radial-gradient(circle,var(--mot) 0 1.3px,transparent 1.9px) 0 0/7px 7px}
+/* the rest: ripples from a corner, like echoes */
+.card.g2{--motif:repeating-radial-gradient(circle at 100% 100%,transparent 0 8px,var(--mot) 8px 9.5px,transparent 9.5px 15px)}
+.card.full .meta > span:last-child{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  min-width:0;
+  flex:0 1 auto;
+  font:800 15px/1 var(--display);
+  gap:2px;
+}
+.card.full .meta .spec{
+  white-space:nowrap;
+  display:flex;
+  max-width:100%;
+  font:600 9px/1 var(--sans);
+  letter-spacing:0;
+  text-transform:none;
+  color:rgba(21,17,13,.66);
+}
+/* a long family name gives way first, so the set number always shows whole */
+.card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.45em}
+/* the foil tag is stuck on the plate, under the rarity, so it never covers the pedal */
+.card.full .art > .foiltag{left:9px;bottom:7px;z-index:3}
+.card.full.foil .meta > .tier{align-self:flex-start;margin-top:1px}
+/* the copy count is a small tag in the art's bottom-right corner, across from the foil tag */
+.card .art > .cnt{
+  position:absolute;
+  right:3px;
+  bottom:8px;
+  z-index:2;
+  font:700 10.5px/1 var(--sans);
+  letter-spacing:.02em;
+  color:#2a1d10;
+  background:linear-gradient(#d9472f 0 3px,#f7f0e2 3px);
+  border-radius:2px;
+  padding:6px 5px 3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.35),inset 0 0 0 .5px rgba(42,29,16,.25);
+  transform:rotate(-4deg);
+}
+.card.full .art > .cnt{bottom:66px}
+/* the plate on narrow cards (a wide screen's Collection grid, the showcase): the rarity badge keeps its whole word, the year and set number keep their room, and the family name gives way first */
+.card.full .meta > .tier{flex:none}
+.card.full:not(.miss){box-shadow:0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+/* a legendary: black card in a gold frame, its name stamped in foil. The frame is one still picture (a rounded line that changes from deep brown to nearly white), so nothing on it is masked or redrawn */
+.card.full.t4:not(.miss){
+  --gline:#c58f36;
+  border-color:#6b4412;
+  box-shadow:0 0 0 1px #6b4412,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important;
+}
+.card.full.t4:not(.miss)::before{
+  z-index:4;
+  border-radius:var(--rin);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff8dc'/%3E%3Cstop offset='.12' stop-color='%23e0b04a'/%3E%3Cstop offset='.3' stop-color='%238c5c1a'/%3E%3Cstop offset='.46' stop-color='%23f8e2a0'/%3E%3Cstop offset='.58' stop-color='%23c58f36'/%3E%3Cstop offset='.74' stop-color='%237d5118'/%3E%3Cstop offset='.9' stop-color='%23fff1c0'/%3E%3Cstop offset='1' stop-color='%23c08a30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+}
+.card.full.t1 .nm,.card.full.t2 .nm,.stack .face.front .card.full.t1 .nm,.stack .face.front .card.full.t2 .nm{background:var(--key)}
+.card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{color:#f3d58a;background:#15100b;box-shadow:inset 0 -1.5px 0 var(--gline)}
+@supports ((-webkit-background-clip:text) or (background-clip:text)) {
+  /* the light runs across the letters */
+  .card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{
+    color:transparent;
+    background:linear-gradient(100deg,#e6b954,#fff6d2 24%,#e8c063 42%,#d6a344 56%,#fff1c0 76%,#e3b653),#15100b;
+    -webkit-background-clip:text,border-box;
+    background-clip:text,border-box;
+  }
+}
+.card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{color:#f3dca0;background:#15100b;border-top-color:var(--gline)}
+.card.full:not(.miss) .tier{color:var(--key)!important}
+.card.full.t4:not(.miss) .tier{color:#f3d58a!important}
+.card.full.t4 .meta .spec{color:rgba(243,220,160,.8)}
+.card.full.t4 .meta .sno{color:#f3d58a}
+/* the New tag is black elsewhere, so on black card it is gold */
+.card.full.t4 .art > .new{background:#f3d58a;color:var(--key)}
+/* the name strip is a pressed metal plate: brushed grain, a bright top bevel, a dark lower edge, and the name stamped in with a light line under each letter */
+.card.full.t3 .nm{
+  color:#1b1e22;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 .6px,rgba(0,0,0,0) .6px 1.7px,rgba(0,0,0,.07) 1.7px 2.3px,rgba(0,0,0,0) 2.3px 3px),
+    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#969ca5 62%,#c9cdd3 82%,#8f959e);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
+}
+/* the plate under the art is silvered card, as a legendary's is gold */
+.card.full.t3 .meta,.stack .face.front .card.full.t3 .meta{
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 .6px,rgba(0,0,0,0) .6px 2px),linear-gradient(100deg,#e9ebee,#cfd3d8 50%,#e4e7ea);
+}
+.card.full.t3:not(.miss){box-shadow:0 0 0 1.5px #a3a9b1,0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+.card.full .art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  border-radius:var(--rin);
+  background:url("../assets/paper-grain.png") 0 0/96px 96px;
+  mix-blend-mode:soft-light;
+  opacity:.55;
+}
+/* the set number, stamped in red ink, a little crooked */
+.card.full .meta .sno{
+  display:inline-block;
+  white-space:nowrap;
+  color:#9c2a18;
+  border:1px solid currentColor;
+  border-radius:2px;
+  padding:1.5px 3px .5px;
+  transform:rotate(-2.5deg);
+  font:800 8.5px/1 var(--sans);
+  letter-spacing:.05em;
+  flex:none;
+}
+/* a corner rubbed by handling: the ink worn pale at the top, a little grime on the cream plate at the bottom */
+.card .wear{position:absolute;z-index:3;width:38px;height:38px;pointer-events:none}
+.card .wear.c0{top:0;left:0;border-top-left-radius:var(--rin);background:radial-gradient(circle at 0 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px)}
+.card .wear.c1{
+  top:0;
+  right:0;
+  border-top-right-radius:var(--rin);
+  background:radial-gradient(circle at 100% 0,rgba(250,244,232,.85) 0 4px,rgba(250,244,232,.4) 10px,rgba(250,244,232,0) 20px);
+}
+.card .wear.c2{
+  bottom:0;
+  right:0;
+  border-bottom-right-radius:var(--rin);
+  background:radial-gradient(circle at 100% 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px);
+}
+.card .wear.c3{bottom:0;left:0;border-bottom-left-radius:var(--rin);background:radial-gradient(circle at 0 100%,rgba(70,52,34,.32) 0 4px,rgba(70,52,34,.14) 11px,rgba(70,52,34,0) 22px)}
+/* a foil card keeps its moving hot spot as well as the paper grain: both are on the same layer, which the grain rule above had taken over. The hot spot is a little brighter here because the layer is at .55. */
+.card.full.foil .art::after{
+  z-index:3;
+  background:radial-gradient(circle at var(--fx,40%) var(--fy,30%),rgba(255,255,255,.72),rgba(255,255,255,0) 34%),
+    url("../assets/paper-grain.png") 0 0/96px 96px;
+}
+.card.t1 .tier{--n:2}
+.card.t2 .tier{--n:3}
+.card.t3 .tier{--n:4}
+.card.t4 .tier{--n:5}
+.card .tier::after{
+  content:"";
+  display:inline-block;
+  width:calc(var(--n) * 6px - 2px);
+  height:4px;
+  margin-left:5px;
+  vertical-align:.08em;
+  background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 6px);
+}
+.card.miss .tier::after{content:none}
+.cardbtn{transition:transform var(--dur-3) var(--spring)}
+.cardbtn:has(.foil.touched){transform:none!important}
+.cardbtn.homing{transform:none!important;transition:none!important}
+/* the shine: .shine is as big as the card, round, and blends with it; the rainbow moves inside it. Two layers, because
+   Safari clips a moving layer to round corners only when the layer that clips it holds nothing blended. */
+.foil > .shine{position:absolute;inset:0;z-index:1;border-radius:var(--rin);overflow:hidden;pointer-events:none;mix-blend-mode:color-dodge}
+.foil.touched > .shine::after{animation:none!important;transition:none}
+.foil > .shine::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,120,190,.22) 42%,rgba(255,250,235,.34) 49%,rgba(120,200,255,.24) 55%,rgba(255,220,120,.2) 61%,transparent 67%),
+    repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 1px,rgba(255,255,255,0) 1px 3px);
+  background-size:300% 300%,auto;
+  background-position:var(--fx,50%) var(--fy,50%),0 0;
+  background-repeat:no-repeat,repeat;
+}
+.locked{
+  border-radius:var(--r);
+  padding:18px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip),var(--shadow);
+}
+@media (hover:hover) {
+  .cardbtn:hover{transform:translateY(-5px)}
+}
+.cardbtn:active{transform:scale(.96);transition-duration:var(--dur-press)}
+@container (max-width:140px) {
+  .card .meta{gap:4px;padding-left:8px;padding-right:8px;font-size:11px}
+  .card.full .meta{gap:4px;font-size:11px}
+  .card .meta > .tier{font-size:8.5px;letter-spacing:0}
+}
+@media (prefers-color-scheme:dark) {
+  .card:not(.full):not(.miss) .art{--mot:color-mix(in srgb,var(--fc) 30%,transparent)}
+}
+@container (max-width:200px) {
+  .card.full .meta .sfam{display:none}
+}
+@container (max-width:172px) {
+  /* the longest word and the most squares: a legendary closes up a little so its set number stays on the plate */
+  .card.full.t4 .meta{padding-left:8px;padding-right:8px}
+  .card.full.t4 .meta > .tier{letter-spacing:0}
+  .card.full.t4 .meta > .tier::after{width:23px;margin-left:3px;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
+}
+@container (max-width:165px) {
+  .card.full .meta{gap:4px}
+  .card.full .meta > .tier{font-size:9px;letter-spacing:.02em}
+}
+@container (max-width:130px) {
+  .card.full .meta .spec{display:none}
+  .card.full .meta > .tier{font-size:0;letter-spacing:0}
+  .card.full .nm{font-size:12.5px;padding:5px 8px}
+  /* on a card this small the plate is one slim line and the pedal takes the room */
+  .card.full .meta{padding:5px 8px;height:26px;box-sizing:border-box}
+  .card.full .meta > span:last-child{font-size:13px}
+  .card.full .art{padding:0}
+  .card.full .art > svg:not(.scene-art){width:104%;height:108%;max-height:none}
+  .card.full .art > .foiltag{left:7px;bottom:4px;padding:2px 4px;font-size:7px}
+  .card.full.foil .meta > .tier{margin-top:-1px}
+}
+@media (hover:none) and (prefers-reduced-motion:no-preference) {
+  /* foil sweep on phones: the rainbow used to slide by background-position (a full repaint of the blended layer each frame). Now the layer is three times the card's size, with the rainbow drawn across all of it, and it slides by transform, which shows exactly the same part of the rainbow at each moment. .shine clips it. A finger on the card (.touched) and the card view still use the old way. */
+  .foil:not(.touched) > .shine::after{
+    inset:auto;
+    left:0;
+    top:0;
+    width:300%;
+    height:300%;
+    border-radius:0;
+    background-size:100% 100%,auto;
+    background-position:0 0,0 0;
+    animation:foilsweepl 4.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes ndot {
+  0%{transform:scale(.6);opacity:1}
+  70%,100%{transform:scale(1.6);opacity:0}
+}
+@keyframes foilsweepl {
+  from{transform:translate(0,-20%)}
+  to{transform:translate(-66.667%,-46.667%)}
+}
+
+/* ======== Opening a box: the stack, the turn and the summary ======== */
+html.nosel *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
+#revealWrap{
+  position:fixed;
+  inset:0;
+  z-index:45;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(10px,2.2vh,18px);
+  padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
+  overflow:hidden;
+  overscroll-behavior:none;
+  touch-action:none;
+  animation:rfade .4s var(--ease);
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,#ffffff,#eceeea 58%,#d9dbd6);
+}
+#revealWrap.summary .stack,#revealWrap.summary .rinfo{display:none}
+#revealWrap.summary .tray{flex-wrap:wrap;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px;width:min(100%,420px);max-width:none}
+#revealWrap.summary .thumb .tn{display:block;font-size:var(--fs-label);font-weight:700;line-height:1.15;text-align:center;color:var(--ink)}
+/* the description gets its own room and never slides under the button */
+#revealWrap > *{flex-shrink:0;position:relative;z-index:1}
+/* the stage keeps its layout when a card turns: the story line and its button keep their room while hidden */
+#revealWrap .lore{height:calc(2em * 1.45)}
+/* Read the story sits beside Reveal all and shows once a card is face up; while hidden it keeps its room, so the stage never recentres when a card turns */
+#revealWrap #rRead{transition:opacity .25s var(--ease),transform var(--dur-3) var(--spring)}
+#revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important;visibility:hidden;opacity:0}
+#revealWrap:not(.summary) .ractions{min-height:48px}
+#revealWrap .thumb{background:var(--surf2)}
+#revealWrap .face.front .card{
+  --ink:var(--pageInk);
+  --mute:var(--pageMute);
+  --card:var(--pageCard);
+  --rim:var(--pageRim);
+  --sheen:var(--pageSheen);
+  --hi:var(--pageHi);
+  --t0:var(--pT0);
+  --t1:var(--pT1);
+  --t2:var(--pT2);
+  --t3:var(--pT3);
+  --t4:var(--pT4);
+  --gold:var(--pGold);
+  color:var(--ink);
+}
+#revealWrap::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 46% 38% at 50% 44%,transparent 30%,rgba(0,0,0,.74));
+  opacity:0;
+  transition:opacity var(--best-dim) var(--ease);
+}
+#revealWrap.finale::after{opacity:1}
+#revealWrap .rhead,#revealWrap .tray,#revealWrap .ractions{transition:opacity .7s var(--ease)}
+#revealWrap.finale .tray,#revealWrap.finale .ractions{opacity:.22}
+/* once the best pull is face up, Read the story and the tray come back to full strength so nothing looks disabled */
+#revealWrap.finale.landed .tray,#revealWrap.finale.landed .ractions{opacity:1;transition-duration:.35s}
+#revealWrap.finale .rhead:not(.banner){opacity:.45}
+#revealWrap.finale .stack .slot.cur .flip{transform:translateY(-8px) scale(1.035)}
+#revealWrap.finale .stack .slot.cur:not([data-state]) .flip{animation:charge 2.4s ease-in-out infinite,tremble 2.4s linear infinite}
+#revealWrap.finale .stack .slot.cur.dragging .flip{animation:none}
+#revealWrap > .flash{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--g) 65%,#fff),transparent 66%);
+  animation:flash var(--best-flash) var(--ease) forwards;
+}
+/* summary: new pulls marked, then they fly into the collection bar */
+#revealWrap.summary{justify-content:flex-start;overflow-y:auto;touch-action:pan-y}
+#revealWrap.summary > :first-child{margin-top:auto}
+#revealWrap.summary > .ractions{margin-bottom:auto}
+#revealWrap .stack{-webkit-user-select:none;user-select:none}
+#revealWrap .stack svg,#inspect .istage svg{-webkit-user-drag:none}
+#revealWrap.summary .tslot{display:none}
+#revealWrap.summary .thumb{
+  gap:6px;
+  cursor:pointer;
+  transition:none;
+  grid-column:span 2;
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+  aspect-ratio:auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  margin:0 0 23px;
+}
+#revealWrap.summary .thumb:nth-of-type(4){grid-column:2/span 2}
+#revealWrap.summary .thumb::before{
+  content:"";
+  position:absolute;
+  left:-8px;
+  right:-8px;
+  bottom:-9px;
+  height:10px;
+  background:var(--wood);
+  border-top:2px solid var(--woodTop);
+  box-shadow:0 7px 8px -4px rgba(0,0,0,.55);
+}
+#revealWrap.summary .thumb::after{content:none}
+/* the tape is a label on the shelf's edge, under its card, so it never covers the pedal */
+#revealWrap.summary .thumb .mtape{left:50%;bottom:-17px;translate:-50% 0;transform:rotate(-2deg);font-size:12px;padding:4px 9px 3px}
+#revealWrap.summary .thumb.filing .mtape{opacity:0}
+.rhead{text-align:center}
+.rhead .eyebrow{margin:0 0 6px}
+.rhead h2{font-size:var(--fs-title-s);transition:color .5s,text-shadow .5s}
+.rhead.banner h2{color:var(--g);text-shadow:0 0 28px color-mix(in srgb,var(--g) 55%,transparent);animation:bannerin .7s var(--spring)}
+.rcount{margin:6px 0 0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.stack .slot{
+  position:absolute;
+  perspective:1100px;
+  z-index:calc(10 - var(--k,0));
+  transform:translateY(calc(var(--k,0) * 9px)) scale(calc(1 - var(--k,0) * .045)) rotate(calc(var(--k,0) * var(--tilt,1deg)));
+  transition:transform var(--dur-4) var(--spring),opacity var(--dur-3) var(--ease),filter var(--dur-3);
+  animation:deal var(--deal) var(--spring) backwards;
+  animation-delay:calc(var(--n) * 70ms);
+  top:0;
+  left:0;
+  right:auto;
+  bottom:auto;
+  width:var(--cw)!important;
+  height:calc(var(--cw) * 1.4)!important;
+  max-width:none!important;
+  min-width:0!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box;
+}
+.stack .slot:not(.cur){pointer-events:none}
+.stack .slot.gone{transform:translateY(70%) scale(.22);opacity:0;pointer-events:none}
+.stack .slot.cur:not([data-state]) .flip{animation:breathe 2.6s ease-in-out infinite}
+.stack .slot.cur .flip.shake{animation:shake .4s}
+.stack .slot.dragging .flip{animation:none;cursor:grabbing}
+.stack .slot.dragging .spin{transition:none}
+.stack .slot.cur .flip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.stack .slot.cur .flip.flipped{cursor:pointer}
+.stack .slot.quick .flip::before{transition-duration:var(--glow-in-common)}
+.stack .flip{
+  margin:0;
+  width:var(--cw)!important;
+  height:calc(var(--cw) * 1.4)!important;
+  max-width:none!important;
+  min-width:0!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box;
+  display:block;
+  position:relative;
+  transform-origin:50% 50%;
+  outline:none;
+}
+.stack .spin{
+  right:auto;
+  bottom:auto;
+  width:var(--cw)!important;
+  height:calc(var(--cw) * 1.4)!important;
+  max-width:none!important;
+  min-width:0!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box;
+  position:absolute;
+  top:0;
+  left:0;
+  transform-origin:50% 50%;
+}
+.stack .face{
+  right:auto;
+  bottom:auto;
+  overflow:hidden;
+  width:var(--cw)!important;
+  height:calc(var(--cw) * 1.4)!important;
+  max-width:none!important;
+  min-width:0!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box;
+  position:absolute;
+  top:0;
+  left:0;
+  transform-origin:50% 50%;
+}
+.stack .face.front .card{
+  border-radius:inherit;
+  width:var(--cw)!important;
+  height:calc(var(--cw) * 1.4)!important;
+  max-width:none!important;
+  min-width:0!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box;
+  position:absolute;
+  top:0;
+  left:0;
+  transform-origin:50% 50%;
+}
+.stack .face.front .card .meta{font-size:13px}
+/* the ring sits just inside the card, so nothing around the pile cuts it off */
+.stack .flip:focus-visible .face{outline:3px solid var(--pri);outline-offset:-5px}
+.stack .face.front .card .art > .new{position:absolute;z-index:2}
+/* commons turn faster with less bounce; rarer cards keep the slow turn */
+.stack .slot.quick .spin{transition:transform var(--turn-common) var(--turn-common-ease)}
+.stack .slot.quick .flip .face.front{transition-duration:var(--glow-in-common)}
+/* a face-up card swiped sideways flies off that side */
+.stack .slot.gone.flung{
+  transform:translate(calc(var(--fd,1) * 115vw),-5vh) rotate(calc(var(--fd,1) * 26deg));
+  opacity:1;
+  transition:transform var(--throw) var(--throw-ease),opacity var(--throw);
+}
+.stack .slot.slow:not(.dragging) .spin{transition:transform var(--turn-best) var(--turn-best-ease)}
+/* the payoff for an epic or legendary best pull */
+.stack .rays{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(240vw,780px);
+  aspect-ratio:1;
+  translate:-50% -50%;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  scale:.3;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g,#fff) 48%,transparent) 0 5deg,transparent 5deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 8%,transparent 58%);
+  mask:radial-gradient(circle,#000 8%,transparent 58%);
+  transition:opacity .8s var(--ease),scale 1.2s var(--spring);
+}
+.stack.payoff .rays{opacity:.8;scale:1;animation:rays 20s linear infinite}
+.stack.payoff.t4 .rays{
+  opacity:1;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--g) 70%,#fff 10%) 0 4deg,transparent 4deg 11deg);
+}
+.stack.payoff .slot.cur .flip{animation:land var(--best-land) var(--spring)}
+.stack .slot.thrown{will-change:transform}
+.stack .face.front .card.full .art > .new{top:auto;right:10px;bottom:60px}
+/* a thrown card stays visible as it flies off; the card under it steps forward with your thumb */
+.stack .slot.gone.thrown{opacity:1;pointer-events:none;z-index:20}
+.stack .slot.under.lifting{
+  transform:translateY(calc((1 - var(--lift,0)) * 9px)) scale(calc(1 - (1 - var(--lift,0)) * .045)) rotate(calc((1 - var(--lift,0)) * var(--tilt,1deg)));
+}
+.stack .slot.cur[data-state=done] .flip{cursor:grab}
+.stack .slot.cur.dragging[data-state=done] .flip{cursor:grabbing}
+.stack .slot.cur:not([data-state]) .flip.tease .back::after{animation:tsweep 2.4s cubic-bezier(.45,0,.35,1) .5s infinite}
+.stack .slot.cur:not([data-state]) .flip.tease .back{animation:tedge 2.4s ease-in-out .5s infinite}
+/* Uncommon cards get a fainter version: a gentle green edge pulse and no shine sweep, so rares still stand out */
+.stack .slot.cur:not([data-state]) .flip.tease.soft .back::after{animation:none;opacity:0}
+.stack .slot.cur:not([data-state]) .flip.tease.soft .back{animation:tedgesoft 2.8s ease-in-out .5s infinite}
+/* on a small card the name and the line under it shrink with the card, so they stay inside the printed frame */
+.stack .flip .back span{font-size:min(26px,calc(var(--cw) * .12))}
+.stack .flip .back small{font-size:min(10px,calc(var(--cw) * .044));letter-spacing:min(.8px,calc(var(--cw) * .0032))}
+.stack .face.front .card.full.t3 .nm{
+  color:#1b1e22;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 .6px,rgba(0,0,0,0) .6px 1.7px,rgba(0,0,0,.07) 1.7px 2.3px,rgba(0,0,0,0) 2.3px 3px),
+    linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#969ca5 62%,#c9cdd3 82%,#8f959e);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
+}
+/* the reveal: the card on top and the one under it get their own layers while the stack is dealt, so the face is ready before it turns, not drawn for the first time mid-turn */
+.stack .slot.cur .face.front,.stack .slot.cur + .slot .face.front{will-change:transform}
+.rinfo{width:min(92vw,440px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.rhint{margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.tray{display:flex;gap:8px;justify-content:center;min-height:62px;align-items:flex-end;flex-wrap:nowrap}
+.thumb{
+  width:44px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px solid var(--g);
+  display:grid;
+  place-items:center;
+  padding:4px;
+  box-shadow:0 0 0 0 transparent,var(--shadow);
+  animation:tpop .55s var(--spring) backwards;
+  transition:width var(--dur-4) var(--spring);
+}
+.thumb svg{width:100%;height:auto;display:block}
+.thumb .tn{display:none}
+.thumb.ghost{animation:none!important;transition:none!important}
+.thumb.homing{opacity:0}
+.ractions{justify-content:center}
+/* one turning layer holds both sides: back at 0deg, front at 180deg, each hiding its own reverse */
+.flip{--a:0;perspective:1000px;transition:transform var(--dur-3) var(--spring);border:0;padding:0;background:none}
+.flip:hover:not(.flipped):not(.past){transform:translateY(-4px)}
+.flip.flipped{--a:180}
+.flip .back{
+  transform:translateZ(1px);
+  place-items:center;
+  overflow:hidden;
+  transition:box-shadow .4s;
+  --bkStock:#1d1a16;
+  --bkDot:rgba(233,223,204,.07);
+  --bkRim:#1d1a16;
+  --bkLine:rgba(233,223,204,.62);
+  --bkInk:#efe4cf;
+  --bkRed:#d0533a;
+  background:radial-gradient(circle,var(--bkDot) 0 1px,transparent 1.4px) 0 0/6px 6px,
+    var(--bkStock)!important;
+  border:1px solid rgba(0,0,0,.45);
+  box-shadow:inset 0 0 0 6px var(--bkRim),inset 0 0 0 7.5px var(--bkLine);
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:8px;
+}
+.flip .face.front{transform:rotateY(180deg) translateZ(1px);transition:box-shadow var(--glow-in) var(--ease)}
+.flip .back::before{content:"";position:absolute;inset:12px;border:1px solid var(--bkLine);border-radius:10px;background:none;opacity:.55}
+/* the rarity glow sits on a flat layer behind the turning card, so the 3D face can't clip it into a box */
+.flip::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:var(--r);
+  pointer-events:none;
+  opacity:0;
+  box-shadow:0 0 0 2px var(--g),0 0 40px 8px color-mix(in srgb,var(--g) 60%,transparent);
+  transition:opacity var(--glow-in) var(--ease);
+}
+.flip.glow::before{opacity:1}
+.flip.shake{animation:shake .4s}
+.flip .face{background-color:var(--card)}
+/* Rare card tease: a rare or better card, still face down, glows softly round its edge and a shine sweeps across its back now and then, both in that card's own rarity colour (--g), so blue says rare, purple epic, gold legendary. (fixes: the first ring was too faint; then the glow was one gold for every tier, which read as a mismatch) */
+.flip.tease .back::after{
+  content:"";
+  position:absolute;
+  top:-25%;
+  bottom:-25%;
+  left:-70%;
+  width:48%;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g) 45%,rgba(255,255,255,.6)) 50%,transparent);
+  transform:translateX(0) skewX(-18deg);
+  will-change:transform,opacity;
+}
+/* the mark: a stompbox printed flat in red */
+.flip .back .bkmark{
+  position:relative;
+  width:46px;
+  height:58px;
+  background:var(--bkRed);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 58'%3E%3Cpath fill-rule='evenodd' d='M7 2h32a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM14 8.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zm18 0a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM8 27h30v2H8zm15 11a7 7 0 1 0 0 14a7 7 0 1 0 0-14z'/%3E%3Cpath d='M0 10h2v6H0zM44 10h2v6h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 58'%3E%3Cpath fill-rule='evenodd' d='M7 2h32a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM14 8.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zm18 0a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM8 27h30v2H8zm15 11a7 7 0 1 0 0 14a7 7 0 1 0 0-14z'/%3E%3Cpath d='M0 10h2v6H0zM44 10h2v6h-2z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+/* the name: key ink, condensed, no seal */
+.flip .back span{
+  position:relative;
+  white-space:nowrap;
+  padding:0;
+  margin:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  color:var(--bkInk);
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  font:900 26px/.9 var(--display);
+  font-stretch:normal;
+}
+.flip .back small{
+  position:relative;
+  padding-top:5px;
+  border-top:1.5px solid var(--bkRed);
+  color:var(--bkInk);
+  opacity:.75;
+  font:700 10px/1.2 var(--sans);
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+.spin{
+  transform-style:preserve-3d;
+  -webkit-transform-style:preserve-3d;
+  transform:rotateY(calc(var(--a) * 1deg));
+  transition:transform var(--turn) var(--spring);
+}
+/* the card's thickness: two thin rims on its left and right sides, so it shows a sliver when side-on */
+.spin::before{
+  content:"";
+  position:absolute;
+  top:4%;
+  bottom:4%;
+  width:2px;
+  border-radius:1px;
+  background:color-mix(in srgb,var(--ink) 22%,var(--bg));
+  left:0;
+  transform:translateX(-1px) rotateY(90deg);
+}
+.spin::after{
+  content:"";
+  position:absolute;
+  top:4%;
+  bottom:4%;
+  width:2px;
+  border-radius:1px;
+  background:color-mix(in srgb,var(--ink) 22%,var(--bg));
+  right:0;
+  transform:translateX(1px) rotateY(90deg);
+}
+.burst{position:fixed;inset:0;pointer-events:none;z-index:50;display:grid;place-items:center;overflow:hidden}
+.burst i{
+  position:absolute;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--g);
+  box-shadow:0 0 10px var(--g);
+  animation:fly 1.2s var(--ease) forwards;
+}
+.rpk{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  border:1px solid color-mix(in srgb,var(--tc) 45%,var(--edge));
+  background:var(--surf2);
+  color:var(--ink);
+  font:inherit;
+  text-align:start;
+  cursor:pointer;
+  animation:rpkin .5s var(--spring) both;
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.rpka{flex:0 0 36px}
+.rpkt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rpkt small{color:var(--tc);font-weight:700;font-size:var(--fs-meta)}
+.rpkt span{color:var(--mute);font-size:var(--fs-meta)}
+.fpick .pkgot{margin:8px auto 0;width:min(86vw,360px);animation-delay:var(--pd)}
+@media (max-width:600px) {
+  /* reveal summary: two buttons side by side and Done across the bottom, not one left alone in the middle */
+  #revealWrap.summary .ractions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  #revealWrap.summary .ractions #doneBtn{grid-column:1/-1}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px}
+  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}
+  .stack td:empty{display:none}
+}
+@media (prefers-color-scheme:dark) {
+  /* the dark stage: the reveal, the big card view and the share sheet all use these tokens, in both themes */
+  /* the stages go dark only in dark mode; in light mode they take the page's own light tokens */
+  #revealWrap{
+    --ink:#f2ede4;
+    --mute:#b1a99c;
+    --surf:#24211d;
+    --surf2:#2d2a25;
+    --hi:rgba(255,255,255,.07);
+    --lip:rgba(0,0,0,.6);
+    --edge:rgba(255,255,255,.1);
+    --pri:#f2ede4;
+    --priInk:#141312;
+    --priLip:#8c857a;
+    color:var(--ink);
+    --card:#24211d;
+    --sheen:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%);
+    --rim:rgba(255,255,255,.08);
+    --t0:#a7abb1;
+    --t1:#57c26e;
+    --t2:#6aa0ff;
+    --t3:#c08cff;
+    --t4:#f0c14b;
+    --gold:#f0c14b;
+    background:radial-gradient(ellipse 70% 55% at 50% 42%,#3a342c,#161412 62%,#0d0c0b);
+  }
+}
+@media (prefers-color-scheme:light) {
+  /* light mode: the reveal, card view, share sheet and family moment sit on a light stage, not a dark one */
+  #revealWrap::after{background:radial-gradient(ellipse 46% 38% at 50% 44%,transparent 30%,rgba(120,124,128,.42))}
+  /* the light look's few fixed colours, warmed to match */
+  #revealWrap{background:radial-gradient(ellipse 70% 55% at 50% 42%,#fffaf0,#efe5d3 58%,#ddd0b8)}
+  .flip .back{
+    --bkA:#f4ead6;
+    --bkB:#ecdfc5;
+    --bkEdge:rgba(90,60,25,.32);
+    --bkSeal:#fbf6ec;
+    --bkRing:#2a1d10;
+    --bkGlow:rgba(255,255,255,.55);
+    --bkStock:#f1e6cf;
+    --bkDot:rgba(90,60,25,.10);
+    --bkRim:#f1e6cf;
+    --bkLine:rgba(42,29,16,.7);
+    --bkInk:#2a1d10;
+    --bkRed:#b8402a;
+    border-color:rgba(90,60,25,.32);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #revealWrap > .flash{display:none}
+  .stack .slot.cur:not([data-state]) .flip.tease .back{
+    box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px color-mix(in srgb,var(--g) 70%,#fff),0 0 18px 2px color-mix(in srgb,var(--g) 55%,transparent)!important;
+  }
+  .stack .slot.cur:not([data-state]) .flip.tease.soft .back{
+    box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px color-mix(in srgb,var(--g) 50%,rgba(233,223,204,.8)),0 0 10px 1px color-mix(in srgb,var(--g) 30%,transparent)!important;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* the room warms in under the cards while the tin is still fading */
+  #revealWrap{animation:rfade .28s var(--ease)}
+  #revealWrap.leaving{animation:mfadeout .21s var(--ease) forwards;pointer-events:none}
+  /* lights out for 90ms before an epic or legendary best pull lands */
+  #revealWrap.finale.hush::after{opacity:1;background:rgba(0,0,0,.86);transition:none}
+  /* the rare-card edge tease on the face-down card: the lit key line and the halo are one flat layer over the card (the same plane as the rarity glow), so the 3D card itself is not repainted while it pulses */
+  .stack .slot.cur:not([data-state]) .flip.tease .back,.stack .slot.cur:not([data-state]) .flip.tease.soft .back{animation:none}
+  .stack .slot.cur:not([data-state]) .flip.tease::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:var(--r);
+    pointer-events:none;
+    outline:1.5px solid color-mix(in srgb,var(--g) 70%,#fff);
+    outline-offset:-7.5px;
+    box-shadow:0 0 22px 3px color-mix(in srgb,var(--g) 65%,transparent);
+    opacity:0;
+    animation:tedgel 2.4s ease-in-out .5s infinite;
+  }
+  .stack .slot.cur:not([data-state]) .flip.tease.soft::after{
+    outline-color:color-mix(in srgb,var(--g) 50%,rgba(233,223,204,.8));
+    box-shadow:0 0 12px 1px color-mix(in srgb,var(--g) 35%,transparent);
+    animation:tedgesoftl 2.8s ease-in-out .5s infinite;
+  }
+}
+@keyframes rfade {
+  from{opacity:0}
+}
+@keyframes charge {
+  0%,100%{transform:translateY(-8px) scale(1.035)}
+  50%{transform:translateY(-13px) scale(1.055)}
+}
+@keyframes tremble {
+  0%,82%,100%{rotate:0deg}
+  85%{rotate:-1.5deg}
+  88%{rotate:1.5deg}
+  91%{rotate:-1deg}
+  94%{rotate:.5deg}
+}
+@keyframes flash {
+  0%{opacity:0}
+  12%{opacity:.85}
+  100%{opacity:0}
+}
+@keyframes bannerin {
+  0%{transform:scale(.6);opacity:0}
+  60%{transform:scale(1.08);opacity:1}
+  100%{transform:none}
+}
+@keyframes deal {
+  from{opacity:0;transform:translateY(55vh) scale(.6) rotate(-6deg)}
+}
+@media (prefers-reduced-motion:no-preference) {
+@keyframes deal {
+    from{opacity:0;transform:translate(var(--dx,0px),var(--dy,55vh)) scale(var(--ds,.6)) rotate(-6deg)}
+    35%{opacity:1}
+  }
+}
+@keyframes breathe {
+  50%{transform:translateY(-4px)}
+}
+@keyframes shake {
+  25%{transform:translateX(-4px) rotate(-2deg)}
+  75%{transform:translateX(4px) rotate(2deg)}
+}
+@keyframes rays {
+  to{rotate:360deg}
+}
+@keyframes land {
+  0%{transform:translateY(-8px) scale(1.035)}
+  30%{transform:translateY(-10px) scale(1.13)}
+  100%{transform:translateY(-8px) scale(1.035)}
+}
+@keyframes tsweep {
+  0%{opacity:0;transform:translateX(0) skewX(-18deg)}
+  10%{opacity:1}
+  48%{opacity:1;transform:translateX(390%) skewX(-18deg)}
+  55%,100%{opacity:0;transform:translateX(390%) skewX(-18deg)}
+}
+@keyframes tedge {
+  0%,100%{box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px var(--bkLine,rgba(233,223,204,.6)),0 0 0 0 transparent}
+  30%{
+    box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px color-mix(in srgb,var(--g) 70%,#fff),0 0 22px 3px color-mix(in srgb,var(--g) 65%,transparent);
+  }
+}
+@keyframes tedgesoft {
+  0%,100%{box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px var(--bkLine,rgba(233,223,204,.6)),0 0 0 0 transparent}
+  35%{
+    box-shadow:inset 0 0 0 6px var(--bkRim,#1a1815),inset 0 0 0 7.5px color-mix(in srgb,var(--g) 50%,rgba(233,223,204,.8)),0 0 12px 1px color-mix(in srgb,var(--g) 35%,transparent);
+  }
+}
+@keyframes tpop {
+  from{opacity:0;transform:translateY(-70px) scale(.5)}
+}
+@keyframes fly {
+  to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}
+}
+@keyframes rpkin {
+  from{opacity:0;transform:translateY(10px) rotate(-6deg)}
+}
+@keyframes tedgel {
+  0%,100%{opacity:0}
+  30%{opacity:1}
+}
+@keyframes tedgesoftl {
+  0%,100%{opacity:0}
+  35%{opacity:1}
+}
+
+/* ======== The big card view and the share picture ======== */
+/* the share view over Collection: the page keeps its width when its scrollbar goes, so the grid keeps its place */
+html.sharing.locked{scrollbar-gutter:stable}
+#inspect{
+  position:fixed;
+  inset:0;
+  z-index:46;
+  touch-action:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  overscroll-behavior:none;
+}
+#inspect .ibg{
+  position:absolute;
+  inset:0;
+  --foot:#0b0907;
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(52,46,39,.97),rgba(13,12,11,.985));
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  animation:rfade .35s var(--ease);
+  transition:opacity var(--dur-2) var(--ease);
+}
+/* a darker foot under the card, so its name and the buttons never sit on whatever the page shows behind */
+#inspect .ibg::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:34%;
+  background:linear-gradient(0deg,var(--foot) 45%,transparent);
+}
+#inspect > :not(.ibg){position:relative}
+#inspect .iname{transition:opacity var(--dur-2) var(--ease);margin:0;font:500 var(--fs-caption) var(--mono);color:var(--mute);text-align:center}
+#inspect #iName{font-size:var(--fs-body-s);font-weight:700;color:var(--ink);margin-bottom:-12px}
+/* until a legendary has been switched on once, its hint glows on and off like a pilot light */
+#inspect #iHint.tip{color:var(--brassink);font-weight:700;animation:itip 1.6s ease-in-out infinite}
+@keyframes itip {
+  50%{opacity:.45}
+}
+@media (prefers-reduced-motion:reduce) {
+  #inspect #iHint.tip{animation:none}
+}
+#inspect .iactions{transition:opacity var(--dur-2) var(--ease);justify-content:center}
+@media (max-width:389px) {
+  /* the three buttons stay on one line on the narrowest phones */
+  #inspect .iactions{gap:7px;flex-wrap:nowrap}
+  #inspect .iactions .btn{padding-inline:15px;white-space:nowrap}
+}
+#inspect.leaving .iname,#inspect.leaving .iactions,#inspect.leaving .ibg{opacity:0}
+#inspect .istage{
+  width:min(76vw,330px,calc((100vh - 230px) * .714));
+  perspective:1000px;
+  touch-action:none;
+  cursor:grab;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+#inspect .icard{
+  position:relative;
+  border-radius:var(--r);
+  will-change:transform;
+  box-shadow:0 34px 60px -22px rgba(0,0,0,.8);
+  transition:box-shadow var(--dur-2);
+}
+#inspect .icard.held{box-shadow:0 44px 70px -24px rgba(0,0,0,.85)}
+#inspect .icard .card{
+  width:100%;
+  --ink:var(--pageInk);
+  --mute:var(--pageMute);
+  --card:var(--pageCard);
+  --rim:var(--pageRim);
+  --sheen:var(--pageSheen);
+  --hi:var(--pageHi);
+  color:var(--ink);
+}
+#inspect .icard .card .nm{font-size:clamp(16px,5vw,21px);padding:16px 16px 0}
+#inspect .icard .card.full .nm{padding-bottom:22px}
+#inspect .icard .card .meta{font-size:14px}
+#inspect .icard .card.full .meta{padding:9px 12px}
+/* a legendary's print keeps clear of its frame */
+#inspect .icard .card.full.t4 .nm{padding-left:20px;padding-right:20px}
+#inspect .icard .card.full.t4 .meta{padding:8px 18px 12px}
+#inspect .icard .card .tier{font-size:12px}
+#inspect .iglare{
+  position:absolute;
+  inset:0;
+  border-radius:var(--r);
+  pointer-events:none;
+  z-index:6;
+  overflow:hidden;
+  mix-blend-mode:overlay;
+}
+/* the light on the open card and the rainbow of a foil one are each drawn once, at the card's own size, then stretched and slid with transform. Before, both were redrawn on every frame, which was the slowest thing in the game on a phone. */
+#inspect .iglare::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle,rgba(255,255,255,.42),rgba(255,255,255,.1) 14%,rgba(255,255,255,0) 29%);
+  transform:translate(calc(var(--gx,50%) - 50%),calc(var(--gy,50%) - 50%)) scale(2);
+  will-change:transform;
+}
+#inspect .foil > .shine{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 1px,rgba(255,255,255,0) 1px 3px)}
+#inspect .foil > .shine::after{
+  inset:0;
+  width:auto;
+  height:auto;
+  animation:none!important;
+  transition:none;
+  background:linear-gradient(115deg,transparent 34%,rgba(255,120,190,.22) 42%,rgba(255,250,235,.34) 49%,rgba(120,200,255,.24) 55%,rgba(255,220,120,.2) 61%,transparent 67%);
+  transform:translate(calc(100% - 2 * var(--fx,50%)),calc(100% - 2 * var(--fy,50%))) scale(3);
+  will-change:transform;
+}
+/* the shelf behind the open card is out of sight, so its foils stop working until the card goes back */
+.cardopen main .shine{display:none}
+/* the hot spot in the picture stays still here: the light above moves over it */
+#inspect .card.full.foil .art{--fx:50%;--fy:50%}
+#inspect .icard .card .art > .setno{font-size:10px}
+#inspect .icard .card.full .art > .setno{bottom:52px;right:16px}
+/* hold a legendary to switch it on */
+#inspect .icard .card.t4 .led,#inspect .icard .card.t4 .ledg{transition:fill .25s,opacity .25s}
+#inspect .icard:not(.on) .card.t4 .led{fill:#4a1c1a}
+#inspect .icard:not(.on) .card.t4 .ledg{opacity:0}
+#inspect .icard.on .card.t4 .led{fill:#ff6b57}
+#inspect .icard.on .card.t4 .ledg{opacity:.75;transform-box:fill-box;transform-origin:center;animation:ledpulse 1.4s ease-in-out infinite}
+#inspect .iring{
+  position:absolute;
+  inset:-6px;
+  border-radius:calc(var(--r) + 6px);
+  pointer-events:none;
+  z-index:0;
+  opacity:0;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent),0 0 34px 6px color-mix(in srgb,var(--gold) 55%,transparent);
+  transition:opacity .25s;
+}
+#inspect .icard > .card{transition:scale var(--dur-4) var(--snap),filter var(--dur-4)}
+#inspect .icard.charging > .card{scale:.965;filter:brightness(1.08)}
+#inspect .icard.charging .iring{opacity:.5;transition:opacity var(--dur-4) linear}
+#inspect .icard.on .iring{opacity:1;animation:none}
+#inspect .icard.on > .card{filter:brightness(1.06) saturate(1.1)}
+#inspect .ibg::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse 60% 45% at 50% 42%,rgba(240,180,60,.3),transparent 70%);
+  opacity:0;
+  transition:opacity .7s var(--ease);
+}
+#inspect.lit .ibg::after{opacity:1}
+/* closing the big card: the card stops swaying, settles flat, and hands over to the grid card as it lands, so the bigger print on the big card never snaps; touch screens no longer keep a lifted "hover" on the tapped card */
+#inspect.leaving .icard{transition:transform .26s var(--ease),box-shadow .26s var(--ease);box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+#inspect.leaving .iglare,#inspect.leaving .iring{opacity:0;transition:opacity .2s var(--ease)}
+#inspect .icard .card.full .meta .spec{font-size:10px}
+/* the big Collection card flying home lets taps through to the grid: a card tapped then opens straight away (js/collection.js lands the old one at once) */
+#inspect.leaving,#inspect.leaving *{pointer-events:none!important}
+#inspect .iring::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:0;
+  box-shadow:0 0 0 2px var(--gold),0 0 56px 14px color-mix(in srgb,var(--gold) 65%,transparent);
+}
+html.sharing #inspect .iname{visibility:hidden}
+/* share sheet: the picture of your pull, with ways to send or save it */
+#share{
+  position:fixed;
+  inset:0;
+  z-index:48;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  overscroll-behavior:none;
+}
+#share .sbg{position:absolute;inset:0;background:rgba(10,9,8,.9);animation:rfade var(--dur-2) var(--ease)}
+#share > :not(.sbg){position:relative}
+#share .sframe{
+  width:min(84vw,400px,calc((100vh - 220px) * .8));
+  aspect-ratio:4/5;
+  border-radius:18px;
+  overflow:hidden;
+  background:#141210;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);
+  position:relative;
+}
+#share img{display:block;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;animation:shin .5s var(--ease)}
+#share img:not([src]){visibility:hidden}
+#share.making .sframe{background:linear-gradient(110deg,#141210 30%,#24211d 50%,#141210 70%) 0 0/250% 100%;animation:shload 1.2s linear infinite}
+#share .shint{margin:0;font-size:var(--fs-meta);color:var(--mute);text-align:center}
+#share .sactions{justify-content:center;flex-wrap:wrap;gap:10px}
+#share.making .sactions .btn:not(#shClose){visibility:hidden}
+#share .sframe .shprev{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#share .sframe .shprev .card{width:66%;margin-top:-6%}
+#share:not(.making) .sframe .shprev{display:none}
+#share.making .sframe .shprev .card{animation:shbreathe 1.4s ease-in-out infinite alternate}
+@media (prefers-color-scheme:dark) {
+  #inspect,#share{
+    --ink:#f2ede4;
+    --mute:#b1a99c;
+    --surf:#24211d;
+    --surf2:#2d2a25;
+    --hi:rgba(255,255,255,.07);
+    --lip:rgba(0,0,0,.6);
+    --edge:rgba(255,255,255,.1);
+    --pri:#f2ede4;
+    --priInk:#141312;
+    --priLip:#8c857a;
+    color:var(--ink);
+  }
+}
+@supports (height:100dvh) {
+  #inspect .istage{width:min(76vw,330px,calc((100dvh - 230px) * .714))}
+  #share .sframe{width:min(84vw,400px,calc((100dvh - 220px) * .8))}
+}
+@media (prefers-color-scheme:light) {
+  #inspect .ibg{--foot:#e2d8c5;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,252,245,.97),rgba(228,219,203,.985))}
+  #inspect .icard{box-shadow:0 30px 50px -22px rgba(28,25,22,.5)}
+  #inspect .icard.held{box-shadow:0 40px 60px -24px rgba(28,25,22,.55)}
+  #share .sbg{background:rgba(236,226,208,.94)}
+  #share .sframe{background:#ece1cd;box-shadow:0 26px 50px -20px rgba(60,35,15,.45),0 0 0 1px rgba(60,35,15,.1)}
+  #share.making .sframe{background:linear-gradient(110deg,#ece1cd 30%,#f8f1e4 50%,#ece1cd 70%) 0 0/250% 100%}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #inspect .icard.on .iring::after{animation:ringbreathel 2.4s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce) {
+  #share.making .sframe .shprev .card{animation:none}
+}
+@keyframes ledpulse {
+  0%,100%{transform:scale(1.5);opacity:.55}
+  50%{transform:scale(2.4);opacity:.9}
+}
+@keyframes shin {
+  from{opacity:0;transform:scale(.94)}
+}
+@keyframes shload {
+  to{background-position:-250% 0}
+}
+@keyframes shbreathe {
+  to{opacity:.78}
+}
+@keyframes ringbreathel {
+  50%{opacity:1}
+}
+
+/* ======== A finished family ======== */
+/* Family complete: its own moment on the dark stage. The family's cards fan out, then the bonus boxes drop in */
+#famDone{
+  position:fixed;
+  inset:0;
+  z-index:49;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  text-align:center;
+  padding:max(18px,env(safe-area-inset-top,0px)) 18px max(18px,env(safe-area-inset-bottom,0px));
+  overscroll-behavior:none;
+  touch-action:none;
+  color:var(--ink);
+  animation:rfade .3s var(--ease) both;
+  background:rgba(236,231,221,.98);
+}
+#famDone.leaving{opacity:0;transition:opacity .24s var(--ease)}
+#famDone .eyebrow{
+  margin:0;
+  color:var(--gold);
+  text-transform:uppercase;
+  animation:fdup .45s var(--ease) .05s both;
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+}
+#famDone h2{font-size:clamp(30px,8vw,44px);margin:0;animation:fdup .5s var(--spring) .1s both}
+#famDone .row{justify-content:center;margin-top:6px;animation:fdup .4s var(--ease) both;animation-delay:var(--pd,1.6s)}
+.fcard.foil::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:1}
+#famDone .fcard.foil::after{animation:foilsweep 1.6s ease-in-out infinite alternate}
+#famDone .fcard,.fcard{
+  border-radius:5px;
+  border:1.5px solid #15110d;
+  border-bottom:7px solid var(--g);
+  background:#efe6d3;
+  box-shadow:3px 4px 0 rgba(0,0,0,.3);
+}
+.ffan{position:relative;width:min(92vw,420px);height:200px;margin-top:2px}
+.fcard{
+  position:absolute;
+  left:50%;
+  bottom:34px;
+  width:66px;
+  margin-left:-33px;
+  aspect-ratio:5/7;
+  display:grid;
+  place-items:center;
+  padding:6px;
+  transform-origin:50% 190%;
+  transform:rotate(var(--r)) translateY(var(--y,0px));
+  animation:ffan .7s var(--spring) both;
+  animation-delay:calc(.25s + var(--i) * 45ms);
+  will-change:transform;
+}
+.fcard svg{width:100%;height:auto;display:block}
+.rpka svg{width:100%;height:100%}
+.fcard.foil{overflow:hidden}
+.fstory{margin:0;max-width:34ch;color:var(--mute);font-size:var(--fs-body-s);animation:fdup .45s var(--ease) both;animation-delay:var(--sd,.9s)}
+.ftins{display:flex;gap:14px;justify-content:center;align-items:flex-end;height:46px}
+.ftin{
+  position:relative;
+  width:46px;
+  height:30px;
+  border-radius:6px;
+  background:linear-gradient(160deg,#f1e9d8,#ddd0b6);
+  border:1.5px solid rgba(70,58,40,.6);
+  box-shadow:inset 0 0 8px rgba(70,58,40,.2),0 6px 10px -4px rgba(0,0,0,.7);
+  animation:ftin .62s cubic-bezier(.3,1.5,.5,1) both;
+  animation-delay:calc(var(--td,1.1s) + var(--i) * 150ms);
+}
+.ftin::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:6px;
+  height:6px;
+  margin:-3px 0 0 -3px;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);
+  box-shadow:0 0 6px 2px rgba(255,68,51,.6);
+}
+.fplus{margin:0;font:600 var(--fs-caption) var(--mono);color:var(--ink);animation:fdup .4s var(--ease) both;animation-delay:var(--pd,1.6s)}
+@media (prefers-color-scheme:dark) {
+  #famDone{
+    --ink:#f2ede4;
+    --mute:#b1a99c;
+    --surf2:#2d2a25;
+    --hi:rgba(255,255,255,.07);
+    --lip:rgba(0,0,0,.6);
+    --edge:rgba(255,255,255,.1);
+    --pri:#f2ede4;
+    --priInk:#141312;
+    --priLip:#8c857a;
+    --t0:#a7abb1;
+    --t1:#57c26e;
+    --t2:#6aa0ff;
+    --t3:#c08cff;
+    --t4:#f0c14b;
+    --gold:#f0c14b;
+    background:rgba(20,18,16,.97);
+  }
+  #famDone .fcard,.fcard{border-color:#0c0a08;border-bottom-color:var(--g);box-shadow:3px 4px 0 rgba(0,0,0,.55)}
+}
+@media (prefers-color-scheme:light) {
+  #famDone{--gold:#a87b0b}
+}
+@media (hover:none) and (prefers-reduced-motion:no-preference) {
+  #famDone .fcard.foil:not(.touched)::after{
+    inset:auto;
+    left:0;
+    top:0;
+    width:300%;
+    height:300%;
+    border-radius:0;
+    background-size:100% 100%,auto;
+    background-position:0 0,0 0;
+    animation:foilsweepl 4.5s ease-in-out infinite alternate;
+    animation-duration:1.6s;
+  }
+}
+@keyframes fdup {
+  from{opacity:0;transform:translateY(14px)}
+}
+@keyframes foilsweep {
+  from{background-position:0% 30%}
+  to{background-position:100% 70%}
+}
+@keyframes ffan {
+  from{opacity:0;transform:rotate(0deg) translateY(30px) scale(.8)}
+  35%{opacity:1}
+}
+@keyframes ftin {
+  0%{opacity:0;transform:translateY(-150px) rotate(-8deg)}
+  55%{opacity:1;transform:translateY(4px) rotate(2deg) scaleY(.92)}
+  78%{transform:translateY(-6px) rotate(-1deg)}
+  100%{transform:none}
+}
+
+/* ======== A pedal's page ======== */
+.lineage button:active{transform:scale(.95);transition-duration:var(--dur-press)}
+.lineage{flex-wrap:wrap}
+.lineage button{transition:transform var(--dur-3) var(--spring)}
+.lore{
+  margin:0;
+  font-size:var(--fs-body-s);
+  line-height:1.45;
+  color:var(--mute);
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity var(--dur-3) var(--ease),transform var(--dur-3) var(--ease);
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  max-width:100%;
+}
+.lore.on{opacity:1;transform:none}
+.saleform input,.saleform select{
+  min-height:44px;
+  padding:8px 14px;
+  font-size:var(--fs-body);
+  transition:box-shadow var(--dur-1);
+  border:1px solid var(--edge);
+  background:var(--surf2);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.08);
+  border-radius:6px;
+}
+.saleform input:focus,.saleform select:focus{outline:none;box-shadow:inset 0 1px 0 var(--rim),0 0 0 3px color-mix(in srgb,var(--ink) 22%,transparent)}
+.saleform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.saleform label{display:grid;gap:4px;font:500 var(--fs-label) var(--mono);color:var(--mute)}
+.story{
+  padding:20px;
+  margin-block:16px;
+  max-width:80ch;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.entry{overflow:clip;border:1px solid var(--edge);background:var(--surf);box-shadow:inset 0 1px 0 var(--hi),var(--shadowUp);border-radius:12px}
+.entry.scrolled .ebar{box-shadow:0 1px 0 var(--edge),0 10px 18px -14px rgba(0,0,0,.6)}
+.entry.titled .ebt{opacity:1;transform:none}
+.entry:focus{outline:none}
+.ehead{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;padding:22px;position:relative;z-index:0;padding-top:4px}
+.facts small{display:block}
+.ebody{padding:4px 22px 22px;display:grid;gap:20px;position:relative;z-index:0;isolation:isolate}
+.ebody h3{
+  font:600 var(--fs-caption) var(--mono);
+  text-transform:uppercase;
+  color:var(--mute);
+  margin-bottom:8px;
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+}
+.ebody ul{margin:0;padding-left:20px}
+.ebody.setlist{gap:0}
+/* sheet top bar: holds Close, stays put while the story scrolls under it, and shows the pedal's name once the big title has gone */
+#entry{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-radius:12px}
+dialog#entry[open]{animation:none}
+#entry .entry.in{animation:pop var(--dur-4) var(--spring)}
+#entry .ehead{isolation:auto}
+#entry .ebody{isolation:auto;gap:22px}
+#entry .card .art svg{filter:none!important}
+#entry .card.worn .art svg{filter:saturate(.82) sepia(.12) contrast(1.04)!important}
+#entry .entry{--rule:color-mix(in srgb,var(--ink) 22%,transparent);--heavy:var(--ink)}
+/* a band of the family's ink across the top of the sheet, on the bar that holds Close */
+#entry .ebar{border-top:7px solid var(--fc)}
+/* folio: family on the left, catalogue number on the right, over a thin rule */
+#entry .folio{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 8px;
+  padding-bottom:5px;
+  border-bottom:1px solid var(--rule);
+  font:700 var(--fs-caption)/1.3 var(--sans);
+  color:var(--mute);
+}
+#entry .folio span:last-child{font-variant-numeric:tabular-nums}
+#entry .ehead h2{margin:2px 0 10px;font-size:clamp(30px,5.4vw,46px);line-height:.92}
+/* facts: a ruled spec table, label column and value column, no boxes */
+#entry .facts{display:grid;grid-template-columns:1fr;gap:0 28px;margin-top:14px;border-bottom:1px solid var(--rule)}
+#entry .facts div{
+  display:grid;
+  grid-template-columns:8.2em minmax(0,1fr);
+  align-items:baseline;
+  gap:10px;
+  padding:7px 0;
+  border:0;
+  border-top:1px solid var(--rule);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font-size:var(--fs-body-s);
+  line-height:1.35;
+}
+#entry .facts small{margin:0;font:800 var(--fs-caption)/1.25 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+/* the tier reads as a printed sticker in the same inks as the card's name strip */
+#entry .facts div span[style*="--t"]{
+  justify-self:start;
+  padding:2px 8px 1px;
+  font:800 var(--fs-caption)/1.4 var(--display);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--paper)!important;
+  background:color-mix(in srgb,var(--fc) 50%,var(--key));
+}
+#entry .entry:has(.ehead .card.t1) .facts div span[style*="--t"],#entry .entry:has(.ehead .card.t2) .facts div span[style*="--t"]{
+  background:var(--key);
+}
+#entry .entry:has(.ehead .card.t3) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#eef0f2,#aab0b7)}
+#entry .entry:has(.ehead .card.t4) .facts div span[style*="--t"]{color:var(--key)!important;background:linear-gradient(#f6e2a0,#c99b3c)}
+#entry .inplay{margin-top:18px}
+#entry .inplay .eyebrow{
+  margin:0;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .inplay .facts{margin-top:6px}
+#entry .inplay .facts div:first-child{border-top:0}
+#entry .ebody h3{
+  margin:0 0 8px;
+  padding-top:6px;
+  border-top:2px solid var(--heavy);
+  font:800 var(--fs-body-s)/1.2 var(--display);
+  text-transform:uppercase;
+  color:var(--ink);
+}
+#entry .ebody > div > p:first-of-type:not(.small){max-width:68ch}
+/* lineage: a plain arrowed list, each name a link in the family ink */
+#entry .lineage{display:grid;gap:0;justify-items:start}
+#entry .lineage button{
+  min-height:34px;
+  padding:4px 0;
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  font:600 var(--fs-body-s)/1.3 var(--sans);
+  color:var(--ink);
+  text-decoration:underline;
+  text-decoration-color:color-mix(in srgb,var(--fc) 70%,var(--ink));
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+#entry .lineage button::before{content:"→ ";text-decoration:none;display:inline-block;margin-right:4px;color:var(--mute)}
+#entry .lineage button:hover{transform:none;text-decoration-color:var(--ink)}
+/* copies and what they open: ruled rows, no boxes */
+#entry .copies .crow h3{border-top:0;padding-top:0;margin:0}
+#entry .copies{padding-top:6px;border-top:2px solid var(--heavy)}
+#entry .ulocks{gap:0;border-bottom:1px solid var(--rule)}
+#entry .ulock{padding:9px 0;border:0;border-top:1px dashed var(--rule);border-radius:0;background:none;box-shadow:none}
+#entry .ulock.open{border-top-style:solid}
+/* market and locked panels lose their box */
+#entry .price,#entry .locked{padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+#entry .flag{border-radius:0;border:0;border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);box-shadow:none}
+/* sources: numbered footnotes in small type */
+#entry .ebody > div:last-child ul{list-style:none;padding:0;counter-reset:src;display:grid;gap:3px;font-size:var(--fs-caption);line-height:1.4}
+#entry .ebody > div:last-child li{counter-increment:src;display:grid;grid-template-columns:1.8em 1fr}
+#entry .ebody > div:last-child li::before{content:counter(src) ".";color:var(--mute);font-variant-numeric:tabular-nums}
+#entry .ebody > div:last-child a{color:var(--ink);text-decoration-color:var(--rule);text-underline-offset:3px}
+.ebar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  height:60px;
+  padding:0 10px 0 22px;
+  background:var(--surf);
+  transition:box-shadow var(--dur-1) ease;
+}
+.ebt{
+  flex:1;
+  min-width:0;
+  font-weight:800;
+  font-size:var(--fs-body);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity var(--dur-1) ease,transform var(--dur-2) var(--spring);
+}
+.ex{
+  flex:none;
+  width:40px;
+  height:40px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:0;
+  padding:0;
+  cursor:pointer;
+  color:var(--ink);
+  background:var(--surf2);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+  transition:transform var(--dur-2) var(--spring);
+  position:relative;
+}
+.ex:active{transform:scale(.9)}
+.ex svg{width:16px;height:16px}
+.ex::after{content:"";position:absolute;inset:-2px;border-radius:inherit}
+.chart{width:100%;height:190px;display:block}
+.chart text{fill:var(--mute);font-size:var(--fs-label);font-family:var(--mono)}
+.sales{width:100%;border-collapse:collapse;margin-top:10px;font-size:var(--fs-body-s)}
+.stack{
+  flex:none;
+  margin-bottom:28px;
+  --cw:min(64vw,270px,max(170px,calc((100vh - 430px) * .714)));
+  height:calc(var(--cw) * 1.4);
+  aspect-ratio:auto;
+  width:var(--cw);
+}
+.sales td{padding:8px;border-bottom:1px solid var(--hair);text-align:left}
+@media (max-width:600px) {
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+}
+.sales th{padding:8px;border-bottom:1px solid var(--hair);text-align:left;font:500 var(--fs-label) var(--mono);color:var(--mute)}
+@supports (height:100dvh) {
+  .stack{--cw:min(64vw,270px,max(170px,calc((100dvh - 430px) * .714)))}
+}
+.sample{color:var(--ink);font-weight:700}
+pre,.scroll{overflow-x:auto}
+.join{
+  width:min(92vw,440px);
+  padding:14px 16px;
+  background:var(--surf2);
+  border:1px solid var(--edge);
+  text-align:start;
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.join .progress{margin-top:10px}
+.join .progress i{transition:width var(--dur-3) var(--spring)}
+.jtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:var(--fs-body-s)}
+.jn{font:600 var(--fs-meta) var(--mono);color:var(--mute);font-variant-numeric:tabular-nums;display:inline-block;white-space:nowrap}
+.jn.tick,.jfam.tick{animation:tick .4s var(--spring)}
+.jfam{
+  font-size:var(--fs-caption);
+  padding:4px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.07);
+  border:1px solid var(--edge);
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+}
+.jfam b{font-weight:700}
+.jfams{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.jparts{margin:8px 0 0;font-size:var(--fs-caption);color:var(--mute)}
+/* the one line on what parts do, on the first box with a duplicate in it */
+.jtip{padding:0;border:0;background:none;color:var(--brassink);font:700 var(--fs-caption)/1.3 var(--sans);text-align:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;position:relative}
+.jtip::after{content:"";position:absolute;inset:-12px -6px}
+/* copies and their unlocks on the pedal sheet */
+.copies .crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ulocks{display:grid}
+.ulock{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ulock b{font-size:var(--fs-body-s)}
+.ulock.open{border-style:solid;border-color:color-mix(in srgb,var(--t4) 45%,var(--edge))}
+.trail{margin:0;padding-left:22px;display:grid;gap:6px}
+.trail li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.trail button{
+  border:0;
+  background:none;
+  padding:0;
+  color:var(--ink);
+  font:inherit;
+  text-decoration:underline;
+  text-decoration-color:var(--hair);
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+@media (max-width:600px) {
+  .ehead{grid-template-columns:minmax(0,1fr)}
+  .ehead .card{max-width:220px;margin-inline:auto}
+}
+@media (min-width:760px) {
+  #entry .facts{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* the pedal page never moves as a whole (iPhone Safari dropped the drawing when it did); its content leaves instead */
+  #entry.leaving .entry{animation:mdlgout .21s cubic-bezier(.4,0,1,1) forwards}
+  /* closing back into the card it came from: the whole page shrinks (js/pedal-page.js), so its content stays put */
+  #entry.leaving.shrink .entry{animation:none}
+}
+@keyframes tick {
+  40%{transform:scale(1.2)}
+}

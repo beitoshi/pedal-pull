@@ -1,0 +1,2 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const id=new URLSearchParams(parent.location.search).get("id")||"ts808";const c=d.querySelector('#grid [data-id="'+id+'"]');c.scrollIntoView({block:"center"});await z(300);c.click();await z(900);
+const tb=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb){this.style.cssText="position:fixed;inset:0;width:100%;height:auto;z-index:99999";d.body.append(this);cb(new Blob())};d.querySelector("#iShare").click();await z(3500);

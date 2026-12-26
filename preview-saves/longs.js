@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms));const o=document.querySelector("#fq");o.value=innerWidth>400?"o":"memory man";o.value=innerWidth>400?"flanger":"memory man";o.dispatchEvent(new Event("input",{bubbles:true}));await z(2500);const g=document.querySelector("#grid");scrollTo(0,g.getBoundingClientRect().top+scrollY-75);await z(1200);

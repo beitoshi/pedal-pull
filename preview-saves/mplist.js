@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const c=await import(performance.getEntriesByType("resource").find(e=>/js\/core\.js/.test(e.name)).name);for(let i=0;i<30&&!d.querySelector("#mpGo");i++)await z(200);d.querySelector("#mpGo").click();await z(900);const R=c.S.mp.run;return JSON.stringify(R)+" "+R.ids.map(i=>c.byId[i].n).join(" / ")

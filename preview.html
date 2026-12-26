@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Pedal Pull preview</title><meta name="robots" content="noindex">
+<style>html,body{margin:0;background:#555}#r{display:flex;gap:10px;flex-wrap:wrap}iframe{border:0;background:#fff;display:block}#s{position:fixed;right:0;bottom:0;font:12px monospace;background:#fff;color:#000;max-width:60vw;white-space:pre-wrap}</style></head><body><div id="r" aria-hidden="true"></div><div id="s">loading</div>
+<script>
+// ?f=<hash>~<theme>~<steps>|...&w=&h=&save=<name>|new   steps: selector clicks, numbers wait, ="js" runs, separated by ;
+const R=document.querySelector("#r").attachShadow({mode:"closed"});R.innerHTML="<style>:host{display:flex;gap:"+(/rot=|nogap/.test(location.search)?0:10)+"px;flex-wrap:wrap}iframe{border:0;background:#fff;display:block}</style>";
+const q=new URLSearchParams(location.search),W=+q.get("w")||390,H=+q.get("h")||844,out=[];const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const name=q.get("save")||"sample-save";const saves=name==="new"?null:await(await fetch("preview-saves/"+name+".json")).text();
+ localStorage.setItem("pedalpull.sw","0");
+ const list=(q.get("f")||"packs~light|packs~dark").split("|");
+ for(const [i,it] of list.entries()){const [hash,theme="light",steps=""]=it.split("~");
+  localStorage.removeItem("pedalpull.v1");if(saves)localStorage.setItem("pedalpull.v1",saves);localStorage.setItem("pedalpull.theme",theme);
+  const f=document.createElement("iframe"),ww=hash.split("@")[1];f.width=ww||W;f.height=H;const sc=+q.get("s")||1;const old=hash[0]==="!";f.src=(old?q.get("a"):"")+"index.html?sw=0&n="+i+"#"+hash.split("@")[0].replace("!","");const lb=(q.get("lab")||"").split("|")[i];if(lb){const c=document.createElement("div");c.innerHTML='<b style="display:block;font:800 17px Libre Franklin,Arial;color:#fff;padding:7px 4px 6px">'+lb+"</b>";c.append(f);R.append(c)}else if(q.get("rot")){const c=document.createElement("div");c.style.cssText="overflow:clip;position:relative;width:"+f.height*sc+"px;height:"+f.width*sc+"px";f.style.cssText="position:absolute;left:0;top:0;transform-origin:0 0;transform:translateY("+f.width*sc+"px) rotate(-90deg) scale("+sc+")";c.append(f);R.append(c)}else if(sc!==1){const c=document.createElement("div");c.style.cssText="overflow:clip;width:"+f.width*sc+"px;height:"+f.height*sc+"px";f.style.cssText="transform:scale("+sc+");transform-origin:0 0";c.append(f);R.append(c)}else R.append(f);
+  await new Promise(r=>f.onload=r);const w=f.contentWindow,d=f.contentDocument;w.addEventListener("error",e=>out.push(i+": "+e.message));{const st=d.createElement("style");st.textContent="*{scrollbar-width:none!important}";d.head.append(st)}await d.fonts.ready;await wait(+q.get("settle")||700);
+  for(const s of steps.split(";").filter(Boolean)){ if(/^\d+$/.test(s)){await wait(+s);continue} if(s[0]==="="){try{const src=s[1]==="@"?await(await fetch("preview-saves/"+s.slice(2)+".js")).text():s.slice(1);const v=await w.eval("(async()=>{"+src+"})()");if(v!==undefined)out.push(i+": "+(typeof v==="string"?v:JSON.stringify(v)))}catch(e){out.push(i+": "+e.message)}continue}
+   const [sel,n]=s.split("@"),el=d.querySelectorAll(sel)[+n||0];if(!el){out.push(i+": no "+s);continue}el.click();await wait(350)}
+ }
+ if(q.get("quiet"))out.length=0;document.querySelector("#s").textContent=out.length?out.join("\n"):"";document.title="ready";
+ if(!out.length)document.querySelector("#s").remove();
+})();
+</script></body></html>

@@ -1,0 +1,3 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const keep=(window.__keep||"ts808 klon-gold rat-bud wah-clyde-pic bm-tri ff-arb dly-echoplex rv-6g15 bb-original oct-octavia ch-ce1 ph-ps1 ts9 ts808-ri").split(" ");
+const g=d.querySelector("#grid");for(const b of [...g.querySelectorAll(".cardbtn")])if(!keep.includes(b.dataset.id))b.remove();keep.forEach(k=>{const b=g.querySelector('[data-id="'+k+'"]');if(b)g.append(b)});
+const s=d.createElement("style");s.textContent="header,nav,footer{display:none!important}#v-collection>*:not(#grid){display:none!important}main{padding-top:0!important}#grid{margin-top:10px!important}#grid .card{content-visibility:visible!important}#grid *{animation-play-state:running}";d.head.append(s);scrollTo(0,0);await z(900);

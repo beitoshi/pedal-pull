@@ -1,0 +1,11 @@
+const {S,save}=await import(new URL("js/core.js",location.href).href);const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const o=[],a=document.querySelector('.seg a[href="#collection"]');
+const L=t=>o.push(t+": "+(a.classList.contains("dotted")?"LIT":"off")+" ["+a.getAttribute("aria-label")+"] reddots="+document.querySelectorAll("#grid .ndot").length);
+location.hash="#play";await wait(400);L("play, nothing new");
+const ids=Object.keys(S.owned).slice(0,4);ids.forEach(i=>S.owned[i].nw=1);save();await wait(100);L("4 new cards");
+location.hash="#collection";await wait(700);L("on Collection");
+location.hash="#play";await wait(500);L("back on Play");
+location.hash="#collection";await wait(500);document.querySelector('#grid [data-id="'+ids[0]+'"]')?.click();await wait(900);document.querySelector("#iClose")?.click();await wait(900);L("opened one");
+location.hash="#boxes";await wait(400);S.owned[ids[1]].nw=1;save();L("one more new card");
+location.hash="#play";await wait(500);
+return o.join("\n");

@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms));const c=await import(performance.getEntriesByType("resource").find(e=>/js\/core\.js/.test(e.name)).name);const L=Object.keys(c.S.owned).filter(i=>c.S.owned[i].foil&&c.byId[i].t>=2);document.querySelector('#grid [data-id="'+(L.find(i=>/Deluxe Memory Man/.test(c.byId[i].n))||L[0])+'"]').click();await z(1800);

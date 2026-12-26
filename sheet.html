@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>sheet</title><meta name="robots" content="noindex">
+<style id="st">body{margin:0;overflow:hidden;background:#ece3d0;font:14px "Libre Franklin",Arial,sans-serif;color:#1c1612}
+#g{display:flex;flex-wrap:wrap;gap:12px;padding:14px;width:1540px}
+.p{background:#fbf6ea;border:2px solid #1c1612;border-radius:8px;padding:10px 12px 12px}
+.p h3{margin:0 0 8px;font:800 19px Arial Narrow,Arial,sans-serif;text-transform:uppercase}
+.r{display:flex;gap:14px}.c b{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:5px}.c:first-child b{color:#a8321e}.c:last-child b{color:#0f6b62}
+.v{position:relative;overflow:hidden;border-radius:6px;background:#000}.v iframe{position:absolute;border:0;transform-origin:0 0}</style></head><body><div id="host" aria-hidden="true"></div>
+<script>
+const R=host.attachShadow({mode:"closed"});R.innerHTML="<div id=g></div>";R.prepend(st.cloneNode(true));const g=R.firstElementChild.nextElementSibling;
+const q=new URLSearchParams(location.search),B=q.get("b"),T=q.get("t")||"light",wait=ms=>new Promise(r=>setTimeout(r,ms));
+const near=(d,a,b)=>{const g=[...d.querySelectorAll("#grid .cardbtn")];return g.find(x=>x.dataset.id===a)};
+// name, box size, zoom, how to get there: returns the page point for the crop's top left
+const L=[
+["Showcase",350,206,1.0,d=>{const r=d.querySelector(".shelf").getBoundingClientRect();return[r.left-2,r.top-2]}],
+["D  Card view",390,250,.94,async d=>{await only(d,null,0,0);d.querySelector('#grid [data-id="dly-dmm"]').click();await wait(2600);return[0,q.get("dy")||472]}],
+["A  Even shelves",366,268,.95,d=>only(d,["ts9","boss-sd1"],-12,-12)],
+["B  Contrast",176,268,.95,d=>only(d,["ts-od855"],-4,-12)],
+["C  Duplicates",186,268,.95,d=>only(d,["ts10"],-6,-12)]].filter((x,i)=>!q.get("i")||q.get("i").includes(i));
+async function only(d,ids,x,y){const all=[...d.querySelectorAll("#grid .cardbtn")];const fam=all.filter(b=>/^dly-/.test(b.dataset.id)).slice(0,14).map(b=>b.dataset.id);ids=ids||["dly-dmm"].concat(fam);
+ all.forEach(b=>{if(!ids.includes(b.dataset.id))b.remove()});const st=d.createElement("style");st.textContent="header,nav,footer{display:none!important}#v-collection>*:not(#grid){display:none!important}#grid{margin-top:30px!important}#grid .card{content-visibility:visible!important}";if(ids.length>8)st.textContent='#shelf,#sets{display:none!important}';d.head.append(st);d.defaultView.scrollTo(0,0);
+ const e=d.querySelector("#grid .cardbtn");await wait(900);const r=e.getBoundingClientRect();return[r.left+x,r.top+y]}
+(async()=>{const save=await(await fetch("preview-saves/"+(q.get("save")||"sample-save")+".json")).text();localStorage.setItem("pedalpull.sw","0");
+for(const [n,w,h,z,go] of L){const p=document.createElement("div");p.className="p";p.innerHTML=`<h3>${n}</h3><div class="r"></div>`;g.append(p);
+ for(const [lab,base] of [["LIVE NOW",B],["PHASE 2",""]]){const c=document.createElement("div");c.className="c";c.innerHTML=`<b>${lab}</b><div class="v" style="width:${w*z}px;height:${h*z}px"></div>`;p.lastChild.append(c);
+  localStorage.setItem("pedalpull.v1",save);localStorage.setItem("pedalpull.theme",T);const f=document.createElement("iframe");f.width=390;f.height=844;f.style.transform=`scale(${z})`;f.src=base+"index.html?sw=0&x="+Math.random()+"#collection";c.lastChild.append(f);
+  await new Promise(r=>f.onload=r);const d=f.contentDocument;const st=d.createElement("style");st.textContent="*{scrollbar-width:none!important}";d.head.append(st);await d.fonts.ready;await wait(1100);
+  try{const [x,y]=await go(d,f.contentWindow);f.style.left=-x*z+"px";f.style.top=-y*z+"px"}catch(e){c.append(e.message)}}}
+document.title="ready"})();
+</script></body></html>

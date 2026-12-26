@@ -1,0 +1,1 @@
+const b=[...document.querySelectorAll("#inspect .iactions .btn")].map(e=>e.getBoundingClientRect());return innerWidth+": buttons on "+new Set(b.map(r=>Math.round(r.top))).size+" line, "+Math.round(b[0].left)+" to "+Math.round(b.at(-1).right)

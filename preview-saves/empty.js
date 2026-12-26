@@ -1,0 +1,1 @@
+const {S,today}=await import(new URL("js/core.js",location.href).href);const wait=ms=>new Promise(r=>setTimeout(r,ms));location.hash="#play";await wait(100);S.packs=0;S.parts=0;S.lastDaily=today();(await import(new URL("js/core.js",location.href).href)).stats();location.hash="#packs";await wait(400);

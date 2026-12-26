@@ -1,0 +1,1 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const id=new URLSearchParams(parent.location.search).get("id")||"ts808";const c=d.querySelector('#grid [data-id="'+id+'"]');c.scrollIntoView({block:"center"});await z(300);c.click();await z(900);[...d.querySelectorAll("#inspect button")].find(b=>/story/i.test(b.textContent)).click();await z(1200);

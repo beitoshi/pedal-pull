@@ -1,29 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Gold looks (test page)</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Cinzel:wght@400;500;700&family=Oswald:wght@400;500;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,800&family=DM+Serif+Display:ital@0;1&family=Pacifico&family=Shrikhand&family=Righteous&family=Bebas+Neue&family=Kaushan+Script&family=Yellowtail&family=Audiowide&family=Orbitron:wght@700&family=Russo+One&family=Alfa+Slab+One&family=Abril+Fatface&family=Fredoka:wght@600;700&display=swap"><link rel="stylesheet" href="css/1-tokens.css"><link rel="stylesheet" href="css/2-parts.css"><link rel="stylesheet" href="css/3-shell.css"><link rel="stylesheet" href="css/4-cards.css"><link rel="stylesheet" href="css/5-board.css"><link rel="stylesheet" href="css/6-games.css"><link rel="stylesheet" href="css/gold.css">
-<style>
-body{margin:0;padding:0;background:#1b1713}
-#o{display:flex;flex-wrap:wrap;align-content:flex-start;gap:var(--gap,20px) var(--gap,20px);padding:18px}
-#o .cell{container-type:inline-size;width:var(--w)}
-#o .cap{font:800 calc(var(--w)*.062)/1.2 "Libre Franklin",sans-serif;color:#f4ead7;margin:0 0 .5em;text-align:center}
-body{background-image:none!important;background-color:#1b1713!important}body.lt{background-color:#efe6d6!important}body.lt .cap{color:#1d1206!important}
-#o .big .card .nm{font-size:19.5px!important;padding:16px 16px 22px}
-#o .big .card .meta{font-size:14px!important;padding:9px 12px}
-#o .big .card .tier{font-size:12px!important}
-#o .big .card .spec{font-size:10px!important}
-.rh{grid-column:1/-1;margin:2px 0 -10px;font:800 17px/1.2 "Libre Franklin",sans-serif;color:#f4ead7}body.lt .rh{color:#1d1206}
-#o .sm .card .nm{min-height:46px;display:flex;align-items:center}
-</style></head><body><div id="o"></div><div hidden><i id="revealWrap" hidden></i><i id="inspect" hidden></i><i id="share" hidden></i><i id="famDone" hidden></i><i id="toast"></i><i id="saveNote"></i><i id="partsBtn"></i><i id="mute"></i></div>
-<script src="data.js"></script>
-<script type="module">
-addEventListener("error",e=>document.body.append(e.message));import {card,GOLD} from "./js/pedal-art.js";
-const q=new URLSearchParams(location.search),P=window.PP,by=Object.fromEntries(P.pedals.map(p=>[p.id,p]));
-const N={"":"Today",plate:"1. Brushed plate",black:"2. Black and gold",record:"3. Gold record"};
-const looks=(q.get("l")??",plate,black,record").split(","),ids=(q.get("id")||"ts808").split(","),w=+(q.get("w")||300),z=+(q.get("z")||1);
-if(q.has("lt"))document.body.classList.add("lt");
-const o=document.getElementById("o");o.style.setProperty("--w",w+"px");o.style.setProperty("--gap",(q.get("gap")||20)+"px");o.style.zoom=z;
-if(q.get("cols"))o.style.cssText+=";display:grid;grid-template-columns:repeat("+q.get("cols")+",var(--w))";
-let h="";
-for(const l of looks){if(q.has("rows"))h+=`<h2 class="rh">${N[l]}</h2>`;for(const id of ids){GOLD.look=l;h+=`<div class="cell ${w>=260?"big":"sm"}">${q.has("nc")?"":`<p class="cap">${N[l]}</p>`}${card(by[id],{force:true,foil:q.has("foil"),short:q.has("short")})}</div>`}}
-o.innerHTML=h;
-</script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: black and gold test</title>
+<style>body{margin:0;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui;padding:28px 22px;max-width:520px}h1{font-size:24px;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:14px 0;padding:16px;border:0;border-radius:10px;font:700 17px system-ui;background:#f3d58a;color:#1b1712}button+button{background:#f2e6cc}</style></head>
+<body><h1>Black and gold test</h1><p>This copy has its own save with all 12 legendary cards. Your real one isn't touched.</p>
+<button data-to="index.html">A. The one you picked</button><button data-to="glow/index.html">B. More family color</button>
+<ol><li>Look at the shelf, then open a few cards.</li><li>Go to Boxes and open one: its last card is a legendary.</li><li>Come back here to try the other one.</li></ol>
+<script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const s=await(await fetch("preview-saves/gold.json")).text();for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",s);location.href=b.dataset.to+"?sw=0#collection"})</script></body></html>

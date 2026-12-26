@@ -1,0 +1,5 @@
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document;const c=d.querySelector("#grid [data-id=dly-dmm]");c.scrollIntoView({block:"center"});await z(300);c.click();await z(950);
+// hold the pose: a slight turn, as in the picture before
+const st=d.querySelector("#inspect .istage"),r=st.getBoundingClientRect();st.setPointerCapture=()=>{};const ev=(t,x,y)=>st.dispatchEvent(new PointerEvent(t,{pointerId:1,clientX:x,clientY:y,bubbles:true,button:0}));ev("pointerdown",r.left+100,r.top+100);ev("pointermove",r.left+100+0,r.top+100);await z(1100);
+
+document.activeElement.blur();const q=d.createElement("style");q.textContent="#inspect *,#inspect *::after{will-change:auto!important}#inspect .icard{transform:none!important}#inspect .istage{perspective:none!important}#inspect #iHint.tip{animation:none!important}";d.head.append(q);await z(500);

@@ -4799,139 +4799,20 @@ export const rng = seed => () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-/* the look of a legendary card: "" is the printed gold; "plate", "black" and "record" are the three looks to choose from */
-export const GOLD = { look: "" };
-const goldRamp = ["#5a390d", "#a06d22", "#d9a945", "#f6dc92", "#fffbe8"];
-const ramp = k => {
-  const x = Math.max(0, Math.min(0.999, k)) * 4,
-    i = Math.floor(x);
-  return mix(goldRamp[i + 1], goldRamp[i], x - i);
-};
-function goldScene(p, look) {
-  const id = "s" + ++uid,
-    W = 200,
-    H = 280,
-    fc = famCol(p.f),
-    CX = 100,
-    CY = 138;
-  const rad = (n, cy, r, stops) =>
-    `<radialGradient id="${id}${n}" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${cy}" r="${r}">` +
-    stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("") +
-    `</radialGradient>`;
-  const foil =
-    `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="200" y2="260">` +
-    `<stop offset="0" stop-color="#8a5a18"/><stop offset=".18" stop-color="#e3b653"/><stop offset=".3" stop-color="#fffbe6"/>` +
-    `<stop offset=".42" stop-color="#d9a740"/><stop offset=".58" stop-color="#8f5f1b"/><stop offset=".72" stop-color="#f3d586"/>` +
-    `<stop offset=".8" stop-color="#fff6d2"/><stop offset="1" stop-color="#8a5a18"/></linearGradient>`;
-  const all = (fill, more = "") => `<rect width="${W}" height="${H}" fill="${fill}" ${more}/>`;
-  let defs = foil,
-    g = "";
-  if (look === "plate") {
-    // a dark stage in the family's own colour, with one lamp behind the pedal; the gold stays on the metal round it
-    const deep = mix(fc, "#0d0a07", 0.34);
-    defs +=
-      rad("l", CY - 6, 128, [
-        [0, mix(fc, "#fff6dc", 0.16), 1],
-        [0.42, mix(fc, "#fff6dc", 0.34), 0.95],
-        [0.72, fc, 0.6],
-        [1, fc, 0]
-      ]) +
-      rad("v", CY, 190, [
-        [0.45, "#0d0a07", 0],
-        [1, "#0d0a07", 0.75]
-      ]) +
-      `<pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
-      `<circle cx="2.5" cy="2.5" r="1.15" fill="#0d0a07"/></pattern>` +
-      `<linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/>` +
-      `<stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}m">${all(`url(#${id}f)`)}</mask>`;
-    g =
-      all(deep) +
-      all(`url(#${id}l)`) +
-      all(`url(#${id}h)`, `mask="url(#${id}m)" opacity=".4"`) +
-      `<path d="M0 190L200 172V280H0Z" fill="#0d0a07" opacity=".34"/>` +
-      all(`url(#${id}v)`);
-  } else if (look === "black") {
-    // black card with a gold foil sunburst stamped behind the pedal, and the family's colour glowing in the middle
-    defs += rad("l", CY, 92, [
-      [0, mix(fc, "#fff2cf", 0.55), 1],
-      [0.5, fc, 0.8],
-      [0.78, fc, 0.25],
-      [1, fc, 0]
-    ]);
-    let rays = "";
-    const N = 64;
-    for (let i = 0; i < N; i++) {
-      const a = ((i + 0.5) / N) * 2 * Math.PI,
-        w = i % 2 ? 0.0045 : 0.016,
-        r0 = i % 2 ? 104 : 90,
-        r1 = 240,
-        pt = (r, b) => `${(CX + r * Math.cos(b)).toFixed(1)} ${(CY + r * Math.sin(b)).toFixed(1)}`;
-      rays += `M${pt(r0, a)}L${pt(r1, a - w)}L${pt(r1, a + w)}Z`;
-    }
-    g =
-      all(mix(fc, "#0f0b08", 0.07)) +
-      all(`url(#${id}l)`) +
-      `<path d="${rays}" fill="url(#${id}g)"/>` +
-      `<g fill="none" stroke="url(#${id}g)"><circle cx="${CX}" cy="${CY}" r="85" stroke-width="2.2"/>` +
-      `<circle cx="${CX}" cy="${CY}" r="80.5" stroke-width=".7"/></g>`;
-  } else {
-    // a gold record behind the pedal: one turn of light round the disc, fine grooves, on the family's dark velvet
-    const R = 89,
-      N = 90;
-    defs +=
-      rad("l", CY, 190, [
-        [0.4, mix(fc, "#0d0a07", 0.42), 1],
-        [1, mix(fc, "#0d0a07", 0.12), 1]
-      ]) +
-      `<radialGradient id="${id}r" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="1.9" spreadMethod="repeat">` +
-      `<stop offset="0" stop-color="#3a2205" stop-opacity=".34"/><stop offset=".35" stop-color="#3a2205" stop-opacity="0"/>` +
-      `<stop offset=".7" stop-color="#fffbe6" stop-opacity=".2"/><stop offset="1" stop-color="#3a2205" stop-opacity=".34"/></radialGradient>` +
-      rad("s", CY + 4, 80, [
-        [0.35, "#1c1004", 0.78],
-        [0.78, "#1c1004", 0.4],
-        [1, "#1c1004", 0]
-      ]);
-    let disc = "";
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * 2 * Math.PI,
-        b = ((i + 1.25) / N) * 2 * Math.PI,
-        m = a - 0.9,
-        // two bright beams across from each other, and two weaker ones between
-        k = 0.33 + 0.64 * Math.pow(Math.abs(Math.cos(m)), 7) + 0.4 * Math.pow(Math.abs(Math.sin(m + 0.25)), 9),
-        pt = t => `${(CX + R * Math.cos(t)).toFixed(1)} ${(CY + R * Math.sin(t)).toFixed(1)}`;
-      disc += `<path d="M${CX} ${CY}L${pt(a)}A${R} ${R} 0 0 1 ${pt(b)}Z" fill="${ramp(k)}"/>`;
-    }
-    const ring = (r, w, c, o) =>
-      `<circle cx="${CX}" cy="${CY}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}"/>`;
-    g =
-      all(`url(#${id}l)`) +
-      `<circle cx="${CX + 2}" cy="${CY + 5}" r="${R + 1}" fill="#000" opacity=".4"/>` +
-      disc +
-      `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${id}r)"/>` +
-      [80, 67, 54].map(r => ring(r, 1.5, "#5a390d", 0.45)).join("") +
-      ring(R - 0.8, 1.6, "#fff3c4", 0.75) +
-      ring(R, 0.7, "#3a2205", 0.8) +
-      `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${id}s)"/>`;
-  }
-  return (
-    `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
-    `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`
-  );
-}
 export function scene(p) {
-  if (p.t >= 4 && GOLD.look) return goldScene(p, GOLD.look);
   /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
      as light: commons are one flat ink, uncommons add a halftone screen (and a black name strip, in
      css/4-cards.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
-     gold foil (the only card that glows). */
+     gold foil on black stock (the only card that glows; see goldScene below). */
+  if (p.t >= 4) return goldScene(p);
   const id = "s" + ++uid,
     W = 200,
     H = 280,
     t = p.t,
     fc = famCol(p.f),
-    paper = t >= 4 ? "#e9d39a" : "#efe6d3",
+    paper = "#efe6d3",
     deep = mix(fc, "#15110d", 0.5),
-    tint = mix(fc, paper, t >= 4 ? 0.82 : 0.66),
+    tint = mix(fc, paper, 0.66),
     // a small shift between inks, like a press that is a hair out of register; each card drifts its own way
     sd = seedOf(p.id),
     dx = (((sd >> 3) % 5) - 2) * 0.35,
@@ -4952,7 +4833,7 @@ export function scene(p) {
     (t >= 1
       ? `<rect x="${dx - 3}" y="${dy - 3}" width="${W + 6}" height="${H + 6}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
       : "");
-  if (t >= 2 && t < 4) {
+  if (t >= 2) {
     // a third ink: a band of the family's bright colour behind the pedal's floor, printed slightly out of register
     const ink3 = t === 3 ? `url(#${id}s)` : fc;
     if (t === 3)
@@ -4974,18 +4855,56 @@ export function scene(p) {
         `<path d="M0 ${171 + dy}L${W} ${153 + dy}" stroke="#4a5058" stroke-width=".8" opacity=".35"/>` +
         `<path d="M0 ${254 + dy}L${W} ${236 + dy}" stroke="#3e434a" stroke-width="2.2" opacity=".7"/>`;
   }
-  if (t >= 4) {
-    defs +=
-      `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e3a6"/>` +
-      `<stop offset=".4" stop-color="#c99a3a"/><stop offset=".6" stop-color="#ecd28a"/>` +
-      `<stop offset="1" stop-color="#a7782a"/></linearGradient>`;
-    g += `<path d="M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z" fill="url(#${id}g)"/>`;
-  }
   // a pale spot of bare card behind the pedal, so a green pedal still reads on green stock
   g += `<rect width="${W}" height="${H}" fill="url(#${id}o)"/>`;
   return (
     `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
     `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`
+  );
+}
+/* a legendary's scene: black card stock with a sunburst and a double ring stamped in gold foil behind the pedal, and
+   the family's colour glowing in the middle, so a black or a gold pedal both stand out. One gradient runs across all
+   the foil, from deep brown to nearly white, as light does on metal. Everything is still and drawn once. */
+const GLOW = { r: 92, mid: 0.8, edge: 0.25, stock: 0.07 };
+const RAYS = (() => {
+  // long and short rays by turns, from just outside the ring to past the card's corners
+  let d = "";
+  const N = 64,
+    at = (r, a) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(138 + r * Math.sin(a)).toFixed(1)}`;
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) / N) * 2 * Math.PI,
+      w = i % 2 ? 0.0045 : 0.016;
+    d += `M${at(i % 2 ? 104 : 90, a)}L${at(240, a - w)}L${at(240, a + w)}Z`;
+  }
+  return d;
+})();
+function goldScene(p) {
+  const id = "s" + ++uid,
+    fc = famCol(p.f),
+    stop = (o, c, a = 1) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`,
+    foil = [
+      [0, "#8a5a18"],
+      [0.18, "#e3b653"],
+      [0.3, "#fffbe6"],
+      [0.42, "#d9a740"],
+      [0.58, "#8f5f1b"],
+      [0.72, "#f3d586"],
+      [0.8, "#fff6d2"],
+      [1, "#8a5a18"]
+    ];
+  return (
+    `<svg class="scene-art" viewBox="0 0 200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>` +
+    `<linearGradient id="${id}g" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="200" y2="260">` +
+    foil.map(([o, c]) => stop(o, c)).join("") +
+    `</linearGradient><radialGradient id="${id}l" gradientUnits="userSpaceOnUse" cx="100" cy="138" r="${GLOW.r}">` +
+    stop(0, mix(fc, "#fff2cf", 0.55)) +
+    stop(0.5, fc, GLOW.mid) +
+    stop(0.78, fc, GLOW.edge) +
+    stop(1, fc, 0) +
+    `</radialGradient></defs><rect width="200" height="280" fill="${mix(fc, "#0f0b08", GLOW.stock)}"/>` +
+    `<rect width="200" height="280" fill="url(#${id}l)"/><path d="${RAYS}" fill="url(#${id}g)"/>` +
+    `<g fill="none" stroke="url(#${id}g)"><circle cx="100" cy="138" r="85" stroke-width="2.2"/>` +
+    `<circle cx="100" cy="138" r="80.5" stroke-width=".7"/></g></svg>`
   );
 }
 // mixes two #rrggbb colours: a share of the first, the rest of the second
@@ -5273,7 +5192,7 @@ export function card(p, o = {}) {
     wseed = seedOf(p.id + "/wear");
   return (
     `<div class="card t${p.t} g${FAM_G[p.f] ?? 2}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
-    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}${p.t >= 4 && GOLD.look ? " g-" + GOLD.look : ""}" style="--fc:${famCol(p.f)}">` +
+    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +

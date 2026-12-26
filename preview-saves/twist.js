@@ -1,0 +1,5 @@
+// each tour date's twist: the size of the tag on a hand card, at each phone size
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document,o=[];for(let i=0;i<30&&!d.querySelector(".bbband");i++)await z(150);
+d.querySelector(".bbband").click();await z(900);const st=d.querySelector("#bbStart");if(st){st.click();await z(1200)}
+for(const [w,H] of [[320,568],[375,667],[390,844],[440,956],[1280,720]]){frameElement.width=w;frameElement.height=H;await z(250);const L=[...d.querySelectorAll("#bbArena .bbh1 .bbtw")];o.push(w+"x"+H+" tags "+L.length+" "+[...new Set(L.map(t=>{const b=t.closest(".bbh1").getBoundingClientRect(),r=t.getBoundingClientRect(),f=t.closest(".bbh1").querySelector(".bbft").getBoundingClientRect(),h=t.closest(".bbh1").querySelector(".bbhd").getBoundingClientRect();return Math.round(r.width)+"x"+Math.round(r.height)+" below head "+Math.round(r.top-h.bottom)+" above word "+Math.round(f.top-r.bottom)+" loan "+!!t.closest(".bbh1").querySelector(".bbloan")}))].join(" , "))}
+return o.join("\n")
