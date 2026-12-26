@@ -182,6 +182,21 @@ module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
   await tick(20000);
   if (!t.$("#gigArena").hidden) await t.click("#gPlay", 300);
   if (!t.$("#gigArena").hidden || !t.$("[data-gig]")) fail("Gig Night left open past midnight doesn't bring tonight's gigs");
+  // a busy phone may never report the end of the open card's flight home: Close still closes it, and a second Close lands it at once
+  w.Element.prototype.animate = () => ({ cancel() {}, finished: new Promise(() => {}) });
+  await t.go("#collection", 300);
+  const open = () => !t.$("#inspect").hidden, pick = t.$("#grid [data-id]");
+  await t.click(pick, 900); if (!open()) fail("a card in Collection doesn't open");
+  await t.click("#iClose", 700); if (open()) fail("Close leaves the card open when the end of its flight is never reported");
+  await t.click(pick, 900); await t.click("#iClose", 60); await t.click("#iClose", 20); if (open()) fail("a second press on Close doesn't close the card");
+  await tick(1500);
+  if (t.$(".asleep")) fail("the shelf's foils stay asleep after a card closes");
+  // straight on to the next card: a quick tap just after Close opens it as the finger lifts, even if the phone sends no click
+  await t.click(pick, 900); await t.click("#iClose", 60);
+  const finger = type => { const e = new w.Event(type, { bubbles: true, cancelable: true }), p = { clientX: 40, clientY: 40 }; e.touches = type === "touchend" ? [] : [p]; e.changedTouches = [p]; t.$$("#grid [data-id]")[1].dispatchEvent(e); };
+  finger("touchstart"); await tick(60); finger("touchend"); await tick(60);
+  if (!open() || t.$("#inspect").classList.contains("leaving")) fail("a quick tap on the next card, just after Close, is lost");
+  await tick(900); await t.click("#iClose", 1500);
   snap(w, "snags");
 };
 

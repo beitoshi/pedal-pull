@@ -250,9 +250,11 @@ function inspect(id, fromEl) {
   insp.foil = ICARD.querySelector(".foil > .shine");
   insp.glare = ICARD.querySelector(".iglare");
   tiltStart();
-  // once the view has covered the shelf, the foils behind it rest
+  // once the view has covered the shelf, the foils behind it rest. Any still waking from the last card stay as they are
+  shut = null;
+  foilsStay();
   clearTimeout(insp.rest);
-  insp.rest = setTimeout(() => IN.hidden || document.documentElement.classList.add("cardopen"), 700);
+  insp.rest = setTimeout(() => IN.hidden || foilsRest(), 700);
   $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
   $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);
   $("#iHint").textContent =
@@ -410,11 +412,113 @@ function inspRelease(e) {
 ISTAGE.addEventListener("contextmenu", e => e.preventDefault());
 ISTAGE.addEventListener("pointerup", inspRelease);
 ISTAGE.addEventListener("pointercancel", inspRelease);
+/* The shelf's foils rest while a card covers them (.asleep in css/4-cards.css). Each foil is a moving, blended layer of
+   its own, so a phone that has to start them all in one frame stops for a moment. They used to start together at the
+   very moment the open card set off for home, which held it on screen after its sound had played. So they wait until
+   the card has landed, then wake a few at a time: the ones on screen first, then the rest. */
+const asleep = new Set(),
+  WAKE = { near: 2, far: 8 }; // foils woken in one frame, on screen and off it
+let wakeT = 0,
+  wakeF = 0;
+function foilsStay() {
+  clearTimeout(wakeT);
+  cancelAnimationFrame(wakeF);
+}
+function foilsRest() {
+  foilsStay();
+  for (const c of document.querySelectorAll("main .foil")) {
+    c.classList.add("asleep");
+    asleep.add(c);
+  }
+}
+function wake(c) {
+  c.classList.remove("asleep");
+  asleep.delete(c);
+}
+function foilsWake(wait) {
+  foilsStay();
+  wakeT = setTimeout(() => {
+    const far = c => {
+        const r = c.getBoundingClientRect(); // no width: it is on a screen that isn't open
+        return r.width ? Math.max(0, r.top - innerHeight, -r.bottom) : 1;
+      },
+      list = [...asleep].map(c => [c, far(c)]).sort((a, b) => a[1] - b[1]);
+    const step = () => {
+      const n = list[0]?.[1] ? WAKE.far : WAKE.near;
+      list.splice(0, n).forEach(([c]) => wake(c));
+      if (list.length) wakeF = requestAnimationFrame(step);
+    };
+    wakeF = requestAnimationFrame(step);
+  }, wait);
+}
+/* Quick play: Close, then straight on to the next card. While the card flies home, taps already go through to the shelf.
+   A press is only taken for a second press on Close when it is on the same spot, and so soon that the shelf can't have
+   been seen yet: it lands the card at once and opens nothing. Every other press opens the card under it, also where
+   Close was a moment ago. */
+let shut = null;
+const AGAIN = { ms: 300, seen: 150, px: 28 }; // after the first press; after the view starts to go; and how near
+const shutSeen = () => {
+  if (shut && shut.until === Infinity) shut.until = Math.max(shut.at + AGAIN.ms, performance.now() + AGAIN.seen);
+};
+const closeAgain = (x, y, t) => !!shut && t <= shut.until && Math.hypot(x - shut.x, y - shut.y) <= AGAIN.px;
+document.addEventListener(
+  "click",
+  e => {
+    if (!e.detail || !closeAgain(e.clientX, e.clientY, e.timeStamp)) return; // a key press has no place on the screen
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (insp.land) insp.land();
+  },
+  true
+);
+/* The page changes under the finger just after a close (the view goes, the card lands, the foils wake), and a phone can
+   then decide that the finger wasn't tapping anything and send no click at all. So for a moment after a close, a short,
+   still touch on a card opens it as the finger lifts, without waiting for the phone's click. Touches that scroll, hold
+   or slide, and every touch at any other time, are left to the phone. */
+const QUICK = { after: 1500, ms: 400, px: 24, scroll: 150 };
+let closedAt = -QUICK.after,
+  scrolledAt = -QUICK.scroll,
+  tap = null;
+addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
+document.addEventListener(
+  "touchstart",
+  e => {
+    const now = performance.now(),
+      t = e.touches[0],
+      b = e.target.closest?.("#grid [data-id], #shelf [data-id]");
+    tap =
+      b && e.touches.length === 1 && now - closedAt < QUICK.after && now - scrolledAt > QUICK.scroll
+        ? { b, x: t.clientX, y: t.clientY, at: e.timeStamp, top: scrollY }
+        : null;
+  },
+  { passive: true }
+);
+document.addEventListener("touchcancel", () => (tap = null), { passive: true });
+document.addEventListener(
+  "touchend",
+  e => {
+    const d = tap;
+    tap = null;
+    if (!d || !e.cancelable || e.timeStamp - d.at > QUICK.ms || !d.b.isConnected) return;
+    const t = e.changedTouches[0];
+    if (Math.hypot(t.clientX - d.x, t.clientY - d.y) > QUICK.px || scrollY !== d.top) return;
+    e.preventDefault(); // so no click follows, which would land on the card view that opens now
+    if (closeAgain(d.x, d.y, d.at)) {
+      if (insp.land) insp.land();
+    } else inspect(d.b.dataset.id, d.b.querySelector(".card"));
+  },
+  { passive: false }
+);
 function closeInspect(toEntry) {
-  if (IN.hidden || IN.classList.contains("leaving")) return;
+  if (IN.hidden) return;
+  // asked again while the card is still flying home: it lands now
+  if (IN.classList.contains("leaving")) {
+    if (insp.land) insp.land();
+    return;
+  }
   tiltStop();
   clearTimeout(insp.rest);
-  document.documentElement.classList.remove("cardopen");
+  closedAt = performance.now();
   const from = insp.from,
     done = () => {
       IN.hidden = true;
@@ -422,6 +526,8 @@ function closeInspect(toEntry) {
       holdCancel();
       setOn(false);
       if (from) from.style.visibility = "";
+      shutSeen();
+      foilsWake(toEntry ? TIMING.entryOpen : 0);
       // closing the pedal page returns the focus to whatever had it before, so the card gets it back first
       if (toEntry) {
         focusBack(IN);
@@ -440,19 +546,38 @@ function closeInspect(toEntry) {
   const dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2),
     dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2),
     sc = r0.width / r1.width;
+  let fly, under;
+  const land = () => {
+    clearTimeout(insp.landT);
+    insp.land = null;
+    if (fly) fly.onfinish = null;
+    done();
+    for (const a of [fly, under])
+      try {
+        a.cancel();
+      } catch (err) {}
+    if (btn) requestAnimationFrame(() => btn.classList.remove("homing"));
+  };
   // stop the sway: the card eases flat while it flies home
   IN.classList.add("leaving");
   ICARD.style.transform = "rotateX(0deg) rotateY(0deg)";
-  SFX.next();
+  // the card is home when its flight ends, or a moment after it should have: a phone that is busy can report the end of
+  // an animation late or not at all, and the view must never wait for that
   const dur = TIMING.inspectClose;
-  // the grid card fades in underneath as the big card lands and fades out, so the two never swap with a jump
+  insp.land = land;
+  insp.landT = setTimeout(land, dur + 80);
+  requestAnimationFrame(() => requestAnimationFrame(shutSeen)); // the first frame of the flight has been shown
+  SFX.next();
+  // the grid card fades in underneath as the big card lands and fades out, so the two never swap with a jump. Its own
+  // foil is back for that; the others wait for the landing
   from.style.visibility = "";
-  const under = from.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], {
+  wake(from);
+  under = from.animate([{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], {
     duration: dur,
     easing: "linear",
     fill: "backwards"
   });
-  const fly = ISTAGE.animate(
+  fly = ISTAGE.animate(
     [
       { transform: "none", opacity: 1 },
       { opacity: 1, offset: 0.62 },
@@ -460,20 +585,12 @@ function closeInspect(toEntry) {
     ],
     { duration: dur, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }
   );
-  const land = () => {
-    insp.land = null;
-    fly.onfinish = null;
-    done();
-    try {
-      fly.cancel();
-      under.cancel();
-    } catch (err) {}
-    if (btn) requestAnimationFrame(() => btn.classList.remove("homing"));
-  };
-  insp.land = land;
   fly.onfinish = land;
 }
-$("#iClose").addEventListener("click", () => closeInspect(false));
+$("#iClose").addEventListener("click", e => {
+  shut = e.detail ? { x: e.clientX, y: e.clientY, at: e.timeStamp, until: Infinity } : null;
+  closeInspect(false);
+});
 // the card view stops the page behind it from scrolling, without touching the page's own layout
 IN.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
 IN.addEventListener("wheel", e => e.preventDefault(), { passive: false });
