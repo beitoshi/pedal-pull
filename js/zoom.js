@@ -22,10 +22,27 @@ const stop = e => {
 };
 
 // the page can't be zoomed while something is played, and can be again after. Holding it also undoes a zoom.
-let backT = 0;
+// After the big card view the page is let go a moment later: letting go makes an iPhone lay the whole page out again and
+// can drop the tap that is on its way, and a player going through their cards opens the next one straight away.
+const LET_GO_MS = 1500;
+let backT = 0,
+  goT = 0,
+  cardUp = false;
 function hold() {
-  const want = playing() ? held : open;
-  if (meta && meta.content !== want) meta.content = want;
+  clearTimeout(goT);
+  const now = playing(),
+    want = now ? held : open;
+  if (now) cardUp = !$("#inspect").hidden;
+  if (meta && meta.content !== want) {
+    if (!now && cardUp && !zoomed()) {
+      goT = setTimeout(() => {
+        cardUp = false;
+        hold();
+      }, LET_GO_MS);
+      return;
+    }
+    meta.content = want;
+  }
   putBack();
 }
 new MutationObserver(hold).observe(root, { attributes: true, subtree: true, attributeFilter: ["hidden", "open"] });

@@ -308,7 +308,7 @@
     linear-gradient(100deg,#eef0f3,#9ba1a9 28%,#f4f6f8 46%,#969ca5 62%,#c9cdd3 82%,#8f959e);
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),inset 0 -1.5px 0 rgba(40,44,50,.55);
 }
-/* the plate under the art is silvered card, as a legendary's is gold */
+/* the plate under the art is silvered card, as a legendary's is black and gold */
 .card.full.t3 .meta,.stack .face.front .card.full.t3 .meta{
   background:repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 .6px,rgba(0,0,0,0) .6px 2px),linear-gradient(100deg,#e9ebee,#cfd3d8 50%,#e4e7ea);
 }
@@ -1085,13 +1085,12 @@ html.sharing.locked{scrollbar-gutter:stable}
   padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
   overscroll-behavior:none;
 }
+/* solid, with no blur: it hides the shelf completely, and a blur over moving foils is one more thing to redraw on every frame while it fades */
 #inspect .ibg{
   position:absolute;
   inset:0;
   --foot:#0b0907;
-  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(52,46,39,.97),rgba(13,12,11,.985));
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+  background:radial-gradient(ellipse 70% 55% at 50% 42%,rgb(51,45,38),rgb(13,12,11));
   animation:rfade .35s var(--ease);
   transition:opacity var(--dur-2) var(--ease);
 }
@@ -1188,8 +1187,8 @@ html.sharing.locked{scrollbar-gutter:stable}
   transform:translate(calc(100% - 2 * var(--fx,50%)),calc(100% - 2 * var(--fy,50%))) scale(3);
   will-change:transform;
 }
-/* the shelf behind the open card is out of sight, so its foils stop working until the card goes back */
-.cardopen main .shine{display:none}
+/* the shelf behind the open card is out of sight, so its foils rest until the card has landed, then wake a few at a time (foilsWake in js/collection.js) */
+.foil.asleep > .shine{display:none}
 /* the hot spot in the picture stays still here: the light above moves over it */
 #inspect .card.full.foil .art{--fx:50%;--fy:50%}
 #inspect .icard .card .art > .setno{font-size:10px}
@@ -1225,7 +1224,9 @@ html.sharing.locked{scrollbar-gutter:stable}
 }
 #inspect.lit .ibg::after{opacity:1}
 /* closing the big card: the card stops swaying, settles flat, and hands over to the grid card as it lands, so the bigger print on the big card never snaps; touch screens no longer keep a lifted "hover" on the tapped card */
-#inspect.leaving .icard{transition:transform .26s var(--ease),box-shadow .26s var(--ease);box-shadow:0 10px 20px -10px rgba(0,0,0,.5)}
+/* only transform and opacity move here: a shadow that changes on the way makes the phone draw the whole card again on every frame */
+#inspect.leaving .icard{transition:transform .26s var(--ease)}
+#inspect.leaving .icard.on .card.t4 .ledg{animation:none}
 #inspect.leaving .iglare,#inspect.leaving .iring{opacity:0;transition:opacity .2s var(--ease)}
 #inspect .icard .card.full .meta .spec{font-size:10px}
 /* the big Collection card flying home lets taps through to the grid: a card tapped then opens straight away (js/collection.js lands the old one at once) */
@@ -1294,7 +1295,7 @@ html.sharing #inspect .iname{visibility:hidden}
   #share .sframe{width:min(84vw,400px,calc((100dvh - 220px) * .8))}
 }
 @media (prefers-color-scheme:light) {
-  #inspect .ibg{--foot:#e2d8c5;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgba(255,252,245,.97),rgba(228,219,203,.985))}
+  #inspect .ibg{--foot:#e2d8c5;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgb(254,251,244),rgb(228,219,203))}
   #inspect .icard{box-shadow:0 30px 50px -22px rgba(28,25,22,.5)}
   #inspect .icard.held{box-shadow:0 40px 60px -24px rgba(28,25,22,.55)}
   #share .sbg{background:rgba(236,226,208,.94)}

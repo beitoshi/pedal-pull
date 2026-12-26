@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>taps</title><style>body{margin:0;background:#555}#s{position:fixed;right:0;top:0;background:#fff;font:12px monospace;white-space:pre-wrap;width:66vw;z-index:2}</style><div id="h" aria-hidden="true"></div><div id="s">loading</div>
+<script>
+// quick play with a finger: Close, then a card, at several moments and places. A click follows a touch only when it isn't stopped
+// and the same thing is under the finger at both ends, as WebKit does it
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms)),S=document.querySelector("#s"),lines=[],say=x=>{lines.push(x);S.textContent=lines.join("\n")};
+const F=document.createElement("iframe");F.style=`border:0;width:${q.get("w")||430}px;height:844px`;document.querySelector("#h").attachShadow({mode:"closed"}).append(F);
+let w,d,burn=+q.get("burn")||0;
+const IN=()=>d.querySelector("#inspect"),open=()=>!IN().hidden&&!IN().classList.contains("leaving"),name=()=>d.querySelector("#iName").textContent;
+const doer=el=>el&&el.closest("button,a,.ibg,input,select");
+async function finger(x,y,{ms=70,slip=0}={}){const a=d.elementFromPoint(x,y);if(!a)return;const ev=(t,X)=>{const p=new w.Touch({identifier:1,target:a,clientX:X,clientY:y}),e=new w.TouchEvent(t,{bubbles:true,cancelable:true,composed:true,touches:t==="touchend"?[]:[p],targetTouches:t==="touchend"?[]:[p],changedTouches:[p]});return a.dispatchEvent(e)};
+ const n=doer(a);ev("touchstart",x);if(slip){await wait(ms/2);ev("touchmove",x+slip);await wait(ms/2)}else await wait(ms);const go=ev("touchend",x+slip);const b=d.elementFromPoint(x,y);if(go&&n&&doer(b)===n)b.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,view:w,detail:1,clientX:x,clientY:y}))}
+const cards=()=>[...d.querySelectorAll("#grid .cardbtn")];
+const mid=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+async function up(i=9){if(!IN().hidden){d.querySelector("#iClose").click();await wait(1000)}cards()[i].scrollIntoView({block:"center",behavior:"instant"});await wait(1700);await finger(...mid(cards()[i]));await wait(800);if(!open())say("  (the first card didn't open)")}
+(async()=>{for(const dir of (q.has("dirs")?q.get("dirs"):"prev/,").split(",")){
+ localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.theme","dark");localStorage.setItem("pedalpull.v1",await(await fetch("full.json")).text());
+ F.src=dir+"index.html?sw=0&n="+Math.random()+"#collection";await new Promise(r=>F.onload=r);await wait(2200);w=F.contentWindow;d=F.contentDocument;
+ if(burn){const L=()=>{const e=performance.now()+burn;while(performance.now()<e);w.requestAnimationFrame(L)};w.requestAnimationFrame(L)}
+ say("== "+(dir||"new")+(burn?`, ${burn} ms lost on every frame`:""));
+ const T=(q.get("t")||"cards again").split(" ");
+ if(T.includes("cards"))for(const [n,at] of [["where Close was, 34 px off its middle",(x,y)=>[x+34,y]],["exactly where Close was pressed",(x,y)=>[x,y]],["another card",()=>{const b=cards().find(b=>{const r=b.getBoundingClientRect();return r.left<100&&r.top>80&&r.bottom<560});return mid(b)}],["another card, thumb slips 16 px",()=>{const b=cards().find(b=>{const r=b.getBoundingClientRect();return r.left<100&&r.top>80&&r.bottom<560});return mid(b)},{slip:16}]].filter(z=>!q.get("only")||z[0].includes(q.get("only")))){
+  const o=[];for(const D of (q.get("d")||"100 200 330 400 450 600 800").split(" ").map(Number)){await up();const c=mid(d.querySelector("#iClose")),nm=name();await finger(...c,{ms:50});await wait(Math.max(0,D-50));const p=at(...c);await finger(...p,n.includes("slips")?{slip:16}:{});await wait(500);o.push(`${D}:${open()?"opens":"LOST"}`)}
+  say(`a press on ${n}, ms after Close: ${o.join("  ")}`)}
+ if(T.includes("again")){const o=[];for(const D of [90,150,220,280]){await up();const c=mid(d.querySelector("#iClose"));await finger(...c,{ms:40});await wait(D-40);await finger(c[0]+6,c[1]+5,{ms:40});await wait(700);o.push(`${D}:${IN().hidden?"stays closed":"OPENED A CARD"}`)}say("Close pressed twice, ms apart: "+o.join("  "))}
+}say("TAPSDONE")})().catch(e=>say("TAPSDONE "+e.stack));
+</script>

@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>paint</title><style>body{margin:0;background:#555}#s{position:fixed;right:0;top:0;background:#fff;font:12px monospace;white-space:pre-wrap;width:34vw}</style><div id="h" aria-hidden="true"></div><div id="s">loading</div>
+<script>
+// how long the browser takes to draw one open card again, whole, with parts of it left out
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms)),S=document.querySelector("#s"),lines=[],say=x=>{lines.push(x);S.textContent=lines.join("\n")};
+const F=document.createElement("iframe");F.style="border:0;width:390px;height:844px";document.querySelector("#h").attachShadow({mode:"closed"}).append(F);
+const P=".icard .card.full.t4";
+const V={all:"","no frame picture":P+"::before{background:none!important}","no name in foil":P+" .nm{background:#15100b!important;color:#f3d58a!important}","no rays":P+" .scene-art path{display:none}","no rings":P+" .scene-art g{display:none}","no glow":P+" .scene-art rect{display:none}","no scene":P+" .scene-art{display:none}","no pedal":P+" .art>svg:not(.scene-art){display:none}","no grain":P+" .art::after,"+P+" .art::before{display:none!important}","no shine or glare":"#inspect .shine,#inspect .iglare{display:none!important}","no shadows":P+",#inspect .icard{box-shadow:none!important}","scene cut to window":P+" .art>svg.scene-art{overflow:hidden!important}"};
+(async()=>{for(const dir of (q.get("dirs")||"pre/,old/").split(",")){
+ localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.theme","dark");localStorage.setItem("pedalpull.v1",await(await fetch("full.json")).text());
+ F.src=dir+"index.html?sw=0&n="+Math.random()+"#collection";await new Promise(r=>F.onload=r);await wait(2000);const w=F.contentWindow,d=F.contentDocument;
+ for(const id of (q.get("ids")||"ts808,klon-gold").split(",")){
+ d.querySelector(`#grid [data-id="${id}"]`).click();await wait(1300);const st=d.createElement("style");d.head.append(st);
+ for(const [n,css] of Object.entries(V)){if(dir==="pre/"&&n!=="all"&&n!=="no scene")continue;st.textContent=css;await wait(150);const c=d.querySelector("#inspect .card");let t0=0,k=0;
+  const T=[];await new Promise(r=>{const f=()=>{T.push(w.performance.now());c.style.outline=`1px solid rgb(0,0,${T.length*7%255})`;c.style.outlineOffset="-"+(100+T.length%3)+"px";T.length<26?w.requestAnimationFrame(f):r()};w.requestAnimationFrame(f)});
+  c.style.outline="";const g=T.slice(6).map((t,i)=>t-T[i+5]);say(`${dir||"new"} ${id} ${n}: ${(g.reduce((a,b)=>a+b)/g.length).toFixed(0)} ms`)}
+ st.remove();d.querySelector("#iClose").click();await wait(1300)}}
+say("BENCHDONE")})().catch(e=>say("BENCHDONE "+e.stack));
+</script>

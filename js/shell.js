@@ -55,6 +55,7 @@ const foilStep = () => {
 document.addEventListener(
   "touchstart",
   e => {
+    foilNoClick = 0; // a new touch: whatever the last one was, this one may be a tap
     const f = e.target.closest && e.target.closest(".foil"),
       t = e.target.closest && e.target.closest("#inspect") ? null : e.touches[0];
     if (!f || !t) return;
@@ -75,7 +76,8 @@ document.addEventListener(
       h: r.height,
       sx: t.clientX - r.left,
       sy: t.clientY - r.top,
-      moved: false,
+      at: e.timeStamp,
+      far: 0,
       ox: mid.x,
       oy: mid.y,
       x: at.x,
@@ -100,14 +102,16 @@ document.addEventListener(
     const r = d.f.getBoundingClientRect(),
       mx = t.clientX - r.left - d.sx,
       my = t.clientY - r.top - d.sy;
-    if (Math.abs(mx) + Math.abs(my) > 10) d.moved = true;
+    d.far = Math.max(d.far, Math.abs(mx) + Math.abs(my));
     d.tx = clamp(d.ox + (mx / d.w) * 100 * FOIL_GAIN);
     d.ty = clamp(d.oy + (my / d.h) * 100 * FOIL_GAIN);
     if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);
   },
   { passive: true }
 );
-// a slide over a foil card is for the shine, so it doesn't also open the card
+// a slide over a foil card is for the shine, so it doesn't also open the card. A quick tap is allowed to slip a little:
+// a thumb in a hurry rarely lands and lifts on the same spot
+const SLIDE = { px: 10, quickPx: 24, quickMs: 400 };
 document.addEventListener(
   "click",
   e => {
@@ -119,11 +123,11 @@ document.addEventListener(
   },
   true
 );
-const foilLeave = () => {
+const foilLeave = e => {
   const d = foilDrag;
   if (!d || !d.down) return;
   d.down = false;
-  if (d.moved) foilNoClick = Date.now() + 600;
+  if (d.far > (e.timeStamp - d.at < SLIDE.quickMs ? SLIDE.quickPx : SLIDE.px)) foilNoClick = Date.now() + 600;
   d.tx = d.home.x;
   d.ty = d.home.y;
   if (!foilRaf) foilRaf = requestAnimationFrame(foilStep);

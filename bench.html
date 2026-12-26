@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>bench</title><style>body{margin:0;background:#555}iframe{border:0;width:390px;height:844px}#s{position:fixed;right:0;top:0;background:#fff;font:12px monospace;white-space:pre-wrap;width:58vw}</style><div id="h" aria-hidden="true"></div><div id="s">loading</div>
+<script>
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms)),S=document.querySelector("#s"),F=(h=>{const f=document.createElement("iframe");f.style=`border:0;width:${q.get("w")||390}px;height:844px`;h.attachShadow({mode:"closed"}).append(f);return f})(document.querySelector("#h")),lines=[],say=x=>{lines.push(x);S.textContent=lines.join("\n")};
+const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1]||0,p90=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length*.9)]||0,R=Math.round;
+let w,d,burn=0,fr=[];
+async function open(dir){
+ localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.theme",q.get("theme")||"dark");localStorage.setItem("pedalpull.v1",await(await fetch("full.json")).text());
+ F.src=dir+"index.html?sw=0&n="+Math.random()+"#collection";await new Promise(r=>F.onload=r);await wait(2500);
+ w=F.contentWindow;d=F.contentDocument;
+ // phones' own rules (hover:none) are used, so the foils move the way they do on a phone
+ const walk=rs=>{for(const r of rs){if(r.media&&/hover:\s*none/.test(r.media.mediaText))r.media.mediaText=r.media.mediaText.replace(/\(hover:\s*none\)/,"(min-width: 0px)");if(r.cssRules)walk(r.cssRules)}};
+ for(const s of d.styleSheets)try{walk(s.cssRules)}catch(e){}
+ const loop=t=>{fr.push(w.performance.now());if(burn){const e=w.performance.now()+burn;while(w.performance.now()<e);}w.requestAnimationFrame(loop)};w.requestAnimationFrame(loop);
+ const run=d.getAnimations().filter(a=>a.animationName==="foilsweepl").length;await wait(500);
+ return `foils moving on the shelf ${run}, foil cards ${d.querySelectorAll("#grid .foil").length}, legendaries ${d.querySelectorAll("#grid .t4").length/1}`;
+}
+const IN=()=>d.querySelector("#inspect"),press=(el,det=1)=>{const r=el.getBoundingClientRect();el.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,view:w,detail:det,clientX:r.left+r.width/2,clientY:r.top+r.height/2}))};
+const tapAt=(x,y)=>{const el=d.elementFromPoint(x,y);el.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,view:w,detail:1,clientX:x,clientY:y}));return el};
+const until=async(f,ms)=>{const e=performance.now()+ms;while(performance.now()<e){if(f())return true;await wait(4)}return false};
+async function show(b){b.scrollIntoView({block:"center",behavior:"instant"});await wait(120);press(b);await wait(900)}
+const cards=()=>[...d.querySelectorAll("#grid .cardbtn")];
+let where=[];async function many(n,sel){where=[];const laf=[];try{new w.PerformanceObserver(l=>l.getEntries().forEach(e=>laf.push(R(e.duration)+"("+e.scripts.map(x=>(x.sourceFunctionName||x.invoker)+":"+R(x.duration)).join(",")+" style/layout+paint "+R(e.startTime+e.duration-e.styleAndLayoutStart)+")"))).observe({type:"long-animation-frame"})}catch(e){}const L=cards().filter(b=>!sel||b.querySelector(sel)),out=[],gap=[],after=[],fps=[];let stuck=0;
+ for(let i=0;i<n;i++){await show(L[(i*7)%L.length]);const t0=w.performance.now();press(d.querySelector("#iClose"));const ok=await until(()=>IN().hidden,3000);const t1=w.performance.now();if(!ok)stuck++;out.push(t1-t0);
+  await wait(900);const a=fr.filter(t=>t>=t0-20&&t<=t1+20),b=fr.filter(t=>t>=t1-20&&t<=t1+900);fr=[];const g=x=>Math.max(...x.slice(1).map((t,j)=>t-x[j]));for(let j=1;j<a.length;j++)if(a[j]-a[j-1]>120)where.push("close@"+R(a[j-1]-t0)+"+"+R(a[j]-a[j-1]));for(let j=1;j<b.length;j++)if(b[j]-b[j-1]>120)where.push("after@"+R(b[j-1]-t1)+"+"+R(b[j]-b[j-1]));gap.push(g(a));after.push(g(b));fps.push((a.length-1)/(a[a.length-1]-a[0])*1000)}
+ return `${n} closes: closed after median ${R(med(out))} worst ${R(Math.max(...out))} ms; frames while closing median ${R(med(fps))} a second; longest wait for a frame while closing median ${R(med(gap))} p90 ${R(p90(gap))} worst ${R(Math.max(...gap))} ms; in the 0.9 s after median ${R(med(after))} worst ${R(Math.max(...after))} ms; not closed ${stuck}\n  over 120 ms: ${where.join(" ")}\n  busy page frames: ${laf.slice(0,14).join(" ")}`}
+const pool={};async function rounds(){const D=q.get("dirs").split(","),K=+q.get("rounds"),n=+q.get("n")||8;for(let k=0;k<K;k++)for(const dir of D){await open(dir);const L=cards().filter((b,i)=>q.get("leg")?b.querySelector(".t4"):1),o=pool[dir]=pool[dir]||{t:[],fps:[],slow:[],after:[],idle:[]};
+ for(let i=0;i<n;i++){await show(L[((k*n+i)*7)%L.length]);fr=[];await wait(600);{let m=0;for(let j=1;j<fr.length;j++)m=Math.max(m,fr[j]-fr[j-1]);o.idle.push(m)}fr=[];const t0=w.performance.now();press(d.querySelector("#iClose"));await until(()=>IN().hidden,4000);const t1=w.performance.now();await wait(700);
+  const g=(lo,hi)=>{const a=fr.filter(t=>t>=lo&&t<=hi);let m=0;for(let j=1;j<a.length;j++)m=Math.max(m,a[j]-a[j-1]);return[m,a.length]};const[c,cn]=g(t0,t1+20),[f]=g(t1,t1+900);o.t.push(t1-t0);o.slow.push(c);o.after.push(f);o.fps.push(cn/(t1-t0)*1000)}
+ S.textContent=Object.entries(pool).map(([d,o])=>`${d||"new"} ${o.t.length} closes: time to close median ${R(med(o.t))} p90 ${R(p90(o.t))} worst ${R(Math.max(...o.t))} ms | frames a second ${R(med(o.fps))} | longest stop while closing median ${R(med(o.slow))} p90 ${R(p90(o.slow))} worst ${R(Math.max(...o.slow))} | stop with the card just open median ${R(med(o.idle))} p90 ${R(p90(o.idle))} | in the 0.9 s after median ${R(med(o.after))} p90 ${R(p90(o.after))} worst ${R(Math.max(...o.after))}`).join("\n")}
+ S.textContent+="\nBENCHDONE"}
+(async()=>{
+ if(q.get("rounds"))return rounds();
+ for(const dir of(q.has("dirs")?q.get("dirs"):"old/,").split(",")){
+  say("== "+(dir||"new")+" : "+await open(dir));
+  const T=(q.get("t")||"time").split(" ");
+  if(T.includes("time"))say("any card: "+await many(+q.get("n")||20));
+  if(T.includes("leg"))say("legendaries: "+await many(+q.get("n")||20,".t4"));
+  if(T.includes("burn")){burn=+q.get("burn")||60;say(`slowed, ${burn} ms lost on every frame: `+await many(+q.get("n")||20));burn=0}
+  if(T.includes("rules")){
+   const C=cards(),ok=(n,v)=>say((v?"ok   ":"FAIL ")+n);
+   await show(C[0]);press(d.querySelector("#iClose"));ok("closes on its own",await until(()=>IN().hidden,1000));await wait(1200);
+   ok("focus is back on the card or the page, not lost in the closed view",!IN().contains(d.activeElement)||IN().hidden);
+   ok("every foil shines again",[...d.querySelectorAll("#grid .foil > .shine")].every(s=>w.getComputedStyle(s).display!=="none")&&!d.querySelector(".asleep")&&!d.querySelector(".asleep")&&!d.documentElement.classList.contains("cardopen"));
+   // pressed twice at the same place
+   await show(C[8]);let r=d.querySelector("#iClose").getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;tapAt(x,y);await wait(120);tapAt(x,y);await wait(30);ok("a second press closes at once",IN().hidden);await wait(60);tapAt(x,y);await wait(300);ok("a third press opens nothing",IN().hidden&&!d.querySelector("dialog[open]"));await wait(900);
+   {const b=d.elementFromPoint(x,y).closest(".cardbtn");tapAt(x,y);await wait(100);ok("a later tap there opens the card under it"+(b?"":" (no card there)"),!b||!IN().hidden);await wait(900);if(!IN().hidden){press(d.querySelector("#iClose"));await wait(1200)}}
+   // another card mid-close
+   await show(C[8]);press(d.querySelector("#iClose"));await wait(120);const o=cards().find(b=>{const q=b.getBoundingClientRect();return q.top>70&&q.bottom<600&&b!==C[8]});const q1=o.getBoundingClientRect();tapAt(q1.left+q1.width/2,q1.top+60);await wait(60);ok("another card opens mid-close",!IN().hidden&&!IN().classList.contains("leaving")&&d.querySelector("#iName").textContent.length>0);const nm=d.querySelector("#iName").textContent;await wait(1500);ok("and stays open",!IN().hidden&&d.querySelector("#iName").textContent===nm);press(d.querySelector("#iClose"));ok("and closes",await until(()=>IN().hidden,1000));await wait(900);
+   // keyboard
+   const esc=()=>d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));
+   await show(C[3]);esc();ok("Escape closes",await until(()=>IN().hidden,1000));await wait(700);
+   await show(C[3]);esc();await wait(80);esc();ok("Escape twice closes at once",IN().hidden);await wait(700);
+   await show(C[3]);d.querySelector("#iClose").click();ok("Enter on Close closes",await until(()=>IN().hidden,1000));await wait(700);
+   // the pedal page, sharing, leaving
+   await show(C[3]);press(d.querySelector("#iRead"));await wait(900);ok("Read the story opens the page",!!d.querySelector("#entry[open]")&&IN().hidden);d.querySelector("#entry").close();await wait(900);
+   ok("foils are back after the page",!d.querySelector(".asleep")&&!d.documentElement.classList.contains("cardopen"));
+   await show(C[3]);w.location.hash="#boxes";await wait(400);ok("leaving Collection closes the card",IN().hidden);w.location.hash="#collection";await wait(1200);ok("foils are back after leaving",!d.querySelector(".asleep")&&!d.documentElement.classList.contains("cardopen"));
+   // quick opens and closes
+   for(let i=0;i<12;i++){press(cards()[i]);await wait(60+i*70);press(d.querySelector("#iClose"));await wait(40+i*30)}await wait(2500);ok("quick opens and closes end clean",IN().hidden&&!IN().classList.contains("leaving")&&!d.querySelector(".asleep")&&!d.documentElement.classList.contains("cardopen")&&!d.querySelector(".asleep,.homing")&&cards().every(b=>b.querySelector(".card").style.visibility!=="hidden"));
+  }
+  if(T.includes("stuck")){ // the end of the flight is never reported
+   const P=w.Animation.prototype,D=Object.getOwnPropertyDescriptor(P,"onfinish");Object.defineProperty(P,"onfinish",{configurable:true,get(){return null},set(){}});
+   let bad=0,t=[];for(let i=0;i<6;i++){await show(cards()[i*5]);const t0=w.performance.now();press(d.querySelector("#iClose"));if(!await until(()=>IN().hidden,4000)){bad++;const r=d.querySelector("#iClose").getBoundingClientRect();press(d.querySelector("#iClose"));await wait(200);say("  still open after 4 s; a second press "+(IN().hidden?"closed it":"did nothing"));break}t.push(w.performance.now()-t0);await wait(500)}
+   say("end of flight never reported: "+(bad?"STUCK OPEN":"closed every time, worst "+R(Math.max(...t))+" ms"));Object.defineProperty(P,"onfinish",D)}
+ }
+ say("BENCHDONE");document.title="done";
+})().catch(e=>say("BENCHDONE with error "+e.stack));
+</script>
