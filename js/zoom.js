@@ -48,14 +48,25 @@ function hold() {
 new MutationObserver(hold).observe(root, { attributes: true, subtree: true, attributeFilter: ["hidden", "open"] });
 
 // a zoom that got through: let go of the page and hold it again, which makes the phone work its size out afresh
+// Each try makes the phone lay the whole page out again, and that can report a new size, which leads back here. So after a
+// few tries in a row it leaves the page alone: without a limit a phone that stays zoomed would do nothing else.
+const TRIES = 3;
+let tries = 0;
 function putBack() {
   clearTimeout(backT);
   if (!zoomed() || !playing()) {
+    tries = 0;
     root.classList.remove("zoomed");
+    return;
+  }
+  if (tries >= TRIES) {
+    if (meta && meta.content !== held) meta.content = held;
+    root.classList.add("zoomed");
     return;
   }
   backT = setTimeout(() => {
     if (!zoomed() || !playing()) return;
+    tries++;
     if (meta) meta.content = open;
     backT = setTimeout(() => {
       if (meta && playing()) meta.content = held;
