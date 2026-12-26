@@ -463,12 +463,12 @@ export const TIMING = {
   swipeWait: 0,
   tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
   faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
+  seen: { common: 400, normal: 650, best: 1000 }, // before a tap may go on: --glow-in, --best-land and best.flash
   springBack: 520,
   toSummary: 280,
   best: { lock: 650, shimmer: 180, flash: 900, goldBurst: 260 },
   revealAll: { step: 160, end: 200 },
-  sayFirst: 700, // after the reveal and its button have been read
-  sayBox: 700, // and after the summary's button
+  sayBox: 700, // after the summary's button has been read
   summary: { glide: 560, stagger: 28, fade: 420, fadeDelay: 160 },
   inspectClose: 420, // big card flies home and hands over to the grid card
   entryOpen: 480, // the pedal page grows out of the tapped card (growEntry)
@@ -694,7 +694,6 @@ function showReveal() {
   RW.classList.remove("summary", "leaving", "hush");
   RW.hidden = false;
   syncLock();
-  TURN.hidden = false;
   $("#revealAll").hidden = S.opened <= 1;
   $("#nextPack").hidden = true;
   $("#doneBtn").hidden = true;
@@ -724,7 +723,7 @@ function showReveal() {
         return (
           `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip` +
           (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
-          `" role="img" aria-label="Card ${i + 1} of ${current.length}, face down" style="--g:var(--t${p.t})">` +
+          `" role="button" tabindex="-1" aria-label="${where(i)}, face down" style="--g:var(--t${p.t})">` +
           `<div class="spin"><div class="face back"><i class="bkmark" aria-hidden="true"></i><span>Pedal Pull</span>` +
           `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front">` +
           card(p, { force: true, foil: x.foil, badge }) +
@@ -747,17 +746,11 @@ function showReveal() {
   }
   stats();
 }
-/* Fingers and mice swipe the cards. A keyboard, and a screen reader's double tap, which reaches a card as a plain tap,
-   press this button instead. It isn't drawn, and it sits in the reveal's corner, clear of the cards: js/zoom.js keeps
-   touches on a card from the phone, and iPhone's VoiceOver then never presses what is under them. It keeps the focus and
-   the same name for the whole box, so only the line below speaks. */
-const TURN = $("#rTurn");
-TURN.addEventListener("click", () => flipTop());
-// pressing a card with a mouse leaves the focus on the button, so Enter goes on working
-$("#reveal").addEventListener("mousedown", e => e.preventDefault());
+const where = i =>
+  `Card ${i + 1} of ${current.length}` + (current.length > 1 && i === current.length - 1 ? ", the best pull" : "");
 
-/* what a screen reader reads out during a box: where you are, each card once as it turns face up, and the whole box at
-   the end.
+/* what a screen reader reads out during a box, besides the card in focus: each card once, as it turns face up, and the
+   whole box at the end.
    The line is there for screen readers only, and it is emptied between cards so two alike are both read. */
 let sayT = 0;
 function say(text, wait = 0) {
@@ -785,6 +778,7 @@ function setStack(focus = true) {
     s.classList.toggle("cur", k === 0);
     s.classList.toggle("under", k > 0);
     s.style.setProperty("--k", Math.max(0, Math.min(k, 4)));
+    s.querySelector(".flip").tabIndex = k === 0 ? 0 : -1;
     s.setAttribute("aria-hidden", String(k !== 0));
   });
   const n = current.length;
@@ -799,13 +793,7 @@ function setStack(focus = true) {
         : "Swipe to flip. Then swipe again for the next one";
   $("#rLore").classList.remove("on");
   $("#rRead").hidden = true;
-  if (!focus || rIdx >= n) return;
-  TURN.focus({ preventScroll: true });
-  const last = n > 1 && rIdx === n - 1;
-  say(
-    `Card ${rIdx + 1} of ${n}, ${last ? "the best pull, " : ""}face down.`,
-    rIdx === 0 ? TIMING.sayFirst : last && !RM.matches ? TIMING.best.lock : 0
-  );
+  if (focus && rIdx < n) slots()[rIdx].querySelector(".flip").focus({ preventScroll: true });
 }
 function flipTop(dir = 0, ms = 0) {
   const slot = slots()[rIdx];
@@ -853,8 +841,11 @@ function flipTop(dir = 0, ms = 0) {
         }
         slot.classList.add("done");
         slot.dataset.state = "done";
+        // a swipe may take the card away now; a tap waits until its glow, or the best pull's landing, has been seen
+        slot.dataset.ready = Math.round(performance.now() + TIMING.seen[last ? "best" : quick ? "common" : "normal"]);
         rBusy = false;
-        f.setAttribute("aria-label", `${p.n}, ${TIERS[p.t]}`);
+        // the card's name is read out once, by the line below; some screen readers read a changed label too
+        f.setAttribute("aria-label", `${where(rIdx)}, face up`);
         say(sayCard(x));
         $("#rLore").textContent = p.lore;
         $("#rLore").classList.add("on");
@@ -920,6 +911,15 @@ function tossMove(dx, dy) {
     next.classList.add("lifting");
     next.style.setProperty("--lift", e.toFixed(3));
   }
+}
+// a wobble during a tap leaves the card, and the one underneath, where they were
+function settleBack(slot) {
+  slot.style.transition = slot.style.transform = "";
+  const next = slots()[rIdx + 1];
+  if (!next) return;
+  next.style.transition = "";
+  next.classList.remove("lifting");
+  next.style.removeProperty("--lift");
 }
 function tossEnd(dx, dy) {
   const s = drag.slot,
@@ -1110,7 +1110,6 @@ function finished() {
   try {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
-  TURN.hidden = true;
   joinCollection();
   sayBox(best);
   RW.scrollTop = 0;
@@ -1331,6 +1330,8 @@ $("#reveal").addEventListener("pointerdown", e => {
     x: e.clientX,
     y: e.clientY,
     t: performance.now(),
+    t0: performance.now(),
+    far: 0,
     v: 0,
     vy: 0,
     moved: false,
@@ -1357,6 +1358,7 @@ $("#reveal").addEventListener("pointermove", e => {
   drag.x = e.clientX;
   drag.y = e.clientY;
   drag.t = now;
+  drag.far = Math.max(drag.far, Math.hypot(dx, dy));
   if (drag.toss) {
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     if (!drag.moved) {
@@ -1385,15 +1387,34 @@ $("#reveal").addEventListener("pointermove", e => {
     }
   }
 });
+/* A tap flips the card too, and once it is face up, a tap goes on to the next. Swiping is the main way; the tap is for
+   anyone who doesn't, and for screen readers: iPhone's VoiceOver turns its double tap into a touch in the middle of the
+   card (js/zoom.js keeps touches on a card from the phone, so no click follows). A finger may wobble a little. */
+const TAP = { slop: 12, ms: 600, gap: 300 };
+let nextAt = 0; // when the last tap went on to the next card, so that a quick double tap doesn't flip that one as well
+function tapTop(slot) {
+  const now = performance.now();
+  if (slot.dataset.state ? now < +slot.dataset.ready : now - nextAt < TAP.gap) return;
+  if (slot.dataset.state) nextAt = now;
+  flipTop();
+}
 function endDrag(e) {
   if (!drag.on || (e && e.pointerId !== drag.id)) return;
   drag.on = false;
   const { f, slot } = drag;
+  if (e.type === "pointerup" && drag.far <= TAP.slop && performance.now() - drag.t0 < TAP.ms) {
+    drag.tapped = performance.now();
+    slot.classList.remove("dragging");
+    if (drag.moved) settleBack(slot);
+    if (!drag.toss) f.style.setProperty("--a", 0);
+    tapTop(slot);
+    return;
+  }
   if (drag.toss) {
     drag.tapped = performance.now();
     slot.classList.remove("dragging");
     if (!drag.moved) {
-      wiggle(slot);
+      wiggle(slot); // held rather than tapped
       return;
     }
     // a pause before letting go means no flick
@@ -1427,7 +1448,7 @@ function endDrag(e) {
 }
 $("#reveal").addEventListener("pointerup", endDrag);
 $("#reveal").addEventListener("pointercancel", endDrag);
-// a tap on a face-up card only shows that it wants a swipe
+// a long press on a face-up card only shows that it wants a swipe
 function wiggle(slot) {
   $("#rHint").textContent =
     rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
@@ -1454,10 +1475,16 @@ function nudge(slot) {
 $("#reveal").addEventListener("click", e => {
   const slot = e.target.closest(".slot.cur");
   if (!slot) return;
-  if (e.detail === 0) {
+  // taps and swipes are done above; a press with no finger or mouse behind it (detail 0) comes from an assistive tool
+  if (e.detail === 0) flipTop();
+  else if (!(performance.now() - drag.tapped < 500)) tapTop(slot);
+});
+$("#reveal").addEventListener("keydown", e => {
+  // the card is a div acting as a button, so Enter and Space flip it here
+  if ((e.key === "Enter" || e.key === " ") && e.target.closest(".slot.cur .flip")) {
+    e.preventDefault();
     flipTop();
-    return;
-  } // a click with no finger or mouse behind it, as some assistive tools send
+  }
 });
 $("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
 $("#rTray").addEventListener("click", e => {
@@ -1497,7 +1524,7 @@ document.addEventListener("keydown", e => {
   if (
     (e.key === "ArrowRight" || e.key === " ") &&
     !RW.classList.contains("summary") &&
-    document.activeElement !== TURN
+    document.activeElement?.closest?.(".slot.cur") == null
   ) {
     e.preventDefault();
     flipTop();

@@ -12,7 +12,7 @@
 // "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree
 // opens), "snags" (things that once broke: leaving part way, midnight, odd saves), "loans" (which pedals Battle
 // lends a deck with empty places) "zoom" (the phone's own page zoom stays out of the games), "backup" (Export and Import save)
-// and "spoken" (what a screen reader reads out during a box). The clock and the dice are fixed, so a run only changes when the game does.
+// and "spoken" (taps in a box, and a first box played with a screen reader). The clock and the dice are fixed, so a run only changes when the game does.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs"), path = require("path");

@@ -44,13 +44,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-26h">
-<link rel="stylesheet" href="css/2-parts.css?v=2026-12-26h">
-<link rel="stylesheet" href="css/3-shell.css?v=2026-12-26h">
+<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-26j">
+<link rel="stylesheet" href="css/2-parts.css?v=2026-12-26j">
+<link rel="stylesheet" href="css/3-shell.css?v=2026-12-26j">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2026-12-26h" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2026-12-26h" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2026-12-26h" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-26j" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-26j" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-26j" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -435,7 +435,6 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
       </div>
     </div>
     <div id="revealWrap" role="dialog" aria-modal="true" aria-labelledby="revealTitle" hidden>
-      <button id="rTurn" type="button">Flip the card, or go on to the next one</button>
       <div class="rhead">
         <p class="eyebrow">Fresh out of the box</p>
         <h2 id="revealTitle">Your pulls</h2>
@@ -595,34 +594,34 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-26h" defer></script>
+<script src="data.js?v=2026-12-26j" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2026-12-26h",
-  "./js/core.js": "./js/core.js?v=2026-12-26h",
-  "./js/sound.js": "./js/sound.js?v=2026-12-26h",
-  "./js/gear.js": "./js/gear.js?v=2026-12-26h",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-26h",
-  "./js/picks.js": "./js/picks.js?v=2026-12-26h",
-  "./js/box.js": "./js/box.js?v=2026-12-26h",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-26h",
-  "./js/collection.js": "./js/collection.js?v=2026-12-26h",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-26h",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-26h",
-  "./js/shell.js": "./js/shell.js?v=2026-12-26h",
-  "./js/start.js": "./js/start.js?v=2026-12-26h",
-  "./js/games.js": "./js/games.js?v=2026-12-26h",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-26h",
-  "./js/crate.js": "./js/crate.js?v=2026-12-26h",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-26h",
-  "./js/battle.js": "./js/battle.js?v=2026-12-26h",
-  "./js/board.js": "./js/board.js?v=2026-12-26h",
-  "./js/backup.js": "./js/backup.js?v=2026-12-26h",
-  "./js/offline.js": "./js/offline.js?v=2026-12-26h",
-  "./js/tilt.js": "./js/tilt.js?v=2026-12-26h",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-26h"
+  "./board-notes.js": "./board-notes.js?v=2026-12-26j",
+  "./js/core.js": "./js/core.js?v=2026-12-26j",
+  "./js/sound.js": "./js/sound.js?v=2026-12-26j",
+  "./js/gear.js": "./js/gear.js?v=2026-12-26j",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-26j",
+  "./js/picks.js": "./js/picks.js?v=2026-12-26j",
+  "./js/box.js": "./js/box.js?v=2026-12-26j",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-26j",
+  "./js/collection.js": "./js/collection.js?v=2026-12-26j",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-26j",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-26j",
+  "./js/shell.js": "./js/shell.js?v=2026-12-26j",
+  "./js/start.js": "./js/start.js?v=2026-12-26j",
+  "./js/games.js": "./js/games.js?v=2026-12-26j",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-26j",
+  "./js/crate.js": "./js/crate.js?v=2026-12-26j",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-26j",
+  "./js/battle.js": "./js/battle.js?v=2026-12-26j",
+  "./js/board.js": "./js/board.js?v=2026-12-26j",
+  "./js/backup.js": "./js/backup.js?v=2026-12-26j",
+  "./js/offline.js": "./js/offline.js?v=2026-12-26j",
+  "./js/tilt.js": "./js/tilt.js?v=2026-12-26j",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-26j"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-26h"></script>
+<script type="module" src="js/main.js?v=2026-12-26j"></script>
 </body>
 </html>
