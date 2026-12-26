@@ -4887,8 +4887,8 @@ function goldScene(p, look) {
       `<stop offset="0" stop-color="#3a2205" stop-opacity=".34"/><stop offset=".35" stop-color="#3a2205" stop-opacity="0"/>` +
       `<stop offset=".7" stop-color="#fffbe6" stop-opacity=".2"/><stop offset="1" stop-color="#3a2205" stop-opacity=".34"/></radialGradient>` +
       rad("s", CY + 4, 80, [
-        [0.3, "#1c1004", 0.62],
-        [0.75, "#1c1004", 0.3],
+        [0.35, "#1c1004", 0.78],
+        [0.78, "#1c1004", 0.4],
         [1, "#1c1004", 0]
       ]);
     let disc = "";

@@ -7,10 +7,11 @@ body{margin:0;padding:0;background:#1b1713}
 #o .cell{container-type:inline-size;width:var(--w)}
 #o .cap{font:800 calc(var(--w)*.062)/1.2 "Libre Franklin",sans-serif;color:#f4ead7;margin:0 0 .5em;text-align:center}
 body{background-image:none!important;background-color:#1b1713!important}body.lt{background-color:#efe6d6!important}body.lt .cap{color:#1d1206!important}
-#o .big .card .nm{font-size:19.5px!important;padding:16px 16px 22px!important}
-#o .big .card .meta{font-size:14px!important;padding:9px 12px!important}
+#o .big .card .nm{font-size:19.5px!important;padding:16px 16px 22px}
+#o .big .card .meta{font-size:14px!important;padding:9px 12px}
 #o .big .card .tier{font-size:12px!important}
 #o .big .card .spec{font-size:10px!important}
+.rh{grid-column:1/-1;margin:2px 0 -10px;font:800 17px/1.2 "Libre Franklin",sans-serif;color:#f4ead7}body.lt .rh{color:#1d1206}
 #o .sm .card .nm{min-height:46px;display:flex;align-items:center}
 </style></head><body><div id="o"></div><div hidden><i id="revealWrap" hidden></i><i id="inspect" hidden></i><i id="share" hidden></i><i id="famDone" hidden></i><i id="toast"></i><i id="saveNote"></i><i id="partsBtn"></i><i id="mute"></i></div>
 <script src="data.js"></script>
@@ -23,6 +24,6 @@ if(q.has("lt"))document.body.classList.add("lt");
 const o=document.getElementById("o");o.style.setProperty("--w",w+"px");o.style.setProperty("--gap",(q.get("gap")||20)+"px");o.style.zoom=z;
 if(q.get("cols"))o.style.cssText+=";display:grid;grid-template-columns:repeat("+q.get("cols")+",var(--w))";
 let h="";
-for(const l of looks)for(const id of ids){GOLD.look=l;h+=`<div class="cell ${w>=260?"big":"sm"}">${q.has("nc")?"":`<p class="cap">${N[l]}</p>`}${card(by[id],{force:true,foil:q.has("foil"),short:q.has("short")})}</div>`}
+for(const l of looks){if(q.has("rows"))h+=`<h2 class="rh">${N[l]}</h2>`;for(const id of ids){GOLD.look=l;h+=`<div class="cell ${w>=260?"big":"sm"}">${q.has("nc")?"":`<p class="cap">${N[l]}</p>`}${card(by[id],{force:true,foil:q.has("foil"),short:q.has("short")})}</div>`}}
 o.innerHTML=h;
 </script></body></html>
