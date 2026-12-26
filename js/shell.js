@@ -1,5 +1,5 @@
 /* Pedal Pull: the parts around every screen.
-   Tabs, the foil shine that follows your thumb or the phone's tilt, the light and dark button,
+   Tabs, the foil shine that follows your thumb, the light and dark button,
    and the first-visit welcome. */
 import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today, visited } from "./core.js";
 import { SFX } from "./sound.js";
@@ -12,7 +12,7 @@ import { renderPicks } from "./picks.js";
 document.addEventListener("pointermove", e => {
   if (e.pointerType === "touch") return; // fingers use the gentler drag below
   const f = e.target.closest && e.target.closest(".foil");
-  if (!f) return;
+  if (!f || f.closest("#inspect")) return; // the open card moves its own light (js/collection.js)
   const r = f.getBoundingClientRect();
   f.style.setProperty("--fx", Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)) + "%");
   f.style.setProperty("--fy", ((e.clientY - r.top) / r.height) * 100 + "%");
@@ -170,87 +170,6 @@ document.addEventListener(
   { passive: false }
 );
 document.addEventListener("touchcancel", foilLeave, { passive: true });
-/* foil follows the phone's tilt where the phone shares it; elsewhere it sweeps slowly by itself. Only the foil cards on
-   screen are moved, looked up a few times a second, so a full Collection stays smooth. */
-let tiltRaf = 0,
-  tilt = null,
-  tiltFoils = [],
-  tiltSeen = 0;
-const tiltOn = () => document.documentElement.classList.contains("tilt");
-addEventListener("deviceorientation", e => {
-  if (e.gamma == null || e.beta == null) return;
-  if (!tiltOn()) {
-    document.documentElement.classList.add("tilt");
-    tiltRow();
-  }
-  tilt = { x: Math.max(0, Math.min(100, 50 + e.gamma * 1.6)), y: Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.6)) };
-  if (tiltRaf) return;
-  tiltRaf = requestAnimationFrame(now => {
-    tiltRaf = 0;
-    if (now - tiltSeen > 250) {
-      tiltSeen = now;
-      tiltFoils = [...document.querySelectorAll(".foil")].filter(f => {
-        const r = f.getBoundingClientRect();
-        return r.width && r.bottom > 0 && r.top < innerHeight;
-      });
-    }
-    for (const f of tiltFoils) {
-      f.style.setProperty("--fx", tilt.x + "%");
-      f.style.setProperty("--fy", tilt.y + "%");
-    }
-  });
-});
-/* iPhone shares tilt only after the person allows motion access, and only when asked from a tap, so Settings has a row
-   for it on touch screens where the browser wants to be asked. */
-const TILT_BUTTON = true;
-const tiltAskable = () =>
-  TILT_BUTTON &&
-  matchMedia("(pointer:coarse)").matches &&
-  typeof DeviceOrientationEvent !== "undefined" &&
-  typeof DeviceOrientationEvent.requestPermission === "function";
-const foilCount = () => Object.values(S.owned).filter(o => o.foil).length;
-function tiltRow() {
-  $("#tiltSet").hidden = !tiltAskable();
-  $("#tiltVal").textContent = tiltOn() ? "On" : "Turn on";
-}
-// an iPhone forgets the answer when the app is closed, so a player who said yes is asked again from their first tap on
-// a foil card
-let tiltWoken = false;
-export function wakeTilt() {
-  if (tiltWoken || S.tiltOk !== "granted" || tiltOn() || !tiltAskable()) return;
-  tiltWoken = true;
-  DeviceOrientationEvent.requestPermission().catch(() => {});
-}
-async function askTiltPermission() {
-  let r = "blocked";
-  try {
-    r = await DeviceOrientationEvent.requestPermission();
-  } catch (e) {}
-  // a yes counts once the phone really sends its tilt
-  if (r === "granted") await new Promise(res => setTimeout(res, 1000));
-  if (tiltOn()) {
-    S.tiltOk = "granted";
-    toast(
-      "Tilt shine is on. Tilt your phone over a foil card." +
-        (foilCount() ? "" : " You don't have one yet: about 1 pull in 12 is foil.")
-    );
-  } else {
-    S.tiltOk = r === "denied" ? "denied" : "unsupported";
-    toast(
-      r === "denied"
-        ? "Motion access was turned down, so foil cards keep their slow shimmer."
-        : "Your phone isn't sharing its tilt, so foil cards keep their slow shimmer."
-    );
-  }
-  save();
-  tiltRow();
-}
-$("#tiltSet").addEventListener("click", () => {
-  SFX.click();
-  if (tiltOn()) toast("Tilt shine is on. Tilt your phone over a foil card.");
-  else askTiltPermission();
-});
-tiltRow();
 $("#mute").addEventListener("click", () => {
   S.mute = !S.mute;
   save();

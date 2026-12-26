@@ -140,6 +140,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
 - `js/start.js`: starts the game, and fetches the games once the first screen is up. `js/games.js`: the list of what it fetches then.
 - `js/battle.js`, `js/gig-night.js`, `js/crate.js`, `js/mystery.js`, `js/board.js`: the four games and the Board.
+- `js/tilt.js`: turns the open card with the phone, for players who switch it on in Settings.
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
 - `scripts/og-card.html`: draws `assets/og-card.png`, the picture a shared link shows.

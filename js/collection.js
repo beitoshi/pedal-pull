@@ -26,7 +26,7 @@ import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
 import { openEntry } from "./pedal-page.js";
-import { wakeTilt } from "./shell.js";
+import { tiltNow, tiltStart, tiltStop } from "./tilt.js";
 
 /* ---------- collection ---------- */
 $("#ff").innerHTML =
@@ -246,11 +246,15 @@ function inspect(id, fromEl) {
   insp.rx = insp.ry = insp.vx = insp.vy = insp.tx = insp.ty = 0;
   insp.t0 = performance.now();
   // no copies tag here: it belongs to the shelf, and this is the card on its own
-  ICARD.innerHTML = card(p) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
-  insp.foil = ICARD.querySelector(".foil");
+  ICARD.innerHTML = card(p) + `<i class="iglare" aria-hidden="true"></i><i class="iring" aria-hidden="true"></i>`;
+  insp.foil = ICARD.querySelector(".foil > .shine");
+  insp.glare = ICARD.querySelector(".iglare");
+  tiltStart();
+  // once the view has covered the shelf, the foils behind it rest
+  clearTimeout(insp.rest);
+  insp.rest = setTimeout(() => IN.hidden || document.documentElement.classList.add("cardopen"), 700);
   $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
   $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);
-  if (o0.foil) wakeTilt();
   $("#iHint").textContent =
     p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
   // the card view no longer locks the page's scrolling (html.locked). On iPhone that lock laid the page out
@@ -289,23 +293,26 @@ function inspStep(now) {
       k = Math.min(1, Math.max(0, (t - 700) / 900));
     insp.tx = RM.matches ? 0 : Math.sin(t / 1500) * 4 * k;
     insp.ty = RM.matches ? 0 : Math.sin(t / 1100) * 8 * k;
+    // a phone that shares its tilt turns the card instead, a little further than the phone itself (js/tilt.js)
+    if (tiltNow.live) {
+      const cl = (v, m) => Math.max(-m, Math.min(m, v));
+      insp.tx = cl(tiltNow.x * -1.2, 24);
+      insp.ty = cl(tiltNow.y * 1.2, 28);
+    }
   }
   // a light spring: quick to follow, a small overshoot when let go
   insp.vx = (insp.vx + (insp.tx - insp.rx) * 0.14) * 0.74;
   insp.vy = (insp.vy + (insp.ty - insp.ry) * 0.14) * 0.74;
   insp.rx += insp.vx;
   insp.ry += insp.vy;
-  ICARD.style.setProperty("--rx", insp.rx.toFixed(2) + "deg");
-  ICARD.style.setProperty("--ry", insp.ry.toFixed(2) + "deg");
-  const gx = 50 + insp.ry * 2.2,
-    gy = 50 - insp.rx * 2.4;
-  ICARD.style.setProperty("--gx", gx.toFixed(1) + "%");
-  ICARD.style.setProperty("--gy", gy.toFixed(1) + "%");
+  // each of these is a layer that slides or turns, so the phone never redraws the card itself
+  ICARD.style.transform = `rotateX(${insp.rx.toFixed(2)}deg) rotateY(${insp.ry.toFixed(2)}deg)`;
+  insp.glare.style.setProperty("--gx", (50 + insp.ry * 2.2).toFixed(1) + "%");
+  insp.glare.style.setProperty("--gy", (50 - insp.rx * 2.4).toFixed(1) + "%");
   // the shine stays inside its band, so its edges never show however far the card turns
   const f = insp.foil,
     c01 = v => Math.max(0, Math.min(100, v));
-  // once the phone shares its tilt, that moves the shine (js/shell.js) unless a finger is turning the card
-  if (f && (insp.drag || !document.documentElement.classList.contains("tilt"))) {
+  if (f) {
     f.style.setProperty("--fx", c01(50 + insp.ry * 1.55).toFixed(1) + "%");
     f.style.setProperty("--fy", c01(50 - insp.rx * 1.9).toFixed(1) + "%");
   }
@@ -405,6 +412,9 @@ ISTAGE.addEventListener("pointerup", inspRelease);
 ISTAGE.addEventListener("pointercancel", inspRelease);
 function closeInspect(toEntry) {
   if (IN.hidden || IN.classList.contains("leaving")) return;
+  tiltStop();
+  clearTimeout(insp.rest);
+  document.documentElement.classList.remove("cardopen");
   const from = insp.from,
     done = () => {
       IN.hidden = true;
@@ -432,8 +442,7 @@ function closeInspect(toEntry) {
     sc = r0.width / r1.width;
   // stop the sway: the card eases flat while it flies home
   IN.classList.add("leaving");
-  ICARD.style.setProperty("--rx", "0deg");
-  ICARD.style.setProperty("--ry", "0deg");
+  ICARD.style.transform = "rotateX(0deg) rotateY(0deg)";
   SFX.next();
   const dur = TIMING.inspectClose;
   // the grid card fades in underneath as the big card lands and fades out, so the two never swap with a jump

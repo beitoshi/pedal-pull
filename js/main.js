@@ -12,4 +12,5 @@ import "./shell.js";
 import "./start.js";
 import "./backup.js";
 import "./offline.js";
+import "./tilt.js";
 import "./zoom.js";

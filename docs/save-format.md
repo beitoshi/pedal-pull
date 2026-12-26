@@ -9,6 +9,7 @@ Pedal Pull keeps each player's progress in their own browser, in `localStorage`.
 | `pedalpull.v1` | The whole game save, as JSON (below) | `save()` in `js/core.js` |
 | `pedalpull.theme` | `system`, `light` or `dark`, from the Look row in the settings sheet | the theme script in `index.html` |
 | `pedalpull.backup` | When this device last exported the save, in milliseconds, for the Export row in the settings sheet | `js/backup.js` |
+| `pedalpull.tilt` | `1` when the open card should follow the phone's tilt, otherwise missing | `js/tilt.js` |
 | `pedalpull.sales.v1` | A list of sale prices a player typed in, from when price history was on | `js/pedal-page.js` |
 
 ## Backups
@@ -95,7 +96,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `mute` | boolean | Sound off |
 | `welcomed` | boolean | The first-visit welcome was closed |
 | `tips` | object | The first-time hints that have done their job: `hold`, a legendary was switched on, and `cable`, a cable on the Board was tapped (`1` each). A save without it shows each hint once more |
-| `tiltOk` | string or missing | Whether the phone allowed tilt for the foil shine: `granted`, `denied` or `unsupported` |
+| `tiltOk` | string or missing | From versions before December 26, 2026, which could move the foil shine by tilting the phone. Nothing reads it now |
 | `lastCur` | string or missing | The currency last used in the sale form |
 | `savedAt` | number | When the save was last written. Import says it as the backup's date |
 
