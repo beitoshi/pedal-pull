@@ -257,6 +257,7 @@
 /* a legendary: black card in a gold frame, its name stamped in foil. The frame is one still picture (a rounded line that changes from deep brown to nearly white), so nothing on it is masked or redrawn */
 .card.full.t4:not(.miss){
   --gline:#c58f36;
+  background:#15100b;
   border-color:#6b4412;
   box-shadow:0 0 0 1px #6b4412,0 0 22px -2px rgba(233,190,90,.55),0 10px 22px -10px rgba(0,0,0,.6)!important;
 }
@@ -282,7 +283,7 @@
 .card.full.t4 .meta .spec{color:rgba(243,220,160,.8)}
 .card.full.t4 .meta .sno{color:#f3d58a}
 /* the ring and the pedal share one box in the middle of the art window, so the pedal is centred in its ring at every size; the rays and the black run on past the box to the window's edges */
-.card.full.t4 .art{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:0;overflow:hidden}
+.card.full.t4 .art{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:0;border-radius:0;overflow:hidden}
 .card.full.t4 .art > svg.scene-art,.card.full.t4 .art > svg:not(.scene-art){
   position:relative;
   inset:auto;

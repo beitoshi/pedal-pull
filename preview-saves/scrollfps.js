@@ -1,0 +1,5 @@
+// only the 12 legendaries, repeated, all foil: the heaviest shelf there can be
+const z=ms=>new Promise(r=>setTimeout(r,ms)),d=document,g=d.querySelector("#grid");
+const L=[...g.querySelectorAll(".cardbtn")].filter(b=>b.querySelector(".card.t4"));g.innerHTML="";for(let k=0;k<4;k++)L.forEach(b=>{const c=b.cloneNode(true);const e=c.querySelector(".card");if(!e.classList.contains("foil")){e.classList.add("foil");e.insertAdjacentHTML("beforeend",'<i class="shine"></i>')}g.append(c)});await z(1500);
+const run=async mv=>{let k=0,worst=0,last=0;const t0=performance.now(),top=g.getBoundingClientRect().top+scrollY;await new Promise(r=>{const f=t=>{if(last)worst=Math.max(worst,t-last);last=t;k++;if(mv)scrollTo(0,top+(t-t0)*.45);t-t0>4000?r():requestAnimationFrame(f)};requestAnimationFrame(f)});return (k/(performance.now()-t0)*1000).toFixed(0)+" fps, longest frame "+worst.toFixed(0)+" ms"};
+return "48 foil legendaries, still "+await run(false)+"; scrolling "+await run(true)+"; again "+await run(true);
