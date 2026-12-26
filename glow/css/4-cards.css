@@ -281,6 +281,17 @@
 .card.full.t4:not(.miss) .tier{color:#f3d58a!important}
 .card.full.t4 .meta .spec{color:rgba(243,220,160,.8)}
 .card.full.t4 .meta .sno{color:#f3d58a}
+/* the ring and the pedal share one box in the middle of the art window, so the pedal is centred in its ring at every size; the rays and the black run on past the box to the window's edges */
+.card.full.t4 .art{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);padding:0;overflow:hidden}
+.card.full.t4 .art > svg.scene-art,.card.full.t4 .art > svg:not(.scene-art){
+  position:relative;
+  inset:auto;
+  grid-area:1/1;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+}
+.card.full.t4 .art > svg.scene-art{border-radius:0;overflow:visible}
 /* the New tag is black elsewhere, so on black card it is gold */
 .card.full.t4 .art > .new{background:#f3d58a;color:var(--key)}
 /* what sits near the edge moves in, clear of the frame */
@@ -1145,6 +1156,7 @@ html.sharing.locked{scrollbar-gutter:stable}
 /* a legendary's print keeps clear of its frame */
 #inspect .icard .card.full.t4 .nm{padding-left:20px;padding-right:20px}
 #inspect .icard .card.full.t4 .meta{padding:8px 18px 12px}
+#inspect .icard .card.full.t4 .art > .foiltag{left:17px}
 #inspect .icard .card .tier{font-size:12px}
 #inspect .iglare{
   position:absolute;
