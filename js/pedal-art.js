@@ -4831,9 +4831,9 @@ function goldScene(p, look) {
     const deep = mix(fc, "#0d0a07", 0.34);
     defs +=
       rad("l", CY - 6, 128, [
-        [0, mix(fc, "#fff6dc", 0.5), 1],
-        [0.36, mix(fc, "#fff6dc", 0.78), 0.92],
-        [0.7, fc, 0.42],
+        [0, mix(fc, "#fff6dc", 0.16), 1],
+        [0.42, mix(fc, "#fff6dc", 0.34), 0.95],
+        [0.72, fc, 0.6],
         [1, fc, 0]
       ]) +
       rad("v", CY, 190, [
@@ -4859,7 +4859,7 @@ function goldScene(p, look) {
       [1, fc, 0]
     ]);
     let rays = "";
-    const N = 48;
+    const N = 64;
     for (let i = 0; i < N; i++) {
       const a = ((i + 0.5) / N) * 2 * Math.PI,
         w = i % 2 ? 0.0045 : 0.016,
@@ -4876,7 +4876,7 @@ function goldScene(p, look) {
       `<circle cx="${CX}" cy="${CY}" r="80.5" stroke-width=".7"/></g>`;
   } else {
     // a gold record behind the pedal: one turn of light round the disc, fine grooves, on the family's dark velvet
-    const R = 95,
+    const R = 89,
       N = 90;
     defs +=
       rad("l", CY, 190, [
@@ -4897,7 +4897,7 @@ function goldScene(p, look) {
         b = ((i + 1.25) / N) * 2 * Math.PI,
         m = a - 0.9,
         // two bright beams across from each other, and two weaker ones between
-        k = 0.24 + 0.72 * Math.pow(Math.abs(Math.cos(m)), 7) + 0.4 * Math.pow(Math.abs(Math.sin(m + 0.25)), 9),
+        k = 0.33 + 0.64 * Math.pow(Math.abs(Math.cos(m)), 7) + 0.4 * Math.pow(Math.abs(Math.sin(m + 0.25)), 9),
         pt = t => `${(CX + R * Math.cos(t)).toFixed(1)} ${(CY + R * Math.sin(t)).toFixed(1)}`;
       disc += `<path d="M${CX} ${CY}L${pt(a)}A${R} ${R} 0 0 1 ${pt(b)}Z" fill="${ramp(k)}"/>`;
     }
@@ -4908,7 +4908,7 @@ function goldScene(p, look) {
       `<circle cx="${CX + 2}" cy="${CY + 5}" r="${R + 1}" fill="#000" opacity=".4"/>` +
       disc +
       `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${id}r)"/>` +
-      [86, 72, 58].map(r => ring(r, 1.5, "#5a390d", 0.45)).join("") +
+      [80, 67, 54].map(r => ring(r, 1.5, "#5a390d", 0.45)).join("") +
       ring(R - 0.8, 1.6, "#fff3c4", 0.75) +
       ring(R, 0.7, "#3a2205", 0.8) +
       `<circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#${id}s)"/>`;

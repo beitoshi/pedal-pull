@@ -28,6 +28,10 @@
 
 /* 2. black and gold */
 .card.full.t4.g-black .nm,.stack .face.front .card.full.t4.g-black .nm{background:#15100b;color:#f3d58a;box-shadow:inset 0 -1.5px 0 #c58f36}
+/* the name is stamped in foil: the light runs across the letters */
+.card.full.t4.g-black .nm{background:linear-gradient(100deg,#e0b04a,#fff6d2 24%,#e3b653 42%,#cf9b3c 56%,#fff1c0 76%,#dcae4c) text,linear-gradient(#c58f36,#c58f36) 0 100%/100% 1.5px no-repeat,#15100b;color:transparent;box-shadow:none}
+@container (min-width:240px){.card.full.t4.g-black .nm{padding-left:20px!important;padding-right:20px!important}.card.full.t4.g-black .meta{padding:9px 19px 14px!important}}
+@container (max-width:239px){.card.full.t4.g-black::after{content:none}}
 .card.full.t4.g-black::after{
   content:"";
   position:absolute;
