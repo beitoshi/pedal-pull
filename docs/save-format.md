@@ -15,7 +15,7 @@ Pedal Pull keeps each player's progress in their own browser, in `localStorage`.
 
 Export save and Import save, in the settings sheet, are in `js/backup.js`. A backup is the whole save as JSON, in a file named `pedal-pull-save-YYYY-MM-DD.json`, or the same JSON in base64 as a code to paste.
 
-`readBackup()` decides what an import may bring in, since a backup can come from anyone: it has to have `v: 1` and an `owned` object, only the fields `fresh()` lists are kept, each has to be the kind of value the game writes there, text can't hold characters that could be read as part of the page, and pedals and picks this version doesn't know are dropped. A new field in `fresh()` is carried over without any change there. The player is shown what the backup holds and asked before it replaces anything, and the page then starts again from the new save.
+`readBackup()` decides what an import may bring in, since a backup can come from anyone: it has to have `v: 1` and an `owned` object, only the fields `fresh()` lists are kept, each has to be the kind of value the game writes there, text can't hold characters that could be read as part of the page (`< > " & \` \`), and pedals and picks this version doesn't know are dropped. A new field in `fresh()` is carried over without any change there. The player is shown what the backup holds and asked before it replaces anything, and the page then starts again from the new save.
 
 ## How it loads and saves
 
@@ -100,6 +100,8 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `savedAt` | number | When the save was last written. Import says it as the backup's date |
 
 ## Changing the save safely
+
+**Saving text.** Save ids, never names or other text shown to the player. Some names hold quotes or an `&`, and an import drops a whole field when any text in it does. The `backup` session in `npm test` checks this with a save taken in the middle of every game.
 
 **Adding a field.** Add it to `fresh()` in `js/core.js` with a default. Old saves don't have it, and the load lays them over `fresh()`, so they get the default. For a nested object, also fill in missing parts where it's read, the way `bbState()` in `js/battle.js` does.
 

@@ -44,13 +44,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-25g">
-<link rel="stylesheet" href="css/2-parts.css?v=2026-12-25g">
-<link rel="stylesheet" href="css/3-shell.css?v=2026-12-25g">
+<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-26a">
+<link rel="stylesheet" href="css/2-parts.css?v=2026-12-26a">
+<link rel="stylesheet" href="css/3-shell.css?v=2026-12-26a">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2026-12-25g" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2026-12-25g" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2026-12-25g" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-26a" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-26a" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-26a" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -101,16 +101,32 @@
   } catch (e) {}
   if (!/^(system|light|dark)$/.test(t)) t = "system";
   apply(t);
-  // the styles for the cards, the Board and the games arrive after the first screen is drawn
-  document.querySelectorAll("link.later").forEach(function (l) {
+  // the styles for the cards, the Board and the games arrive after the first screen is drawn. A link straight to a
+  // screen that needs them (#collection, #battle) asks for them at once, and the screen stays blank under the header
+  // until they are in, so it is never seen without its styles
+  var root = document.documentElement,
+    later = document.querySelectorAll("link.later"),
+    left = later.length,
+    deep = left && !/^#?(packs|boxes)?$/.test(location.hash);
+  function show() {
+    root.classList.remove("unstyled");
+  }
+  if (deep) {
+    root.classList.add("unstyled");
+    setTimeout(show, 8000);
+  }
+  later.forEach(function (l) {
     function on() {
       l.media = "all";
       collect(l.sheet);
       apply(t);
+      if (!--left) show();
       window.dispatchEvent(new Event("resize"));
     }
-    if (l.sheet) on();
-    else l.addEventListener("load", on, { once: true });
+    if (l.sheet) return on();
+    l.addEventListener("load", on, { once: true });
+    l.addEventListener("error", show, { once: true });
+    if (deep) l.media = "all";
   });
   window.PP_THEME = {
     get: function () {
@@ -568,33 +584,33 @@
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-25g" defer></script>
+<script src="data.js?v=2026-12-26a" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2026-12-25g",
-  "./js/core.js": "./js/core.js?v=2026-12-25g",
-  "./js/sound.js": "./js/sound.js?v=2026-12-25g",
-  "./js/gear.js": "./js/gear.js?v=2026-12-25g",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-25g",
-  "./js/picks.js": "./js/picks.js?v=2026-12-25g",
-  "./js/box.js": "./js/box.js?v=2026-12-25g",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-25g",
-  "./js/collection.js": "./js/collection.js?v=2026-12-25g",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-25g",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-25g",
-  "./js/shell.js": "./js/shell.js?v=2026-12-25g",
-  "./js/start.js": "./js/start.js?v=2026-12-25g",
-  "./js/games.js": "./js/games.js?v=2026-12-25g",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-25g",
-  "./js/crate.js": "./js/crate.js?v=2026-12-25g",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-25g",
-  "./js/battle.js": "./js/battle.js?v=2026-12-25g",
-  "./js/board.js": "./js/board.js?v=2026-12-25g",
-  "./js/backup.js": "./js/backup.js?v=2026-12-25g",
-  "./js/offline.js": "./js/offline.js?v=2026-12-25g",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-25g"
+  "./board-notes.js": "./board-notes.js?v=2026-12-26a",
+  "./js/core.js": "./js/core.js?v=2026-12-26a",
+  "./js/sound.js": "./js/sound.js?v=2026-12-26a",
+  "./js/gear.js": "./js/gear.js?v=2026-12-26a",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-26a",
+  "./js/picks.js": "./js/picks.js?v=2026-12-26a",
+  "./js/box.js": "./js/box.js?v=2026-12-26a",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-26a",
+  "./js/collection.js": "./js/collection.js?v=2026-12-26a",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-26a",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-26a",
+  "./js/shell.js": "./js/shell.js?v=2026-12-26a",
+  "./js/start.js": "./js/start.js?v=2026-12-26a",
+  "./js/games.js": "./js/games.js?v=2026-12-26a",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-26a",
+  "./js/crate.js": "./js/crate.js?v=2026-12-26a",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-26a",
+  "./js/battle.js": "./js/battle.js?v=2026-12-26a",
+  "./js/board.js": "./js/board.js?v=2026-12-26a",
+  "./js/backup.js": "./js/backup.js?v=2026-12-26a",
+  "./js/offline.js": "./js/offline.js?v=2026-12-26a",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-26a"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-25g"></script>
+<script type="module" src="js/main.js?v=2026-12-26a"></script>
 </body>
 </html>

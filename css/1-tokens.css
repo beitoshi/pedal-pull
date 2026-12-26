@@ -246,6 +246,8 @@ body{
 html.locked body,html.locked{overflow:hidden}
 /* nothing may widen the page on a phone */
 main{overflow-x:clip;padding-block:28px 56px}
+/* a link straight to a screen whose styles are still on their way (the script at the end of <head> in index.html) */
+html.unstyled main{visibility:hidden}
 main.wrap{border-inline:1px solid var(--hair);min-height:70vh}
 h1{line-height:1.02;margin:0;font-family:var(--display);font-weight:800}
 h2{margin:0;font-family:var(--display);font-weight:800;font-stretch:normal;letter-spacing:0;line-height:.95}

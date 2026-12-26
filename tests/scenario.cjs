@@ -311,5 +311,28 @@ module.exports.backup = async ({ load, tick, snap, fail, mod }) => {
   await paste(b64(JSON.stringify(mine))); await t.click("#bkYes", 100);
   want(reloads === 1 && saved().parts === 77 && JSON.stringify(saved().owned) === JSON.stringify(mine.owned), "Replace doesn't put the backup in");
   snap(w, "backup back in");
+  // a backup taken in the middle of every game, with all 195 pedals and the ones whose names hold quotes and an "&" in
+  // each place a pedal can be saved, comes back whole (only the quiz question on screen is asked afresh)
+  const core = await mod("core.js"), set = await setups(w, mod), odd = ["bm-ram", "bm-tri", "ch-scf"];
+  want(odd.every(i => /["“”&']/.test(core.byId[i].n)), "the pedals with quotes in their names have changed");
+  w.Element.prototype.animate = () => ({ finished: Promise.resolve(), cancel() {} }); // the test page can't animate
+  set.all(); const S = core.S; S.wish = odd[2]; S.show = [...odd]; S.board = [...odd]; S.clean = { [odd[0]]: 1 }; S.read = Object.fromEntries(odd.map(i => [i, 1])); S.dq = S.gig = null;
+  want(Object.keys(S.owned).length === w.PP.pedals.length, "the test doesn't own every pedal");
+  await t.go("#challenges", 300);
+  await t.go("#crate", 300); await t.click("#cdGo", 1500); await t.click("#cdArena .cdslot", 1500); await t.click("#cdArena .cdslot", 1500);
+  await t.go("#mystery", 300); await t.click("#mpGo", 1500); await t.click("#mpClue", 1200); await t.click("#mpArena [data-guess]", 1200);
+  await t.go("#gigs", 300); await t.click('[data-gig="0"]', 200); await t.click('[data-fam="all"]', 100); for (let i = 0; i < 3; i++) await t.click(".gtile:not(.used)", 100);
+  await t.go("#battle", 400); await t.click("[data-band]", 400); for (let i = 0; i < 8 && t.$("#bbGuideNext"); i++) await t.click("#bbGuideNext", 60);
+  await tick(3000); await t.click("#bbStart", 3000); await t.click("#bbArena [data-card]", 120); await t.click("#bbPlay", 2500);
+  if (S.bb) { S.bb.deck = [...odd, ...Object.keys(S.owned).slice(0, 15)]; S.bb.out = [...odd]; }
+  if (S.cd?.run) S.cd.run.hand.push(...odd.filter(i => !S.cd.run.hand.includes(i) && !S.cd.run.shelf.includes(i)));
+  if (S.mp?.run) S.mp.run.opts[2] = [...odd, S.mp.run.ids[2]];
+  if (S.gig) S.gig.ch[1] = [...odd];
+  for (const [what, ok] of Object.entries({ quiz: S.dq?.q, "Crate Dig": S.cd?.run?.shelf.length === 3, "Mystery Pedal": S.mp?.run?.rev[0] > 0, "Gig Night": S.gig?.ch[0].length === 3, Battle: S.bb && t.$("#bbArena .bbc") }))
+    want(ok, `the backup in the middle of the games has no ${what} in play`);
+  await t.click("#bkCode", 300);
+  const mid = b.readBackup(code), now = JSON.parse(JSON.stringify(S)); now.dq.q = null;
+  for (const k of Object.keys(now)) if (JSON.stringify(mid[k]) !== JSON.stringify(now[k])) fail(`a backup in the middle of the games changes ${k}: ${JSON.stringify(now[k]).slice(0, 160)}`);
+  snap(w, "backup in the middle of the games");
 };
 const b64 = s => Buffer.from(s, "utf8").toString("base64");

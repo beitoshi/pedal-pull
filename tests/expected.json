@@ -335,6 +335,7 @@
  ],
  "backup": [
   {"step":"backup asks","hash":"8567c120c563ea3c"},
-  {"step":"backup back in","hash":"7538d59492f08f69"}
+  {"step":"backup back in","hash":"7538d59492f08f69"},
+  {"step":"backup in the middle of the games","hash":"38f8a3dc26bbed81"}
  ]
 }

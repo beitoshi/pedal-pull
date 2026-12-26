@@ -25,6 +25,45 @@ const MP_STAR_AT = [6, 9, 12]; // points for 1, 2 and 3 stars (of 15)
 const MP_PARTS = [0, 5, 10, 20]; // parts for 0 to 3 stars, paid once a day
 
 /* ---------- the clues ---------- */
+/* how a pedal hangs from the one above it, as a sentence that ends in that pedal's name: data.js keeps the relation as
+   a short note ("rival", "reissue"), and most read on with "to the" or "of the". Notes that don't are written out here */
+const TREE_SAY = {
+  "American name": "The American name for the",
+  "based on": "Based on the",
+  "built on its circuit": "Built on the circuit of the",
+  "exact Tycobrahe copy": "Exact copy of the",
+  "expanded circuit": "Expanded take on the",
+  "first production model": "First production model after the",
+  "inventor's own production": "The inventor's own production of the",
+  "Katana-wrapped take": "Katana-wrapped take on the",
+  "lower-cost replacement": "Lower-cost replacement for the",
+  "mini mass-made Prince": "Mini, mass-made version of the",
+  mod: "Modified version of the",
+  "name only": "Shares only its name with the",
+  "parallel Japanese design": "Parallel Japanese design to the",
+  renamed: "A new name for the",
+  "revived by a new maker": "A new maker's revival of the",
+  "reworked from": "Reworked from the",
+  "same design, maker's own name": "The maker's own name on the design of the",
+  "script reissue with LED": "Script-logo reissue, now with an LED, of the",
+  "similar octave circuit": "Similar octave circuit to the",
+  "the stompbox that replaced it": "The stompbox that replaced the"
+};
+const TREE_TO = /\b(rival|rival design|successor|heir|answer|follow-up|counterpart)$/,
+  TREE_OF =
+    /\b(reissue|revision|variant|version|clone|klone|copy|redesign|recreation|revival|cousin|brother|descendant|edition|build|model|finish|sound-alike|mini|expanded|signature)$/;
+export function treeClue(r, par) {
+  const cap = r[0].toUpperCase() + r.slice(1),
+    lead =
+      TREE_SAY[r] ||
+      (TREE_TO.test(r)
+        ? `${cap} to the`
+        : TREE_OF.test(r)
+          ? `${cap}${/^(mini|expanded|signature)$/.test(r) ? " version" : ""} of the`
+          : "");
+  // what is left is a remark about the newer pedal ("new logo", "two channels"), so it stays beside the name
+  return lead ? `${esc(lead)} <b>${esc(par.n)}</b>` : `Follows the <b>${esc(par.n)}</b><small>${esc(r)}</small>`;
+}
 // the clues of one pedal, in the order they are shown. The family is always on show, so it is not one of them.
 // Each clue is { k, label, html, out(d) }: out tells whether that clue rules the other pedal d out.
 export function cluesOf(p) {
@@ -56,7 +95,7 @@ export function cluesOf(p) {
     out.push({
       k: "tree",
       label: "Family tree",
-      html: `Under the <b>${esc(par.n)}</b><small>${esc(p.r)}</small>`,
+      html: treeClue(p.r, par),
       out: d => d.p !== p.p
     });
   else if (!p.p && famById[p.f]?.root === p.id)
@@ -280,6 +319,7 @@ function runHTML(R, o = {}) {
     solved = R.got[R.i] != null,
     n = cluesOf(byId[ans]).length,
     left = n - R.rev[R.i],
+    worth = ptsFor(R.rev[R.i], n),
     next = left ? ptsFor(R.rev[R.i] + 1, n) : 0,
     names = R.opts[R.i]
       .map(id => {
@@ -303,7 +343,7 @@ function runHTML(R, o = {}) {
       ? `<button type="button" class="btn ghost" data-open="${ans}">Its page</button>` +
         `<button type="button" class="btn" id="mpNext">${last ? "See how you did" : "Next mystery"}</button>`
       : `<button type="button" class="btn" id="mpClue"${left ? "" : " disabled"}>` +
-        (left ? `Next clue <small>then worth ${next}</small>` : "No clues left") +
+        (left ? `Next clue <small>${next === worth ? "still" : "then"} worth ${next}</small>` : "No clues left") +
         `</button>`) +
     `</div>`
   );

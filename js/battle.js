@@ -1196,7 +1196,7 @@ export function battleUI() {
         `</span><span class="bbnt">${esc(shortName(sel))}</span><span class="bbmeta">${TIERS[sel.t]}` +
         (go ? "" : ` · <span class="bbrn r${BB_ROW[sel.f]}">${BB_ROWS[BB_ROW[sel.f]]}</span>`) +
         `</span></b>` +
-        (go ? `<span class="bbgo">Tap your highlighted ${BB_ROWS[BB_ROW[sel.f]]} row.</span>` : "") +
+        (go ? `<span class="bbgo">Tap Play or your ${BB_ROWS[BB_ROW[sel.f]]} row.</span>` : "") +
         `<small><b>${esc(ab.n)}:</b> ${esc(ab.t)}` +
         (kin ? ` Kin on your side: both get +${BB_KIN}.` : "") +
         (sel.t === 4 ? " Venue rules that take power away skip it." : "") +

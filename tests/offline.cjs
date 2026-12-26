@@ -1,6 +1,6 @@
 // The first launch with no connection. Runs sw.js the way a browser would on a player's very first visit (install only,
 // before the page hands over anything), cuts the connection, then asks it for every file the page needs to draw itself:
-// the page, its styles and scripts, and each picture the styles and the page name. One that isn't there fails.
+// the page, its styles and scripts, every sound, and each picture the styles and the page name. One that isn't there fails.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, ".."), scope = "https://x.test/pedal-pull/";
 let online = true;
@@ -46,7 +46,7 @@ const get = (url, mode = "cors") => fire("fetch", { request: { url, mode, method
   await fire("activate");
   online = false;
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const need = new Set(["", "sfx/tick.mp3"]);
+  const need = new Set(["", ...fs.readdirSync(path.join(root, "sfx")).filter(f => f.endsWith(".mp3")).map(f => "sfx/" + f)]);
   for (const m of html.matchAll(/(?:href|src)="([^"#:]+)"|"\.\/(js\/[^"]+\?v=[^"]+)"/g)) need.add((m[1] || m[2]).replace(/^\.\//, ""));
   for (const f of [...need].filter(f => /^css\//.test(f)))
     for (const m of fs.readFileSync(path.join(root, f.split("?")[0]), "utf8").matchAll(/url\(["']?\.\.\/([^"')]+)["']?\)/g)) need.add(m[1]);

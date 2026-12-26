@@ -11,7 +11,8 @@ const MAX_CHARS = 2e6; // a full collection is about 25,000 characters, so anyth
 
 /* ---------- reading a backup ----------
    A backup can come from anyone, so nothing in it is trusted: only fields a save has are kept, each has to be the kind
-   of value the game writes there, and no text may hold characters that could be read as part of the page. */
+   of value the game writes there, and no text may hold characters that could be read as part of the page. The game
+   saves ids, days and country names, never a pedal's own name, so a name with quotes or an "&" in it is never lost */
 const SAFE_KEY = /^[\w:.\- ]{1,80}$/,
   SAFE_TEXT = /^[^<>"&`\\]{0,200}$/;
 function clean(v, depth = 0) {

@@ -245,7 +245,8 @@ function inspect(id, fromEl) {
   insp.from = fromEl || null;
   insp.rx = insp.ry = insp.vx = insp.vy = insp.tx = insp.ty = 0;
   insp.t0 = performance.now();
-  ICARD.innerHTML = card(p, { count: true }) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
+  // no copies tag here: it belongs to the shelf, and this is the card on its own
+  ICARD.innerHTML = card(p) + `<i class="iglare"></i><i class="iring" aria-hidden="true"></i>`;
   insp.foil = ICARD.querySelector(".foil");
   $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
   $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);

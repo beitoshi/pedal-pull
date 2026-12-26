@@ -194,15 +194,18 @@ function shelfHTML(R, o = {}) {
 }
 function sayLine(R) {
   if (!R.last) return `Tap the shelf where it goes. ${esc(byId[R.shelf[0]].n)} is already on it.`;
-  const p = byId[R.last.id];
-  return R.last.ok
-    ? `<b>Right.</b> ${pedalName(p)}, first made in ${p.y}.`
-    : `<b>Not quite.</b> ${pedalName(p)} came out in ${p.y}, so it goes here.`;
+  // the next card is already in your hand above this, so it says first that it is about the one before
+  const p = byId[R.last.id],
+    mark = R.last.ok ? ["right", "\u2713"] : ["missed", "\u2717"];
+  return (
+    `<b>Last card <i role="img" aria-label="${mark[0]}">${mark[1]}</i></b> ${pedalName(p)} (${p.y})` +
+    (R.last.ok ? "" : ", now in its right place")
+  );
 }
 function runHTML(R, stamp) {
   const p = byId[R.hand[0]],
     done = CD_SIZE - R.hand.length,
-    say = `<p class="cdsay${R.last ? (R.last.ok ? " ok" : " bad") : ""}" aria-live="polite">${sayLine(R)}</p>`;
+    say = `<p class="cdsay${R.last ? (R.last.ok ? " last ok" : " last bad") : ""}" aria-live="polite">${sayLine(R)}</p>`;
   return (
     `<div class="cdtop"><a class="btn small ghost" href="#play">‹ Play</a>${lives(R, !!stamp)}` +
     `<span class="cdcount">${R.prac ? "Practice · " : ""}${done} of ${CD_SIZE} shelved</span></div>` +
