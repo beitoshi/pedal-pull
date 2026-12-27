@@ -235,11 +235,15 @@ $("#fq").addEventListener("input", () => {
 /* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
-let shelfNow = "";
+let shelfNow = null;
 function renderShelf() {
-  const list = shown();
+  renderPlates();
   // drawn again only when something in it changed: the Showcase holds the cards that take the longest to draw
-  const html =
+  const list = shown(),
+    now = list.map(id => id + gridKey(byId[id])).join();
+  if (now === shelfNow) return;
+  shelfNow = now;
+  $("#shelf").innerHTML =
     `<div class="shelfhead"><h3>Showcase</h3><span class="muted small">${list.length} of ${SHOW_MAX}</span></div>` +
     (list.length
       ? `<div class="shelfrow">` +
@@ -252,8 +256,6 @@ function renderShelf() {
           .join("") +
         `</div>`
       : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`);
-  if (html !== shelfNow) $("#shelf").innerHTML = shelfNow = html;
-  renderPlates();
 }
 /* the family buttons: each is a pedal's faceplate (js/family-plates.js). They are drawn once and then only updated, so
    the knobs turn and the light comes on instead of the whole row being drawn again. The knobs read how much of the
