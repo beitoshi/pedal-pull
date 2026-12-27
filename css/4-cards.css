@@ -1256,7 +1256,8 @@ html.sharing #inspect .iname{visibility:hidden}
   padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
   overscroll-behavior:none;
 }
-#share .sbg{position:absolute;inset:0;background:rgba(10,9,8,.9);animation:rfade var(--dur-2) var(--ease)}
+/* solid, so the card view's own buttons never show behind these */
+#share .sbg{position:absolute;inset:0;background:#0e0c0a;animation:rfade var(--dur-2) var(--ease)}
 #share > :not(.sbg){position:relative}
 #share .sframe{
   width:min(84vw,400px,calc((100vh - 220px) * .8));
@@ -1300,7 +1301,7 @@ html.sharing #inspect .iname{visibility:hidden}
   #inspect .ibg{--foot:#e2d8c5;background:radial-gradient(ellipse 70% 55% at 50% 42%,rgb(254,251,244),rgb(228,219,203))}
   #inspect .icard{box-shadow:0 30px 50px -22px rgba(28,25,22,.5)}
   #inspect .icard.held{box-shadow:0 40px 60px -24px rgba(28,25,22,.55)}
-  #share .sbg{background:rgba(236,226,208,.94)}
+  #share .sbg{background:#ece2d0}
   #share .sframe{background:#ece1cd;box-shadow:0 26px 50px -20px rgba(60,35,15,.45),0 0 0 1px rgba(60,35,15,.1)}
   #share.making .sframe{background:linear-gradient(110deg,#ece1cd 30%,#f8f1e4 50%,#ece1cd 70%) 0 0/250% 100%}
 }

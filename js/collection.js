@@ -794,8 +794,7 @@ async function drawShare(p, best) {
   // pedal's lettering twice
   const flat = document.createElement("canvas");
   flat.width = flat.height = Math.ceil(ps);
-  const art = await artP;
-  if (art) flat.getContext("2d").drawImage(art, 0, 0, flat.width, flat.height);
+  flat.getContext("2d").drawImage(await artP, 0, 0, flat.width, flat.height);
   x.save();
   x.shadowColor = "rgba(21,17,13,.26)";
   x.shadowOffsetX = 5 * K;
@@ -965,6 +964,9 @@ async function openShare(id, best) {
   const img = $("#shImg");
   img.removeAttribute("src");
   img.alt = `${p.n}, ${TIERS[p.t]}`;
+  // the buttons this phone or computer will have are known already, so the row keeps its size while the picture is made
+  $("#shGo").hidden = !navigator.share;
+  $("#shSave").hidden = TOUCH;
   SH.hidden = false;
   $("#shClose").focus({ preventScroll: true });
   SH.classList.add("making");
@@ -1005,8 +1007,6 @@ async function openShare(id, best) {
     } catch (e) {
       sh.canFiles = false;
     }
-    $("#shGo").hidden = !navigator.share;
-    $("#shSave").hidden = TOUCH;
     $("#shHint").textContent = TOUCH
       ? "Press and hold the picture to save it"
       : "You can also right-click the picture to copy it";
