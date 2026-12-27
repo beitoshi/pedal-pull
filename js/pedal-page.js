@@ -264,7 +264,37 @@ function entryBar() {
     !!(h2 && bar && h2.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom)
   );
 }
-dlg.addEventListener("scroll", entryBar, { passive: true });
+/* Where a page opens, and how it stays there. Read the story comes from the card itself, big on the screen, so its page
+   opens at the text, right under the bar, with the card just above it. Every other page opens at the top.
+   iPhone Safari scrolls a page of its own accord a moment after it opens, to show what has the focus. It measures that
+   while the page is still growing into place (.entry.in), lands about 100 px down, and the bar cut the card in half
+   (seen on a real iPhone, 2026-12-27). So until the page has settled, or a finger, wheel or key moves it, any other
+   scroll is put back. */
+const SETTLE_MS = 900, // the page grows in for --dur-4 (.6 s, css/1-tokens.css), and a busy phone starts late
+  TEXT_GAP = 14; // between the bar and the family's line
+const start = { at: 0, until: 0 };
+function textTop() {
+  const [pic, text] = dlg.querySelector(".ehead").children;
+  if (text.offsetTop <= pic.offsetTop) return 0; // a wide screen: the text is beside the card
+  // offsets, not places on the screen: they don't change while the page grows in
+  let y = 0;
+  for (let el = text; el && el !== dlg; el = el.offsetParent) y += el.offsetTop;
+  y = Math.round(y - dlg.querySelector(".ebar").offsetHeight - TEXT_GAP);
+  return y <= dlg.scrollHeight - dlg.clientHeight ? y : 0; // a page too short to get there shows the whole card
+}
+function toStart() {
+  if (performance.now() < start.until && Math.abs(dlg.scrollTop - start.at) > 1) dlg.scrollTop = start.at;
+}
+for (const type of ["touchstart", "pointerdown", "wheel", "keydown"])
+  dlg.addEventListener(type, () => (start.until = 0), { passive: true });
+dlg.addEventListener(
+  "scroll",
+  () => {
+    toStart();
+    entryBar();
+  },
+  { passive: true }
+);
 let entryId = null,
   sampleOn = false,
   chartObs = null;
@@ -287,7 +317,7 @@ function inPlay(p) {
     `<div><small>Bypass</small>${bp ? esc(BYPASS_WORDS[bp] || bp) : "Not confirmed yet"}</div></div></div>`
   );
 }
-export function openEntry(id, fromEl) {
+export function openEntry(id, fromEl, atText) {
   const p = byId[id];
   if (!p) return;
   markSeen(id);
@@ -420,23 +450,22 @@ export function openEntry(id, fromEl) {
       dlg.setAttribute("open", "");
     }
   }
-  dlg.scrollTop = 0;
+  start.at = atText ? textTop() : 0;
+  start.until = performance.now() + SETTLE_MS;
+  dlg.scrollTop = start.at;
   entryBar();
   // the page closes back into the card it grew from; a page opened another way, or moved to another pedal, fades
   if (opening) entrySrc = grow ? fromEl : null;
   else if (prevId !== id) entrySrc = null;
   if (grow) growEntry(fromEl);
-  /* open at the very top, with the card fully below the bar, even if the browser moves focus or scroll while the
-     sheet opens */
-  const en = dlg.querySelector(".entry");
-  if (en) {
-    en.tabIndex = -1;
-    try {
-      en.focus({ preventScroll: true });
-    } catch (e) {}
-  }
+  // the focus goes where the reading starts
+  const at = dlg.querySelector(start.at ? ".ehead h2" : ".entry");
+  at.tabIndex = -1;
+  try {
+    at.focus({ preventScroll: true });
+  } catch (e) {}
   requestAnimationFrame(() => {
-    dlg.scrollTop = 0;
+    toStart();
     entryBar();
   });
   refreshPrices();

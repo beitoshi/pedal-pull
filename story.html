@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: story page checks</title>
+<style>body{margin:0;background:#777;font:12px/1.4 monospace}iframe{border:0;display:block;float:left}pre{margin:0;padding:8px;background:#fff;white-space:pre-wrap;overflow:hidden}</style></head><body><script>
+/* Checks for where a pedal's page opens. ?m=pic|all|ways, v=new|old, w, h, id, lt=1 light, rm=1 less motion, saf=0 without the
+   made-up Safari scroll, inset=1 the iPhone's own margins */
+const q=new URLSearchParams(location.search),g=(k,d)=>q.get(k)??d,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const W=+g("w",440),H=+g("h",956),V=g("v","new"),out=document.createElement("pre");
+const log=(...a)=>out.textContent+=a.map(x=>typeof x=="string"?x:JSON.stringify(x)).join(" ")+"\n";
+// what WebKit does after showModal(): a moment later it shows whatever then has the focus, measured as it stands on the
+// screen (LocalFrameView::scrollToFocusedElementInternal, "centre if needed": in view = leave, partly in view = nearest edge)
+function safari(w){const D=w.HTMLDialogElement.prototype,o=D.showModal;D.showModal=function(){const d=this;o.call(d);
+ if(d.id!="entry")return;w.setTimeout(()=>{const e=w.document.activeElement;if(!e||!d.contains(e))return;const r=e.getBoundingClientRect(),b=d.getBoundingClientRect();
+ if(r.top>=b.top-.5&&r.bottom<=b.bottom+.5){w.saf="left";return}const out=r.bottom<=b.top||r.top>=b.bottom,t=d.scrollTop;
+ d.scrollTop+=out?r.top-b.top-(b.height-r.height)/2:(r.bottom>b.bottom&&r.height<b.height)?r.bottom-b.bottom:r.top-b.top;w.saf=Math.round(t)+">"+Math.round(d.scrollTop)},+g("lag",35))}}
+async function boot(width=W,height=H){for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);
+ localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",await(await fetch(g("save","full")+".json")).text());localStorage.setItem("pedalpull.theme",g("lt","0")=="1"?"light":"dark");
+ const f=document.createElement("iframe");f.width=width;f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.height=height;f.src=(V=="old"?"old/":V=="rm"?"rm/":"")+"index.html?sw=0#collection";document.body.append(f);await new Promise(r=>f.onload=r);await wait(1500);
+ const w=f.contentWindow;if(g("saf","1")!="0")safari(w);
+ {const s=w.document.createElement("style");s.textContent="*{scrollbar-width:none!important}";w.document.head.append(s)}
+ if(g("inset","0")=="1"){const s=w.document.createElement("style");s.textContent="dialog{top:62px;bottom:34px;max-height:calc(100% - 24px - 96px)}";w.document.head.append(s)}
+ return w}
+const $=(w,s)=>w.document.querySelector(s);
+function look(w){const d=$(w,"#entry"),b=$(w,"#entry .ebar").getBoundingClientRect(),c=$(w,"#entry .ehead .card").getBoundingClientRect(),t=$(w,"#entry .folio").getBoundingClientRect(),h=$(w,"#entry .ehead h2").getBoundingClientRect(),D=d.getBoundingClientRect();
+ const card=c.bottom<=b.bottom+.5?"hidden":c.top>=b.bottom-.5?"whole":"CUT";
+ const e=w.document.activeElement,en=$(w,"#entry .entry").classList;return{card,scroll:Math.round(d.scrollTop),gap:Math.round(t.top-b.bottom),title:h.bottom<=D.bottom&&h.top>=b.bottom-.5,named:en.contains("titled"),line:en.contains("scrolled"),focus:e.localName+"."+e.className.split(" ")[0],saf:w.saf||"",max:Math.round(d.scrollHeight-d.clientHeight)}}
+async function big(w,id){$(w,`#grid [data-id="${id}"]`).click();await wait(+g("card",60))}
+async function read(w,id,ms=950){await big(w,id);w.saf="";$(w,"#iRead").click();await wait(ms);return look(w)}
+async function shut(w,ms=320){$(w,"#closeEntry")?.click();await wait(ms)}
+(async()=>{const m=g("m","pic");
+ if(m=="pic"){const w=await boot(),id=g("id","boss-sd1");if(g("back"))await big(w,id),await wait(900),$(w,"#iRead").click(),await wait(1200);else await read(w,id,1200);out.textContent="";document.body.append(out);if(g("log"))log(look(w));return}
+ document.body.append(out);
+ if(m=="all"){const ids=await(await fetch("ids.json")).json(),step=+g("step",1);
+  await Promise.all(g("ws","320x568,375x812,390x844,440x956").split(",").map(async(width,k)=>{const w=await boot(...width.split("x").map(Number)),n={},odd=[];let gaps=new Set;for(let i=k%step;i<ids.length;i+=step){if(ids[i]=="rv-hg"||ids[i]=="tim")continue;try{const r=await read(w,ids[i],+g("ms",950));n[r.card]=(n[r.card]||0)+1;gaps.add(r.gap);if(r.card=="CUT"||!r.title||r.named||r.scroll==0)odd.push(ids[i]+JSON.stringify(r))}catch(e){odd.push(ids[i]+" "+e)}await shut(w,+g("out",320))}
+   log("width",width,n,"gaps",[...gaps],"odd",odd.length,odd.slice(0,4).join("\n  "))}));log("DONE");return}
+ if(m=="ways"){let w=await boot();const id="boss-sd1",say=(k,r)=>log(k.padEnd(34),r);
+  say("read the story",await read(w,id));
+  $(w,"#entry").scrollTop=600;await wait(200);say("scrolled on: name in the bar",look(w));$(w,"#entry").scrollTop=0;await wait(200);say("scrolled up: card there",look(w));
+  const go=$(w,"#entry [data-go]");go.click();await wait(300);say("lineage link: top",look(w));await shut(w);
+  say("again, same pedal",await read(w,id));$(w,"#entry").scrollTop=900;await shut(w);say("again after leaving it scrolled",await read(w,"ts808"));await shut(w);
+  w.saf="";$(w,'#grid [data-id="rv-hg"]').click();await wait(950);say("a pedal not owned: top",look(w));await shut(w);
+  await big(w,id);$(w,"#iRead").click();await wait(120);const d=$(w,"#entry");d.dispatchEvent(new w.WheelEvent("wheel",{bubbles:true}));d.scrollTop=700;await wait(800);say("moved by hand at once: kept",look(w));await shut(w);
+  w.location.hash="#families";await wait(600);const t=$(w,"#tree [data-id]")||($(w,"#fams [data-f]").click(),await wait(500),$(w,"#tree [data-id]"));w.saf="";t.click();await wait(950);say("family tree: top",look(w));await shut(w);
+  w.location.hash="#boxes";await wait(600);$(w,"#openBtn").click();await wait(4200);const c=$(w,"#reveal .slot.cur");c.dispatchEvent(new w.MouseEvent("click",{bubbles:true,detail:0}));await wait(2600);
+  const R=$(w,"#rRead");log("reveal button shown:",String(!R.hidden));w.saf="";R.click();await wait(950);say("read the story in a reveal",look(w));await shut(w);
+  $(w,"#revealAll").click();await wait(5000);const th=$(w,"#rTray [data-read]");w.saf="";th.click();await wait(1000);say("small card after a box: top",look(w));log("DONE")}
+})().catch(e=>{document.body.append(out);log("FAILED",String(e.stack||e))})
+</script></body></html>
