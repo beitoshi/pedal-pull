@@ -149,9 +149,14 @@ function set(v) {
   row();
 }
 $("#tiltSet").addEventListener("click", async () => {
-  SFX.click();
-  if (on) return set(false);
-  if ((await ask()) === "granted") {
+  if (on) {
+    SFX.ui("off");
+    return set(false);
+  }
+  // the phone may ask first, so the sound waits for its answer
+  const ok = (await ask()) === "granted";
+  SFX.ui(ok ? "on" : "no");
+  if (ok) {
     set(true);
     toast("On. Open any card and tilt your phone.");
   } else toast("Your phone turned motion access down, so cards keep their slow sway.");

@@ -177,7 +177,7 @@ document.addEventListener("touchcancel", foilLeave, { passive: true });
 $("#mute").addEventListener("click", () => {
   S.mute = !S.mute;
   save();
-  if (!S.mute) SFX.click();
+  if (!S.mute) SFX.ui("on");
 });
 /* Light and dark switch: tap to go System, Light, Dark and round again. Kept on this device, apart from
    the save, so starting over as a new player keeps your look. The work is done by the small script in
@@ -216,13 +216,14 @@ $("#gear").addEventListener("click", () => {
     d.setAttribute("open", "");
   }
   d.scrollTop = 0;
+  SFX.ui("open");
 });
 $("#theme").addEventListener("click", () => {
   if (!window.PP_THEME) return;
   const next = THEMES[(THEMES.indexOf(window.PP_THEME.get()) + 1) % THEMES.length];
   window.PP_THEME.set(next);
   themeBtn();
-  SFX.click();
+  SFX.ui("detent");
   toast(next === "system" ? "The look now follows your phone." : `Pedal Pull now stays ${next}.`);
 });
 themeBtn();
@@ -346,12 +347,22 @@ function newDay() {
 }
 setInterval(newDay, 15000);
 document.addEventListener("visibilitychange", newDay);
-// tapping the tab you are on takes that screen back to its top
+// tapping the tab you are on takes that screen back to its top (and says nothing when it is there already)
 document.querySelectorAll("nav a, .colseg a").forEach(a =>
   a.addEventListener("click", () => {
-    if (a.getAttribute("href") === "#" + lastView && scrollY) scrollTo({ top: 0, behavior: "smooth" });
+    const here = a.getAttribute("href") === "#" + lastView;
+    if (!here || scrollY) SFX.ui("tab");
+    if (here && scrollY) scrollTo({ top: 0, behavior: "smooth" });
   })
 );
+/* every other link inside the game, and the rows that fold open in Settings. The sound belongs to the press, never to
+   the change of screen, so the browser's own Back button stays silent */
+document.addEventListener("click", e => {
+  const el = e.target.closest?.('a[href^="#"], summary');
+  if (!el || el.closest("nav, .colseg")) return;
+  if (el.matches("summary")) SFX.ui(el.parentNode.open ? "close" : "open");
+  else SFX.ui(el.getAttribute("href") === "#play" ? "close" : "press"); // the links to Play are the ways back out
+});
 
 /* First visit welcome: shown once, to a player who has never opened a box.
    start.js calls it a moment after the first screen is drawn. */
@@ -372,10 +383,10 @@ export function maybeWelcome() {
 }
 function closeWelcome() {
   const dlg = $("#welcome");
-  if (!dlg.open) return;
+  if (!dlg.open || dlg.classList.contains("leaving")) return;
   S.welcomed = true;
   save();
-  SFX.click();
+  SFX.ui("press");
   const done = () => {
     dlg.classList.remove("leaving");
     dlg.close();

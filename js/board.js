@@ -1021,19 +1021,21 @@ export function boardUI() {
     SHEET.querySelectorAll("[data-act],[data-x]").forEach(x => x.remove());
     SHEET.hidden = false;
     SHEET.querySelector("#pbShX").focus({ preventScroll: true });
-    SFX.click();
+    SFX.ui("open");
   }
   SHEET.addEventListener("click", e => {
     if (e.target === SHEET || e.target.closest("#pbShX")) {
       SHEET.hidden = true;
-      SFX.click();
+      SFX.ui("close");
     }
   });
   addEventListener("hashchange", () => {
     SHEET.hidden = true;
   });
   addEventListener("keydown", e => {
-    if (e.key === "Escape") SHEET.hidden = true;
+    if (e.key !== "Escape" || SHEET.hidden) return;
+    SHEET.hidden = true;
+    SFX.ui("close");
   });
   addEventListener("resize", () => {
     if (location.hash === "#board") fit();
@@ -1053,6 +1055,7 @@ export function boardUI() {
       return;
     }
     if (ch.length >= PB_MAX) {
+      SFX.ui("no");
       toast(`The board holds ${PB_MAX} pedals. Tap one on the board to take it off.`);
       return;
     }
@@ -1069,7 +1072,7 @@ export function boardUI() {
     if (j < 0 || j >= ch.length) return;
     [ch[i], ch[j]] = [ch[j], ch[i]];
     UI.sel = { k: "p", i: j };
-    SFX.play("flip", { gain: 0.5, vary: 0.05 });
+    SFX.ui("press");
     save();
     render();
   }
@@ -1094,7 +1097,7 @@ export function boardUI() {
         picked = UI.sel && UI.sel.k === "p" ? UI.sel.i : -1;
       if (picked === k) {
         UI.sel = null;
-        SFX.click();
+        SFX.ui("detent");
         render();
         return;
       }
@@ -1106,14 +1109,14 @@ export function boardUI() {
           ch.push(x);
         } else [ch[picked], ch[k]] = [ch[k], ch[picked]];
         UI.sel = { k: "p", i: to };
-        SFX.play("flip", { gain: 0.5, vary: 0.05 });
+        SFX.ui("press");
         save();
         render();
         return;
       }
       if (ch[k]) {
         UI.sel = { k: "p", i: k };
-        SFX.click();
+        SFX.ui("detent");
         render();
       }
       return;
@@ -1128,14 +1131,14 @@ export function boardUI() {
       S.tips.cable = 1; // the pulse on the first cable has done its job
       save();
       UI.sel = UI.sel && UI.sel.k === "l" && UI.sel.i === k ? null : { k: "l", i: k };
-      SFX.click();
+      SFX.ui("detent");
       render();
       return;
     }
     const x = t.closest("[data-x]");
     if (x) {
       UI.sel = { k: "x", i: +x.dataset.x };
-      SFX.click();
+      SFX.ui("detent");
       render();
       return;
     }
@@ -1145,7 +1148,7 @@ export function boardUI() {
         i = UI.sel && UI.sel.i;
       if (act === "whole") {
         UI.sel = null;
-        SFX.click();
+        SFX.ui("detent");
         render();
         return;
       }
@@ -1161,7 +1164,9 @@ export function boardUI() {
       }
       if (act === "page") {
         const id = chainNow()[i];
-        if (id) openEntry(id);
+        if (!id) return;
+        SFX.ui("open");
+        openEntry(id);
         return;
       }
     }
@@ -1174,7 +1179,7 @@ export function boardUI() {
         .map(x => x.id);
       UI.sel = null;
       save();
-      SFX.play("flip", { gain: 0.5, vary: 0.05 });
+      SFX.ui(S.board.join() === before ? "no" : "press");
       toast(
         S.board.join() === before ? "These are already in the usual order." : "Moved into the order most players use."
       );

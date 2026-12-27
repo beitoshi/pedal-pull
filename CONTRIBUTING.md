@@ -30,7 +30,7 @@ npm install
 npm test
 ```
 
-`npm test` plays ten scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays eleven scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
 - **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, and does it again with every pedal owned.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
@@ -137,7 +137,8 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 ### Sounds
 
 - Only add sounds whose licence lets anyone publish them, such as CC0.
-- Use recorded sounds for boxes, cards, rarity and the power chord. The three pedal sounds (footswitch, jack plug and muted string) are made in code in `js/gear.js`; keep them short and quieter than the recordings.
+- Use recorded sounds for boxes, cards, rarity and the power chord. The three pedal sounds (footswitch, jack plug and muted string) and the menu sounds are made in code in `js/gear.js`; keep them short and quieter than the recordings.
+- A menu press plays one sound: `SFX.ui()` with a role from `MENU` in `js/gear.js`. Decide whether the press worked before you play it (`no` when it can't be done), and leave it out when a bigger sound answers the press. `tests/menu-sounds.cjs` checks this.
 - Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
 
 ### Look and feel

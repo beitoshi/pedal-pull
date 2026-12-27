@@ -1,8 +1,16 @@
 /* Pedal Pull: sound and touch feedback.
    The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0); see sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string) is made in js/gear.js. */
+   (all CC0); see sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string) and the menu's
+   small switches are made in js/gear.js; a menu press plays one with SFX.ui(role). */
 import { S } from "./core.js";
-import { GEAR } from "./gear.js";
+import { GEAR, MENU, RATE } from "./gear.js";
+
+/* A menu press makes one sound, by its role in js/gear.js: tab, press, detent, open, close, on, off or no. Decide first
+   whether the press worked, then call ui(), and leave it out when a bigger sound (a claim, a deal, the tin) answers the
+   same press. */
+// GAIN sets the whole menu against the game; a second sound within ONCE ms belongs to the same press; one that could
+// only start LATE ms after its press (the audio was asleep) is dropped
+const UI = { GAIN: 0.74, ONCE: 40, LATE: 200, FADE: 0.006 };
 
 export const SFX = {
   ctx: null,
@@ -102,11 +110,16 @@ export const SFX = {
       this.out = c.createGain();
       this.out.gain.value = 0.85;
       this.out.connect(comp).connect(c.destination);
+      // the menu goes round the compressor, which would hold each press back by a few ms
+      this.menu = c.createGain();
+      this.menu.gain.value = UI.GAIN;
+      this.menu.connect(c.destination);
       Object.keys(this.raw).forEach(n => this.decode(n));
       // the gear sounds are worked out once, a moment after the first tap, one at a time so no frame waits for all three
       Object.keys(GEAR).forEach((n, i) => setTimeout(() => this.gear(n), 60 + i * 60));
     }
-    if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+    // "suspended", or on an iPhone "interrupted" after a call or a locked screen
+    if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     return this.ctx;
   },
   gear(n) {
@@ -118,7 +131,7 @@ export const SFX = {
   },
   // play a recording; stays silent if it hasn't loaded yet
   play(n, o = {}) {
-    const { gain = 0.8, delay = 0, vary = 0 } = o;
+    const { gain = 0.8, delay = 0, vary = 0, from = 0 } = o;
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
@@ -133,8 +146,54 @@ export const SFX = {
     if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
     g.gain.value = gain;
     s.connect(g).connect(this.out);
-    s.start(c.currentTime + 0.005 + delay);
+    s.start(c.currentTime + 0.005 + delay, from);
+    return { s, g };
   },
+  // fade out what is still sounding, so a quick next press replaces it instead of piling up
+  cut(v) {
+    if (!v) return;
+    const t = this.ctx.currentTime;
+    v.g.gain.setTargetAtTime(0, t, UI.FADE / 3);
+    try {
+      v.s.stop(t + UI.FADE * 2);
+    } catch (e) {}
+  },
+  // a menu press: role is one of the names in js/gear.js's MENU
+  uiAt: -1e4,
+  uis: {},
+  awake: false,
+  // work out one menu sound and keep it: done for all of them soon after the page loads, before any press
+  switch(role) {
+    const c = this.decoder();
+    if (this.uis[role] || !c) return this.uis[role];
+    const d = MENU[role](),
+      b = c.createBuffer(1, d.length, RATE);
+    b.getChannelData(0).set(d);
+    return (this.uis[role] = b);
+  },
+  ui(role) {
+    const at = performance.now();
+    if (at - this.uiAt < UI.ONCE) return;
+    const c = this.a();
+    if (!c) return;
+    this.uiAt = at;
+    const b = this.switch(role);
+    const go = () => {
+      if (performance.now() - at > UI.LATE) return;
+      this.cut(this.uiNow);
+      const s = c.createBufferSource(),
+        g = c.createGain();
+      s.buffer = b;
+      s.connect(g).connect(this.menu);
+      s.start(0);
+      this.uiNow = { s, g };
+    };
+    // the very first press is made as the audio wakes, so it is queued at once; later, a sleeping audio may take long
+    if (c.state === "running") this.awake = true;
+    if (c.state === "running" || !this.awake) go();
+    else c.resume()?.then(go, () => {});
+  },
+  // a small moment in a game: a swipe past its turning point, the other band's pass. Menu presses use ui()
   click() {
     this.play("tick", { gain: 0.35, vary: 0.04 });
   },
@@ -182,11 +241,15 @@ export const SFX = {
   deal() {
     this.play("deal", { gain: 0.75 });
   },
-  fan() {
-    this.play("fan", { gain: 0.55 });
+  // tail: the shelf dealing itself again behind a press, softer, and one at a time
+  fan(tail) {
+    if (!tail) return this.play("fan", { gain: 0.55 });
+    this.cut(this.fanNow);
+    this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04 });
   },
-  next() {
-    this.play("next", { gain: 0.5, vary: 0.05 });
+  // shut: a card put back by a press, so the quiet run-up in the recording is skipped
+  next(shut) {
+    this.play("next", { gain: 0.5, vary: 0.05, from: shut ? 0.112 : 0 });
   },
   fuzz() {
     this.tier(4);
@@ -201,6 +264,8 @@ export const SFX = {
   }
 };
 SFX.load();
+// one at a time, so no frame waits for all eight
+Object.keys(MENU).forEach((role, i) => setTimeout(() => SFX.switch(role), 300 + i * 40));
 // iPhone only lets sound start from a real tap, so every touch, click or key wakes the audio until it is running,
 // with a silent blip that unlocks it for good
 const audioWake = () => {

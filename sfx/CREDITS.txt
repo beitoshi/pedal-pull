@@ -11,7 +11,7 @@ flip.mp3     from card-place-1.ogg                       - card flip (swipe or t
 next.mp3     from card-shove-1.ogg                       - card moves to the tray
 fan.mp3      from card-fan-1.ogg                         - summary of all five cards
 
-tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small taps: swipe past the flip point, buttons
+tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small moments: swipe past the flip point, a game's quiet turns
 
 Rarity reveal sounds come from Freesound (https://freesound.org), each released under
 Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews,
@@ -33,9 +33,9 @@ chord.mp3      "g-powerchord.WAV" by stomachache
                https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
                                                                       - legendary switched on, three stars
 
-Three short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
-a footswitch stomp, a jack plug going in or out, and a muted string for a wrong answer. They are part of the
-code, under its MIT License.
+Some short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
+a footswitch stomp, a jack plug going in or out, a muted string for a wrong answer, and the eight small switches
+of the menus. They are part of the code, under its MIT License.
 
 Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
 pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - tin lid pops free

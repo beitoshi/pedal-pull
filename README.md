@@ -129,7 +129,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: the three pedal sounds it makes in code, the footswitch, the jack plug and the muted string.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: the sounds it makes in code, the three pedal sounds (the footswitch, the jack plug and the muted string) and the eight menu sounds.
 - `js/pedal-art.js`: the pedal drawings and cards.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
@@ -181,6 +181,6 @@ The power chord is a real guitar, also from Freesound and released under CC0:
 
 - `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
 
-The footswitch, jack plug and muted string aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
+The footswitch, jack plug, muted string and menu sounds aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
 
 See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.

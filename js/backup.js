@@ -122,7 +122,7 @@ function done(msg) {
 // a phone gets its own share sheet (Save to Files, AirDrop, mail): a plain download is easy to lose there, and a
 // home-screen app on an iPhone can't show one. Everything else downloads the file
 async function saveFile() {
-  SFX.click();
+  SFX.ui("press");
   const name = `pedal-pull-save-${today()}.json`,
     file = new File([json()], name, { type: "application/json" });
   if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -144,13 +144,14 @@ async function saveFile() {
   done(`Saved as ${name}.`);
 }
 async function copyCode() {
-  SFX.click();
   const code = toBase64(json());
   try {
     await navigator.clipboard.writeText(code);
+    SFX.ui("on");
     done("Backup code copied. Paste it somewhere safe, like a note.");
   } catch (e) {
     // no clipboard: show the code, selected, to copy by hand
+    SFX.ui("no");
     const t = $("#bkShow");
     t.value = code;
     t.hidden = false;
@@ -169,6 +170,7 @@ const sum = s => {
 };
 function ask(text) {
   found = readBackup(text);
+  SFX.ui(found ? "on" : "no");
   $("#bkAsk").hidden = !found;
   $("#bkBad").hidden = !!found;
   if (!found) {
@@ -188,7 +190,7 @@ function clear() {
 }
 function replace() {
   if (!found) return;
-  SFX.click();
+  SFX.ui("press");
   try {
     localStorage.setItem(KEY, JSON.stringify(found));
   } catch (e) {
@@ -205,7 +207,7 @@ function replace() {
 $("#bkFile").addEventListener("click", saveFile);
 $("#bkCode").addEventListener("click", copyCode);
 $("#bkOpen").addEventListener("click", () => {
-  SFX.click();
+  SFX.ui("press");
   $("#bkPick").click();
 });
 $("#bkPick").addEventListener("change", async e => {
@@ -213,13 +215,10 @@ $("#bkPick").addEventListener("change", async e => {
   if (f) ask(f.size > MAX_CHARS ? "" : await f.text().catch(() => ""));
   e.target.value = ""; // so picking the same file again is still a change
 });
-$("#bkRead").addEventListener("click", () => {
-  SFX.click();
-  ask($("#bkText").value);
-});
+$("#bkRead").addEventListener("click", () => ask($("#bkText").value));
 $("#bkYes").addEventListener("click", replace);
 $("#bkNo").addEventListener("click", () => {
-  SFX.click();
+  SFX.ui("press");
   clear();
 });
 // closing the sheet drops a backup that was read but not used

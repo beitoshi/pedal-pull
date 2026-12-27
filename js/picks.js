@@ -7,6 +7,7 @@
    comes from the sources listed with it, and real tortoiseshell is drawn, never sold. Product names can appear in
    the text. Nothing here is shown as a price. */
 import { $, esc, S, save, TIERS, toast } from "./core.js";
+import { SFX } from "./sound.js";
 import { rng, seedOf } from "./pedal-art.js";
 
 /* ---------- the rules ---------- */
@@ -1017,6 +1018,7 @@ document.addEventListener("click", e => {
   if (cb) {
     S.carry = cb.dataset.pick;
     save();
+    SFX.ui("on");
     toast(`${pickById[S.carry].n} is in your pocket.`);
     openPick(S.carry);
     renderPicks();
@@ -1025,11 +1027,14 @@ document.addEventListener("click", e => {
   // a pick just earned in Battle, Gig Night, the quiz or a family result (data-pkid, since Battle uses data-pick)
   const g = e.target.closest(".pkgot[data-pkid]");
   if (g) {
+    SFX.ui("open");
     openPick(g.dataset.pkid);
     return;
   }
   const b = e.target.closest("[data-pick]");
-  if (b && b.dataset.pick && (b.closest("#pickCase") || b.closest("#pickCarry"))) openPick(b.dataset.pick);
+  if (!b?.dataset.pick || !(b.closest("#pickCase") || b.closest("#pickCarry"))) return;
+  SFX.ui("open");
+  openPick(b.dataset.pick);
 });
 
 /* ---------- quiz questions from the picks you own (challenges.js asks them) ---------- */

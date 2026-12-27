@@ -224,7 +224,7 @@ function setSeason(n, dir) {
   S.season = n;
   pendingPulls = null;
   save();
-  SFX.click();
+  SFX.ui("detent");
   slideTin(dir);
   renderSeason();
 }
@@ -419,7 +419,7 @@ function closeFam(toStory) {
       } catch (e) {}
     }
   };
-  SFX.click();
+  SFX.ui(toStory ? "open" : "press");
   if (RM.matches) done();
   else {
     FD.classList.add("leaving");
@@ -486,6 +486,7 @@ function tear(lifted) {
   if (tearing || !FD.hidden) return;
   endSlide();
   if (S.packs < 1) {
+    SFX.ui("no");
     toast("No boxes left. Claim your daily box or finish a challenge.");
     return;
   }
@@ -1487,10 +1488,15 @@ $("#reveal").addEventListener("keydown", e => {
     flipTop();
   }
 });
-$("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read, null, true));
+$("#rRead").addEventListener("click", () => {
+  SFX.ui("open");
+  openEntry($("#rRead").dataset.read, null, true);
+});
 $("#rTray").addEventListener("click", e => {
   const r = e.target.closest("[data-read]");
-  if (r && RW.classList.contains("summary")) openEntry(r.dataset.read, r);
+  if (!r || !RW.classList.contains("summary")) return;
+  SFX.ui("open");
+  openEntry(r.dataset.read, r);
 });
 $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
@@ -1531,13 +1537,17 @@ document.addEventListener("keydown", e => {
     flipTop();
   }
   // Escape turns over whatever is left first, so no card goes unseen, then leaves
-  if (e.key === "Escape") RW.classList.contains("summary") ? showStage() : $("#revealAll").click();
+  if (e.key === "Escape" && !document.querySelector("dialog[open]"))
+    (RW.classList.contains("summary") ? $("#doneBtn") : $("#revealAll")).click();
 });
 $("#nextPack").addEventListener("click", () => {
   showStage();
   setTimeout(() => tear("again"), 60);
 });
-$("#doneBtn").addEventListener("click", showStage);
+$("#doneBtn").addEventListener("click", () => {
+  SFX.ui("press");
+  showStage();
+});
 
 export function burst(color) {
   const b = document.createElement("div");
@@ -1874,11 +1884,24 @@ export function openSheet(d) {
     d.setAttribute("open", "");
   }
   d.scrollTop = 0;
+  SFX.ui("open");
 }
 document.querySelectorAll("dialog.sheet").forEach(d =>
   d.addEventListener("click", e => {
-    if (e.target === d || e.target.closest("[data-close]") || e.target.closest('a[href^="#"]')) closeAnimated(d);
+    const out = e.target === d || e.target.closest("[data-close]");
+    if (!out && !e.target.closest('a[href^="#"]')) return;
+    if (out && !d.classList.contains("leaving")) SFX.ui("close"); // a link has its own sound (js/shell.js)
+    closeAnimated(d);
   })
+);
+// Escape sounds like Close. This runs before js/core.js starts the exit, so a second press adds nothing
+addEventListener(
+  "cancel",
+  e => {
+    const d = e.target;
+    if (d.matches?.("dialog.sheet, #entry, #odds") && !d.classList.contains("leaving")) SFX.ui("close");
+  },
+  true
 );
 $("#setOdds").addEventListener("click", () => {
   $("#settings").close();
@@ -1888,6 +1911,7 @@ $("#goals").addEventListener("click", e => {
   const w = e.target.closest("[data-wish]");
   if (w) {
     $("#goalsSheet").close();
+    SFX.ui("open");
     openEntry(w.dataset.wish, w.classList.contains("wthumb") ? w : null);
     return;
   }
@@ -1975,6 +1999,7 @@ function openOdds() {
     ` parts for each right answer.</li></ul></div>` +
     `<p class="small muted" style="margin:0">Pedal Pull is free. ` +
     `Boxes can't be bought, and nothing here is ever for sale.</p></div></div>`;
+  SFX.ui("open");
   OD.classList.remove("leaving");
   if (!OD.open) {
     try {
@@ -1993,7 +2018,9 @@ function openOdds() {
   }
 }
 OD.addEventListener("click", e => {
-  if (e.target === OD || e.target.closest("#closeOdds")) closeAnimated(OD);
+  if (e.target !== OD && !e.target.closest("#closeOdds")) return;
+  if (!OD.classList.contains("leaving")) SFX.ui("close");
+  closeAnimated(OD);
 });
 OD.addEventListener(
   "scroll",
@@ -2049,7 +2076,7 @@ function claimDaily() {
     (n > 1 ? `${n} daily boxes added` : "Daily box added") +
     (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
   save();
-  SFX.click();
+  SFX.tier(2); // a box earned sounds the same here as on Challenges
   toast(msg);
   renderPacks();
 }

@@ -664,6 +664,7 @@ export function gigUI() {
       return;
     }
     if (ch.length >= gigMax(v)) {
+      SFX.ui("no");
       toast(
         v.max && v.max < 4 ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off."
       );
@@ -685,7 +686,7 @@ export function gigUI() {
     if (G.pick < 0) {
       if (!ch[k]) return;
       G.pick = k;
-      SFX.click();
+      SFX.ui("detent");
       renderGig();
       return;
     }
@@ -703,7 +704,7 @@ export function gigUI() {
       ch.push(x);
     } else [ch[a], ch[k]] = [ch[k], ch[a]];
     G.pick = -1;
-    SFX.play("flip", { gain: 0.5, vary: 0.05 });
+    SFX.ui("press");
     save();
     renderGig();
   }
@@ -727,7 +728,7 @@ export function gigUI() {
       G.playing = false;
       G.res = null;
       G.help = false;
-      SFX.click();
+      SFX.ui("close");
       render();
       scrollTo({ top: 0 });
       return;
@@ -738,20 +739,21 @@ export function gigUI() {
       G.pick = -1;
       G.res = null;
       G.fam = "";
-      SFX.click();
+      SFX.ui("open");
       renderGig();
       return;
     }
     if (G.help) {
       if (t.closest("#gHelpX") || !t.closest(".gahb")) {
         G.help = false;
+        SFX.ui("close");
         keepScroll(() => renderGig("#gHelp"));
       }
       return;
     }
     if (t.closest("#gHelp") && !G.playing) {
       G.help = true;
-      SFX.click();
+      SFX.ui("open");
       keepScroll(renderGig);
       return;
     }
@@ -761,13 +763,13 @@ export function gigUI() {
         G.res = null;
         G.open = (G.open + 1) % GIG_DAILY;
         G.fam = "";
-        SFX.click();
+        SFX.ui("press");
         renderGig();
         return;
       }
       if (t.closest("#gAgain") || !t.closest(".garb")) {
         G.res = null;
-        SFX.click();
+        SFX.ui("press");
         keepScroll(() => renderGig("#gPlay"));
       }
       return;
@@ -798,6 +800,7 @@ export function gigUI() {
       return;
     }
     if (t.closest("#gPlay")) {
+      if (chain().length) SFX.ui("press"); // the first pedal lights a moment later
       play();
       return;
     }

@@ -464,3 +464,15 @@ module.exports.spoken = async ({ load, tick, snap, fail }) => {
   snap(w, "spoken reveal all");
   await t.click("#doneBtn", 2500);
 };
+
+// One sound for each menu press (tests/menu-sounds.cjs), with some pedals still to find so every kind of page is opened.
+module.exports.sounds = async ({ load, tick, rec, fail, mod }) => {
+  const w = await load(url), t = tools(w, tick), set = await setups(w, mod);
+  await tick(2000); await t.click("#wGo", 600);
+  const core = await mod("core.js"), { SFX } = await mod("sound.js");
+  set.all();
+  const S = () => core.S, last = Object.keys(S().owned).slice(-40);
+  for (const id of last) delete S().owned[id];
+  S().bb = { ...(S().bb || {}), tut: true }; core.save();
+  rec("menu sounds", (await require("./menu-sounds.cjs")({ ...t, tick, SFX, S, fail })).join("\n"));
+};

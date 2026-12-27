@@ -370,14 +370,17 @@ function onArena(e) {
   if (w) {
     S.wish = w.dataset.wish;
     save();
-    SFX.click();
+    SFX.ui("on");
     const had = w === document.activeElement;
     w.outerHTML = `<span class="tag dup">On your wishlist</span>`;
     if (had) A.querySelector(".cdbtns button").focus({ preventScroll: true });
     return;
   }
   const o = e.target.closest("[data-open]");
-  if (o) return openEntry(o.dataset.open, o);
+  if (o) {
+    SFX.ui("open");
+    return openEntry(o.dataset.open, o);
+  }
   // a second tap while the card is still landing would shelve the next one unseen
   if (view !== "run" || busy || performance.now() - placedAt < 300) return;
   const rows = e.target.closest(".cdrows");
@@ -476,7 +479,7 @@ document.addEventListener("click", e => {
     SFX.deal();
     drawRun();
   } else if (e.target.closest("#cdSee")) {
-    SFX.click();
+    SFX.ui("press");
     drawEnd();
   }
 });

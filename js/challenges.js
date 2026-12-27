@@ -683,6 +683,7 @@ function renderQuiz() {
 }
 $("#quiz").addEventListener("click", e => {
   if (e.target.closest("#nextQ")) {
+    SFX.ui("press");
     Q = null;
     renderQuiz();
     return;
