@@ -129,7 +129,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: the three pedal sounds it makes in code, the footswitch, the jack plug and the muted string.
+- `js/sound.js`: sounds and vibration, with the list of menu sounds at the top. `js/gear.js`: the three pedal sounds it makes in code, the footswitch, the jack plug and the muted string.
 - `js/pedal-art.js`: the pedal drawings and cards.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
@@ -180,6 +180,13 @@ The rarity reveal sounds are from Freesound (https://freesound.org), all release
 The power chord is a real guitar, also from Freesound and released under CC0:
 
 - `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
+
+The menu sounds are real switches, also from Freesound and released under CC0, together in `menu.wav`:
+
+- "Telecaster Selector Switch" (https://freesound.org/s/878281/), "Rotary Selector Ticks" (https://freesound.org/s/877301/) and "Small Lever Switch Heavy Toggle" (https://freesound.org/s/877302/) by loganzsound
+- "reel to reel tape machine tape speed switch button thuds and clicks" by kyles (https://freesound.org/s/635713/)
+- "Heavy metal light switch, flipping" by SpliceSound (https://freesound.org/s/188194/)
+- "Wooden jewellery box" by randbsoundbites (https://freesound.org/s/795444/)
 
 The footswitch, jack plug and muted string aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
 

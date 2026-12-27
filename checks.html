@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Menu sound checks</title>
+<style>body{margin:0;background:#777;font:12px/1.35 monospace}iframe{border:0;float:left}pre{margin:0;padding:8px;background:#fff;white-space:pre-wrap}</style></head><body>
+<script>var module = {};</script><script src="menu-sounds.js"></script><script>
+const wait = ms => new Promise(r => setTimeout(r, ms)), out = document.createElement("pre"), log = s => (out.textContent += s + "\n"), q = new URLSearchParams(location.search);
+async function tone(g, comp) {
+  const c = new OfflineAudioContext(1, 88200, 44100), o = c.createOscillator(), e = c.createGain();
+  o.frequency.value = 1500; e.gain.setValueAtTime(0, 0); e.gain.setValueAtTime(g, 1.5); e.gain.setValueAtTime(0, 1.53); o.connect(e);
+  if (comp) {
+    const a = c.createGain(), k = c.createDynamicsCompressor();
+    a.gain.value = 0.85; k.threshold.value = -18; k.knee.value = 12; k.ratio.value = 3; k.attack.value = 0.004; k.release.value = 0.2;
+    e.connect(a).connect(k).connect(c.destination);
+  } else e.connect(c.destination);
+  o.start();
+  const b = (await c.startRendering()).getChannelData(0);
+  let s = 0, first = -1;
+  for (let i = 0; i < b.length; i++) { s += b[i] * b[i]; if (first < 0 && Math.abs(b[i]) > 0.02 * g) first = i; }
+  return [10 * Math.log10(s), first / 44.1];
+}
+(async () => {
+  for (const k of Object.keys(localStorage)) if (k.startsWith("pedalpull")) localStorage.removeItem(k);
+  const sv = JSON.parse(await (await fetch("full.json")).text());
+  if (q.get("miss")) sv.owned = Object.fromEntries(Object.entries(sv.owned).slice(40));
+  sv.show = []; sv.mute = false; sv.bb = { ...(sv.bb || {}), tut: true };
+  localStorage.setItem("pedalpull.sw", "0"); localStorage.setItem("pedalpull.v1", JSON.stringify(sv));
+  const f = document.createElement("iframe"); f.width = 390; f.height = 844; f.src = (q.get("v") || "") + "index.html?sw=0#packs";
+  document.body.append(f, out); await new Promise(r => (f.onload = r)); await wait(2500);
+  const w = f.contentWindow, d = w.document, $ = s => d.querySelector(s), $$ = s => [...d.querySelectorAll(s)];
+  w.addEventListener("error", e => log("ERROR " + e.message));
+  w.addEventListener("unhandledrejection", e => log("REJECT " + ((e.reason && e.reason.stack) || e.reason)));
+  const map = JSON.parse($('script[type="importmap"]').textContent).imports, mod = n => w.eval(`import(${JSON.stringify(new URL(map["./js/" + n], w.location.href).href)})`);
+  const { SFX } = await mod("sound.js"), core = await mod("core.js");
+  if (q.get("live")) {
+    // real clicks: what comes out of the menu's own way out and the game's, and how long after the press
+    const bs = {}, tap = n => { const an = SFX.ctx.createAnalyser(); an.fftSize = 32768; SFX[n].connect(an); bs[n] = an; }, buf = new Float32Array(32768);
+    const oa = SFX.a; SFX.a = function () { const r = oa.call(SFX); if (SFX.menu && !bs.menu) { tap("menu"); tap("out"); } return r; };
+    let at = 0, what = "", got = {};
+    d.addEventListener("click", e => { at = performance.now(); what = (e.target.closest("button,a,summary") || e.target).textContent.trim().slice(0, 24) || e.target.id; got = {}; const g = got, wh = what; setTimeout(() => log(`${wh}: ${JSON.stringify(g)} ctx ${SFX.ctx && SFX.ctx.state}`), 900); }, true);
+    setInterval(() => { if (!SFX.menu) return; for (const n in bs) { bs[n].getFloatTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x)); if (m > 0.01) { const o = (got[n] ??= { ms: Math.round(performance.now() - at), peak: 0 }); o.peak = +Math.max(o.peak, m).toFixed(3); } } }, 4);
+    log("LIVE"); return;
+  }
+  let bad = 0;
+  const click = async (s, ms = 40) => {
+    const el = typeof s === "string" ? $(s) : s;
+    if (!el) return false;
+    el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+    await wait(ms); return true;
+  };
+  const go = async (h, ms = 200) => { if (w.location.hash !== h) w.location.hash = h; await wait(ms); };
+  const seen = await module.exports({ $, $$, click, go, tick: wait, SFX, S: () => core.S, fail: m => { bad++; log("FAIL " + m); } });
+  log(seen.join("\n"));
+  // what a press really puts out: peak seconds after ui() is called, with a running context, in the shape js/sound.js builds
+  const raw = SFX.rec.menu && SFX.rec.menu.getChannelData(0);
+  log("menu file peak " + (raw ? Math.max(...raw.map(Math.abs)).toFixed(3) : "none"));
+  log("failures: " + bad + ", audio: " + (SFX.ctx && SFX.ctx.state) + ", menu decoded: " + (SFX.rec.menu && SFX.rec.menu.duration));
+  for (const g of [0.1, 0.2, 0.4]) { const a = await tone(g, 1), b = await tone(g, 0); log(`tone at ${g}: through the compressor ${(a[0] - b[0]).toFixed(1)} dB louder, ${(a[1] - b[1]).toFixed(1)} ms later`); }
+  log("share error: " + (w.shareErr ? w.shareErr.stack : "none")); log("DONE");
+})().catch(e => log("FAILED " + (e.stack || e)));
+</script></body></html>

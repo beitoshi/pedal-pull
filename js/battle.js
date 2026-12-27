@@ -920,14 +920,17 @@ export function battleUI() {
     if (k >= 0) {
       b.deck.splice(k, 1);
       b.out = (b.out || []).concat(id);
-      SFX.click();
+      SFX.ui("press");
     } else if (b.deck.length >= BB_DECK) {
+      SFX.ui("no");
       toast(`Your deck is full at ${BB_DECK}. Take one out first.`);
       return;
     } else if (byId[id].t === 4 && b.deck.filter(x => byId[x].t === 4).length >= BB_LEG) {
+      SFX.ui("no");
       toast(`A deck can hold ${BB_LEG} legendaries.`);
       return;
     } else if (!bbFits(b.deck, id)) {
+      SFX.ui("no");
       toast(`That goes over the deck's power budget of ${BB_BUDGET}. Take out a stronger card first.`);
       return;
     } else {
@@ -1023,6 +1026,7 @@ export function battleUI() {
     save();
     if (g.band) start(BB_BANDS.find(x => x.id === g.band));
     else {
+      SFX.ui("close");
       render();
       scrollTo({ top: 0 });
     }
@@ -1532,7 +1536,8 @@ export function battleUI() {
     const m = B.m;
     m.passed[who] = true;
     say(who === "me" ? "You passed." : `${esc(m.band.n)} passed.`);
-    SFX.click();
+    // once both have passed, the round's result speaks instead; your own Pass is a button and has its press
+    if (who === "ai" && !m.passed.me) SFX.click();
   }
   /* after any move: whose turn is next, or the round is over */
   function step() {
@@ -1757,22 +1762,25 @@ export function battleUI() {
   const onClick = e => {
     const t = e.target;
     if (B.intro) {
+      SFX.ui("press");
       endIntro();
       return;
     } /* any tap skips the round intro */
     if (Date.now() - (B.heldUp || 0) < 400) return;
     if (B.big) {
       B.big = null;
+      SFX.ui("close");
       render();
       return;
     }
     if (t.closest("#bbResume")) {
+      SFX.ui("press");
       render();
       return;
     }
     if (t.closest("#bbHow") || t.closest("#bbHelp")) {
       B.guide = { p: 0, band: null };
-      SFX.click();
+      SFX.ui("open");
       render();
       scrollTo({ top: 0 });
       return;
@@ -1784,13 +1792,13 @@ export function battleUI() {
       }
       if (t.closest("#bbGuidePrev")) {
         B.guide.p = Math.max(0, B.guide.p - 1);
-        SFX.click();
+        SFX.ui("detent");
         render();
         return;
       }
       if (t.closest("#bbGuideNext")) {
-        SFX.click();
         if (B.guide.p < GUIDE.length - 1) {
+          SFX.ui("detent");
           B.guide.p++;
           render();
         } else closeGuide();
@@ -1800,14 +1808,14 @@ export function battleUI() {
     }
     if (t.closest("#bbDeck")) {
       B.deck = true;
-      SFX.click();
+      SFX.ui("open");
       render();
       scrollTo({ top: 0 });
       return;
     }
     if (t.closest("#bbBack")) {
       B.deck = false;
-      SFX.click();
+      SFX.ui("close");
       render();
       scrollTo({ top: 0 });
       return;
@@ -1817,7 +1825,7 @@ export function battleUI() {
       b.deck = bbBest();
       if (b.out) b.out = [];
       save();
-      SFX.click();
+      SFX.ui("press");
       renderDeck();
       return;
     }
@@ -1830,7 +1838,7 @@ export function battleUI() {
     if (bd) {
       if (!bbState().tut && !bbState().played) {
         B.guide = { p: 0, band: bd.dataset.band };
-        SFX.click();
+        SFX.ui("open");
         render();
         scrollTo({ top: 0 });
         return;
@@ -1842,7 +1850,7 @@ export function battleUI() {
     if (!m) return;
     if (t.closest("#bbQuit") && m.phase !== "over" && !B.quit) {
       B.quit = true;
-      SFX.click();
+      SFX.ui("press");
       render();
       later(() => {
         if (B.quit) {
@@ -1858,7 +1866,7 @@ export function battleUI() {
       B.m = null;
       B.sel = -1;
       B.busy = false;
-      SFX.click();
+      SFX.ui("close");
       render();
       scrollTo({ top: 0 });
       return;
@@ -1875,7 +1883,6 @@ export function battleUI() {
       m.phase = "play";
       m.turn = "me";
       B.sel = -1;
-      SFX.click();
       roundIntro(render, "me");
       return;
     }
@@ -1909,6 +1916,8 @@ export function battleUI() {
     if (t.closest("#bbPass")) {
       if (m.phase !== "play" || m.turn !== "me" || m.passed.me || B.busy) return;
       B.sel = -1;
+      // with the band out as well, the round ends here and its result is the sound
+      if (!m.passed.ai && m.hand.ai.length) SFX.ui("press");
       pass("me");
       step();
       return;
@@ -1918,6 +1927,7 @@ export function battleUI() {
       const p = byId[m.hand.me[B.sel]],
         r = +rw.dataset.row;
       if (BB_ROW[p.f] !== r) {
+        SFX.ui("no");
         toast(`${shortName(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`);
         return;
       }
@@ -1926,6 +1936,7 @@ export function battleUI() {
       B.sel = -1;
       if (act("me", k)) step();
       else {
+        SFX.ui("no");
         toast("That row is full at this venue.");
         render();
       }
@@ -1936,7 +1947,7 @@ export function battleUI() {
     if (c && (m.phase === "swap" || m.phase === "play")) {
       const k = +c.dataset.card;
       B.sel = B.sel === k ? -1 : k;
-      SFX.click();
+      SFX.ui("detent");
       render();
     }
   };
@@ -1980,7 +1991,7 @@ export function battleUI() {
       pk.outerHTML = peekHTML(sel);
       placePeek();
     }
-    SFX.play("tick", { gain: 0.35, vary: 0.12 });
+    SFX.ui("detent");
     buzz(4);
   }
   function placePeek() {
@@ -2026,6 +2037,7 @@ export function battleUI() {
     /* a quick tap on the card that was already picked puts it back down */
     if (!TH.moved && TH.was === TH.start && Date.now() - TH.t < 300) {
       B.sel = -1;
+      SFX.ui("detent");
       render();
     }
     B.thumbUp = Date.now();

@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: menu sounds, test copy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#16130f;color:#f2ede4;font:16px/1.45 system-ui,sans-serif;padding:24px 16px 48px;max-width:560px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:32px 0 4px}p{color:#cfc6b8;margin:0 0 12px}
+button{font:700 15px/1.2 system-ui,sans-serif;border:0;border-radius:9px;min-height:46px;padding:8px 6px;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #a08d68}
+button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}button.old:active{box-shadow:0 1px 0 #29241d}
+button:disabled{background:none;color:#a89d8d;box-shadow:none;font-weight:500;cursor:default;transform:none}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 0 16px;border-top:1px solid #362f27}
+.row p{grid-column:1/-1;margin:0;color:#f2ede4;font-weight:600}.row small{display:block;color:#b9ae9d;font-weight:400;font-size:14px}
+.play{display:grid;gap:12px}.play button{min-height:54px;font-size:17px}
+</style></head><body>
+<h1>Menu sounds, test copy</h1>
+<p>Turn your iPhone's silent mode off first. Compare each press: how it is now, then two new sets.</p>
+<p><b>Set 1</b> is real switches, recorded up close. <b>Set 2</b> is made in code, like the footswitch.</p>
+<div id="rows"></div>
+<h2>Try them in the game</h2>
+<p>This copy has its own save. Your real one isn't touched.</p>
+<div class="play"><button data-to="index.html">Play with set 1</button><button data-to="b/index.html">Play with set 2</button><button class="old" data-to="old/index.html">Play as it is now</button></div>
+<script type="module">
+import { GEAR } from "./js/gear.js";
+const T1 = {"tab": [[0.0, 0.06]], "press": [[0.064, 0.1]], "detent": [[0.168, 0.05], [0.222, 0.05], [0.276, 0.05], [0.33, 0.05]], "open": [[0.384, 0.07]], "close": [[0.458, 0.08]], "on": [[0.542, 0.09]], "off": [[0.636, 0.09]], "no": [[0.73, 0.19]]}, T2 = {"tab": [[0.0, 0.12]], "press": [[0.124, 0.07]], "detent": [[0.198, 0.035], [0.237, 0.035], [0.2761, 0.035], [0.3151, 0.035]], "open": [[0.3542, 0.15]], "close": [[0.5082, 0.16]], "on": [[0.6722, 0.08]], "off": [[0.7562, 0.08]], "no": [[0.8402, 0.13]]};
+let ctx, out, menu, buf = {}, turn = 0, live = [];
+const files = { tick: "sfx/tick.mp3", fan: "sfx/fan.mp3", takeout: "sfx/takeout.mp3", next: "sfx/next.mp3", s1: "sfx/menu.wav", s2: "b/sfx/menu.wav" }, raw = {};
+const got = Promise.all(Object.entries(files).map(async ([k, u]) => (raw[k] = await (await fetch(u)).arrayBuffer())));
+async function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const c = ctx.createDynamicsCompressor();
+    c.threshold.value = -18; c.knee.value = 12; c.ratio.value = 3; c.attack.value = 0.004; c.release.value = 0.2;
+    out = ctx.createGain(); out.gain.value = 0.85; out.connect(c).connect(ctx.destination);
+    menu = ctx.createGain(); menu.gain.value = 0.74; menu.connect(ctx.destination);
+    ctx.resume();
+    await got;
+    for (const k in raw) buf[k] = await new Promise((r, x) => ctx.decodeAudioData(raw[k].slice(0), r, x));
+    const d = GEAR.stomp(ctx.sampleRate); buf.stomp = ctx.createBuffer(1, d.length, ctx.sampleRate); buf.stomp.getChannelData(0).set(d);
+  }
+  if (ctx.state !== "running") await ctx.resume();
+}
+function start(b, gain, to, at = 0, from = 0, secs) {
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = b; g.gain.value = gain; s.connect(g).connect(to);
+  secs ? s.start(ctx.currentTime + at, from, secs) : s.start(ctx.currentTime + at, from);
+  live.push(s);
+}
+// a sound: a name in a set, or a game sound as [name, gain, after, from]
+function play(set, list, at = 0) {
+  for (const x of list) {
+    if (typeof x === "string") { const all = (set === 1 ? T1 : T2)[x], [f, d] = all[turn++ % all.length]; start(buf["s" + set], 1, menu, at, f, d); }
+    else start(buf[x[0]], x[1], out, at + 0.005 + (x[2] || 0), x[3] || 0);
+  }
+}
+const tick = ["tick", 0.35];
+const ROWS = [
+  ["Switch tabs", "Boxes, Collection, Board, Play", null, ["tab"]],
+  ["Press a button", "Next, Done, Save, a link", [tick], ["press"]],
+  ["Choose", "A season, a filter, a card in your hand. Tap it fast", [tick], ["detent"]],
+  ["Open a sheet or a page", "Settings, your progress, a pedal's story", null, ["open"]],
+  ["Close it", "", null, ["close"]],
+  ["Turn on, pin or save", "Tilt, showcase, wishlist", [tick], ["on"]],
+  ["Turn off or unpin", "", [tick], ["off"]],
+  ["Can't do that", "A full board, a full showcase", null, ["no"]],
+  ["Press a family plate", "The same footswitch, with the cards softer behind it", [["stomp", 0.5], ["fan", 0.55]], [["stomp", 0.5], ["fan", 0.26, 0.04]], 1],
+  ["Open a card", "The same sound, softer", [["takeout", 0.4]], [["takeout", 0.25]], 1],
+  ["Put a card back", "The same sound, without its late start", [["next", 0.5]], [["next", 0.5, 0, 0.112]], 1]
+];
+const run = [0, 3, 2, 2, 2, 5, 4], rows = document.querySelector("#rows");
+const add = (name, note, bs) => {
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = `<p>${name}${note ? `<small>${note}</small>` : ""}</p>`;
+  for (const [label, fn, cls] of bs) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = label; if (cls) b.className = cls;
+    if (fn) b.onclick = async () => { await audio(); live.forEach(s => { try { s.stop(); } catch (e) {} }); live = []; fn(); }; else b.disabled = true;
+    b.setAttribute("aria-label", `${name}: ${label}`); r.append(b);
+  }
+  rows.append(r);
+};
+const all = set => run.forEach((i, k) => { const l = set ? ROWS[i][3] : ROWS[i][2]; if (l) play(set, l, k * 0.42 - (k > 2 && k < 5 ? (k - 2) * 0.24 : k >= 5 ? 0.3 : 0)); });
+add("A short walk through the menus", "A tab, a sheet, three choices, a pin, close", [["Now", () => all(0), "old"], ["Set 1", () => all(1)], ["Set 2", () => all(2)]]);
+for (const [name, note, old, now, same] of ROWS)
+  add(name, note, [[old ? "Now" : "Now: silent", old && (() => play(0, old)), "old"], ...(same ? [["New", () => play(1, now)]] : [["Set 1", () => play(1, now)], ["Set 2", () => play(2, now)]])]);
+document.querySelectorAll("[data-to]").forEach(b => (b.onclick = async () => {
+  const s = JSON.parse(await (await fetch("full.json")).text());
+  s.owned = Object.fromEntries(Object.entries(s.owned).filter((x, i) => i % 6)); s.show = []; s.board = []; s.mute = false;
+  for (const k of Object.keys(localStorage)) if (k.startsWith("pedalpull")) localStorage.removeItem(k);
+  localStorage.setItem("pedalpull.sw", "0"); localStorage.setItem("pedalpull.v1", JSON.stringify(s));
+  location.href = b.dataset.to + "?sw=0#packs";
+}));
+window.tryPlay = { play, audio, all, get buf() { return buf; } };
+</script></body></html>

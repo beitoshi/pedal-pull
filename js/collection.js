@@ -75,7 +75,7 @@ export function renderCollection(cascade) {
   placeGrid(G, list);
   if (casc && list.length) {
     G.classList.add("cascade");
-    SFX.fan();
+    SFX.fan(true);
     clearTimeout(G._ct);
     G._ct = setTimeout(() => G.classList.remove("cascade"), 24 * 30 + 900);
   }
@@ -140,7 +140,11 @@ function placeGrid(G, list) {
   }
 }
 // filters re-deal the grid with a quick cascade of flips; typing in the search box stays still
-for (const id of ["#ff", "#ft", "#fo", "#fs"]) $(id).addEventListener("input", () => renderCollection(true));
+for (const id of ["#ff", "#ft", "#fo", "#fs"])
+  $(id).addEventListener("input", () => {
+    SFX.ui("detent");
+    renderCollection(true);
+  });
 // typing waits for a short pause before the grid is sorted again
 let fqT = 0;
 $("#fq").addEventListener("input", () => {
@@ -235,6 +239,7 @@ function inspect(id, fromEl) {
   // a card tapped while the last one is still flying home: that one lands at once and the new one opens
   if (insp.land) insp.land();
   if (!S.owned[id]) {
+    SFX.ui("open");
     openEntry(id);
     return;
   }
@@ -263,7 +268,7 @@ function inspect(id, fromEl) {
   // differently under the view, so closing it showed a jumbled page and flew the card to the wrong place. The view
   // stops scrolling itself.
   IN.hidden = false;
-  SFX.play("takeout", { gain: 0.4 });
+  SFX.play("takeout", { gain: 0.25 });
   buzz(5);
   const r0 = fromEl && fromEl.getBoundingClientRect(),
     r1 = ISTAGE.getBoundingClientRect();
@@ -541,6 +546,9 @@ function closeInspect(toEntry) {
         openEntry(insp.id, null, true);
       }
     };
+  // the card goes back on the shelf; from is empty when the whole screen is left, which is no press of Close
+  if (toEntry) SFX.ui("open");
+  else if (from) SFX.next(true);
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) {
     done();
     return;
@@ -574,7 +582,6 @@ function closeInspect(toEntry) {
   insp.land = land;
   insp.landT = setTimeout(land, dur + 80);
   requestAnimationFrame(() => requestAnimationFrame(shutSeen)); // the first frame of the flight has been shown
-  SFX.next();
   // the grid card fades in underneath as the big card lands and fades out, so the two never swap with a jump. Its own
   // foil is back for that; the others wait for the landing
   from.style.visibility = "";
@@ -948,6 +955,7 @@ async function openShare(id, best) {
   const p = byId[id];
   if (!p || !S.owned[id]) return;
   const no = ++shareNo;
+  SFX.ui("open");
   const img = $("#shImg");
   img.removeAttribute("src");
   img.alt = `${p.n}, ${TIERS[p.t]}`;
@@ -998,11 +1006,11 @@ async function openShare(id, best) {
       : "You can also right-click the picture to copy it";
     SH.classList.remove("making");
     $("#share .shprev")?.remove();
-    SFX.shimmer();
     buzz(8);
   } catch (e) {
-    if (no !== shareNo) return;
+    if (SH.hidden || no !== shareNo) return;
     closeShare();
+    SFX.ui("no");
     toast("The picture couldn't be made just now.");
   }
 }
@@ -1028,15 +1036,17 @@ export function closeCardViews() {
   closeInspect(false);
 }
 $("#shGo").addEventListener("click", async () => {
+  SFX.ui("press");
   try {
     await navigator.share(sh.canFiles ? { files: [sh.file], text: sh.text } : { text: sh.text });
   } catch (e) {
-    if (e && e.name !== "AbortError")
-      toast(
-        TOUCH
-          ? "Sharing isn't allowed in this view. Press and hold the picture to save it."
-          : "Sharing isn't allowed in this view. Save the picture instead."
-      );
+    if (!e || e.name === "AbortError") return;
+    SFX.ui("no");
+    toast(
+      TOUCH
+        ? "Sharing isn't allowed in this view. Press and hold the picture to save it."
+        : "Sharing isn't allowed in this view. Save the picture instead."
+    );
   }
 });
 $("#shSave").addEventListener("click", () => {
@@ -1047,25 +1057,36 @@ $("#shSave").addEventListener("click", () => {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  SFX.click();
+  SFX.ui("press");
 });
 $("#shCopy").addEventListener("click", () => {
-  const ok = () => toast("Copied the text"),
-    no = () => toast("Copying isn't allowed in this view.");
+  const ok = () => {
+      SFX.ui("on");
+      toast("Copied the text");
+    },
+    no = () => {
+      SFX.ui("no");
+      toast("Copying isn't allowed in this view.");
+    };
   try {
     navigator.clipboard.writeText(sh.text).then(ok, no);
   } catch (e) {
     no();
   }
 });
-$("#shClose").addEventListener("click", closeShare);
-SH.querySelector(".sbg").addEventListener("click", closeShare);
+const leaveShare = () => {
+  if (SH.hidden) return;
+  SFX.ui("close");
+  closeShare();
+};
+$("#shClose").addEventListener("click", leaveShare);
+SH.querySelector(".sbg").addEventListener("click", leaveShare);
 document.addEventListener(
   "keydown",
   e => {
     if (e.key === "Escape" && !SH.hidden) {
       e.stopImmediatePropagation();
-      closeShare();
+      leaveShare();
     }
   },
   true
@@ -1156,5 +1177,7 @@ $("#fams").addEventListener("click", e => {
 });
 $("#tree").addEventListener("click", e => {
   const b = e.target.closest("[data-id]");
-  if (b) openEntry(b.dataset.id);
+  if (!b) return;
+  SFX.ui("open");
+  openEntry(b.dataset.id);
 });

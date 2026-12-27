@@ -1,0 +1,805 @@
+/* Pedal Pull styles, 5 of 6. Collection, Family trees, the Pick case, the Pedalboard and Challenges. */
+
+/* ======== Collection: the shelves ======== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+/* tier badge always fits: small cards (showcase on a phone) get a tighter badge and year, and the badge never spills past its pill */
+.grid .card,.shelfrow .card{container-type:inline-size}
+/* filtering deals the grid again: each card turns in, one after another; the rarity glow comes in once a card is facing you */
+.grid.cascade .cardbtn{animation:ppdeal .5s var(--ease) backwards;animation-delay:calc(var(--i,0) * 30ms)}
+.grid.cascade .cardbtn > .card{animation:ppglow .35s ease backwards;animation-delay:calc(var(--i,0) * 30ms + 500ms)}
+.sechead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.sechead h2{font-size:var(--fs-title);font-family:var(--display);font-weight:800;font-stretch:normal;letter-spacing:0}
+.sechead > div:first-child{display:block}
+/* showcase shelf and set checklist on the Collection page */
+.shelf{
+  margin-top:18px;
+  padding:16px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.shelfhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.shelfhead h3{margin:0;font-size:var(--fs-heading)}
+.shelfrow{display:grid;grid-template-columns:repeat(3,minmax(0,170px));gap:12px}
+#grid{column-gap:12px;row-gap:26px;padding-bottom:12px}
+#grid .cardbtn{position:relative;isolation:isolate}
+#grid .cardbtn::after{
+  content:"";
+  position:absolute;
+  left:-6px;
+  right:-6px;
+  bottom:-12px;
+  height:11px;
+  z-index:-1;
+  border-radius:2px;
+  background:var(--wood);
+  box-shadow:inset 0 1px 0 var(--woodTop),0 6px 8px -3px rgba(40,22,8,.45);
+  pointer-events:none;
+}
+/* duplicates: more cards of the same cream stock stand behind, each a step further out at the bottom right, their feet
+   on the front lip of the shelf */
+#grid .cardbtn > .stk{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:var(--r);
+  background:linear-gradient(135deg,#f6eedd,#e8dcc4);
+  border:1px solid rgba(74,52,28,.55);
+}
+#grid .cardbtn > .stk.s1{transform:translate(4px,4px) rotate(.7deg)}
+#grid .cardbtn > .stk.s2{transform:translate(7px,7px) rotate(1.4deg);background:linear-gradient(135deg,#eadfc8,#d8c9ab)}
+#grid .cardbtn:has(> .stk)::after{z-index:-2}
+/* one art horizon along every shelf: the name strip has room for two lines whether or not the name needs them */
+#grid .card .nm,.shelfrow .card .nm,.mcard .card .nm{min-height:46px;display:flex;align-items:center}
+/* a card you have not opened yet wears a red dot in that corner: its name turns the line before reaching it, evenly, so
+   no word is left alone */
+#grid .card.hasdot .nm{padding-right:23px;text-wrap:balance}
+/* the longest names would need a third line there, so they close up and the strip keeps its height */
+@container (max-width:184px) {
+  #grid .card.hasdot .nm.long{font-size:12.5px;padding-top:4px;padding-bottom:3px}
+}
+@container (max-width:206px) {
+  #grid .card.hasdot .nm.longest{font-size:12.5px;padding-top:4px;padding-bottom:3px}
+}
+@container (max-width:130px) {
+  .shelfrow .card.full .nm{min-height:36px}
+  .shelfrow .card.full .nm.long{font-size:10.5px}
+}
+/* the longest name of all ends in dots rather than a third line */
+.shelfrow .nm span,.mcard .nm span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* cards off screen skip style, layout and paint until they scroll near. It sits on the card itself, not its button: the card already clips to its rounded edge, while the button's shelf and the copies peeking behind reach outside it and would be cut off. The remembered size keeps the scroll bar steady. */
+#grid .cardbtn > .card{content-visibility:auto;contain-intrinsic-size:auto 172px auto 241px}
+#grid .card.full:not(.foil) .art::after{background:url("../assets/paper-grain-flat.png") 0 0/96px 96px;mix-blend-mode:normal;opacity:1}
+.mcard{display:block;zoom:.64;text-align:left;color:var(--ink)}
+.mcard .card{position:relative}
+.mcard .card.full .meta .sfam{display:none}
+@media (max-width:520px) {
+  /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
+  #grid .card.full .meta .sfam{display:none}
+}
+@media (min-width:900px) {
+  #grid .cardbtn > .card{contain-intrinsic-size:auto 152px auto 213px}
+}
+@keyframes ppdeal {
+  from{opacity:0;transform:perspective(800px) translateY(16px) rotateY(-95deg)}
+}
+@keyframes ppglow {
+  from{box-shadow:inset 0 1px 0 var(--rim),var(--shadow)}
+}
+
+/* ======== Family trees ======== */
+.tree{list-style:none;margin:0;padding:0}
+.tree ul{list-style:none;margin:0;padding:0;padding-left:28px;border-left:1.5px solid var(--hair);margin-left:22px}
+.tree li{position:relative;padding:6px 0;animation:viewin var(--dur-3) var(--ease) backwards}
+.tree ul>li::before{content:"";position:absolute;left:-28px;top:34px;width:24px;border-top:1.5px solid var(--hair)}
+.node{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:6px 14px 6px 6px;
+  min-height:58px;
+  text-align:left;
+  max-width:100%;
+  transition:transform var(--dur-3) var(--spring);
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.node:hover{transform:translateX(3px)}
+.node svg{width:44px;height:44px;flex:none}
+.node .rel{font:500 var(--fs-label) var(--mono);color:var(--mute)}
+.node.miss{color:var(--mute);box-shadow:inset 3px 0 0 var(--edge),0 2px 0 var(--lip)}
+.node .ftag{
+  font:700 9.5px var(--mono);
+  text-transform:uppercase;
+  color:#17181a;
+  padding:2px 6px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
+  vertical-align:2px;
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+}
+/* the wide plate over a family's tree */
+.famtop{margin:0 0 14px}
+.fhead{
+  position:relative;
+  aspect-ratio:358/92;
+  margin:0 0 16px;
+  border-radius:10px;
+  background:var(--face);
+  color:#1f1913;
+  container-type:inline-size;
+  box-shadow:inset 0 1.2px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.3),0 4px 0 var(--side),0 5px 0 rgba(0,0,0,.5),0 12px 14px -6px rgba(30,16,5,.5);
+}
+.fhead > svg{display:block;width:100%;height:100%;overflow:visible}
+.fhead .fk{transform-box:fill-box;transform-origin:center;transform:rotate(var(--turn,-135deg));transition:transform .5s var(--ease)}
+.fhead .tape{left:4%;bottom:7%;font-size:13px}
+.fhead .tape.foiled{left:24%;right:auto}
+.famblurb{margin:0}
+.famfoil{margin:8px 0 0}
+/* the nameplate: only says which family. It lies flat, because you can't press it */
+.fname{
+  display:inline-block;
+  width:78px;
+  height:25px;
+  border-radius:3px;
+  background:var(--face);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(0,0,0,.18);
+}
+.fname svg{display:block;width:70px;height:21px;margin:2px 4px;overflow:visible}
+@media (max-width:600px) {
+  .tree ul{padding-left:12px;margin-left:10px}
+  .tree ul>li::before{left:-12px;width:10px}
+  /* past the third level the guide line stops stepping in: the line on the left still shows the branch */
+  .tree ul ul ul ul{padding-left:0;margin-left:0;border-left:0}
+  .tree ul ul ul ul>li::before{display:none}
+  .node{gap:8px;padding:6px 10px 6px 4px}
+  .node svg{width:38px;height:38px}
+}
+@media (min-width:700px) {
+  .famtop{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:center}
+  .fhead{margin:0}
+}
+
+/* ======== The Pick case ======== */
+/* Pedal Pull: the Pick case (js/picks.js). The page, the pick sheet, the line under a box's cards, the pick on the Battle board and the Gig Night chip. Tier colours come from .t0 to .t4 (--tc). */
+.pkcarry{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  margin:14px 0 12px;
+  padding:10px 14px;
+  border:1px solid var(--edge);
+  background:var(--surf2);
+  color:var(--ink);
+  font:inherit;
+  text-align:start;
+  cursor:pointer;
+  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.pkcarry:disabled{cursor:default}
+.pkcarry > span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pkcarry small{color:var(--mute);font-size:var(--fs-meta)}
+.pkcarry .pcart{flex:0 0 40px;width:40px;height:44px}
+.pkcarry .pcart svg{width:100%;height:100%}
+.pkcase{display:grid;gap:16px;padding:4px}
+.pkeh{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 6px;font-size:var(--fs-body-s)}
+.pkrow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pkt{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:6px 2px 5px;
+  border:0;
+  border-radius:12px;
+  font:inherit;
+  cursor:pointer;
+  min-width:0;
+  background:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,.18),rgba(0,0,0,.34));
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,200,210,.12);
+  color:#f1e4cf;
+}
+.pkt .pkart{width:100%;max-width:46px;height:auto;aspect-ratio:100/110}
+.pkt span{
+  font-size:10px;
+  line-height:1.15;
+  font-weight:600;
+  text-align:center;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  min-height:2.3em;
+}
+.pkt.t4:not(.miss) .pkart{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--t4) 70%,transparent))}
+.pkt > .ndot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--surf)}
+.pkt.miss span{color:rgba(241,228,207,.55)}
+.pkt:not(.miss){
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,200,210,.12),inset 0 -3px 0 color-mix(in srgb,var(--tc) 80%,transparent);
+}
+.pkt.on{box-shadow:inset 0 0 0 2px var(--brassHi),inset 0 2px 4px rgba(0,0,0,.6)}
+.pkt.miss .pkart{opacity:.55}
+.psart{display:grid;place-items:center;padding:6px 0 2px}
+.psart svg{width:120px;height:132px}
+.psart.t4 svg{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--t4) 60%,transparent))}
+.psmeta{color:var(--mute);font-size:var(--fs-body-s);text-align:center}
+.psmeta .tier{color:var(--tc);font-weight:700}
+.pssrc a{color:inherit;display:inline-block;min-width:32px;padding:7px 6px;margin:-7px -2px;text-align:center}
+.pkhow{margin:8px 2px 0;line-height:1.35}
+.pkhow + .pkcarry{margin-top:10px}
+.pkgot{padding:6px 12px;max-width:440px}
+.pkgot .rpka{flex-basis:30px;height:34px}
+.pkera{
+  position:relative;
+  padding:9px 10px 11px;
+  border:0;
+  border-radius:14px;
+  color:#f1e4cf;
+  background:radial-gradient(ellipse 90% 70% at 50% 0%,rgba(255,180,190,.12),rgba(0,0,0,0) 70%),
+    radial-gradient(circle,rgba(0,0,0,.22) 0 .6px,transparent 1px) 0 0/3px 3px,
+    linear-gradient(180deg,#5a1626,#3c0d18);
+  box-shadow:0 0 0 3px #7b5228,0 0 0 4px #4a2c15,inset 0 2px 6px rgba(0,0,0,.55),0 8px 16px -8px rgba(40,22,8,.6);
+}
+.pkera .pkeh{color:#f6e8d2}
+.pkera .pkeh b,.pkera .pkeh strong{font-family:var(--display)}
+.pkera .pkeh > :last-child{color:#d9b98b;font-family:var(--mono);font-size:var(--fs-caption)}
+.pstub{
+  flex:none;
+  align-self:stretch;
+  width:74px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border-right:2px dashed rgba(90,60,25,.4);
+  background:linear-gradient(180deg,#a8321e,#7d2112);
+  color:#f6ead2;
+  font:700 10px var(--mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
+.pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+/* the pick you carry shows as a state, not a greyed out button */
+#psCarry:disabled{opacity:1;background:none;border:0;box-shadow:none;padding-inline:0;color:var(--ok);cursor:default}
+#psCarry:disabled::before{content:"\2713\00a0"}
+@media (max-width:420px) {
+  .pkrow{gap:4px}
+  .pkt span{font-size:9px}
+}
+@media (max-width:560px) {
+  .pkrow{gap:4px}
+  /* eight picks to an era row; on phones the tiles show only the drawing, and the name is in the pick's sheet */
+  .pkt{padding:5px 1px 4px}
+  .pkt span{display:none}
+}
+
+/* ======== Pedalboard ======== */
+.pb{display:flex;flex-direction:column;gap:10px;min-height:0}
+.pb.fit .pbinfo{min-height:0;flex:0 1 auto;max-height:32%}
+.pb.fit .pbhead .eyebrow{display:none}
+.pb.fit .pbslot{aspect-ratio:auto;height:92px;max-height:none;justify-content:flex-end}
+.pb.fit .pbtray{flex:1 1 0;min-height:0}
+.pb.fit .pbgrid{
+  flex:1 1 0;
+  min-height:150px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:22px;
+  scroll-padding-bottom:22px;
+}
+.pbhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.pbhead h2{margin:0}
+.pbhead .eyebrow{margin:0 0 2px}
+.pbhead .row{gap:6px}
+.pbhead .btn:disabled{visibility:hidden}
+.pbboard{
+  position:relative;
+  flex:none;
+  --bink:243 233 216;
+  --rail:linear-gradient(180deg,#eceff1,#aeb4ba 45%,#6d737a 46%,#8f959c);
+  color:#f3e9d8;
+  border-radius:6px;
+  background:var(--rail) 0 0/100% 7px no-repeat,
+    var(--rail) 0 100%/100% 7px no-repeat,
+    repeating-linear-gradient(180deg,#0c0b0a 0 3px,#2b2724 3px 4px,#211e1b 4px 24px);
+  box-shadow:0 3px 0 #0a0908,0 10px 16px -8px rgba(30,16,5,.6);
+  padding:26px 12px 13px;
+}
+.pbboard::before{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:7px;
+  background:linear-gradient(90deg,#5c6268,#b6bcc2 50%,#777d84);
+  border-radius:6px 0 0 6px;
+}
+.pbboard::after{
+  content:"";
+  position:absolute;
+  top:0;
+  bottom:0;
+  width:7px;
+  background:linear-gradient(90deg,#5c6268,#b6bcc2 50%,#777d84);
+  border-radius:6px 0 0 6px;
+  left:auto;
+  right:0;
+  transform:scaleX(-1);
+}
+.pbend{
+  position:absolute;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font:600 10px var(--mono);
+  text-transform:uppercase;
+  font-family:var(--display)!important;
+  font-weight:800!important;
+  letter-spacing:.03em!important;
+  top:11px;
+  color:#e9dcc3;
+  left:15px;
+}
+.pbend::after{content:"\2192"}
+.pbend.r{left:auto;right:15px}
+.pbend.r::after{content:none}
+.pbend.r::before{content:"\2192"}
+.pbdot{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid rgb(var(--bink) / .6);background:var(--pbc,#999);cursor:pointer}
+.pbdot.good,.pbcab.good,.pbnote.good{--pbc:#3cc2ad}
+.pbslots{display:flex;align-items:center}
+.pbslot{
+  position:relative;
+  flex:1 1 0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:4px 2px 6px;
+  color:inherit;
+  transition:transform var(--dur-2) var(--spring),box-shadow var(--dur-2);
+  border-radius:4px;
+  border:1.5px dashed rgba(243,233,216,.2);
+  background:rgba(0,0,0,.2);
+}
+.pbslot.full{border-style:solid;cursor:pointer;border-color:transparent;background:none;padding:0}
+.pbslot:disabled{opacity:1;cursor:default}
+.pbslot .gart{place-items:center;min-height:0}
+.pbslot .gnm{text-align:center;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pbslot .gnum{margin:auto;font:600 13px var(--mono);color:rgba(243,233,216,.5)}
+.pbslot.sel{box-shadow:none;transform:translateY(-3px)}
+.pbslot.full .gart{flex:none;width:100%;height:62px;display:flex;align-items:flex-end;justify-content:center}
+.pbslot.full .gart svg{
+  width:auto;
+  height:70px;
+  max-width:none;
+  max-height:none;
+  margin-bottom:-5px;
+  overflow:visible;
+  filter:drop-shadow(3px 4px 3px rgba(0,0,0,.6));
+}
+.pbslot.full .gnm{
+  max-width:100%;
+  margin-top:4px;
+  padding:2px 5px 1px;
+  font-size:9.5px;
+  line-height:1.1;
+  color:#1f1913;
+  background:var(--tapeBg);
+  clip-path:polygon(0 6%,2.5% 50%,0 100%,100% 96%,97.5% 50%,100% 0);
+}
+.pbslot.sel .gnm{background:#f2c53d}
+.pbcab{
+  flex:none;
+  position:relative;
+  width:20px;
+  height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  align-self:center;
+  margin-top:-28px;
+}
+.pbcab::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:50%;
+  height:4px;
+  margin-top:-2px;
+  border-radius:2px;
+  background:#111;
+  box-shadow:0 1px 0 rgba(255,255,255,.08);
+}
+.pbcab i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--pbc,transparent);box-shadow:0 0 0 2px #111}
+/* until a cable has been tapped once, a ring like a jack socket's spreads from the first one */
+.pbcab.tip i::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--pbc);animation:pbtip 1.9s ease-out infinite}
+@keyframes pbtip {
+  0%{transform:none;opacity:0}
+  15%{opacity:.95}
+  75%,100%{transform:scale(2.1);opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .pbcab.tip i::after{animation:none;transform:scale(1.35)}
+}
+.pbcab.none i{background:none;box-shadow:none}
+.pbcab.sel i{transform:scale(1.35);box-shadow:0 0 0 2px #111,0 0 0 4px var(--pbc)}
+.pbcab.choice{--pbc:#6aa0ff}
+.pbtag.good{
+  --pbc:#3cc2ad;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--pbc) 22%,var(--surf2));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbc) 55%,transparent);
+}
+.pbdot.choice,.pbnote.choice{--pbc:#6aa0ff}
+.pbtag.choice{
+  --pbc:#6aa0ff;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--pbc) 22%,var(--surf2));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbc) 55%,transparent);
+}
+.pbtag.odd{
+  --pbc:#f5a524;
+  color:var(--ink);
+  background:color-mix(in srgb,var(--pbc) 22%,var(--surf2));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbc) 55%,transparent);
+}
+.pbdot.odd,.pbcab.odd,.pbnote.odd{--pbc:#f5a524}
+.pbtag{
+  font:600 10px var(--mono);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  padding:3px 8px;
+  border-radius:999px;
+  color:var(--mute);
+  background:var(--surf2);
+}
+.pbinfo{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding:12px 14px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.pbnote{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+  padding:4px 12px;
+  border-radius:999px;
+  font-size:var(--fs-meta);
+  font-weight:600;
+  color:var(--ink);
+  background:var(--surf2);
+  border:1px solid var(--edge);
+}
+.pbinfo p,.pbshb p{margin:6px 0 0;font-size:var(--fs-body-s);line-height:1.45}
+/* Board note box: one screen, no box that scrolls inside it. A long note stops after its last whole line (js/board.js), and Read full note opens the rest */
+.pbib{flex:1 1 auto;min-height:0;overflow:hidden}
+.pbmore{
+  flex:none;
+  align-self:flex-start;
+  margin-top:4px;
+  padding:2px 0;
+  font:600 var(--fs-caption) var(--mono);
+  color:var(--ink);
+  background:none;
+  border:0;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+.pbia{margin-left:auto;display:inline-flex;gap:6px}
+.pbia .btn.small{min-height:30px;padding:3px 10px;font-size:12px}
+.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--mono)!important;color:var(--mute)}
+#pbSheet{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:grid;
+  place-items:end center;
+  padding:16px 12px max(16px,env(safe-area-inset-bottom));
+  background:rgba(20,18,16,.45);
+}
+.pbsh{
+  width:min(100%,560px);
+  max-height:85vh;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px 18px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.pbsh .btn{align-self:flex-end}
+.pbshb{overflow-y:auto;min-height:0}
+.pbshb .pbsub{font-weight:700;margin-top:10px}
+.pbinfo .pbsub{font-weight:700;margin-top:4px}
+.pbih{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pbih b{font-size:var(--fs-body)}
+.pbnotes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pbtray{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pbtile{
+  position:relative;
+  flex:none;
+  display:flex;
+  flex-direction:column;
+  color:var(--ink);
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  scroll-snap-align:start;
+  transition:transform var(--dur-2) var(--spring),opacity var(--dur-2);
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.pbtile:active{transform:scale(.95);transition-duration:var(--dur-press)}
+.pbtile .gart{
+  display:grid;
+  place-items:center;
+  aspect-ratio:1/1;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 20%,transparent),transparent 70%);
+}
+.pbtile .gart svg{width:92%;height:auto}
+.pbtile .gnm{font-weight:700;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical}
+/* a pedal already on the board: its picture fades, its name stays readable */
+.pbtile.used .gart{opacity:.4}
+.pbtile.used .gnm{color:var(--mute)}
+.pbtile.used::after{position:absolute;text-transform:uppercase;white-space:nowrap;background:var(--pri);color:var(--priInk)}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;align-content:start;padding:2px 2px 6px}
+.pbgrid.scrolls{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
+}
+.pbgrid .pbtile{width:auto;min-width:0;gap:3px;padding:5px;border-radius:14px}
+.pbgrid .pbtile .gart{border-radius:9px}
+.pbgrid .pbtile .gnm{text-align:center;-webkit-line-clamp:3;font-size:10.5px;line-height:1.18;min-height:2.36em;overflow-wrap:anywhere}
+.pbgrid .pbtile.used::after{
+  content:"\2713";
+  top:6px;
+  right:6px;
+  left:auto;
+  transform:none;
+  width:16px;
+  height:16px;
+  padding:0;
+  display:grid;
+  place-items:center;
+  font:700 10px/1 var(--mono);
+  border-radius:50%;
+}
+/* Board locked to one screen: the page doesn't scroll and the footer is left off this tab */
+html.pbon,html.pbon body{overflow:hidden;overscroll-behavior:none}
+html.pbon footer{display:none}
+html.pbon main{padding-bottom:0}
+.pbsrc{margin:8px 0 0!important;font-size:var(--fs-caption)!important;color:var(--mute)}
+.pbsrc a{color:inherit;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:3px}
+/* the small key: the family's colour, its lettering, a light and the count on tape. It sinks and stays down while its family is the one shown. On the Board the tape turns yellow while a pedal of that family is on the board */
+.pbfams{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px 6px;
+  padding:1px 1px 5px;
+  border:0;
+  background:none;
+  box-shadow:none;
+  overflow:visible;
+}
+@media (max-width:600px) {
+  .pbhead h2{font-size:var(--fs-heading)}
+  .pbcab{width:14px}
+}
+@media (min-width:700px) {
+  .pbfams{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-height:700px) {
+  .pb.fit .pbslot{height:74px}
+  /* short phones: a shallower deck and slimmer keys, so the pedals keep their room */
+  .pbboard{padding:23px 12px 11px}
+  .pbslot.full .gart{height:46px}
+  .pbslot.full .gart svg{height:54px}
+  .pbfams{gap:6px 6px}
+  .pbfams .fkey{height:32px}
+  .pbfams .fkey svg{height:26px}
+}
+
+/* ======== Challenges ======== */
+.quiz .opts button:active{transform:scale(.95);transition-duration:var(--dur-press)}
+.quiz{
+  margin-top:26px;
+  padding:20px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.quiz .opts{display:grid;gap:8px;margin-top:12px}
+.quiz .opts button{
+  min-height:46px;
+  text-align:left;
+  padding:10px 16px;
+  transition:transform var(--dur-3) var(--spring),box-shadow var(--dur-2);
+  border:1px solid var(--edge);
+  background:var(--surf2);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+  border-radius:6px;
+}
+.quiz .opts button.ok{box-shadow:inset 0 0 0 2px var(--ok),0 8px 22px -10px var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surf2))}
+.quiz .opts button.no{box-shadow:inset 0 0 0 2px var(--red);animation:shake var(--dur-3);background:color-mix(in srgb,var(--red) 14%,var(--surf2))}
+.chals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
+.chals.rot{margin-top:18px}
+.chal{
+  padding:18px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  transition:transform var(--dur-3) var(--spring);
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.chal:hover{transform:translateY(-3px)}
+.chal h3{font-size:var(--fs-heading);letter-spacing:-.03em}
+/* Pedal Pull: the reward loop. Tonight's set list and the collection milestones on Challenges, and the "Done for tonight" line on the Play posters (js/challenges.js). */
+.chal.setl{
+  gap:12px;
+  padding:14px 16px 16px;
+  --keyA:#46382c;
+  --keyB:#261c14;
+  --keySide:#0a0705;
+  --keyInk:#f8efdf;
+  --keyHi:rgba(255,255,255,.3);
+  --keyOff:rgba(110,85,55,.38);
+  --ink:#2a1d10;
+  --mute:#6b563c;
+  color:#2a1d10;
+  border:0;
+  border-radius:3px;
+  background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,100,140,.15) 23px 24px),
+    linear-gradient(180deg,#fbf3e0,#efe2c6);
+  box-shadow:0 2px 0 rgba(90,60,25,.4),0 14px 18px -12px rgba(30,16,5,.6);
+}
+/* ready to claim: the card's top rule turns green; once paid, the ticks fade back a little */
+.chal.setl.ready{box-shadow:0 2px 0 rgba(90,60,25,.4),0 14px 18px -12px rgba(30,16,5,.6)}
+.chal.setl.paid .sllist{opacity:.7}
+.chal.once{flex-direction:row;align-items:center;gap:14px;padding:12px 14px 13px}
+.chal.once .etext{flex:1;min-width:0}
+.chal.once h3{font-size:19px;letter-spacing:0;line-height:1.1}
+.chal.once p{margin:2px 0 0;font-size:15px;line-height:1.35}
+.chal.once .progress{height:6px;margin:8px 0 6px}
+.chal.once .etext .small{display:block;font-size:13px}
+.chal.once .btn,.chal.once .tag{flex:none}
+.chal.once.got .progress{display:none}
+.chsec{margin:30px 0 0;font-size:var(--fs-heading);letter-spacing:-.03em}
+.wlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.wlist li{display:flex;align-items:flex-start;gap:10px}
+.wlist .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wlist .etext b{font-size:var(--fs-body-s)}
+.wlist .progress{display:block;margin-top:6px;height:6px}
+.wlist li.ok .wtick{
+  background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow:none;
+}
+.wlist li.ok .wtick.lamp{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
+.wlist li.ok .wtick.lamp::after{content:none}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qdots{display:inline-flex;gap:5px}
+.qdots i{width:10px;height:10px;border-radius:50%;background:var(--surf2);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.pbnote i{width:9px;height:9px;border-radius:50%;background:var(--pbc)}
+.qdots i.ok{background:var(--ok);box-shadow:none}
+@media (max-width:600px) {
+  .pbcab i{width:10px;height:10px}
+}
+.qdots i.no{background:color-mix(in srgb,var(--red) 70%,var(--surf2));box-shadow:none}
+.setl .slhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setl .slsub{margin:3px 0 0;line-height:1.35}
+.setl .slhead .btn{flex:none}
+.setl h3{font-size:22px;letter-spacing:0;line-height:1}
+.sllist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:3px}
+.sllist li{min-width:0}
+.sllist a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;text-align:center;color:inherit;text-decoration:none}
+.sllist a:active .sltick{transform:translateY(1px)}
+.sllist li.ok .sltick{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #2a2118,0 0 0 3.5px rgba(150,128,96,.7);
+  background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a);
+}
+.sllist li.ok .sltick path{stroke-dashoffset:0}
+/* a tick earned since the list was last seen: the square presses in, then the check is drawn */
+.sllist li.new .sltick{animation:slpop .5s ease-out both;animation-delay:calc(var(--i,0) * 220ms + 260ms)}
+.sllist li.new .sltick path{animation:sldraw .32s ease-out both;animation-delay:calc(var(--i,0) * 220ms + 520ms)}
+.sllist li.ok .slname{color:#6b563c;text-decoration:line-through 2px #a8321e}
+.sltick{
+  display:grid;
+  place-items:center;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);
+  box-shadow:0 0 0 2px #2a2118,0 0 0 3.5px rgba(150,128,96,.7);
+}
+.sltick svg{overflow:visible;width:16px;height:16px}
+.sltick path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;stroke:#3a1f05;stroke-width:3.2}
+.slname{font-size:11.5px;line-height:1.2;font-weight:600;color:#2a1d10}
+.msstrip{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.msstrip li{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:6px 0 5px;
+  border-radius:8px;
+  box-shadow:inset 0 0 0 1px var(--hair);
+  color:var(--mute);
+  position:relative;
+  padding-top:20px;
+}
+.msstrip b{font:800 18px/1 var(--display);font-stretch:110%;color:var(--mute)}
+.msstrip .small{font-size:10.5px;margin-top:3px}
+.msstrip li.next b{opacity:1}
+.msstrip li.ready{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+.msstrip li.ready b{opacity:1;color:var(--ink)}
+.msstrip li.got{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+.msstrip li.got b{opacity:1;color:var(--ink)}
+.msstrip li::before{
+  content:"";
+  position:absolute;
+  top:7px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);
+  box-shadow:0 0 0 1.5px rgba(21,17,13,.75);
+}
+.msstrip li.ready::before,.msstrip li.got::before{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
+.msstrip li.next{box-shadow:inset 0 0 0 1.5px var(--brass)}
+#chals{gap:8px}
+#chals .mscard{grid-column:1/-1}
+/* tablets: the set list spans both columns, its words over its five ticks */
+@media (min-width:700px) and (max-width:899px) {
+  .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chals.rot > .chal.setl{grid-column:1 / -1}
+}
+@media (min-width:900px) {
+  /* wide screens: the set list takes its own full-width strip above Today and This week, words left, ticks right */
+  .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chals.rot > .chal.setl{grid-column:1 / -1;flex-direction:row;align-items:center;gap:28px;padding:16px 22px}
+  .chal.setl .slhead{flex:1;justify-content:flex-start;gap:20px}
+  .chal.setl .sllist{flex:0 1 520px}
+  .chal.setl:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  .sllist li.new .sltick,.sllist li.new .sltick path{animation:none}
+}
+@keyframes slpop {
+  0%,20%{transform:none;background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721)}
+  45%{transform:translateY(2px)}
+  100%{transform:none}
+}
+@keyframes sldraw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

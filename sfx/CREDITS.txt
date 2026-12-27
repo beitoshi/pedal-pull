@@ -11,7 +11,7 @@ flip.mp3     from card-place-1.ogg                       - card flip (swipe or t
 next.mp3     from card-shove-1.ogg                       - card moves to the tray
 fan.mp3      from card-fan-1.ogg                         - summary of all five cards
 
-tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small taps: swipe past the flip point, buttons
+tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small moments: swipe past the flip point, a game's quiet turns
 
 Rarity reveal sounds come from Freesound (https://freesound.org), each released under
 Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews,
@@ -32,6 +32,22 @@ The power chord is a real guitar, also from Freesound under CC0 1.0, taken from 
 chord.mp3      "g-powerchord.WAV" by stomachache
                https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
                                                                       - legendary switched on, three stars
+
+The menu sounds are real switches, recorded up close, from Freesound and each released under CC0 1.0. They were taken
+from its high-quality MP3 previews, cut to single hits, softened at the top, matched in loudness for a phone's speaker
+and put together in one file, menu.wav (24 kHz, mono). js/sound.js holds where each one starts.
+tab      "Telecaster Selector Switch" by loganzsound
+         https://freesound.org/s/878281/                       - the tabs, and Cards / Family trees / Picks
+press    "reel to reel tape machine tape speed switch button thuds and clicks.flac" by kyles
+         https://freesound.org/s/635713/                       - buttons
+detent   "Rotary Selector Ticks" by loganzsound (four clicks, in turn)
+         https://freesound.org/s/877301/                       - choosing: seasons, filters, a card in your hand
+open,    "Small Lever Switch Heavy Toggle" by loganzsound
+close    https://freesound.org/s/877302/                       - sheets, pages and rules
+on, off  "Heavy metal light switch, flipping.wav" by SpliceSound
+         https://freesound.org/s/188194/                       - settings, pins and saves
+no       "Wooden jewellery box" by randbsoundbites (the lid, twice)
+         https://freesound.org/s/795444/                       - it can't be done just now
 
 Three short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
 a footswitch stomp, a jack plug going in or out, and a muted string for a wrong answer. They are part of the

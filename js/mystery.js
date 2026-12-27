@@ -493,14 +493,17 @@ function onArena(e) {
   if (w) {
     S.wish = w.dataset.wish;
     save();
-    SFX.click();
+    SFX.ui("on");
     const had = w === document.activeElement;
     w.outerHTML = `<span class="tag dup">On your wishlist</span>`;
     if (had) A.querySelector(".cdbtns button").focus({ preventScroll: true });
     return;
   }
   const o = e.target.closest("[data-open]");
-  if (o) return openEntry(o.dataset.open, o);
+  if (o) {
+    SFX.ui("open");
+    return openEntry(o.dataset.open, o);
+  }
   if (view !== "run" || busy) return;
   const R = S.mp.run;
   if (e.target.closest("#mpClue")) {
@@ -565,7 +568,7 @@ document.addEventListener("click", e => {
     SFX.deal();
     drawRun();
   } else if (e.target.closest("#mpSee")) {
-    SFX.click();
+    SFX.ui("press");
     const D = mpDay();
     drawEnd(D.run && !D.run.prac ? D.run : D.last || D.run);
   }

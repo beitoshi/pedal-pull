@@ -621,11 +621,13 @@ function drawChart(svg, l, cur) {
 }
 dlg.addEventListener("click", async e => {
   if (e.target === dlg || e.target.closest("#closeEntry")) {
+    if (!dlg.classList.contains("leaving")) SFX.ui("close");
     closeAnimated(dlg);
     return;
   }
   const go = e.target.closest("[data-go]");
   if (go) {
+    SFX.ui("press");
     openEntry(go.dataset.go);
     return;
   }
@@ -639,12 +641,13 @@ dlg.addEventListener("click", async e => {
       id = entryId,
       on = list.includes(id);
     if (!on && list.length >= SHOW_MAX) {
+      SFX.ui("no");
       toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`);
       return;
     }
     S.show = on ? list.filter(x => x !== id) : [...list, id];
     save();
-    SFX.click();
+    SFX.ui(on ? "off" : "on");
     e.target.closest("#showBtn").textContent = on ? "Add to showcase" : "Remove from showcase";
     toast(on ? "Taken off your showcase." : "Added to your showcase.");
     return;
@@ -654,7 +657,7 @@ dlg.addEventListener("click", async e => {
       on = S.wish === id;
     S.wish = on ? "" : id;
     save();
-    SFX.click();
+    SFX.ui(on ? "off" : "on");
     toast(on ? "Taken off your wishlist." : "Pinned to your wishlist.");
     openEntry(id);
     return;
@@ -665,7 +668,7 @@ dlg.addEventListener("click", async e => {
     if (S.clean[id]) delete S.clean[id];
     else S.clean[id] = 1;
     save();
-    SFX.click();
+    SFX.ui(S.clean[id] ? "off" : "on"); // on = the road-worn look
     openEntry(id);
     return;
   }
@@ -695,7 +698,8 @@ dlg.addEventListener("click", async e => {
     checkFamilies();
     save();
     stats();
-    SFX.tier(p.t);
+    if (p.t) SFX.tier(p.t);
+    else SFX.ui("on"); // a common has no reveal sound of its own
     if (p.t >= 3) burst(`var(--t${p.t})`);
     openEntry(p.id);
     return;
