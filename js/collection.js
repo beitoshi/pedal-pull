@@ -790,11 +790,17 @@ async function drawShare(p, best) {
   } else x.drawImage(await sceneP, cx, ay - (ch - ah) / 2 + 0, cw, ch);
   // the pedal, with its hard printed shadow to the right (lit from the left)
   const ps = t >= 4 ? Math.min(cw, ah) : Math.min(cw * 0.84, ah);
+  // the drawing becomes one flat picture first: Safari gives every line of a drawing its own shadow, which printed the
+  // pedal's lettering twice
+  const flat = document.createElement("canvas");
+  flat.width = flat.height = Math.ceil(ps);
+  const art = await artP;
+  if (art) flat.getContext("2d").drawImage(art, 0, 0, flat.width, flat.height);
   x.save();
   x.shadowColor = "rgba(21,17,13,.26)";
   x.shadowOffsetX = 5 * K;
   x.shadowOffsetY = 3 * K;
-  x.drawImage(await artP, W / 2 - ps / 2, ay + (ah - ps) / 2, ps, ps);
+  x.drawImage(flat, W / 2 - ps / 2, ay + (ah - ps) / 2, ps, ps);
   x.restore();
   grainOver(cx, ay, cw, ah, 0.55, K);
   if (foil) {
