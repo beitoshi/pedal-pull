@@ -21,6 +21,8 @@ import { SFX } from "./sound.js";
 import { yearSure } from "./pedal-page.js";
 import { pickAsk, pickOpt, pickQuestion, pickQuizOk, pickWhy, earnPick, pickGot, pickSay } from "./picks.js";
 
+const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /* ---------- challenges ----------
    Lasting challenges: each pays r boxes once, when cur() reaches goal and the player taps Claim. S.claimed records
    which ones were paid. cur() reads the save directly, so a challenge can be finished before it's ever seen. */
@@ -222,8 +224,7 @@ function playTicks(fresh) {
   const sl = setList();
   sl.seen = [...new Set([...sl.seen, ...fresh])];
   save();
-  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet ? 0 : 480 + i * 220));
+  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet() ? 0 : 480 + i * 220));
   // the stagger is in CSS (--i); this only sets each fresh tick's place in the line
   document.querySelectorAll("#rot .sllist li.new").forEach((li, i) => li.style.setProperty("--i", String(i)));
 }
@@ -243,7 +244,7 @@ function chalCard(c) {
     got = S.claimed[c.id],
     ready = v >= c.goal && !got;
   return (
-    `<div class="chal once${got ? " got" : ""}"><div class="etext"><h3>${c.n}</h3><p>${c.d}</p>` +
+    `<div class="chal once${got ? " got" : ""}" data-chal="${c.id}"><div class="etext"><h3>${c.n}</h3><p>${c.d}</p>` +
     `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div>` +
     `<span class="small muted">${v} of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span></div>` +
     (got
@@ -302,18 +303,57 @@ export function renderChallenges() {
 $("#chals").addEventListener("click", e => {
   const b = e.target.closest("[data-claim]");
   if (!b) return;
-  claimChallenge(b.dataset.claim);
-  renderChallenges();
+  if (!claimChallenge(b.dataset.claim)) return renderChallenges();
+  // the claim is saved already. Its button turns into a stamp and the row stays put for a moment, so a quick second tap
+  // lands on the stamp and not on the next Claim; then the rest of the list moves up
+  const row = b.closest(".chal"),
+    { offsetWidth: w, offsetHeight: h } = b;
+  // the stamp keeps the button's room, so the row's words don't turn their lines
+  b.outerHTML = `<span class="stamproom" style="width:${w}px;height:${h}px"><span class="tag dup stamped">Claimed</span></span>`;
+  stamping++;
+  setTimeout(() => {
+    const lone = row.dataset.chal && !quiet() && row.isConnected;
+    if (lone) row.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLAIM.fade, fill: "forwards" });
+    setTimeout(
+      () => {
+        if (!--stamping) closeUp();
+      },
+      lone ? CLAIM.fade : 0
+    );
+  }, CLAIM.stamp);
 });
+const CLAIM = { stamp: 650, fade: 160, move: 320 };
+let stamping = 0; // claimed rows still showing their stamp
+/* the list is drawn again without the claimed rows on top: each other row glides from where it was to its new place,
+   and the claimed one comes in at its place at the end */
+function closeUp() {
+  if ($("#v-challenges").hidden) return;
+  const cards = () => [...document.querySelectorAll("#chals > .chal")],
+    key = x => x.dataset.chal || "miles",
+    was = new Map(cards().map(x => [key(x), { r: x.getBoundingClientRect(), got: !!x.querySelector(".stamped") }]));
+  renderChallenges();
+  if (quiet()) return;
+  const move = { duration: CLAIM.move, easing: "cubic-bezier(.2,.9,.25,1)" };
+  for (const x of cards()) {
+    const old = was.get(key(x)),
+      r = x.getBoundingClientRect();
+    if (!old) continue;
+    const dx = old.r.left - r.left,
+      dy = old.r.top - r.top;
+    if (old.got && x.dataset.chal) x.animate([{ opacity: 0 }, { opacity: 1 }], move);
+    else if (dx || dy) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], move);
+  }
+}
 export function claimChallenge(id) {
   const c = CHALLENGES.find(x => x.id === id);
-  if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
+  if (!c || S.claimed[c.id] || c.cur() < c.goal) return false;
   S.claimed[c.id] = 1;
   S.packs += c.r;
   save();
   SFX.tier(2);
   toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
   rotDot();
+  return true;
 }
 /* ---------- today's and this week's challenges ----------
    One small challenge a day for parts, and three a week that together earn a box. Each takes a minute or two.
@@ -498,10 +538,7 @@ $("#rot").addEventListener("click", e => {
   // the quiz is further down this same screen; the other four links open their own
   if (e.target.closest('[data-song="quiz"]')) {
     e.preventDefault();
-    $("#quiz").scrollIntoView({
-      block: "center",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-    });
+    goToQuiz(true);
     return;
   }
   const b = e.target.closest("[data-rot]");
@@ -636,6 +673,29 @@ function quizWhy(q) {
       `The ${esc(p.n)} was first made in ${p.y}` + (String(p.yr).startsWith(String(p.y)) ? "" : ` (${esc(p.yr)})`) + `.`
     );
   return `The ${esc(p.n)} was made in ${esc(inCountry(p.c))}.`;
+}
+/* The quiz sits at the foot of a long screen. The links to it open that screen with the whole quiz in the middle of what
+   is in view, or with its heading right under the top bar when it is taller than that. A link from another screen asks
+   first (quizNext), and js/shell.js goes there as that screen opens, so its top never shows on the way. */
+let quizWanted = false;
+export function goToQuiz(smooth) {
+  const q = $("#quiz"),
+    top = document.querySelector("header").offsetHeight + 12,
+    nav = document.querySelector(".top nav"),
+    foot = getComputedStyle(nav).position === "fixed" ? nav.offsetHeight + 12 : 12,
+    spare = innerHeight - foot - top - q.offsetHeight;
+  let y = 0; // measured without the fade that moves an opening screen
+  for (let el = q; el; el = el.offsetParent) y += el.offsetTop;
+  scrollTo({ top: y - top - Math.max(0, spare / 2), behavior: smooth && !quiet() ? "smooth" : "instant" });
+}
+export function quizNext() {
+  if (location.hash === "#challenges") goToQuiz(true);
+  else quizWanted = true;
+}
+export function quizDue() {
+  const was = quizWanted;
+  quizWanted = false;
+  return was;
 }
 function renderQuiz() {
   const dq = dailyQuiz();

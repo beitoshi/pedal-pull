@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: ten polish fixes, test copy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#16130f;color:#f2ede4;font:16px/1.45 system-ui,sans-serif;padding:24px 16px 48px;max-width:560px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:17px;line-height:1.25;margin:0 0 2px}p{color:#cfc6b8;margin:0 0 12px}
+section{border-top:1px solid #362f27;padding:14px 0 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:700 16px/1.2 system-ui,sans-serif;border:0;border-radius:9px;min-height:48px;padding:8px 6px;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #a08d68}
+button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}button.old:active{box-shadow:0 1px 0 #29241d}
+</style></head><body>
+<h1>Ten polish fixes, test copy</h1>
+<p>Each button opens the game at the right place, with a test save. Your real save isn't touched. Use Back to return here.</p>
+<section><h2>1. The Board stays put</h2><p>Tap TS-808 to add it. The pedals should stay on the screen.</p><div class="two"><button data-go="board" data-f="0">New</button><button class="old" data-old="1" data-go="board" data-f="0">As it is now</button></div></section><section><h2>2. The end of a box</h2><p>Open a box, then tap Reveal all. The set numbers fit, and Done is in view in Safari.</p><div class="two"><button data-go="packs" data-f="0">New</button><button class="old" data-old="1" data-go="packs" data-f="0">As it is now</button></div></section><section><h2>3. Sounds on time</h2><p>Turn silent mode off. Push the lid up slowly with your thumb, then swipe the cards.</p><div class="two"><button data-go="packs" data-f="0">New</button><button class="old" data-old="1" data-go="packs" data-f="0">As it is now</button></div></section><section><h2>4. The orange button</h2><p>Tap Open a box and watch the button as the cards rise. It should stay dark.</p><div class="two"><button data-go="packs" data-f="0">New</button><button class="old" data-old="1" data-go="packs" data-f="0">As it is now</button></div></section><section><h2>5. Share</h2><p>Tap a card, then Share. Look closely at the name on the pedal: it should be printed once.</p><div class="two"><button data-go="collection" data-f="0">New</button><button class="old" data-old="1" data-go="collection" data-f="0">As it is now</button></div></section><section><h2>6. The daily quiz</h2><p>Tap the Daily quiz dial. The whole quiz should be in view.</p><div class="two"><button data-go="packs" data-f="0">New</button><button class="old" data-old="1" data-go="packs" data-f="0">As it is now</button></div></section><section><h2>7. Claiming a challenge</h2><p>Scroll down to One-time challenges and tap Claim, then try a quick double tap.</p><div class="two"><button data-go="challenges" data-f="0">New</button><button class="old" data-old="1" data-go="challenges" data-f="0">As it is now</button></div></section><section><h2>8. The welcome card</h2><p>Tap Let's go (Open my first box in the old one) and watch the card leave.</p><div class="two"><button data-go="packs" data-f="1">New</button><button class="old" data-old="1" data-go="packs" data-f="1">As it is now</button></div></section><section><h2>9. The games fade in</h2><p>Open any game and go back. In Battle, the hand is now dealt.</p><div class="two"><button data-go="play" data-f="0">New</button><button class="old" data-old="1" data-go="play" data-f="0">As it is now</button></div></section><section><h2>10. The small ones</h2><p>This opens the Pick case. Tap the Horn pick: Carry this pick is in view. In Battle, pass and read the message.</p><div class="two"><button data-go="picks" data-f="0">New</button><button class="old" data-old="1" data-go="picks" data-f="0">As it is now</button></div></section>
+<script type="module">
+document.querySelectorAll("[data-go]").forEach(b => (b.onclick = async () => {
+  const s = await (await fetch("test-save.json")).text();
+  for (const k of Object.keys(localStorage)) if (k.startsWith("pedalpull")) localStorage.removeItem(k);
+  localStorage.setItem("pedalpull.sw", "0");
+  if (b.dataset.f === "0") localStorage.setItem("pedalpull.v1", s);
+  location.href = (b.dataset.old ? "old/" : "") + "index.html?sw=0#" + b.dataset.go;
+}));
+</script></body></html>

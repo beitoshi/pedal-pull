@@ -75,6 +75,13 @@
 .mcard{display:block;zoom:.64;text-align:left;color:var(--ink)}
 .mcard .card{position:relative}
 .mcard .card.full .meta .sfam{display:none}
+/* these cards are small: the pips go under the rarity's name, as the set number goes under the year, so both fit on the
+   plate beside each other whatever the phone's width */
+.mcard .card.full .meta > .tier{display:grid;gap:5px;justify-items:start;overflow:visible;letter-spacing:.01em}
+.mcard .card.full .meta > .tier::after{margin-left:0}
+@media (max-width:350px) {
+  .mcard{zoom:.52}
+}
 @media (max-width:520px) {
   /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
   #grid .card.full .meta .sfam{display:none}
@@ -271,6 +278,9 @@
 }
 .pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
 .pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+/* the sheet's own gaps space its lines, so its paragraphs add none and Carry this pick stays in view */
+#psBody{gap:14px}
+#psBody p{margin:0}
 /* the pick you carry shows as a state, not a greyed out button */
 #psCarry:disabled{opacity:1;background:none;border:0;box-shadow:none;padding-inline:0;color:var(--ok);cursor:default}
 #psCarry:disabled::before{content:"\2713\00a0"}
@@ -289,6 +299,17 @@
 .pb{display:flex;flex-direction:column;gap:10px;min-height:0}
 .pb.fit .pbinfo{min-height:0;flex:0 1 auto;max-height:32%}
 .pb.fit .pbhead .eyebrow{display:none}
+/* a short screen with a long note: the note's name, verdict and button share one line, so what is left goes to its words */
+.pb.fit.tight{gap:8px}
+.pb.tight .pbinfo{padding:7px 12px}
+.pb.tight .pbih{flex-wrap:nowrap;gap:6px}
+.pb.tight .pbih b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--fs-body-s)}
+.pb.tight .pbih .pbtag,.pb.tight .pbih .pbia{flex:none}
+/* the pedal's own name says its family well enough here; a verdict always stays */
+.pb.tight .pbih .pbtag:not(.good,.choice,.odd){display:none}
+.pb.tight .pbinfo .pbsub{margin-top:2px}
+.pb.tight .pbinfo p{margin-top:2px;line-height:1.35}
+.pb.tight .pbmore{margin-top:2px}
 .pb.fit .pbslot{aspect-ratio:auto;height:92px;max-height:none;justify-content:flex-end}
 .pb.fit .pbtray{flex:1 1 0;min-height:0}
 .pb.fit .pbgrid{
@@ -573,6 +594,10 @@
   -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
   mask-image:linear-gradient(180deg,#000 calc(100% - 14px),transparent);
 }
+.pb.tight .pbgrid.scrolls{
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 6px),transparent);
+  mask-image:linear-gradient(180deg,#000 calc(100% - 6px),transparent);
+}
 .pbgrid .pbtile{width:auto;min-width:0;gap:3px;padding:5px;border-radius:14px}
 .pbgrid .pbtile .gart{border-radius:9px}
 .pbgrid .pbtile .gnm{text-align:center;-webkit-line-clamp:3;font-size:10.5px;line-height:1.18;min-height:2.36em;overflow-wrap:anywhere}
@@ -695,6 +720,12 @@ html.pbon main{padding-bottom:0}
 .chal.once .etext .small{display:block;font-size:13px}
 .chal.once .btn,.chal.once .tag{flex:none}
 .chal.once.got .progress{display:none}
+/* a claim stamps its row before the row leaves (js/challenges.js) */
+.chal .stamproom{flex:none;display:grid;place-items:center;-webkit-user-select:none;user-select:none}
+.chal .tag.stamped{animation:stamped .28s var(--spring)}
+@keyframes stamped {
+  from{opacity:0;transform:scale(1.7) rotate(-9deg)}
+}
 .chsec{margin:30px 0 0;font-size:var(--fs-heading);letter-spacing:-.03em}
 .wlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .wlist li{display:flex;align-items:flex-start;gap:10px}

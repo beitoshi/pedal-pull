@@ -19,6 +19,7 @@ import {
   FOIL_DUP_X,
   FOIL_MAKE,
   GUARANTEE,
+  holdStats,
   MISSING_FIRST,
   ODDS,
   ordinal,
@@ -49,6 +50,7 @@ import {
   dailyQuiz,
   dayChal,
   dayReady,
+  quizNext,
   rotById,
   rotVal,
   SET_PARTS,
@@ -537,12 +539,20 @@ function tear(lifted) {
     if (RM.matches) shut();
     else setTimeout(shut, TIMING.box.reset);
     renderSeason();
+    // the big button and the header's Parts stay as they are while they can still be seen behind the reveal
+    const wake = () => {
+      holdStats(false);
+      if (tearing) return;
+      boxbtn.disabled = S.packs < 1;
+      $("#openBtn").disabled = S.packs < 1 && !dailyWaiting();
+    };
+    holdStats(true);
     try {
       openPack();
       showReveal();
     } finally {
-      boxbtn.disabled = S.packs < 1;
-      $("#openBtn").disabled = S.packs < 1 && !dailyWaiting();
+      if (RM.matches) wake();
+      else setTimeout(wake, TIMING.box.reset);
     }
   });
 }
@@ -1870,8 +1880,7 @@ $("#dials").addEventListener("click", e => {
     openSheet($("#goalsSheet"));
     return;
   }
-  if (d.dataset.dial === "quiz")
-    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+  if (d.dataset.dial === "quiz") quizNext();
 });
 /* the bottom sheets (progress and settings): Close, a tap on the backdrop, or following a link inside closes them */
 export function openSheet(d) {
@@ -1922,7 +1931,7 @@ $("#goals").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("[data-quiz]")) {
-    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+    quizNext();
     return;
   }
   if (e.target.closest("#oddsBtn")) {

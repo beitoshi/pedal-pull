@@ -929,7 +929,9 @@ export function boardUI() {
   }
   /* the builder fills the space between the header and the tab bar, so the board, the note and your pedals are all
      in view */
-  const PB_ROW = 100; // px: about one row of pedals in the picker
+  const PB_ROW = 100, // px: about one row of pedals in the picker
+    PB_TILE = 122, // a whole row, names and all
+    PB_NOTE = 62; // the least a note takes: its name, its verdict and Read full note
   /* the height that ends a cut note after its last whole line (or whole button), so no word shows half erased */
   function wholeLines(b) {
     const top = b.getBoundingClientRect().top,
@@ -962,6 +964,18 @@ export function boardUI() {
     if (scrollY) scrollTo(0, 0);
     el.style.height = Math.max(360, h) + "px";
     el.classList.add("fit");
+    // a long note on a short screen gives way first: it shows its opening lines, Read full note keeps the rest, and the
+    // pedals stay on the screen (.tight in css/5-board.css)
+    const ib = $("#pbInfo"),
+      grid = $("#pbGrid"),
+      roomFor = () => innerHeight - bottomNav - 10 - grid.getBoundingClientRect().top;
+    el.classList.remove("tight");
+    ib.style.maxHeight = "";
+    if (grid && roomFor() < PB_TILE) {
+      el.classList.add("tight");
+      const left = ib.offsetHeight - (PB_TILE - roomFor());
+      ib.style.maxHeight = Math.max(PB_NOTE, left) + "px";
+    }
     // a family too big for the space left scrolls up and down inside the picker; the tiles never shrink below a
     // readable size
     const g = $("#pbGrid");
@@ -988,9 +1002,8 @@ export function boardUI() {
         if (past > th * 0.55 && past < th + 6) g.style.maxHeight = g.clientHeight - past + th * 0.5 + "px";
       }
     }
-    const ib = $("#pbInfo"),
-      mb = $("#pbMore");
-    if (ib && mb) {
+    const mb = $("#pbMore");
+    if (mb) {
       const b = ib.querySelector(".pbib");
       b.style.maxHeight = "";
       const long = b.scrollHeight > b.clientHeight + 2;

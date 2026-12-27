@@ -281,7 +281,6 @@ section > .eyebrow::after{
 html.nosel{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
 html.zoomed *{touch-action:manipulation!important}
 @media (hover:hover) and (pointer:fine) {
-  html:has(dialog[open]) body{overflow:hidden}
   /* while a sheet is open (a pick, Your progress, Settings and the other dialogs), the page behind it stays put. On a computer the page's own scrollbar is switched off (scrollbar-gutter keeps the page from shifting sideways as it goes). Phones keep their layout as it is, since changing it under an open view jumbled the page on iPhone before (see the card view in collection.js): there shell.js stops a drag that would move the page instead. */
   html:has(dialog[open]){overflow:hidden;scrollbar-gutter:stable}
 }

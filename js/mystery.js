@@ -11,7 +11,7 @@
      (MP_PARTS, the same table as a crate or a gig) and a pick for 3 stars. Practice sets are dealt at random and pay
      nothing.
    - Kept in S.mp (see docs/save-format.md), with the set in progress, so a reload never deals a new set. */
-import { $, byId, esc, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
+import { $, byId, esc, fadeBack, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
 import { SFX, buzz } from "./sound.js";
 import { art, card, famColour, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -453,6 +453,7 @@ function arena(on) {
     A.addEventListener("click", onArena);
   }
   const opening = on && A.hidden;
+  if (!on && !A.hidden) fadeBack("#v-mystery");
   A.hidden = !on;
   if (opening) A.focus({ preventScroll: true });
   document.body.classList.toggle("mpon", on);

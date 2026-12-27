@@ -19,8 +19,10 @@ import {
   again,
   byId,
   esc,
+  fadeBack,
   famById,
   keepFocus,
+  onceCovered,
   P,
   parseYmd,
   S,
@@ -758,6 +760,7 @@ export function battleUI() {
   keepFocus(AR);
   function arena(on) {
     const opening = on && AR.hidden;
+    if (!on && !AR.hidden) fadeBack("#v-battle");
     AR.hidden = !on;
     if (opening) AR.focus({ preventScroll: true });
     document.body.classList.toggle("bbon", on);
@@ -769,9 +772,14 @@ export function battleUI() {
     if (B.guide) return renderGuide();
     if (B.deck) return renderDeck();
     if (B.m) {
-      BV.innerHTML =
-        `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p>` +
-        `<button class="btn" id="bbResume">Back to the battle</button></div>`;
+      clearTimeout(B.under);
+      B.under = onceCovered(() => {
+        if (AR.hidden) return;
+        BV.innerHTML =
+          `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p>` +
+          `<button class="btn" id="bbResume">Back to the battle</button></div>`;
+        scrollTo({ top: 0, behavior: "instant" });
+      });
       return renderMatch();
     }
     const b = bbState(),
@@ -1075,15 +1083,19 @@ export function battleUI() {
           (m.pick ? ` Your pick adds +${m.pick.b} to the first ${BB_ROWS[m.pick.row]} card you play.` : "")
         : m.phase === "round" || m.phase === "over"
           ? ""
-          : m.passed.me
-            ? `You passed. ${esc(m.band.n)} keeps playing.`
-            : m.turn === "me"
-              ? m.passed.ai
-                ? behind || !gap
-                  ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.`
-                  : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`
-                : "Your turn. Tap a card, then tap its highlighted row."
-              : `${esc(m.band.n)} is playing…`;
+          : B.intro
+            ? B.intro.first === "me"
+              ? "You go first."
+              : `${esc(m.band.n)} goes first.`
+            : m.passed.me
+              ? `You passed. ${esc(m.band.n)} keeps playing.`
+              : m.turn === "me"
+                ? m.passed.ai
+                  ? behind || !gap
+                    ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.`
+                    : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`
+                  : "Your turn. Tap a card, then tap its highlighted row."
+                : `${esc(m.band.n)} is playing…`;
     const hint = tip(m, me.total, ai.total);
     const sel = B.sel >= 0 ? byId[m.hand.me[B.sel]] : null,
       selRow = sel ? BB_ROW[sel.f] : -1;
@@ -1153,7 +1165,7 @@ export function battleUI() {
             nofit = m.phase === "play" && bbCap(v, m.board.me[r]);
           return (
             `<button class="bbh1 r${r} t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}` +
-            (B.dealt && B.dealt.includes(id) ? " dealt" : "") +
+            (B.dealt && B.dealt.includes(id) ? ` dealt" style="--i:${B.dealt.indexOf(id)}` : "") +
             `" data-card="${k}" data-id="${id}" aria-label="${esc(shortName(p))}, power ${bbPow(p)}, ${BB_ROWS[r]}` +
             ` row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}` +
             `>` +
@@ -1213,7 +1225,9 @@ export function battleUI() {
         `</div>`
       );
     }
-    const last = m.log.length ? m.log[m.log.length - 1] : "";
+    // the line above already says that you passed
+    const said = m.log.length ? m.log[m.log.length - 1] : "",
+      last = said === "You passed." ? "" : said;
     return (
       `<div class="bbinfo"><div class="bbit"><b class="bbst" aria-live="polite">${status}</b>` +
       (hint ? `<small class="bbtip">${hint}</small>` : last && m.phase === "play" ? `<small>${last}</small>` : "") +
@@ -1754,9 +1768,9 @@ export function battleUI() {
     B.quit = false;
     B.fresh = null;
     say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`);
+    B.dealt = [...B.m.hand.me];
     SFX.deal();
     render();
-    scrollTo({ top: 0 });
   }
 
   const onClick = e => {
