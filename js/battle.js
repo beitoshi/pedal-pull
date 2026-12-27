@@ -19,8 +19,10 @@ import {
   again,
   byId,
   esc,
+  fadeBack,
   famById,
   keepFocus,
+  onceCovered,
   P,
   parseYmd,
   S,
@@ -758,6 +760,7 @@ export function battleUI() {
   keepFocus(AR);
   function arena(on) {
     const opening = on && AR.hidden;
+    if (!on && !AR.hidden) fadeBack("#v-battle");
     AR.hidden = !on;
     if (opening) AR.focus({ preventScroll: true });
     document.body.classList.toggle("bbon", on);
@@ -769,9 +772,14 @@ export function battleUI() {
     if (B.guide) return renderGuide();
     if (B.deck) return renderDeck();
     if (B.m) {
-      BV.innerHTML =
-        `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p>` +
-        `<button class="btn" id="bbResume">Back to the battle</button></div>`;
+      clearTimeout(B.under);
+      B.under = onceCovered(() => {
+        if (AR.hidden) return;
+        BV.innerHTML =
+          `<div class="gempty"><p>A battle against ${esc(B.m.band.n)} is under way.</p>` +
+          `<button class="btn" id="bbResume">Back to the battle</button></div>`;
+        scrollTo({ top: 0, behavior: "instant" });
+      });
       return renderMatch();
     }
     const b = bbState(),
@@ -1153,7 +1161,7 @@ export function battleUI() {
             nofit = m.phase === "play" && bbCap(v, m.board.me[r]);
           return (
             `<button class="bbh1 r${r} t${p.t}${k === B.sel ? " sel" : ""}${p.t === 4 ? " leg" : ""}` +
-            (B.dealt && B.dealt.includes(id) ? " dealt" : "") +
+            (B.dealt && B.dealt.includes(id) ? ` dealt" style="--i:${B.dealt.indexOf(id)}` : "") +
             `" data-card="${k}" data-id="${id}" aria-label="${esc(shortName(p))}, power ${bbPow(p)}, ${BB_ROWS[r]}` +
             ` row, ${esc(bbAbOf(p).n)}"${nofit ? ` aria-disabled="true"` : ""}${over ? " disabled" : ""}` +
             `>` +
@@ -1754,9 +1762,9 @@ export function battleUI() {
     B.quit = false;
     B.fresh = null;
     say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`);
+    B.dealt = [...B.m.hand.me];
     SFX.deal();
     render();
-    scrollTo({ top: 0 });
   }
 
   const onClick = e => {

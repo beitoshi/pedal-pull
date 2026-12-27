@@ -1,7 +1,7 @@
 /* Pedal Pull: Gig Night.
    Three gigs a day. Each band asks for kinds of pedal; you build a board from your own pedals and play it for a
    score. */
-import { $, byId, esc, keepFocus, P, redraw, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
+import { $, byId, esc, fadeBack, keepFocus, P, redraw, S, save, stats, TIERS, toast, today, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -400,6 +400,7 @@ export function gigUI() {
   const G = { open: -1, pick: -1, playing: false, res: null, help: false, fam: "", t: [], day: "" };
   function arena(on) {
     const opening = on && GA.hidden;
+    if (!on && !GA.hidden) fadeBack("#v-gigs");
     GA.hidden = !on;
     if (opening) GA.focus({ preventScroll: true });
     document.body.classList.toggle("gigon", on);

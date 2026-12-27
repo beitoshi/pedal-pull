@@ -248,6 +248,17 @@ export function syncLock() {
     !!((up("#revealWrap") && up("#v-packs")) || up("#famDone") || up("#share"))
   );
 }
+/* A game fades in over its own page (css/6-games.css), so what changes on that page waits until it is covered. Going back from it to that page, the page comes in with the same
+   short fade as a change of tab. */
+const GAME_IN = 320; // ms: a little over --dur-2
+export const onceCovered = fn => setTimeout(fn, QUIET.matches ? 0 : GAME_IN);
+export function fadeBack(id) {
+  const v = $(id);
+  if (!v || v.hidden) return;
+  v.style.animation = "none";
+  void v.offsetWidth;
+  v.style.animation = "";
+}
 /* Views drawn over the page that aren't <dialog>s (the reveal, the card view, the share view, a finished family, a
    Board note and the four games): Tab stays inside the top one, and closing one puts the focus back on what opened it. The
    browser already does both for a <dialog>. */

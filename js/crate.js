@@ -7,7 +7,7 @@
    - Stars: 1 at 4 right, 2 at 7, 3 at 9 or more (CD_STAR_AT). The day's first crate pays parts by its stars
      (CD_PARTS, the same table as one gig) and a pick for 3 stars. Practice crates are dealt at random and pay nothing.
    - Kept in S.cd (see docs/save-format.md), with the crate in progress, so a reload never deals a hard card again. */
-import { $, byId, esc, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
+import { $, byId, esc, fadeBack, famById, keepFocus, P, redraw, S, save, stats, today } from "./core.js";
 import { SFX, buzz } from "./sound.js";
 import { art, card, famColour, rng, seedOf } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
@@ -310,6 +310,7 @@ function arena(on) {
     A.addEventListener("pointerleave", () => hoverSlot(null));
   }
   const opening = on && A.hidden;
+  if (!on && !A.hidden) fadeBack("#v-crate");
   A.hidden = !on;
   if (opening) A.focus({ preventScroll: true });
   document.body.classList.toggle("cdon", on);

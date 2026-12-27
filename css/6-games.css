@@ -469,6 +469,8 @@
 .bbgdots{display:flex;justify-content:center;gap:6px}
 .bbgdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mute) 35%,transparent)}
 .bbgdots i.on{background:var(--ink);width:20px;border-radius:999px}
+/* the four games open with the same short fade as a change of tab */
+#bbArena,#gigArena,#cdArena,#mpArena{animation:fadein var(--dur-2) var(--ease)}
 body.bbon{overflow:hidden}
 #bbArena:focus,#gigArena:focus,#cdArena:focus,#mpArena:focus{outline:none}
 #bbArena{
@@ -766,7 +768,7 @@ body.bbon{overflow:hidden}
 #bbArena .bbrt.bump{animation:gbump .35s var(--spring)}
 #bbArena .bbrow.hurt{animation:bbhurt .55s ease-out}
 #bbArena .bbc.zap{animation:bbzap .6s ease-out}
-#bbArena .bbh1.dealt{animation:bbdealt .5s var(--spring)}
+#bbArena .bbh1.dealt{animation:bbdealt .5s calc(var(--i,0)*35ms) var(--spring) backwards}
 #bbArena,#gigArena{
   padding:max(8px,env(safe-area-inset-top)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,calc((100vw - 640px)/2),env(safe-area-inset-left));
 }
