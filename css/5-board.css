@@ -69,8 +69,10 @@
 }
 /* the longest name of all ends in dots rather than a third line */
 .shelfrow .nm span,.mcard .nm span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-/* cards off screen skip style, layout and paint until they scroll near. It sits on the card itself, not its button: the card already clips to its rounded edge, while the button's shelf and the copies peeking behind reach outside it and would be cut off. The remembered size keeps the scroll bar steady. */
-#grid .cardbtn > .card{content-visibility:auto;contain-intrinsic-size:auto 172px auto 241px}
+/* Only the buttons near the screen hold their card (fillGrid in js/collection.js), so each button keeps the card's size by itself. contain says that nothing inside a button can change the shelf around it: without it Safari measured the whole shelf again, and drew every card on it again, each time a card came, went or lost its red dot. */
+#grid .cardbtn{aspect-ratio:5/7;contain:size layout}
+/* and each card is a picture of its own: Safari otherwise draws neighbours onto one tall shared picture, and draws them all again when one more joins it */
+#grid .cardbtn > .card{will-change:transform}
 #grid .card.full:not(.foil) .art::after{background:url("../assets/paper-grain-flat.png") 0 0/96px 96px;mix-blend-mode:normal;opacity:1}
 .mcard{display:block;zoom:.64;text-align:left;color:var(--ink)}
 .mcard .card{position:relative}
@@ -85,9 +87,6 @@
 @media (max-width:520px) {
   /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
   #grid .card.full .meta .sfam{display:none}
-}
-@media (min-width:900px) {
-  #grid .cardbtn > .card{contain-intrinsic-size:auto 152px auto 213px}
 }
 @keyframes ppdeal {
   from{opacity:0;transform:perspective(800px) translateY(16px) rotateY(-95deg)}

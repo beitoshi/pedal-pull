@@ -4,7 +4,7 @@
 import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toast, today, visited } from "./core.js";
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
-import { closeCardViews, renderCollection, renderFamilies } from "./collection.js";
+import { closeCardViews, foilsArrive, renderCollection, renderFamilies } from "./collection.js";
 import { goToQuiz, quizDue, renderChallenges, renderPlay, rotDot } from "./challenges.js";
 import { renderPicks } from "./picks.js";
 
@@ -293,6 +293,9 @@ export function renderView() {
   for (const x of VIEWS) $("#v-" + x).hidden = x !== v;
   // the Boxes screen fits one phone screen, so its footer moves into the settings sheet there (css/3-shell.css)
   document.documentElement.classList.toggle("homeon", v === "packs");
+  // the Board's hold on the page goes in the same step (js/board.js puts it on): let go any later, the phone would lay
+  // the next screen out twice
+  if (v !== "board") document.documentElement.classList.remove("pbon");
   syncLock();
   const tab = NAV_OF[v] || v;
   document.querySelectorAll("nav a").forEach(a => {
@@ -307,7 +310,8 @@ export function renderView() {
   if (v === "packs" && $("#revealWrap").hidden) renderPacks();
   if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
   if (tab === "collection") visited();
-  if (v === "collection") renderCollection();
+  const at = v === "collection" ? SCROLL[v] || 0 : 0;
+  if (v === "collection") renderCollection(false, changed ? at : undefined);
   if (v === "families") renderFamilies();
   if (v === "picks") renderPicks();
   if (v === "challenges") renderChallenges();
@@ -323,7 +327,8 @@ export function renderView() {
   renderSeason();
   if (changed) {
     const quiz = quizDue() && v === "challenges";
-    scrollTo({ top: v === "collection" ? SCROLL[v] || 0 : 0, behavior: "instant" });
+    scrollTo({ top: at, behavior: "instant" });
+    if (v === "collection") foilsArrive();
     if (quiz) goToQuiz();
     lastView = v;
   }

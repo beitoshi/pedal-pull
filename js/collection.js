@@ -37,7 +37,8 @@ $("#ft").innerHTML =
 export const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 // phones type curly quotes, and the names use straight ones
 const plain = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-export function renderCollection(cascade) {
+// at: where the page is about to be scrolled to, when this draws the screen for a visit
+export function renderCollection(cascade, at) {
   const q = plain($("#fq").value.trim()),
     f = $("#ff").value,
     t = $("#ft").value,
@@ -72,7 +73,7 @@ export function renderCollection(cascade) {
     casc = cascade === true && !RM.matches;
   G.classList.remove("cascade");
   if (casc) void G.offsetWidth;
-  placeGrid(G, list);
+  placeGrid(G, list, at);
   if (casc && list.length) {
     G.classList.add("cascade");
     SFX.fan(true);
@@ -81,9 +82,15 @@ export function renderCollection(cascade) {
   }
   navDot();
 }
-/* the grid keeps one button per pedal and builds a card again only when something that changes its look changes
-   (owned, copies, foil, the new dot, wear). A visit, a filter or a search only puts the kept buttons in order. */
+/* The grid keeps one button per pedal, in place and at its full size, but only the buttons near the screen hold their
+   card. A card is about a hundred drawn parts, so a full shelf in the page was some 19,000 of them, and the phone went
+   through every one each time Collection was shown again: a pause with a blank screen, then cards coming in by halves
+   (reported from a real iPhone, 2026-12-27). Now it goes through the ones you can see and a screen or so either way.
+   A card is built the first time it is wanted and then kept, and built again only when something that changes its look
+   changes (owned, copies, foil, the new dot, wear). A filter or a search only puts the kept buttons in order. */
 const gridCache = new Map();
+// rows always ready past the screen's edges; screens to get ready ahead, and to keep; cards added in one frame
+const NEAR = { row: 1, ahead: 1.25, keep: 2.5, step: 1 };
 const gridKey = p => {
   const o = S.owned[p.id],
     n = o?.n || 0;
@@ -97,15 +104,21 @@ function gridHTML(p, i) {
     stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
   return (
     `<button class="cardbtn" data-id="${p.id}" style="${gridStyle(i)}` +
-    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}${card(p, { count: true, dot: nw })}</button>`
+    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}</button>`
   );
 }
-function placeGrid(G, list) {
+function fromHTML(html) {
+  const T = document.createElement("template");
+  T.innerHTML = html;
+  return [...T.content.children];
+}
+function placeGrid(G, list, at) {
   if (!list.length) {
     G.innerHTML = `<p class="muted">No pedals match these filters.</p>`;
+    fillGrid();
     return;
   }
-  // build every card that is new or changed in one go
+  // make every button that is new or changed in one go
   const miss = [];
   list.forEach((p, i) => {
     const c = gridCache.get(p.id),
@@ -113,12 +126,10 @@ function placeGrid(G, list) {
     if (!c || c.key !== k) miss.push([p, i, k]);
   });
   if (miss.length) {
-    const T = document.createElement("template");
-    T.innerHTML = miss.map(([p, i]) => gridHTML(p, i)).join("");
-    const els = T.content.children;
+    const els = fromHTML(miss.map(([p, i]) => gridHTML(p, i)).join(""));
     miss.forEach(([p, i, k], j) => {
       const old = gridCache.get(p.id);
-      gridCache.set(p.id, { key: k, el: els[j], i: Math.min(i, 24) });
+      gridCache.set(p.id, { p, key: k, el: els[j], i: Math.min(i, 24), card: null });
       if (old) old.el.remove();
     });
   }
@@ -138,7 +149,77 @@ function placeGrid(G, list) {
     if (el === ref) ref = ref.nextSibling;
     else G.insertBefore(el, ref);
   }
+  fillGrid(at);
 }
+function gridCard(id) {
+  const c = gridCache.get(id);
+  if (c && !c.card) [c.card] = fromHTML(card(c.p, { count: true, dot: !!S.owned[id]?.nw }));
+  return c?.card;
+}
+function cardIn(b, still) {
+  const c = gridCard(b.dataset.id);
+  if (c.parentNode === b) return;
+  if (still && c.classList.contains("foil")) rest(c);
+  b.append(c);
+}
+/* puts the cards near the screen into their buttons and takes the far ones out. The ones you can see go in at once; the
+   ones ahead follow a few a frame, the nearest first, so scrolling never waits for more than it needs. */
+let fillF = 0;
+function fillGrid(at) {
+  cancelAnimationFrame(fillF);
+  const G = $("#grid"),
+    btns = G.getElementsByClassName("cardbtn"),
+    one = btns[0];
+  if (!one || !G.isConnected || G.closest("[hidden]")) return;
+  const r0 = one.getBoundingClientRect();
+  if (!r0.height) {
+    // nothing here has a size (the tests' page has no layout): every card goes in
+    for (const b of btns) cardIn(b);
+    return;
+  }
+  // all rows are the same height, so where a card stands follows from its place in the list
+  let cols = 1;
+  while (cols < btns.length && btns[cols].offsetTop === one.offsetTop) cols++;
+  const pitch = cols < btns.length ? btns[cols].offsetTop - one.offsetTop : r0.height,
+    from = (at === undefined ? 0 : at - scrollY) - r0.top, // the screen's top edge, from the first row's
+    h = innerHeight,
+    // how many rows past the screen's edges each card is
+    past = i => {
+      const top = Math.floor(i / cols) * pitch;
+      return Math.max(0, top - from - h, from - top - pitch) / pitch;
+    },
+    ahead = (NEAR.ahead * h) / pitch,
+    far = (NEAR.keep * h) / pitch,
+    later = [],
+    near = [],
+    gone = [],
+    shelf = $("#shelf"),
+    off = offScreen(shelf) > WAKE.reach;
+  shelf.querySelectorAll(".foil").forEach(c => (off ? gone : near).push(c));
+  for (let i = 0; i < btns.length; i++) {
+    const d = past(i),
+      b = btns[i],
+      c = gridCache.get(b.dataset.id),
+      has = !!c.card && c.card.parentNode === b;
+    if (has && d > far && (IN.hidden || c.card !== insp.from)) c.card.remove();
+    else if (!has && d <= NEAR.row) cardIn(b, true);
+    else if (!has && d <= ahead) later.push([d, b]);
+    if (c.card?.isConnected && c.card.classList.contains("foil"))
+      if (d * pitch <= WAKE.reach) near.push(c.card);
+      else if (d >= 1) gone.push(c.card);
+  }
+  foilsTurn(near, gone);
+  if (!later.length) return;
+  later.sort((a, b) => a[0] - b[0]);
+  const step = () => {
+    later.splice(0, NEAR.step).forEach(([, b]) => cardIn(b, true));
+    if (later.length) fillF = requestAnimationFrame(step);
+  };
+  fillF = requestAnimationFrame(step);
+}
+addEventListener("scroll", () => fillGrid(), { passive: true });
+// the width decides how many cards stand in a row, and the shelf above decides where the rows start
+new ResizeObserver(() => fillGrid()).observe($("#v-collection"));
 // filters re-deal the grid with a quick cascade of flips; typing in the search box stays still
 for (const id of ["#ff", "#ft", "#fo", "#fs"])
   $(id).addEventListener("input", () => {
@@ -154,9 +235,11 @@ $("#fq").addEventListener("input", () => {
 /* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
+let shelfNow = "";
 function renderShelf() {
   const list = shown();
-  $("#shelf").innerHTML =
+  // drawn again only when something in it changed: the Showcase holds the cards that take the longest to draw
+  const html =
     `<div class="shelfhead"><h3>Showcase</h3><span class="muted small">${list.length} of ${SHOW_MAX}</span></div>` +
     (list.length
       ? `<div class="shelfrow">` +
@@ -169,6 +252,7 @@ function renderShelf() {
           .join("") +
         `</div>`
       : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`);
+  if (html !== shelfNow) $("#shelf").innerHTML = shelfNow = html;
   renderPlates();
 }
 /* the family buttons: each is a pedal's faceplate (js/family-plates.js). They are drawn once and then only updated, so
@@ -427,41 +511,58 @@ ISTAGE.addEventListener("pointercancel", inspRelease);
    as a picture of its own, and go through all of them again for each frame of the open card. */
 const asleep = new Set(),
   MAIN = document.querySelector("main"),
-  WAKE = { near: 2, far: 8 }; // foils woken in one frame, on screen and off it
+  WAKE = { step: 2, reach: 160 }, // foils woken in one frame; px past the screen's edge that a foil is still awake
+  ARRIVE = 60; // ms for the cards to be shown before the first foil wakes
 let wakeT = 0,
   wakeF = 0;
 function foilsStay() {
   clearTimeout(wakeT);
   cancelAnimationFrame(wakeF);
+  wakeT = wakeF = 0;
 }
 function foilsRest() {
   foilsStay();
   MAIN.classList.add("still");
-  for (const c of document.querySelectorAll("main .foil")) {
-    c.classList.add("asleep");
-    asleep.add(c);
-  }
+  document.querySelectorAll("main .foil").forEach(rest);
+}
+function rest(c) {
+  c.classList.add("asleep");
+  asleep.add(c);
 }
 function wake(c) {
   c.classList.remove("asleep");
   asleep.delete(c);
 }
+// how far off the screen a card is, in px; -1 for one on a screen that isn't open, which costs nothing to wake
+const offScreen = c => {
+  const r = c.getBoundingClientRect();
+  return r.width ? Math.max(0, r.top - innerHeight, -r.bottom) : -1;
+};
 function foilsWake(wait) {
   foilsStay();
   wakeT = setTimeout(() => {
-    const far = c => {
-        const r = c.getBoundingClientRect(); // no width: it is on a screen that isn't open
-        return r.width ? Math.max(0, r.top - innerHeight, -r.bottom) : 1;
-      },
-      list = [...asleep].map(c => [c, far(c)]).sort((a, b) => a[1] - b[1]);
     const step = () => {
-      const n = list[0]?.[1] ? WAKE.far : WAKE.near;
-      list.splice(0, n).forEach(([c]) => wake(c));
-      if (list.length) wakeF = requestAnimationFrame(step);
-      else MAIN.classList.remove("still");
+      const all = [...asleep].map(c => [c, offScreen(c)]),
+        list = all.filter(x => x[1] >= 0 && x[1] <= WAKE.reach).sort((a, b) => a[1] - b[1]);
+      all.forEach(x => x[1] < 0 && wake(x[0])); // also one taken off the shelf since: it rests again when it returns
+      list.splice(0, WAKE.step).forEach(([c]) => wake(c));
+      wakeF = list.length ? requestAnimationFrame(step) : 0;
+      if (!wakeF) MAIN.classList.remove("still");
     };
     wakeF = requestAnimationFrame(step);
+    wakeT = 0;
   }, wait);
+}
+/* A foil that has scrolled away rests too, so the phone moves the ones you can see and no more. */
+function foilsTurn(near, gone) {
+  gone.forEach(c => asleep.has(c) || rest(c));
+  if (near.some(c => asleep.has(c)) && !wakeT && !wakeF && IN.hidden) foilsWake(0);
+}
+/* Coming back to Collection starts the same way: the first picture is the cards alone, and their foil wakes over the next
+   frames, the ones on screen first. */
+export function foilsArrive() {
+  foilsRest();
+  foilsWake(ARRIVE);
 }
 /* Quick play: Close, then straight on to the next card. While the card flies home, taps already go through to the shelf.
    A press is only taken for a second press on Close when it is on the same spot, and so soon that the shelf can't have
@@ -976,7 +1077,7 @@ async function openShare(id, best) {
   const pv = document.createElement("div"),
     shown =
       (insp.id === id && ICARD && ICARD.querySelector(".card")) ||
-      document.querySelector(`#grid .cardbtn[data-id="${id}"] .card`) ||
+      gridCard(id) ||
       [...document.querySelectorAll("#revealWrap .face.front .card")].find(
         c => c.querySelector(".nm")?.textContent === p.n
       );
@@ -984,6 +1085,7 @@ async function openShare(id, best) {
   pv.setAttribute("aria-hidden", "true");
   // with no card on screen to copy, the soft light sweep alone shows while the picture is made
   if (shown) pv.append(shown.cloneNode(true));
+  pv.firstChild?.classList.remove("asleep");
   img.before(pv);
   document.documentElement.classList.add("sharing");
   syncLock();
