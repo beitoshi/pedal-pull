@@ -245,7 +245,7 @@ dialog.sheet .entry{border-radius:14px}
 /* ======== Welcome ======== */
 dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 #welcome::backdrop{animation:fadein var(--dur-2) ease}
-#welcome.in[open] .wcard{animation:wrise .55s var(--spring) both}
+#welcome.in[open]:not(.leaving) .wcard{animation:wrise .55s var(--spring) both}
 #welcome.leaving .wcard{animation:wdrop .26s var(--ease) both}
 #welcome.leaving::backdrop{opacity:0;transition:opacity .26s}
 #welcome.in[open] .wsteps li{animation:wstep .4s var(--ease) backwards}
