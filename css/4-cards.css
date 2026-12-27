@@ -898,6 +898,12 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   /* reveal summary: two buttons side by side and Done across the bottom, not one left alone in the middle */
   #revealWrap.summary .ractions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
   #revealWrap.summary .ractions #doneBtn{grid-column:1/-1}
+  /* a short screen (Safari with its bars showing): one row of buttons and tighter gaps, so Done is in view */
+  @media (max-height:780px) {
+    #revealWrap.summary{gap:9px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+    #revealWrap.summary .ractions{display:flex;flex-wrap:nowrap;gap:6px}
+    #revealWrap.summary .ractions .btn{flex:1 1 auto;padding-inline:8px;font-size:15px;white-space:nowrap}
+  }
   .stack thead{display:none}
   .stack tr{display:grid;padding-block:10px}
   .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}
