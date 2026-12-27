@@ -5,7 +5,7 @@ import { $, fresh, KEY, navDot, note, P, S, save, setState, stats, syncLock, toa
 import { SFX } from "./sound.js";
 import { boxbtn, renderPacks, renderSeason, RM } from "./box.js";
 import { closeCardViews, renderCollection, renderFamilies } from "./collection.js";
-import { renderChallenges, renderPlay, rotDot } from "./challenges.js";
+import { goToQuiz, quizDue, renderChallenges, renderPlay, rotDot } from "./challenges.js";
 import { renderPicks } from "./picks.js";
 
 /* ---------- shell ---------- */
@@ -322,7 +322,9 @@ export function renderView() {
   rotDot();
   renderSeason();
   if (changed) {
+    const quiz = quizDue() && v === "challenges";
     scrollTo({ top: v === "collection" ? SCROLL[v] || 0 : 0, behavior: "instant" });
+    if (quiz) goToQuiz();
     lastView = v;
   }
 }

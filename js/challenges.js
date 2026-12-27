@@ -21,6 +21,8 @@ import { SFX } from "./sound.js";
 import { yearSure } from "./pedal-page.js";
 import { pickAsk, pickOpt, pickQuestion, pickQuizOk, pickWhy, earnPick, pickGot, pickSay } from "./picks.js";
 
+const quiet = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /* ---------- challenges ----------
    Lasting challenges: each pays r boxes once, when cur() reaches goal and the player taps Claim. S.claimed records
    which ones were paid. cur() reads the save directly, so a challenge can be finished before it's ever seen. */
@@ -222,8 +224,7 @@ function playTicks(fresh) {
   const sl = setList();
   sl.seen = [...new Set([...sl.seen, ...fresh])];
   save();
-  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet ? 0 : 480 + i * 220));
+  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet() ? 0 : 480 + i * 220));
   // the stagger is in CSS (--i); this only sets each fresh tick's place in the line
   document.querySelectorAll("#rot .sllist li.new").forEach((li, i) => li.style.setProperty("--i", String(i)));
 }
@@ -498,10 +499,7 @@ $("#rot").addEventListener("click", e => {
   // the quiz is further down this same screen; the other four links open their own
   if (e.target.closest('[data-song="quiz"]')) {
     e.preventDefault();
-    $("#quiz").scrollIntoView({
-      block: "center",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
-    });
+    goToQuiz(true);
     return;
   }
   const b = e.target.closest("[data-rot]");
@@ -636,6 +634,29 @@ function quizWhy(q) {
       `The ${esc(p.n)} was first made in ${p.y}` + (String(p.yr).startsWith(String(p.y)) ? "" : ` (${esc(p.yr)})`) + `.`
     );
   return `The ${esc(p.n)} was made in ${esc(inCountry(p.c))}.`;
+}
+/* The quiz sits at the foot of a long screen. The links to it open that screen with the whole quiz in the middle of what
+   is in view, or with its heading right under the top bar when it is taller than that. A link from another screen asks
+   first (quizNext), and js/shell.js goes there as that screen opens, so its top never shows on the way. */
+let quizWanted = false;
+export function goToQuiz(smooth) {
+  const q = $("#quiz"),
+    top = document.querySelector("header").offsetHeight + 12,
+    nav = document.querySelector(".top nav"),
+    foot = getComputedStyle(nav).position === "fixed" ? nav.offsetHeight + 12 : 12,
+    spare = innerHeight - foot - top - q.offsetHeight;
+  let y = 0; // measured without the fade that moves an opening screen
+  for (let el = q; el; el = el.offsetParent) y += el.offsetTop;
+  scrollTo({ top: y - top - Math.max(0, spare / 2), behavior: smooth && !quiet() ? "smooth" : "instant" });
+}
+export function quizNext() {
+  if (location.hash === "#challenges") goToQuiz(true);
+  else quizWanted = true;
+}
+export function quizDue() {
+  const was = quizWanted;
+  quizWanted = false;
+  return was;
 }
 function renderQuiz() {
   const dq = dailyQuiz();

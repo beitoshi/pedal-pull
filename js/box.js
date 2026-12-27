@@ -50,6 +50,7 @@ import {
   dailyQuiz,
   dayChal,
   dayReady,
+  quizNext,
   rotById,
   rotVal,
   SET_PARTS,
@@ -1879,8 +1880,7 @@ $("#dials").addEventListener("click", e => {
     openSheet($("#goalsSheet"));
     return;
   }
-  if (d.dataset.dial === "quiz")
-    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+  if (d.dataset.dial === "quiz") quizNext();
 });
 /* the bottom sheets (progress and settings): Close, a tap on the backdrop, or following a link inside closes them */
 export function openSheet(d) {
@@ -1931,7 +1931,7 @@ $("#goals").addEventListener("click", e => {
     return;
   }
   if (e.target.closest("[data-quiz]")) {
-    setTimeout(() => $("#quiz")?.scrollIntoView({ behavior: RM.matches ? "auto" : "smooth", block: "start" }), 80);
+    quizNext();
     return;
   }
   if (e.target.closest("#oddsBtn")) {
