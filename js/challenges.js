@@ -244,7 +244,7 @@ function chalCard(c) {
     got = S.claimed[c.id],
     ready = v >= c.goal && !got;
   return (
-    `<div class="chal once${got ? " got" : ""}"><div class="etext"><h3>${c.n}</h3><p>${c.d}</p>` +
+    `<div class="chal once${got ? " got" : ""}" data-chal="${c.id}"><div class="etext"><h3>${c.n}</h3><p>${c.d}</p>` +
     `<div class="progress"><i style="width:${(v / c.goal) * 100}%"></i></div>` +
     `<span class="small muted">${v} of ${c.goal} · reward ${c.r} box${c.r > 1 ? "es" : ""}</span></div>` +
     (got
@@ -303,18 +303,55 @@ export function renderChallenges() {
 $("#chals").addEventListener("click", e => {
   const b = e.target.closest("[data-claim]");
   if (!b) return;
-  claimChallenge(b.dataset.claim);
-  renderChallenges();
+  if (!claimChallenge(b.dataset.claim)) return renderChallenges();
+  // the claim is saved already. Its button turns into a stamp and the row stays put for a moment, so a quick second tap
+  // lands on the stamp and not on the next Claim; then the rest of the list moves up
+  const row = b.closest(".chal");
+  b.outerHTML = `<span class="tag dup stamped">Claimed</span>`;
+  stamping++;
+  setTimeout(() => {
+    const lone = row.dataset.chal && !quiet() && row.isConnected;
+    if (lone) row.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLAIM.fade, fill: "forwards" });
+    setTimeout(
+      () => {
+        if (!--stamping) closeUp();
+      },
+      lone ? CLAIM.fade : 0
+    );
+  }, CLAIM.stamp);
 });
+const CLAIM = { stamp: 650, fade: 160, move: 320 };
+let stamping = 0; // claimed rows still showing their stamp
+/* the list is drawn again without the claimed rows on top: each other row glides from where it was to its new place,
+   and the claimed one comes in at its place at the end */
+function closeUp() {
+  if ($("#v-challenges").hidden) return;
+  const cards = () => [...document.querySelectorAll("#chals > .chal")],
+    key = x => x.dataset.chal || "miles",
+    was = new Map(cards().map(x => [key(x), { r: x.getBoundingClientRect(), got: !!x.querySelector(".stamped") }]));
+  renderChallenges();
+  if (quiet()) return;
+  const move = { duration: CLAIM.move, easing: "cubic-bezier(.2,.9,.25,1)" };
+  for (const x of cards()) {
+    const old = was.get(key(x)),
+      r = x.getBoundingClientRect();
+    if (!old) continue;
+    const dx = old.r.left - r.left,
+      dy = old.r.top - r.top;
+    if (old.got && x.dataset.chal) x.animate([{ opacity: 0 }, { opacity: 1 }], move);
+    else if (dx || dy) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], move);
+  }
+}
 export function claimChallenge(id) {
   const c = CHALLENGES.find(x => x.id === id);
-  if (!c || S.claimed[c.id] || c.cur() < c.goal) return;
+  if (!c || S.claimed[c.id] || c.cur() < c.goal) return false;
   S.claimed[c.id] = 1;
   S.packs += c.r;
   save();
   SFX.tier(2);
   toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
   rotDot();
+  return true;
 }
 /* ---------- today's and this week's challenges ----------
    One small challenge a day for parts, and three a week that together earn a box. Each takes a minute or two.

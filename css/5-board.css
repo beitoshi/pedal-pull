@@ -695,6 +695,11 @@ html.pbon main{padding-bottom:0}
 .chal.once .etext .small{display:block;font-size:13px}
 .chal.once .btn,.chal.once .tag{flex:none}
 .chal.once.got .progress{display:none}
+/* a claim stamps its row before the row leaves (js/challenges.js) */
+.chal .tag.stamped{animation:stamped .28s var(--spring)}
+@keyframes stamped {
+  from{opacity:0;transform:scale(1.7) rotate(-9deg)}
+}
 .chsec{margin:30px 0 0;font-size:var(--fs-heading);letter-spacing:-.03em}
 .wlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .wlist li{display:flex;align-items:flex-start;gap:10px}
