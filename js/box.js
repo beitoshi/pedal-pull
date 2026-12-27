@@ -1487,7 +1487,7 @@ $("#reveal").addEventListener("keydown", e => {
     flipTop();
   }
 });
-$("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read));
+$("#rRead").addEventListener("click", () => openEntry($("#rRead").dataset.read, null, true));
 $("#rTray").addEventListener("click", e => {
   const r = e.target.closest("[data-read]");
   if (r && RW.classList.contains("summary")) openEntry(r.dataset.read, r);

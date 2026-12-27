@@ -36,7 +36,7 @@ npm test
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
 - **art:** every pedal drawn in every look.
 - **presses:** every pedal in every family tree is pressed, unowned and owned, and has to open its page.
-- **snags:** things that once broke, played again: leaving a screen part way, midnight with a game open, odd saves, a card that stayed open after Close.
+- **snags:** things that once broke, played again: leaving a screen part way, midnight with a game open, odd saves, a card that stayed open after Close, a story that opened with its card cut in half.
 - **loans:** a Battle deck with empty places is lent pedals you don't own first, and ones you took out last.
 - **tilt:** the open card follows the phone, and tilt turns itself off when a phone can't keep up.
 - **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.

@@ -141,7 +141,7 @@ module.exports.presses = async ({ load, tick, snap, fail, mod }) => {
 };
 
 // things that once broke, each played again: leaving a screen part way, midnight with a game open, odd saves.
-module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
+module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   const anim = () => { const a = { cancel() {}, finished: null }; a.finished = new Promise(r => w.setTimeout(() => { r(a); a.onfinish?.(); }, 300)); return a; };
   const old = { v: 1, welcomed: true, packs: 3, opened: 5, owned: {}, dc: { d: "2026-12-21", id: "gone", c: {}, seen: {}, got: 0 }, wc: { w: "2026-12-21", ids: ["gone"], c: {}, seen: {}, got: 0 } };
   const w = await load(url, { "pedalpull.v1": JSON.stringify(old) });
@@ -198,6 +198,20 @@ module.exports.snags = async ({ load, tick, snap, fail, setNow, mod }) => {
   if (!open() || t.$("#inspect").classList.contains("leaving")) fail("a quick tap on the next card, just after Close, is lost");
   await tick(900); await t.click("#iClose", 1500);
   snap(w, "snags");
+  // Read the story opens the page at its text, and a scroll the phone makes by itself is put back. There is no layout
+  // here, so the text is given a place: 400 px down, under the card
+  const page = t.$("#entry"), HP = w.HTMLElement.prototype, was = Object.getOwnPropertyDescriptor(HP, "offsetTop");
+  Object.defineProperty(HP, "offsetTop", { configurable: true, get() { return this.matches("#entry .ehead > :last-child") ? 400 : 0; } });
+  Object.defineProperties(page, { scrollHeight: { configurable: true, value: 2000 }, clientHeight: { configurable: true, value: 800 } });
+  const moved = y => { page.scrollTop = y; page.dispatchEvent(new w.Event("scroll")); return page.scrollTop; };
+  await t.click('#grid [data-id="ts808"]', 900); await t.click("#iRead", 100);
+  if (page.scrollTop !== 386) fail(`Read the story opens the page at ${page.scrollTop}, not at its text`);
+  if (moved(100) !== 386) fail("a scroll the phone makes as the page opens cuts the card in half");
+  page.dispatchEvent(new w.Event("wheel")); if (moved(100) !== 100) fail("a page moved by hand as it opens jumps back");
+  await t.click("#entry [data-go]", 100); if (page.scrollTop !== 0) fail("another pedal's page doesn't open at the top");
+  await t.click("#closeEntry", 900);
+  Object.defineProperty(HP, "offsetTop", was); delete page.scrollHeight; delete page.clientHeight;
+  rec("read the story", "opens at its text, and stays there");
 };
 
 // Battle's borrowed cards. This player owns all but 8 commons and has taken every pedal but 7 out of the deck at some

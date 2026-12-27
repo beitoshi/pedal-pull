@@ -538,7 +538,7 @@ function closeInspect(toEntry) {
       // closing the pedal page returns the focus to whatever had it before, so the card gets it back first
       if (toEntry) {
         focusBack(IN);
-        openEntry(insp.id);
+        openEntry(insp.id, null, true);
       }
     };
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) {

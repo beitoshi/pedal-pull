@@ -1514,7 +1514,7 @@ html.sharing #inspect .iname{visibility:hidden}
 .entry{overflow:clip;border:1px solid var(--edge);background:var(--surf);box-shadow:inset 0 1px 0 var(--hi),var(--shadowUp);border-radius:12px}
 .entry.scrolled .ebar{box-shadow:0 1px 0 var(--edge),0 10px 18px -14px rgba(0,0,0,.6)}
 .entry.titled .ebt{opacity:1;transform:none}
-.entry:focus{outline:none}
+.entry:focus,.ehead h2:focus{outline:none}
 .ehead{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;padding:22px;position:relative;z-index:0;padding-top:4px}
 .facts small{display:block}
 .ebody{padding:4px 22px 22px;display:grid;gap:20px;position:relative;z-index:0;isolation:isolate}

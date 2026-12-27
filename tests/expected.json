@@ -324,7 +324,8 @@
   {"step":"pressed every pedal, every pedal","hash":"3f5997a2cd6b23ae"}
  ],
  "snags": [
-  {"step":"snags","hash":"9e30801ba04c3800"}
+  {"step":"snags","hash":"9e30801ba04c3800"},
+  {"step":"read the story","hash":"95b87bfe08d72134"}
  ],
  "loans": [
   {"step":"loans deck","hash":"3ac027c09f60ed2c"},
