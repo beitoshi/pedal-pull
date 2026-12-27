@@ -441,16 +441,12 @@
   .card.full.t4:not(.miss)::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff8dc'/%3E%3Cstop offset='.12' stop-color='%23e0b04a'/%3E%3Cstop offset='.3' stop-color='%238c5c1a'/%3E%3Cstop offset='.46' stop-color='%23f8e2a0'/%3E%3Cstop offset='.58' stop-color='%23c58f36'/%3E%3Cstop offset='.74' stop-color='%237d5118'/%3E%3Cstop offset='.9' stop-color='%23fff1c0'/%3E%3Cstop offset='1' stop-color='%23c08a30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='url(%23g)' stroke-width='4.4'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;}
 }
 @media (hover:none) and (prefers-reduced-motion:no-preference) {
-  /* foil sweep on phones: the rainbow used to slide by background-position (a full repaint of the blended layer each frame). Now the layer is three times the card's size, with the rainbow drawn across all of it, and it slides by transform, which shows exactly the same part of the rainbow at each moment. .shine clips it. A finger on the card (.touched) and the card view still use the old way. */
+  /* foil sweep on phones: the rainbow slides by transform, never by redrawing it. It is drawn once at the card's own size and stretched to three times that, as on the open card (#inspect .foil): drawn at full size, each foil card took nine times the memory. The fine lines stay on .shine, so they aren't stretched. */
+  .foil:not(.touched) > .shine{background:repeating-linear-gradient(-45deg,rgba(255,255,255,.06) 0 1px,rgba(255,255,255,0) 1px 3px)}
   .foil:not(.touched) > .shine::after{
-    inset:auto;
-    left:0;
-    top:0;
-    width:300%;
-    height:300%;
     border-radius:0;
-    background-size:100% 100%,auto;
-    background-position:0 0,0 0;
+    background:linear-gradient(115deg,transparent 34%,rgba(255,120,190,.22) 42%,rgba(255,250,235,.34) 49%,rgba(120,200,255,.24) 55%,rgba(255,220,120,.2) 61%,transparent 67%);
+    transform-origin:0 0;
     animation:foilsweepl 4.5s ease-in-out infinite alternate;
   }
 }
@@ -459,8 +455,8 @@
   70%,100%{transform:scale(1.6);opacity:0}
 }
 @keyframes foilsweepl {
-  from{transform:translate(0,-20%)}
-  to{transform:translate(-66.667%,-46.667%)}
+  from{transform:translate(0,-60%) scale(3)}
+  to{transform:translate(-200%,-140%) scale(3)}
 }
 
 /* ======== Opening a box: the stack, the turn and the summary ======== */
@@ -1454,12 +1450,16 @@ html.sharing #inspect .iname{visibility:hidden}
     border-radius:0;
     background-size:100% 100%,auto;
     background-position:0 0,0 0;
-    animation:foilsweepl 4.5s ease-in-out infinite alternate;
+    animation:ffsweep 4.5s ease-in-out infinite alternate;
     animation-duration:1.6s;
   }
 }
 @keyframes fdup {
   from{opacity:0;transform:translateY(14px)}
+}
+@keyframes ffsweep {
+  from{transform:translate(0,-20%)}
+  to{transform:translate(-66.667%,-46.667%)}
 }
 @keyframes foilsweep {
   from{background-position:0% 30%}

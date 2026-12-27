@@ -37,7 +37,8 @@ $("#ft").innerHTML =
 export const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 // phones type curly quotes, and the names use straight ones
 const plain = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
-export function renderCollection(cascade) {
+// at: where the page is about to be scrolled to, when this draws the screen for a visit
+export function renderCollection(cascade, at) {
   const q = plain($("#fq").value.trim()),
     f = $("#ff").value,
     t = $("#ft").value,
@@ -72,7 +73,7 @@ export function renderCollection(cascade) {
     casc = cascade === true && !RM.matches;
   G.classList.remove("cascade");
   if (casc) void G.offsetWidth;
-  placeGrid(G, list);
+  placeGrid(G, list, at);
   if (casc && list.length) {
     G.classList.add("cascade");
     SFX.fan(true);
@@ -81,9 +82,15 @@ export function renderCollection(cascade) {
   }
   navDot();
 }
-/* the grid keeps one button per pedal and builds a card again only when something that changes its look changes
-   (owned, copies, foil, the new dot, wear). A visit, a filter or a search only puts the kept buttons in order. */
+/* The grid keeps one button per pedal, in place and at its full size, but only the buttons near the screen hold their
+   card. A card is about a hundred drawn parts, so a full shelf in the page was some 19,000 of them, and the phone went
+   through every one each time Collection was shown again: a pause with a blank screen, then cards coming in by halves
+   (reported from a real iPhone, 2026-12-27). Now it goes through the ones you can see and a screen or so either way.
+   A card is built the first time it is wanted and then kept, and built again only when something that changes its look
+   changes (owned, copies, foil, the new dot, wear). A filter or a search only puts the kept buttons in order. */
 const gridCache = new Map();
+// rows always ready past the screen's edges; screens to get ready ahead, and to keep; cards added in one frame
+const NEAR = { row: 1, ahead: 1.25, keep: 2.5, step: 1 };
 const gridKey = p => {
   const o = S.owned[p.id],
     n = o?.n || 0;
@@ -97,15 +104,21 @@ function gridHTML(p, i) {
     stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
   return (
     `<button class="cardbtn" data-id="${p.id}" style="${gridStyle(i)}` +
-    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}${card(p, { count: true, dot: nw })}</button>`
+    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}</button>`
   );
 }
-function placeGrid(G, list) {
+function fromHTML(html) {
+  const T = document.createElement("template");
+  T.innerHTML = html;
+  return [...T.content.children];
+}
+function placeGrid(G, list, at) {
   if (!list.length) {
     G.innerHTML = `<p class="muted">No pedals match these filters.</p>`;
+    fillGrid();
     return;
   }
-  // build every card that is new or changed in one go
+  // make every button that is new or changed in one go
   const miss = [];
   list.forEach((p, i) => {
     const c = gridCache.get(p.id),
@@ -113,12 +126,10 @@ function placeGrid(G, list) {
     if (!c || c.key !== k) miss.push([p, i, k]);
   });
   if (miss.length) {
-    const T = document.createElement("template");
-    T.innerHTML = miss.map(([p, i]) => gridHTML(p, i)).join("");
-    const els = T.content.children;
+    const els = fromHTML(miss.map(([p, i]) => gridHTML(p, i)).join(""));
     miss.forEach(([p, i, k], j) => {
       const old = gridCache.get(p.id);
-      gridCache.set(p.id, { key: k, el: els[j], i: Math.min(i, 24) });
+      gridCache.set(p.id, { p, key: k, el: els[j], i: Math.min(i, 24), card: null });
       if (old) old.el.remove();
     });
   }
@@ -138,7 +149,77 @@ function placeGrid(G, list) {
     if (el === ref) ref = ref.nextSibling;
     else G.insertBefore(el, ref);
   }
+  fillGrid(at);
 }
+function gridCard(id) {
+  const c = gridCache.get(id);
+  if (c && !c.card) [c.card] = fromHTML(card(c.p, { count: true, dot: !!S.owned[id]?.nw }));
+  return c?.card;
+}
+function cardIn(b, still) {
+  const c = gridCard(b.dataset.id);
+  if (c.parentNode === b) return;
+  if (still && c.classList.contains("foil")) rest(c);
+  b.append(c);
+}
+/* puts the cards near the screen into their buttons and takes the far ones out. The ones you can see go in at once; the
+   ones ahead follow a few a frame, the nearest first, so scrolling never waits for more than it needs. */
+let fillF = 0;
+function fillGrid(at) {
+  cancelAnimationFrame(fillF);
+  const G = $("#grid"),
+    btns = G.getElementsByClassName("cardbtn"),
+    one = btns[0];
+  if (!one || !G.isConnected || G.closest("[hidden]")) return;
+  const r0 = one.getBoundingClientRect();
+  if (!r0.height) {
+    // nothing here has a size (the tests' page has no layout): every card goes in
+    for (const b of btns) cardIn(b);
+    return;
+  }
+  // all rows are the same height, so where a card stands follows from its place in the list
+  let cols = 1;
+  while (cols < btns.length && btns[cols].offsetTop === one.offsetTop) cols++;
+  const pitch = cols < btns.length ? btns[cols].offsetTop - one.offsetTop : r0.height,
+    from = (at === undefined ? 0 : at - scrollY) - r0.top, // the screen's top edge, from the first row's
+    h = innerHeight,
+    // how many rows past the screen's edges each card is
+    past = i => {
+      const top = Math.floor(i / cols) * pitch;
+      return Math.max(0, top - from - h, from - top - pitch) / pitch;
+    },
+    ahead = (NEAR.ahead * h) / pitch,
+    far = (NEAR.keep * h) / pitch,
+    later = [],
+    near = [],
+    gone = [],
+    shelf = $("#shelf"),
+    off = offScreen(shelf) > WAKE.reach;
+  shelf.querySelectorAll(".foil").forEach(c => (off ? gone : near).push(c));
+  for (let i = 0; i < btns.length; i++) {
+    const d = past(i),
+      b = btns[i],
+      c = gridCache.get(b.dataset.id),
+      has = !!c.card && c.card.parentNode === b;
+    if (has && d > far && (IN.hidden || c.card !== insp.from)) c.card.remove();
+    else if (!has && d <= NEAR.row) cardIn(b, true);
+    else if (!has && d <= ahead) later.push([d, b]);
+    if (c.card?.isConnected && c.card.classList.contains("foil"))
+      if (d * pitch <= WAKE.reach) near.push(c.card);
+      else if (d >= 1) gone.push(c.card);
+  }
+  foilsTurn(near, gone);
+  if (!later.length) return;
+  later.sort((a, b) => a[0] - b[0]);
+  const step = () => {
+    later.splice(0, NEAR.step).forEach(([, b]) => cardIn(b, true));
+    if (later.length) fillF = requestAnimationFrame(step);
+  };
+  fillF = requestAnimationFrame(step);
+}
+addEventListener("scroll", () => fillGrid(), { passive: true });
+// the width decides how many cards stand in a row, and the shelf above decides where the rows start
+new ResizeObserver(() => fillGrid()).observe($("#v-collection"));
 // filters re-deal the grid with a quick cascade of flips; typing in the search box stays still
 for (const id of ["#ff", "#ft", "#fo", "#fs"])
   $(id).addEventListener("input", () => {
@@ -154,8 +235,14 @@ $("#fq").addEventListener("input", () => {
 /* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
+let shelfNow = null;
 function renderShelf() {
-  const list = shown();
+  renderPlates();
+  // drawn again only when something in it changed: the Showcase holds the cards that take the longest to draw
+  const list = shown(),
+    now = list.map(id => id + gridKey(byId[id])).join();
+  if (now === shelfNow) return;
+  shelfNow = now;
   $("#shelf").innerHTML =
     `<div class="shelfhead"><h3>Showcase</h3><span class="muted small">${list.length} of ${SHOW_MAX}</span></div>` +
     (list.length
@@ -169,7 +256,6 @@ function renderShelf() {
           .join("") +
         `</div>`
       : `<p class="muted small" style="margin:0">Open a pedal you own and tap Add to showcase to put it on this shelf.</p>`);
-  renderPlates();
 }
 /* the family buttons: each is a pedal's faceplate (js/family-plates.js). They are drawn once and then only updated, so
    the knobs turn and the light comes on instead of the whole row being drawn again. The knobs read how much of the
@@ -427,41 +513,58 @@ ISTAGE.addEventListener("pointercancel", inspRelease);
    as a picture of its own, and go through all of them again for each frame of the open card. */
 const asleep = new Set(),
   MAIN = document.querySelector("main"),
-  WAKE = { near: 2, far: 8 }; // foils woken in one frame, on screen and off it
+  WAKE = { step: 2, reach: 160 }, // foils woken in one frame; px past the screen's edge that a foil is still awake
+  ARRIVE = 60; // ms for the cards to be shown before the first foil wakes
 let wakeT = 0,
   wakeF = 0;
 function foilsStay() {
   clearTimeout(wakeT);
   cancelAnimationFrame(wakeF);
+  wakeT = wakeF = 0;
 }
 function foilsRest() {
   foilsStay();
   MAIN.classList.add("still");
-  for (const c of document.querySelectorAll("main .foil")) {
-    c.classList.add("asleep");
-    asleep.add(c);
-  }
+  document.querySelectorAll("main .foil").forEach(rest);
+}
+function rest(c) {
+  c.classList.add("asleep");
+  asleep.add(c);
 }
 function wake(c) {
   c.classList.remove("asleep");
   asleep.delete(c);
 }
+// how far off the screen a card is, in px; -1 for one on a screen that isn't open, which costs nothing to wake
+const offScreen = c => {
+  const r = c.getBoundingClientRect();
+  return r.width ? Math.max(0, r.top - innerHeight, -r.bottom) : -1;
+};
 function foilsWake(wait) {
   foilsStay();
   wakeT = setTimeout(() => {
-    const far = c => {
-        const r = c.getBoundingClientRect(); // no width: it is on a screen that isn't open
-        return r.width ? Math.max(0, r.top - innerHeight, -r.bottom) : 1;
-      },
-      list = [...asleep].map(c => [c, far(c)]).sort((a, b) => a[1] - b[1]);
     const step = () => {
-      const n = list[0]?.[1] ? WAKE.far : WAKE.near;
-      list.splice(0, n).forEach(([c]) => wake(c));
-      if (list.length) wakeF = requestAnimationFrame(step);
-      else MAIN.classList.remove("still");
+      const all = [...asleep].map(c => [c, offScreen(c)]),
+        list = all.filter(x => x[1] >= 0 && x[1] <= WAKE.reach).sort((a, b) => a[1] - b[1]);
+      all.forEach(x => x[1] < 0 && wake(x[0])); // also one taken off the shelf since: it rests again when it returns
+      list.splice(0, WAKE.step).forEach(([c]) => wake(c));
+      wakeF = list.length ? requestAnimationFrame(step) : 0;
+      if (!wakeF) MAIN.classList.remove("still");
     };
     wakeF = requestAnimationFrame(step);
+    wakeT = 0;
   }, wait);
+}
+/* A foil that has scrolled away rests too, so the phone moves the ones you can see and no more. */
+function foilsTurn(near, gone) {
+  gone.forEach(c => asleep.has(c) || rest(c));
+  if (near.some(c => asleep.has(c)) && !wakeT && !wakeF && IN.hidden) foilsWake(0);
+}
+/* Coming back to Collection starts the same way: the first picture is the cards alone, and their foil wakes over the next
+   frames, the ones on screen first. */
+export function foilsArrive() {
+  foilsRest();
+  foilsWake(ARRIVE);
 }
 /* Quick play: Close, then straight on to the next card. While the card flies home, taps already go through to the shelf.
    A press is only taken for a second press on Close when it is on the same spot, and so soon that the shelf can't have
@@ -698,7 +801,7 @@ const loadGrain = () =>
     im.onload = () => res(im);
     im.onerror = () => res(null);
     setTimeout(() => res(null), 1500); // never hold the picture up for the grain: draw without it
-    im.src = "assets/paper-grain.png";
+    im.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAayUlEQVR42hWX2QLtNpml9yv1Vb8EySE5BAKZIQlEli3ZsiVZHuXZ8izJToCCYiw6xVD1iC323R68bf3DWut7laQ1frBiefiKQdR3QYq23t9DrvXh70frc7hFeUfWcC+2O8HHrqnEW4D9i8332pfjMcoiTZ4U7cUyV0N+BqHq4orMHbTBa9vL6qnP+RgDlE2PDfynMPs95I2tvbGOr3D2WR6lbTujeGi3LOq3rKvvhn+AEsItB/ORiByQbpXXXkaPusztj/fWuhee9Kv1acCGOKxO/32wE3eUywvY1RAt6lNOYTiP01QggisxPfHisUWSZ/WWzwziYpFxzddVVZpfNG35+dc//6bv7z/Z8znroZaI4xefaMWm6wKT+blBNmzolPS6Qu3YojiOPHKMhlznZGuybZEHDF6injLvY5arj45SrF3k16M9lk5FK1mUNyQnIAmZrnDzy3t5LduENz+lGcRw2LxgKC91Kvpkg1onlT6L2OgQdWE7lIFN+4DZIiTGyg9ENPL32zm2PO5VW3W0LpH0qm0cvKZarlwFIcdIvDKYuLLeoiUr3OenRJn/JH2QeRoJdPJAhCOoti67IrikYSz8hBa6WNing7qT7OeegMBTG1VTOmBrejuvrSoexiuqo7b2oxcItOhjH9lG2fxMnxyOSZwNQMhqK9N3C1YnoGrQlClDUwXcXUl7wNb7rNAcHcsH9mzKmeSXIVDp/lHRAnfvPu7HcOTBSL8kbobN155e73QWYAzUiuwSTCIQKePmm7kJpjuHlzY0OEklzFNcewSmN3N244fdXr7k4ziGGy3Q9E7urv9V1jAWHIgsQkbnS6sslHyeWy8G8z20BenqpgwrUFZtSEH+sQza5ghkn/kZ9m2uSZr1qqS/6D3dbhtDfjdckclnf4vi6esqLz42ojVpMW22DWPzigOm5o0P1dBHG01RUm2oTKXYqdc13cKaTyp/znYZ3WrRDGVp05qhL7wfwX46ZhC0yzikmBOyuAOZ8b0N/iDiOzRFpMXiavYKcVAsB20EPwFYizErTTot6ZZ6nSl8j8530iHBbe+OCZ+qk3frzqWCn860oHzkIsfXfCV87qx/ktYnXkQ630/c1IUorugrMcsIC9vIaogxQBmqu3BjTV30yJ+oXIcPy19Mnu5S3cIGjoEvXC8qmX1xQfGUWQFOHXgcT2Mj+jmaE5BycqZlOcoTKdrGr7QLDJy2tYx7HIgLMdzNQ8KjbrzudLVhnn+yfyKFoEOapCnJD1oGrUjVwg02I8Rg4sMv3v30Z2/ffBiFHwZSJV+ewgKsz6tmUFYvApmAp2Gg7G6ZXEXA4LxNQYdbuxG9IhO3POtyW3R+sddd50lD25aBPu5D1O5yjCPgb8S0aL+kikmd/3iMA9y4CkZwKv3XqRt0PbETk/ZyKrEz2C5xU4ckpXC7oS3D5vxm04XpiiPtGysHNSQeuOYxHa4xmVocRHUv0aCUhVBHqITojWpM5AXXE9LoNefxzYP6EnF5ZSMRamKHuFRaSkiTNtbZXTbxx+Hiazlsy/FgsepWikbuRFZo4Mnl54so9GFLALnbOP3LTkk/+jO/DPR88NrrAi/1yrujOCImr8kdOSWDCjSxWSuAb7b6NOFwLnMaA+ivXpuksY/BtVlKOrqcRhnTXYkqgkL70wq+7Ef0z+HgWHADw1f1CD/T293fi8gNQwrEIqXxd7SpzrTRj12naXnAOz3fC9ZeR7DHBHohvuKaPJ4Tg8do+AQwOCRdbdDglLFwgHrWOp9whF+G5WXVC68WuS/LU0355XVe/1dcT/66M7TncQ8Wmr8B9YznJ5mPWok9ztnD5zjUaH42rMsaty3qjSdZ8XG//iVutB6j1bmCecH6KBcy2K2Mx+ERB4+q0TzpX2hWXISk5bnUcVpSgWOLaUNIUfQZxRpnrBkhaPuHK52PHhFnC9L+2UPT/cMa83zP78SEY/8qhX5wl7Y6Fv00ele33DYxZdfMGIqVxXT5Dd7HlU3K03KpupHdSavCq9a+yJrWB0HX6eeuD4F50S4/a0e2R4GmfzIbJ7XVr278dDPRVPOsuUV/JxPI6tQU301zf2lkJfm28ZHz2qXWB7CABSYXJz4IT4aasHaNr+dE1s0xnR+2vDfQcFtEx6M/zZv/p5E8rzn14vUEcTk++2zzUfbdHSRaauN5F7wrpabZLWOnowpbWU3LxvLeNW3z87ye20plqmbGe/vFh59/9qO38Xvvttvv1t1vv8VgoNNpX74KruYi+n6e80YMWj3qBNsEdtiAX0TfbqJIOlh6/W4Of94XGHb70w4BuJvzsGTqNozMxIgGPfjBTd++x8J18rLdDIcvH4JeuRuE0QofAh+Y+0JNUZzxfPql3IeJ7SSUJtbd1AzZXuWZf5mzcqZ+FkefNo27CR/yB5Qi6+Pj3ZzgDz7Z7j/XK1q3PzeUF6f/uttvmDhAM7oP64C3xyKWclIHpYyi8MnlvtftQlI4Syz1iEh5enW2nB6GbJ+Pnbn/xsNxRgJWNPnyvXd8uMlxDv5btyES5f7i5j2r2mSIZcoTKGp/83yhzORjUnYf3sVxDAZPpROHUE5NPKTkBiOFMQ8uGQ248XQwVCWfQi1Jxd/8ZNjIQLLu9ylxdcqr+CXm98txConytWXblIeCyl6kKW7y38dvcqK9QVUqGsCS/0T2sGPZnkTJwhN6InTOWcKiy2p6FBQEz/L1m6Wucj0j0E2RzdJkf0n440fuJ6iXYQnCOi2b3c/xPCjvr2v0Tor4lcS4EJvnvc+p8E69j0v6DLjGCczCcT6cp4dhG60H58Tib9rY083TnecCW19W7SutfrmXrQthC7nrtLcaSLwkQdmfyno/i7p21BBCc2Xs+kSv8MIiXECfwjwsahOH/qkyNB4rGULlIjL+NEvRmo/Xs3PTUNeN11aQCXz2zkcVp2ptjhb8Wxm2cr5zlvvvxFvgQqb1l+ZXNfb5TbrK1tFNrytb8JRpHXUYdNsRzu1O/p3O3jbDM+Z17gZjOxtTgtfcDEWyFqTfm4OjqnR+ynrgGr3PxfrZevXLcvfN+HN43j8fwB0sHHdStWbbCe3mdriO6llQLEsZFCp5m+RPpTodL7liinaJ/9L7ietdO8ntACieDRQtdprg0WTe9sysiuy0O9+SeFHveziIl3m8et+A+yhJWmcxzDQ+gpoOV+P5vA3h4F9pymF8JCUYi+51ijlI7+Y+eFe0s+eCUVw3CcjbTYbV2lStCcL+51va0PFT1yOYWa8i6YpotkbbMKaxrFnb6IMVk2J8uCNxDodc0/ZULFpu9UJr1nh2JwVo0JPwklocbFIVNCgQz6PWVXN0pc4Sp/X2qTvPPmPa/kbjJA+zk9+whWfc04I0cCu0Tna+z4vo7b3XYDE5fB3n46d3CEtWo+5pL54tqO6H6lGP1oPy74f1t4pmCh8kkjXW6SpSf6/rrxHVRRTds53SFKhniEz9FBE59rTS4dbH97/IObYv5uQAyJlBPyto+BRDGJfDuMvcDRAE44yqXWAz9zNdPwc1Mrm+zCP+maLoHa8luUz0crtFucomMXXJZbRJ9wAQ7/p3PnOXveLiPDQiD4+jQbdoGCbKJICX6kkeWF91VTAAm8RNDn613/VOJ7SWyx/7VZOvzgv5d3XaYt87OVkTFdWiPcrv4UHEHnI7Ovla0n1oRehWfwu5+CemixUz30a+7k+ojh05exgitalQQzzezmHoPqFIXn6bvpEQPCcbizDq0UX3sI5ldQMRplIt9QzPGtevrTxDyFJR02fwvh9Cbw4DkZAtv21DDrE6lgJubmY1wXeDxBHk2U7xM7T8WgL5xcKK6Lggi+VY7WNTl6A6pop76XhCl3tI1ryyQIka78sRPfBvmPZ611jmTjODopJKpzX66os3X9DPgZIfpTWJGLBjO7R7ER8BKT4T+2argB7oSIqjHuunD+YyycTqucyWesx/tQM9c2gwTf319NEP9yoC9JPVAF16rCw9M7fXXSV+B1F8VfPZihF45W5Kv7uqGL1DGHFj99u+Xu9jI/bcK36JyfGB2cYtk44ys0gANGEjN81b5JEodBjEtkSckiQOjOt0mJmum5F97mELAtPetc/3pmus5p54R/Qpr9l3vcmKme3xlEVFjirgcmD5P9c5vNjhM/nukPRrcXshAdFnZKhx7NqJusrYtoJHSvUDYKQcufQP9vwycHgeLT1I+L26BK5C19GpZjzIEiCyAFLld5vMQPm/0LzGNd8q3mW/68u1a0jTdP/3HyA9lXiuJqU2RBd88xVH5W0GZMtxd8A+qepYm1Q3tQOo7LJ3GejV6kuIqV6OaeckWOTCFmeS/5O8iB0TncDvGtmHHXlE877M7bIUg0VZmw9POOgpWQi4I+ktNr1c+GqEt1GwC981ds1KkYoBLXqeadTnl4TDlxLmXW9OUafN96/1oof8oWVVgIamXTrPeDjcx/HpuykJhnaOFLCctiu8P92qZgwRD3aAZ8T20b9pNfnb0x1R52vyXUUXkKyZL1DZCFtsrerul/9tkTa/XEVBI5+tRo52PsgvKjpu1i/BGnR7CTOXTSg7LjefjPlJr0M/Ck7HY1s889tZ0xoTtuBRUQe13H483D3xnwjGQ85fR/k3UnxcboxY3sKyISbnZuWIjiTpq9sJfB1aZpYlyOfamxGdMycuTq6jKeNHAY8Tg5oSW/hJVf9hSiuZvC2CbcRbGJ/tCF8Qqu9xZ56o2+tA2ljG1g2ZmQoiME5DMmfrGpZO9/cVKiGpMwoWpatKMcD+/OwuxqOYCK9vryXM/1+I7PFT7obETx2Muuz0up6kqJxtJ44C3TKlRN2O5CLmJKsKwATnpQocqVLtyw6Z+ojne47EU/jjfcR9o1VxrEY7eeEpPcYtnff7TWtbfVdNi7i5X5U9+wIU8+mFU9edxUiqlSHnMhfMK5Qlz9DZNQ3ZrWGTNFlFZMzrqy3mUp00bhcAEpyOuxX1jTdlm0jYrwN1VUOWy8Lq+9Ust2/mWT6ef4ebSwDK2QQspwhkhB67gm1ymEyn+ep1W2fQrRv346yM9/nNWkd08eNiie/CP4pGPklWTPQqhxbfQrZlM2WvkF3Dv2NACUm2TnazXZC1sl1yHYoBwPXZi/p0HhJs+Ly7sIhNop+wbav2q7mqE7Iunc0jVt0//PqH8AeYfoT7lu3ZHRFuUxXmL2iaPDJfXllwugx1Ml5gee9Ieo8LeiUDo46GTPnDsZ0QrmM48VxX1bLznzpQ2FePJ57KehnoDB1h26jDzakv18qKwEx71L/G+xppRWjYxjkNFm+gVNDtyb3LC2rWAaNXsdU63h3pFRgm//b9EVf4Azk5O3WlxMsuVMNq4aJOtvRN3K8RCJkTEw8gN6ZsX4OyIts4awZSVjcYHxF1rnzoewh2f4pbc6dmeqaThPPZBE/KQbv/TBuYYgrg6JzNZYtN718LSEZvcteTJb5UiVXTBd5rM0htFznXwLfrlY/tv8DGvESNLDTM9uGF1sUNCEoxkllR5GR2kk9/gAIY3s4u/Wbsrt3xtffGs3fU+8mV/0FEoqi9slHxEL+Mma4y+wh0q1fxta5A+mu0xhiWva5ksIZjzBbfuEntlkcjw1gORP82uYbrjp+8Tb8QHnqYEcSYg5jgDJ722yAIVhDIiWzh/DLKuW7yvija7nmSAY9VeXkNx6y2VXYBGqDY2qOwIoFkwn4jDNpD7gc5yKJarkn0CyFlvNAw/XHeeNxQ3vzWVVQA3y2FTPOXNw1zGH6zzagN5ynh/eCHZ5DJwcnK5geKO1C7mtDvFz9dYlUyjIAYxygYdIlZZmXwdprETxRwTfHMdEO317M9I/Nb0pRQ2pdJHu6d36CBwXyIaFEeNGj7OwZy4sEk1Xyzi9GJFmPGS9glVWe9XcapA0FxjtO2NdHHKQqzjkTLj47Sj3m/o2PoxG65Qyn88nvs5cGnSdQFS1NYo45wSOd/Lcctl432wSH2JnmESTu5iDt4/Oue2F2CYapuk4wl7xH7YddGXMrGejLimmUhVFF7dSaYjvFV7Wtd92UyPd59x60Mdb4Zps1BZWFEHJyjPSAF59ptmReABD2p8+JEpJ4XIkTJVAV+/fmn3SQqH4kfCxRc/iOiqlIzoefmv8jTN7nHi2DCwUHcAvAL2WnvV0APhvU3H30Mf+kHX7x552ceVznTz3jRhLmmR7HPx+p+iq/Kpfg/Z4lyv1TpB4lOR4+WoVrkPS1F8MLWkX4/BcIqPpRTJ9ehvHw8on9kEdyiwG06LGxgq35BpH2wD3MbLfgJyng9uzhNvuwrGX70zeaouJl4ErlVohGdsapST6jp9ZCrLJPqprbzAXehXjjNKXmZyW/lVbdNHnJwd3pPjR+TwhF02fSFc5zK+nVSRvdq/G2swMgqmQY4LL13uAyuYPbpqNtial4OGvbp87qod/zfxxJMQ+c8njG5SvuEZofjsfeey7aJo64a89Pnso8bHXS0LCqVzKvLBOT8cosTz2zhLn3/p8pzfDYS58JEDy+vj87n4zPjHfuLHn0EqtghBl8Sfib0CMeTZb3yZzCgYLs7Uo6xZmvVpZTHXX31ReHeD+iDD8PP38JPf9JNwzFP2bTQ6VBExTx41U8TtO/XfVU/vzNk3DcAp1rpu+2vIt6MBTfR8m7LY795FW9baxw7Rd5VugV10dOrt7XU09tKNNe5C082gdQryKp8jp/GC+iL+REpfsb9XoSKbBsiPYVz0yOdnFEBkR+H0CsfHTtRwgk965vKsC/bTgx88u4kTkit/zk2f/37DYdtB8PgnbqyrSJvtoXMyfNq4scA+Cggu3/RvbFdNR1XXDY0Y/YC3z9laTbhcvS+zhmaIenR3uWH6gE6Itxkb89+EGgwEsO5YIERmWRKLb0D/Ww0ZXu/nimExEH9uUa1blKh4DB5CEE2nhPKf30mkQlNokQVx3ziQvg8vopAN+s1MNyB8vYbbkZXdBEvztTLNo6mac6wxNt8VHH1wrJxJT3yqtm3pPS+Y2OYj1ru9yMnTf/L2kTSkxZ5egQdYFvgns+GqQ3vHNM7tCDze5SV+wNUVx9rAnaaOCl+mx2qvJv28V7B+fThJ4r00nqe/5/XappYys1JsVhJvBMSHmFcqH13T9SNK/DTPkpBWqdoOtyOTdBZ8KBS6GYuEKhClUF98UM1pDdJir7Er7/8535ALzSx9nM1VD5eqGpjblkv7IjMCB5uW0w7tN65rNLM2opD5x19QN4L/JUKjRt1z4JiO+9DHhxTRIKpj+z/9P97fD9Mr7BMfR5mdfzI7o6HIQERWvvUEZwIw2a2HBBYo+Iot2Mw+0qLhU1VJGvloPTKrIqU1/X2TOCaZ6Ee5DKlam3WPG+hmMqbvYa6GCWShvH+n7fQLoBlm1/JDvbnYgteVRNOZixpNsOo6obc7RoxSVxnb+60gonf95RIFYbZoNpTeK2Lf0CGZRXd8KLMO173fnHXr5RP3+9lCPdyMSdSY5iyoegk4GH11UfJL9PqSBsNl63IpmkEvm2+4eeVnNPWxNjxRzGyBwQIJRL0nRrzp15kjNUyhy+Zr4w3dXVe257l6JKhtKspo+oOq7jzJG9BbKldB9kKnoyx9J1jl/dXN5zXia5J4CzxEEZFzxVbVebbGk1XGLkActP12vnLDuUeyXnYYt9gdF3weBTJgmTxvIsP6BnXNKGlrk4vcikj8K7Qd2mCZgViw5ltwM95gf61TddJmmcdm5HyLFNp9BQtdPM6vOSoajV7TplZXM+2jRfSJ5Ni1KROYEVW63DKm+NgZQ8KEW3buevoifMb3/3Y3z3FpEvUVnLTNxnByU7j6VjpYNSMPTrAl9nx2rNCn3xPTC3xFJj4KTaxYX/3acqQEEjMiQDFyGXaOXcIKzw8s8dZ7YCoM2vLiy74u3LcdPx1ypKuY9bf2LinmwrR/ZI9AELPOqZTVPSaEdNaYB+vGcrl5FUQ+RblMC/WJw6RCQpPJlerVReGy1jMQ4N73tByMv/RLlu2HNAMgpKhuTJJziXuyStLw83rELwGWxxDgHFbKK/5bTQhzyOKa4Q2ei5BlHeDONLSdwe2XXH6Ie6D/WFHds954jwp/+NRFn/LtFEIL3PF3agqlRfylXYutJ9pP4qLRZuJNoBE4tzsou2YGFVYnEzGLHcHadu6kruvNpO3dm9VSxuiqm104HUHW/LbbPxTVZwyWW0SI7L/eyPx8iJk41VeoIy1wJ12BINuAOatyyUHHrvvrULpkDNf7jA8PH0880Zaso5Z3cYU7dbNV0/z/S599VulYCWMsFm/DMP4jdur53olYXrfEYvYbCv662GCOvGTIQgGz5s6hTod+UeXVoWeu9Y3CpTQ/SGvgIf9fn5miY/mKEGjRff3YP4vv8Ezbi2eexV54TkV8HV29swsmNxQjg1+9Hn5VbGme7tbrx83fWzXVMTBu5/SH3zwOX+TeiYWacOXs7wOgtNhaWoyJFsuvb9m8zdhDNrtdsARfNBEbjDg8QpHReaQkYIDX+DkD3opo6S825vc+5CJc03WS5L0ccEvpA5HS5zf4xoP2JFoErMAINuiKB2t/3v9q8VrK5oefT0G8omaIO/yVx6yvhxyqqeiuVA4TPvQi1m0mKvHxKqnYPqPqjHhplFrSdGpKC+HMT+m64oSoZ2Wetk6S9Z7f/yaPjdCmhcN/Vru9h51L5sX5kGxhC4O23p3sJnqQ629ywjlPMB5V25pYv83ThfSuRjWbg1gkFj2oIYshQzIVpqehxDNJWz/4TI/z5Ixicc6Ok27BbSQ9ytbU423quFXCcDw9FoWM995wXS9TbsLNQjs3vfr02hTzqw328lmOLFyAo/I7RPp4bIsX+czOYu28nBe050kXR5K1yKXBF9dZsb8frZKWMArXtJeVJ4pcqCyiLmsLatQJb1wkX8u5LLAqrvEloC5ilJxPjhNU0ifJY3We65naX1qNe+XicIKoqx2CEXUkmi8XMR1nR3VhKaqZbU3z5SuKnxGfuKKYLqZUt6owyssdDNO2RfF6tE5Qay+j54GFi3wjLxlHk4rMq/bswVm0chY+iKetveRRXP3b694fIXnA7ZPNM8JUW2kuixDaTgauWO1qmRhkYfcQflbv0sgmib7sK5wErbdjndiWG+sCtmAw8osy7GR+/8D4M7icREGavIAAAAASUVORK5CYII=";
   }));
 async function drawShare(p, best) {
   try {
@@ -976,7 +1079,7 @@ async function openShare(id, best) {
   const pv = document.createElement("div"),
     shown =
       (insp.id === id && ICARD && ICARD.querySelector(".card")) ||
-      document.querySelector(`#grid .cardbtn[data-id="${id}"] .card`) ||
+      gridCard(id) ||
       [...document.querySelectorAll("#revealWrap .face.front .card")].find(
         c => c.querySelector(".nm")?.textContent === p.n
       );
@@ -984,6 +1087,7 @@ async function openShare(id, best) {
   pv.setAttribute("aria-hidden", "true");
   // with no card on screen to copy, the soft light sweep alone shows while the picture is made
   if (shown) pv.append(shown.cloneNode(true));
+  pv.firstChild?.classList.remove("asleep");
   img.before(pv);
   document.documentElement.classList.add("sharing");
   syncLock();
