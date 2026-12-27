@@ -1685,7 +1685,7 @@ body.gigon{overflow:hidden}
 .gwk.main{color:#fff;box-shadow:none;font-size:13px;background:color-mix(in srgb,var(--ok) 62%,#000)}
 .gwants{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 .gascore{flex:none;padding:4px 4px 20px}
-.garules{flex:none;height:26px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
+.garules{flex:none;height:31px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap}
 .garules .gtip{
   font-size:12px;
   color:rgb(var(--bink) / .7);

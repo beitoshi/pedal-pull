@@ -1083,6 +1083,10 @@ export function battleUI() {
           (m.pick ? ` Your pick adds +${m.pick.b} to the first ${BB_ROWS[m.pick.row]} card you play.` : "")
         : m.phase === "round" || m.phase === "over"
           ? ""
+          : B.intro
+            ? B.intro.first === "me"
+              ? "You go first."
+              : `${esc(m.band.n)} goes first.`
           : m.passed.me
             ? `You passed. ${esc(m.band.n)} keeps playing.`
             : m.turn === "me"
@@ -1221,7 +1225,9 @@ export function battleUI() {
         `</div>`
       );
     }
-    const last = m.log.length ? m.log[m.log.length - 1] : "";
+    // the line above already says that you passed
+    const said = m.log.length ? m.log[m.log.length - 1] : "",
+      last = said === "You passed." ? "" : said;
     return (
       `<div class="bbinfo"><div class="bbit"><b class="bbst" aria-live="polite">${status}</b>` +
       (hint ? `<small class="bbtip">${hint}</small>` : last && m.phase === "play" ? `<small>${last}</small>` : "") +

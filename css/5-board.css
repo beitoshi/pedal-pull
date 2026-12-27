@@ -271,6 +271,9 @@
 }
 .pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
 .pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+/* the sheet's own gaps space its lines, so its paragraphs add none and Carry this pick stays in view */
+#psBody{gap:14px}
+#psBody p{margin:0}
 /* the pick you carry shows as a state, not a greyed out button */
 #psCarry:disabled{opacity:1;background:none;border:0;box-shadow:none;padding-inline:0;color:var(--ok);cursor:default}
 #psCarry:disabled::before{content:"\2713\00a0"}
