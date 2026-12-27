@@ -415,7 +415,14 @@ function setStat(sel, v) {
   el.classList.add("bump");
   setTimeout(() => el.classList.remove("bump"), 260);
 }
+// while the reveal fades in over the page, the counters behind it wait until it covers them (js/box.js)
+let statsHeld = false;
+export function holdStats(on) {
+  statsHeld = on;
+  if (!on) stats();
+}
 export function stats() {
+  if (statsHeld) return;
   setStat("#sPacks", S.packs);
   setStat("#sParts", S.parts.toLocaleString());
   // "Parts 0" says nothing to a new player, so the badge waits for the first ones

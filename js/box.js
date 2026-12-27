@@ -19,6 +19,7 @@ import {
   FOIL_DUP_X,
   FOIL_MAKE,
   GUARANTEE,
+  holdStats,
   MISSING_FIRST,
   ODDS,
   ordinal,
@@ -537,12 +538,20 @@ function tear(lifted) {
     if (RM.matches) shut();
     else setTimeout(shut, TIMING.box.reset);
     renderSeason();
+    // the big button and the header's Parts stay as they are while they can still be seen behind the reveal
+    const wake = () => {
+      holdStats(false);
+      if (tearing) return;
+      boxbtn.disabled = S.packs < 1;
+      $("#openBtn").disabled = S.packs < 1 && !dailyWaiting();
+    };
+    holdStats(true);
     try {
       openPack();
       showReveal();
     } finally {
-      boxbtn.disabled = S.packs < 1;
-      $("#openBtn").disabled = S.packs < 1 && !dailyWaiting();
+      if (RM.matches) wake();
+      else setTimeout(wake, TIMING.box.reset);
     }
   });
 }
