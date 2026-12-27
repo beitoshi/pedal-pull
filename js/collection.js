@@ -548,7 +548,7 @@ function closeInspect(toEntry) {
     };
   // the card goes back on the shelf; from is empty when the whole screen is left, which is no press of Close
   if (toEntry) SFX.ui("open");
-  else if (from) SFX.next(true);
+  else if (from) SFX.next();
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) {
     done();
     return;

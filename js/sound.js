@@ -12,10 +12,23 @@ import { GEAR, MENU, RATE } from "./gear.js";
 // only start LATE ms after its press (the audio was asleep) is dropped
 const UI = { GAIN: 0.74, ONCE: 40, LATE: 200, FADE: 0.006 };
 
+/* These recordings open with 70 to 170 ms of near silence, which made every one of them late. Each is played from its
+   first real sound: the first sample over LEAD.over of its loudest, less LEAD.lip seconds so that it never starts with a
+   click. It is found in the decoded sound, since browsers add different amounts of silence of their own. */
+const LEAD = { of: ["shake", "pop", "clank", "next", "tick"], over: 0.05, lip: 0.003 };
+function leadIn(b) {
+  const d = b.getChannelData(0);
+  let top = 0;
+  for (let i = 0; i < d.length; i++) top = Math.max(top, Math.abs(d[i]));
+  const at = d.findIndex(v => Math.abs(v) > top * LEAD.over);
+  return Math.max(0, at / b.sampleRate - LEAD.lip);
+}
+
 export const SFX = {
   ctx: null,
   out: null,
   rec: {},
+  lead: {}, // seconds of run-up to skip, by name
   raw: {},
   names: [
     "shake",
@@ -73,6 +86,7 @@ export const SFX = {
     delete this.raw[n];
     const done = d => {
       this.rec[n] = d;
+      if (LEAD.of.includes(n)) this.lead[n] = leadIn(d);
       // a sound asked for a moment before it was ready still plays, as long as it is only a beat late
       const w = this.wait[n];
       delete this.wait[n];
@@ -131,7 +145,7 @@ export const SFX = {
   },
   // play a recording; stays silent if it hasn't loaded yet
   play(n, o = {}) {
-    const { gain = 0.8, delay = 0, vary = 0, from = 0 } = o;
+    const { gain = 0.8, delay = 0, vary = 0, from = this.lead[n] || 0 } = o;
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
@@ -227,10 +241,10 @@ export const SFX = {
   clank(g = 1) {
     this.play("clank", { gain: 0.65 * g, vary: 0.03 });
   },
-  // a tapped tin: the lid pops free, swings over and settles open
+  // a tapped tin: the lid pops free, swings over and knocks as it reaches the end of its swing
   lid() {
     this.pop();
-    this.play("clank", { gain: 0.3, delay: 0.7 });
+    this.play("clank", { gain: 0.3, delay: 0.52 });
   },
   shimmer() {
     this.play("takeout", { gain: 0.5 });
@@ -247,9 +261,8 @@ export const SFX = {
     this.cut(this.fanNow);
     this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04 });
   },
-  // shut: a card put back by a press, so the quiet run-up in the recording is skipped
-  next(shut) {
-    this.play("next", { gain: 0.5, vary: 0.05, from: shut ? 0.112 : 0 });
+  next() {
+    this.play("next", { gain: 0.5, vary: 0.05 });
   },
   fuzz() {
     this.tier(4);
