@@ -1087,15 +1087,15 @@ export function battleUI() {
             ? B.intro.first === "me"
               ? "You go first."
               : `${esc(m.band.n)} goes first.`
-          : m.passed.me
-            ? `You passed. ${esc(m.band.n)} keeps playing.`
-            : m.turn === "me"
-              ? m.passed.ai
-                ? behind || !gap
-                  ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.`
-                  : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`
-                : "Your turn. Tap a card, then tap its highlighted row."
-              : `${esc(m.band.n)} is playing…`;
+            : m.passed.me
+              ? `You passed. ${esc(m.band.n)} keeps playing.`
+              : m.turn === "me"
+                ? m.passed.ai
+                  ? behind || !gap
+                    ? `${esc(m.band.n)} passed. You need ${gap + 1} more to win this round, then pass.`
+                    : `${esc(m.band.n)} passed and you're ahead. Pass now to win this round and keep your cards.`
+                  : "Your turn. Tap a card, then tap its highlighted row."
+                : `${esc(m.band.n)} is playing…`;
     const hint = tip(m, me.total, ai.total);
     const sel = B.sel >= 0 ? byId[m.hand.me[B.sel]] : null,
       selRow = sel ? BB_ROW[sel.f] : -1;
