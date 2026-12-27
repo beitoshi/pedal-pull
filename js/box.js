@@ -505,6 +505,7 @@ function tear(lifted) {
         ? TIMING.box.again
         : TIMING.box.tap;
   const at = (ms, fn) => setTimeout(fn, ms);
+  if (again) boxbtn.classList.add("again"); // the cards rise faster too, so they fan out before the tin fades
   if (!lifted && !again)
     at(steps[0], () => {
       boxbtn.classList.add("shake");

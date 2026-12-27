@@ -390,7 +390,8 @@
   background-position:var(--fx,50%) var(--fy,50%),0 0;
   background-repeat:no-repeat,repeat;
 }
-.locked{
+/* not <html>: core.js marks the page itself "locked" while the reveal is up, and it must not take this panel's padding and edge */
+.locked:not(html){
   border-radius:var(--r);
   padding:18px;
   background:var(--sheen),var(--surf);

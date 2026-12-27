@@ -767,13 +767,11 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .boxbtn.open .boxshadow{animation-play-state:paused;translate:0 calc(var(--sink) - 91px * (1 - var(--zoom)));scale:var(--zoom)}
 .boxbtn.rise .pc{
   opacity:1;
+  transition:none; /* the slide below is the only thing that moves them: a transition would start fanning them inside the tin */
   animation:pcrise var(--rise-dur) linear both;
   transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85);
 }
-.boxbtn.rise .pc:nth-child(2){transition-delay:.06s;animation-delay:.04s}
-.boxbtn.rise .pc:nth-child(3){transition-delay:.12s;animation-delay:.08s}
-.boxbtn.rise .pc:nth-child(4){transition-delay:.18s;animation-delay:.12s}
-.boxbtn.rise .pc:nth-child(5){transition-delay:.24s;animation-delay:.16s}
+.boxbtn.again{--rise-dur:.54s}
 .boxbtn.fade{opacity:0;transform:scale(1.06);transition:opacity .35s,transform .35s,filter .35s;filter:none}
 .boxbtn.shake .lid .led,.boxbtn.open .lid .led,.boxbtn.lifting .lid .led{
   background:radial-gradient(circle at 40% 35%,var(--led-hi),var(--led-on) 55%);
@@ -1470,16 +1468,19 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   70%{transform:rotateZ(-2deg)}
   100%{transform:none}
 }
+/* The five cards leave the tin as one flat stack, straight up, and only turn and fan out once they are clear of its
+   walls. They move together, with no delays: the cards then stay parallel all the way, so none cuts through the
+   next one, the walls or the lid. */
 @keyframes pcrise {
   0%{
     opacity:1;
-    transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));
-    animation-timing-function:cubic-bezier(.25,.8,.35,1);
+    transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
+    animation-timing-function:cubic-bezier(.25,.75,.3,1);
   }
-  38%{
+  44%{
     opacity:1;
-    transform:translateY(calc(var(--H)/-2 - 16px - var(--k) * 5px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));
-    animation-timing-function:cubic-bezier(.3,1.2,.5,1);
+    transform:translateY(calc(var(--H)/-2 - 80px - var(--k) * 9px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
+    animation-timing-function:cubic-bezier(.35,.05,.25,1.1);
   }
   100%{
     opacity:1;
@@ -1535,7 +1536,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 }
 .pc{
   position:absolute;
-  transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .2));
+  transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
   transition:transform 1s var(--spring),opacity var(--dur-2);
   background:repeating-linear-gradient(135deg,#2a2622 0 6px,#34302b 6px 12px);
   border:1.5px solid rgba(233,223,204,.7);
