@@ -721,6 +721,7 @@ html.pbon main{padding-bottom:0}
 .chal.once .btn,.chal.once .tag{flex:none}
 .chal.once.got .progress{display:none}
 /* a claim stamps its row before the row leaves (js/challenges.js) */
+.chal .stamproom{flex:none;display:grid;place-items:center}
 .chal .tag.stamped{animation:stamped .28s var(--spring)}
 @keyframes stamped {
   from{opacity:0;transform:scale(1.7) rotate(-9deg)}

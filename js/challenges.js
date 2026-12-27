@@ -306,8 +306,10 @@ $("#chals").addEventListener("click", e => {
   if (!claimChallenge(b.dataset.claim)) return renderChallenges();
   // the claim is saved already. Its button turns into a stamp and the row stays put for a moment, so a quick second tap
   // lands on the stamp and not on the next Claim; then the rest of the list moves up
-  const row = b.closest(".chal");
-  b.outerHTML = `<span class="tag dup stamped">Claimed</span>`;
+  const row = b.closest(".chal"),
+    { offsetWidth: w, offsetHeight: h } = b;
+  // the stamp keeps the button's room, so the row's words don't turn their lines
+  b.outerHTML = `<span class="stamproom" style="width:${w}px;height:${h}px"><span class="tag dup stamped">Claimed</span></span>`;
   stamping++;
   setTimeout(() => {
     const lone = row.dataset.chal && !quiet() && row.isConnected;
