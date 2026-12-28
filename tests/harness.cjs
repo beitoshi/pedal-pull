@@ -1,7 +1,7 @@
 // Plays one scripted session of Pedal Pull in jsdom (a browser page without a screen), with a fake clock
 // and seeded dice so every run is the same, and records the page and the save after every step.
 // You normally run it through check.cjs (npm test), which runs every session and compares the results.
-// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|tilt|zoom|backup> <out.json>
+// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|resume|tilt|zoom|backup> <out.json>
 const { JSDOM, VirtualConsole } = require("jsdom");
 const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
 const [scen = "main", outFile = "out.json"] = process.argv.slice(2);
@@ -73,7 +73,15 @@ function pageHtml() {
   return html;
 }
 
+// node keeps every file it has imported, so a page loaded a second time (the game closed and opened again) gets its own
+// copy of the js folder, to start as fresh as the browser would
+let loads = 0, jsDir = path.join(dir, "js");
 async function load(url) {
+  if (loads++) {
+    const to = fs.mkdtempSync(path.join(require("os").tmpdir(), "pedal-pull-"));
+    for (const f of ["js", "board-notes.js", "package.json"]) fs.cpSync(path.join(dir, f), path.join(to, f), { recursive: true });
+    jsDir = path.join(to, "js"); q.length = 0; // and the closed page's timers go with it
+  }
   const vc = new VirtualConsole();
   vc.on("jsdomError", e => errors.push(String(e && (e.stack || e.message) || e)));
   vc.on("error", e => errors.push("console.error " + e));
@@ -91,10 +99,10 @@ async function load(url) {
     Object.assign(globalThis, clock);
     globalThis.Date = mkDate(RealDate);
     Math.random = rand;
-    try { await import(pathToFileURL(path.join(dir, "js/main.js")).href); } catch (e) { errors.push("import " + (e.stack || e)); }
+    try { await import(pathToFileURL(path.join(jsDir, "main.js")).href); } catch (e) { errors.push("import " + (e.stack || e)); }
     // the games come after the first drawing; have them ready in the module cache, so the clock's next steps find them
     await tick(20);
-    try { await import(pathToFileURL(path.join(dir, "js/games.js")).href); } catch (e) { errors.push("import games " + (e.stack || e)); }
+    try { await import(pathToFileURL(path.join(jsDir, "games.js")).href); } catch (e) { errors.push("import games " + (e.stack || e)); }
     await new Promise(r => setImmediate(r));
   }
   await tick(50);
@@ -120,13 +128,13 @@ function snap(w, label) {
   const scenario = require("./scenario.cjs")[scen];
   let W = null;
   const fn = async name => {
-    for (const f of fs.readdirSync(path.join(dir, "js"))) { const m = await import(pathToFileURL(path.join(dir, "js", f)).href); if (typeof m[name] === "function") return m[name]; }
+    for (const f of fs.readdirSync(jsDir).filter(x => x.endsWith(".js"))) { const m = await import(pathToFileURL(path.join(jsDir, f)).href); if (typeof m[name] === "function") return m[name]; }
   };
   // one of the game's own files, for a session that needs something it exports
-  const mod = f => import(pathToFileURL(path.join(dir, "js", f)).href);
+  const mod = f => import(pathToFileURL(path.join(jsDir, f)).href);
   const rec = (label, data) => snaps.push({ label, hash: "", html: norm(data), root: "", ls: {}, errors: errors.splice(0) });
   await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, mod, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
   fs.writeFileSync(outFile, JSON.stringify(snaps));
   console.log(scen, snaps.length, "snapshots; errors:", snaps.reduce((a, s) => a + s.errors.length, 0));
   process.exit(0);
-})().catch(e => { console.log("FAIL", e.stack); fs.writeFileSync(outFile, JSON.stringify(snaps)); process.exit(1); });
+})().catch(e => { console.log("FAIL", e.stack, errors.slice(0, 4).join("\n")); fs.writeFileSync(outFile, JSON.stringify(snaps)); process.exit(1); });

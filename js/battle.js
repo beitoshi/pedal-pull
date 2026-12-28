@@ -104,7 +104,9 @@ const BB_DECK = 15, // cards in a deck
   BB_SWAP = 2, // cards you may swap for new ones before round 1
   BB_LEG = 2, // legendaries a deck may hold
   BB_KIN = 2, // bonus for a pedal whose parent or child is also on your side
-  BB_TO_RANK = 3; // wins needed to move up a rank
+  BB_TO_RANK = 3, // wins needed to move up a rank
+  BB_EASY = { wins: 2, mix: [13, 2, 0, 0, 0], sloppy: 0.45 }; // the first battles: until your second win, bands bring
+// weaker cards and slip up more often
 const BB_RANKS = ["Open mic", "Pub gig", "Club night", "Theatre tour", "Headliner"];
 const BB_WIN_PARTS = [10, 15, 20, 25, 30]; // parts for a win at each rank, for the first BB_FULL_WINS wins of the day
 /* a deck's base power has a budget, so cheaper cards earn their place; band decks fit it too.
@@ -159,6 +161,24 @@ P.pedals.forEach(p => {
   BB_AB[p.id] = pool[seedOf("bbab:" + p.id) % pool.length];
 });
 const bbAb = id => BB_AB[id];
+/* about how many points an ability adds in a battle on top of the card's own number, measured over thousands of
+   battles between computer players. Only bbBest uses it, to weigh a card */
+const BB_AB_ADDS = {
+  echo: 5,
+  sweep: 5,
+  blowout: 5,
+  first: 3,
+  squeal: 3,
+  boost: 2,
+  stack: 2,
+  wall: 2,
+  lift: 2,
+  grow: 2,
+  tempo: 2,
+  encore: 2,
+  reissue: 2,
+  clean: 1
+};
 const bbAbOf = p => BB_ABS[BB_AB[p.id]];
 /* venue rules apply to both sides; a rule that takes power away skips legendaries, but boosts reach them */
 const BB_VENUES = [
@@ -506,7 +526,7 @@ function bbClone(m) {
 /* how a computer band plays: it knows the scores and how many cards you hold, never which ones.
    Returns the hand index to play, or -1 to pass. It tries every card on a copy of the match and scores the gain
    (its total up, yours down), with a little extra for cards that draw or help later plays. Then:
-   - At low ranks it sometimes plays a random card (sloppy), so new players can win.
+   - At low ranks it sometimes plays a random card (sloppy), so new players can win. In the first battles (m.easy) more often.
    - When you have passed, it passes if it's ahead, otherwise plays the cheapest card that wins the round. If no card
      wins and the round doesn't decide the match, it gives up when even its two best cards can't catch up or it holds
      no more cards than you, to keep cards for later.
@@ -534,7 +554,7 @@ function bbThink(m) {
   if (!opts.length) return -1;
   // a round is decisive when losing it could lose the match, or winning it could win it
   const decisive = m.round === 2 || m.wins.ai === 1 || m.wins.me === 1;
-  const sloppy = [0.3, 0.18, 0.08, 0, 0][m.rank] || 0; // chance of a random card, by your rank
+  const sloppy = m.easy ? BB_EASY.sloppy : [0.3, 0.18, 0.08, 0, 0][m.rank] || 0; // chance of a random card, by your rank
   if (Math.random() < sloppy) return opts[Math.floor(Math.random() * opts.length)].k;
   if (m.passed.me) {
     if (mine > theirs) return -1;
@@ -568,16 +588,18 @@ function bbShuffle(a) {
 /* a band's deck: 15 pedals leaning on its two families, with more rare ones the higher your rank.
    mix is how many of each rarity, Common to Legendary, at each rank. A pedal from the band's own families is 4 times
    as likely to be picked. The pick is seeded by band and rank, so a band brings the same deck every time. */
-function bbBandDeck(band, rank) {
+function bbBandDeck(band, rank, easy) {
   const R = rng(seedOf("bb:" + band.id + ":" + rank)),
     out = [];
-  const mix = [
-    [10, 4, 1, 0, 0],
-    [6, 5, 3, 1, 0],
-    [3, 4, 5, 3, 0],
-    [1, 3, 5, 5, 1],
-    [0, 4, 4, 5, 2]
-  ][rank]; // power 42, 58, 76, 94, 100
+  const mix = easy
+    ? BB_EASY.mix // power 34
+    : [
+        [10, 4, 1, 0, 0],
+        [6, 5, 3, 1, 0],
+        [3, 4, 5, 3, 0],
+        [1, 3, 5, 5, 1],
+        [0, 4, 4, 5, 2]
+      ][rank]; // power 42, 58, 76, 94, 100
   mix.forEach((want, t) => {
     const pool = P.pedals.filter(p => p.t === t);
     for (let k = 0; k < want && pool.length; k++) {
@@ -631,19 +653,30 @@ function bbDate() {
 }
 // can an encore box be added today? (at most one every BB_ENC_DAYS days)
 const bbEncOk = t => !t.ed || bbDays(t.ed, today()) >= BB_ENC_DAYS;
-// the strongest deck you can make: rarest first, then oldest, within the budget and the legendary limit
+/* the strongest deck you can make within the budget and the legendary limit. A card is worth its number plus what its
+   ability adds. With many pedals the budget runs out before the places do, so a few decks are built, each minding a
+   card's cost a little more than the last, and the one worth most is kept. */
 function bbBest() {
-  const own = P.pedals.filter(p => S.owned[p.id]).sort((a, b) => b.t - a.t || (a.y || 9999) - (b.y || 9999));
-  const out = [];
-  let leg = 0;
-  for (const p of own) {
-    if (out.length >= BB_DECK) break;
-    if (p.t === 4 && leg >= BB_LEG) continue;
-    if (!bbFits(out, p.id)) continue;
-    if (p.t === 4) leg++;
-    out.push(p.id);
+  const own = P.pedals.filter(p => S.owned[p.id]),
+    worth = p => bbPow(p) + BB_AB_ADDS[bbAb(p.id)];
+  let best = [],
+    most = -1;
+  for (let mind = 0; mind <= 20; mind++) {
+    const rate = p => worth(p) - (mind / 10) * bbPow(p),
+      out = [];
+    let leg = 0,
+      sum = 0;
+    for (const p of own.slice().sort((a, b) => rate(b) - rate(a) || (a.y || 9999) - (b.y || 9999))) {
+      if (out.length >= BB_DECK) break;
+      if ((p.t === 4 && leg >= BB_LEG) || !bbFits(out, p.id)) continue;
+      if (p.t === 4) leg++;
+      out.push(p.id);
+      sum += worth(p);
+    }
+    sum += (BB_DECK - out.length) * (BB_POW[0] + 1); // an empty place is lent a small card
+    if (sum > most) [best, most] = [out, sum];
   }
-  return out;
+  return best;
 }
 /* your deck: the pedals you picked (or your strongest), topped up with borrowed commons and uncommons. Pedals you
    don't own are lent first, then ones you own, and last the ones you took out of the deck yourself (S.bb.out). The
@@ -697,6 +730,7 @@ function bbVenues() {
 function bbNew(band) {
   const b = bbState(),
     mine = bbDeck(),
+    easy = !b.rank && b.won < BB_EASY.wins,
     tour = b.rank === 4 ? bbDate() : null; // on tour, the date's twist rides along on every round's venue
   const m = {
     band,
@@ -707,13 +741,14 @@ function bbNew(band) {
       ) % 3, // the same ink as its poster on the bill
     day: today(),
     rank: b.rank,
+    easy,
     tour,
     venues: bbVenues().map(v => (tour ? { ...v, tw: tour } : v)),
     round: 0,
     turn: "me",
     phase: "swap",
     swaps: BB_SWAP,
-    deck: { me: bbShuffle(mine.ids.slice()), ai: bbShuffle(bbBandDeck(band, b.rank)) },
+    deck: { me: bbShuffle(mine.ids.slice()), ai: bbShuffle(bbBandDeck(band, b.rank, easy)) },
     loan: mine.loan,
     hand: { me: [], ai: [] },
     board: { me: [[], [], []], ai: [[], [], []] },
@@ -734,9 +769,81 @@ function bbDraw(m, who, n) {
   for (let i = 0; i < n && m.deck[who].length; i++) m.hand[who].push(m.deck[who].shift());
 }
 
+/* a match in the save (S.bb.run), so a phone that closes the game doesn't lose it. Only ids and numbers: a venue, a band
+   and a tour date are looked up again, the card values are counted again, and the log starts empty (its lines hold
+   markup, which a backup can't carry). turn is whose move is next. */
+const BB_PHASES = ["swap", "play", "round"];
+function bbPack(m, turn) {
+  const side = b => b.map(row => row.map(c => ({ id: c.id, b: c.b })));
+  return {
+    band: m.band.id,
+    ink: m.ink,
+    day: m.day,
+    rank: m.rank,
+    easy: !!m.easy,
+    tour: m.tour ? m.tour.k : 0,
+    venues: m.venues.map(v => v.id),
+    round: m.round,
+    turn,
+    phase: m.phase,
+    swaps: m.swaps,
+    deck: { me: m.deck.me.slice(), ai: m.deck.ai.slice() },
+    loan: m.loan.slice(),
+    hand: { me: m.hand.me.slice(), ai: m.hand.ai.slice() },
+    board: { me: side(m.board.me), ai: side(m.board.ai) },
+    passed: { ...m.passed },
+    wins: { ...m.wins },
+    last: { ...m.last },
+    next: { ...m.next },
+    used: { me: m.used.me.slice(), ai: m.used.ai.slice() },
+    res: m.res.slice(),
+    pick: m.pick ? { ...m.pick } : null
+  };
+}
+/* the match back from the save, or null when there is none or any part of it isn't what bbPack writes (a save can come
+   from a backup, or from a version with other pedals) */
+function bbUnpack(r) {
+  const int = (n, hi) => Number.isInteger(n) && n >= 0 && n <= hi,
+    ids = a => Array.isArray(a) && a.length <= 40 && a.every(id => Object.hasOwn(byId, id)),
+    sides = (o, ok) => !!o && ok(o.me) && ok(o.ai),
+    num = n => Number.isFinite(n) && Math.abs(n) < 1000,
+    card = r => c => c && Object.hasOwn(byId, c.id) && BB_ROW[byId[c.id].f] === r && num(c.b),
+    board = b => Array.isArray(b) && b.length === 3 && b.every((row, r) => Array.isArray(row) && row.every(card(r)));
+  if (!r || typeof r !== "object") return null;
+  const band = BB_BANDS.find(x => x.id === r.band),
+    venues = Array.isArray(r.venues) ? r.venues.map(id => BB_VENUES.find(v => v.id === id)) : [];
+  if (
+    !band ||
+    venues.length !== 3 ||
+    venues.includes(undefined) ||
+    !BB_PHASES.includes(r.phase) ||
+    !["me", "ai"].includes(r.turn) ||
+    !/^\d{4}-\d\d-\d\d$/.test(r.day) ||
+    !(int(r.ink, 2) && int(r.rank, 4) && int(r.tour, 1e5) && int(r.round, 2) && int(r.swaps, BB_SWAP)) ||
+    !(sides(r.deck, ids) && sides(r.hand, ids) && sides(r.used, ids) && ids(r.loan)) ||
+    !(sides(r.board, board) && sides(r.last, num) && sides(r.next, num)) ||
+    !sides(r.passed, x => typeof x === "boolean") ||
+    !sides(r.wins, x => int(x, 1)) ||
+    !(Array.isArray(r.res) && r.res.length <= 2 && r.res.every(x => ["me", "ai", "tie"].includes(x))) ||
+    r.res.length !== r.round + (r.phase === "round" ? 1 : 0)
+  )
+    return null;
+  const pk = r.pick,
+    pick = pk && Object.hasOwn(pickById, pk.id) && int(pk.row, 2) && int(pk.b, 9) ? { ...pk, used: !!pk.used } : null,
+    tour = r.tour ? bbStop(r.tour) : null;
+  return {
+    ...bbPack({ ...r, band, tour, venues, pick }, r.turn),
+    band,
+    tour,
+    pick,
+    log: [],
+    venues: venues.map(v => (tour ? { ...v, tw: tour } : v))
+  };
+}
+
 export function battleUI() {
   const BV = $("#battle");
-  const B = { m: null, sel: -1, deck: false, t: [], hot: null, busy: false, guide: null };
+  const B = { m: null, sel: -1, deck: false, t: [], hot: null, busy: false, guide: null, back: false, wake: false };
   const later = (fn, ms) => B.t.push(setTimeout(fn, ms));
   const clear = () => {
     B.t.forEach(clearTimeout);
@@ -744,6 +851,29 @@ export function battleUI() {
     B.intro = null;
   };
   const beat = () => (RM.matches ? 300 : 850);
+  /* the match is saved after every move, so it is still there when the game has been closed. first is whose move is
+     next, where that isn't m.turn yet */
+  function keep(first) {
+    bbState().run = bbPack(B.m, first || B.m.turn);
+    save();
+  }
+  function drop() {
+    if (bbState().run) {
+      S.bb.run = null;
+      save();
+    }
+  }
+  // once after the page loads: a saved match goes on from where it was, with the band's move still to come if it was theirs
+  function back() {
+    if (B.m || B.back) return;
+    B.back = true;
+    const run = bbState().run;
+    if (!run) return;
+    B.m = bbUnpack(run);
+    if (!B.m) return drop();
+    B.wake = true;
+    say("Your battle is just as you left it.");
+  }
   const lights = (n, pop = -1) =>
     `<span class="bblights" aria-label="${n} of 2 rounds won">` +
     [0, 1].map(i => `<i class="lamp${i < n ? " on" : ""}${i === pop ? " pop" : ""}"></i>`).join("") +
@@ -768,7 +898,17 @@ export function battleUI() {
   }
   function render() {
     if (!BV) return;
-    arena(!!B.m && !B.guide && !B.deck && location.hash === "#battle");
+    back();
+    const playing = !!B.m && !B.guide && !B.deck && location.hash === "#battle";
+    if (playing && B.wake) {
+      // a match brought back in the middle of a round: step() hands the move to whoever had it
+      B.wake = false;
+      if (B.m.phase === "play") {
+        B.m.turn = bbOther(B.m.turn);
+        return step();
+      }
+    }
+    arena(playing);
     if (B.guide) return renderGuide();
     if (B.deck) return renderDeck();
     if (B.m) {
@@ -905,7 +1045,8 @@ export function battleUI() {
       `<div class="bbbudget" aria-hidden="true"><i style="width:` +
       Math.min(100, (bbPower(d.ids) / BB_BUDGET) * 100) +
       `%"></i></div>` +
-      `<div class="row"><button class="btn ghost small" id="bbAuto">Pick my strongest</button></div>` +
+      `<div class="row"><button class="btn ghost small" id="bbAuto">Pick my strongest</button>` +
+      `<span class="small muted">Weighs each card's number and what it does.</span></div>` +
       (own.length
         ? ""
         : `<div class="gempty">` +
@@ -1352,6 +1493,12 @@ export function battleUI() {
     buzz(10);
     return true;
   }
+  /* how hard a card lands: 2 for a Legendary or a play worth 14 or more, 1 for a Rare, an Epic or a play worth 7 or more,
+     0 for the rest. The sound, the buzz, the press of the card and the row all follow it */
+  const force = f => {
+    const n = bbPow(byId[f.d.id]);
+    return n >= 10 || f.gain >= 14 ? 2 : n >= 6 || f.gain >= 7 ? 1 : 0;
+  };
   /* the play, shown: the card flies from the hand (or from the band) into its row and lands with a thud */
   function floater(el, text, cls = "") {
     if (!el || !el.getBoundingClientRect || !el.isConnected) return;
@@ -1442,16 +1589,18 @@ export function battleUI() {
     B.fx = null;
     const rowEl = AR.querySelector(`.bbrow[data-side="${f.who}"][data-r="${f.r}"]`);
     if (!rowEl) return;
-    const held = holdTotals(f.was);
+    const held = holdTotals(f.was),
+      hard = force(f);
     const land = rowEl.querySelector(".bbc.drop"),
       d = f.d;
     const hit = () => {
       if (!rowEl.isConnected) return;
-      SFX.clank(0.9);
-      buzz(12);
-      rowEl.classList.remove("thud");
+      SFX.land(hard);
+      buzz([8, 14, [26, 30, 18]][hard]);
+      rowEl.classList.remove("thud", "hard");
       void rowEl.offsetWidth;
       rowEl.classList.add("thud");
+      if (hard === 2) rowEl.classList.add("hard");
       rowReact(rowEl, land);
       if (land && !RM.matches) land.classList.add("stomp");
       tickTotals(held);
@@ -1532,15 +1681,22 @@ export function battleUI() {
     ).onfinish = () => {
       g.remove();
       land.style.visibility = "";
-      /* the stomp: the card presses down like a footswitch, then springs back */
+      /* the stomp: the card presses down like a footswitch, then springs back. The harder it lands the further it
+         presses, and the hardest stay down for a moment */
+      const [up, down, stay, ms] = [
+        [1.08, 0.92, 0.35, 220],
+        [1.14, 0.84, 0.35, 280],
+        [1.28, 0.7, 0.5, 440]
+      ][hard];
       land.animate(
         [
-          { transform: "translateY(-5px) scale(1.14)" },
-          { transform: "translateY(2px) scale(1.07,.84)", offset: 0.35 },
-          { transform: "scale(.97,1.04)", offset: 0.7 },
+          { transform: `translateY(-5px) scale(${up})` },
+          { transform: `translateY(2px) scale(${2 - down - 0.09},${down})`, offset: 0.25 },
+          { transform: `translateY(2px) scale(${2 - down - 0.09},${down})`, offset: stay },
+          { transform: "scale(.97,1.04)", offset: 0.75 },
           { transform: "none" }
         ],
-        { duration: 280, easing: "ease-out" }
+        { duration: ms, easing: "ease-out" }
       );
       hit();
     };
@@ -1564,6 +1720,7 @@ export function battleUI() {
       pass(next);
       return step();
     }
+    keep();
     if (next === "ai") {
       B.busy = true;
       render();
@@ -1599,10 +1756,12 @@ export function battleUI() {
     if (m.wins.me >= 2 || m.wins.ai >= 2 || m.round === 2) return endMatch();
     m.phase = "round";
     B.sel = -1;
+    keep();
     if (w === "me") {
       SFX.tier(2);
       buzz(15);
-    } else SFX.click();
+    } else if (w === "ai") SFX.lost();
+    else SFX.click();
     render();
   }
   function nextRound() {
@@ -1652,6 +1811,7 @@ export function battleUI() {
   }
   function roundIntro(then, first) {
     B.intro = { then, first };
+    keep(first);
     B.busy = true;
     B.sel = -1;
     SFX.deal();
@@ -1721,13 +1881,18 @@ export function battleUI() {
     m.result = r;
     m.phase = "over";
     B.sel = -1;
+    b.run = null;
     save();
     stats();
     if (win) {
       SFX.tier(r.up ? 4 : 3);
       buzz([20, 40, 20]);
       if (!RM.matches && r.up) burst("var(--t4)");
-    } else SFX.click();
+    } else if (draw) SFX.click();
+    else {
+      SFX.lost(true);
+      buzz(30);
+    }
     render();
     finale(win ? "win" : draw ? "" : "lose");
   }
@@ -1769,6 +1934,8 @@ export function battleUI() {
     B.fresh = null;
     say(`Round 1 at ${esc(B.m.venues[0].n)}: ${esc(B.m.venues[0].t)}`);
     B.dealt = [...B.m.hand.me];
+    B.wake = false;
+    keep();
     SFX.deal();
     render();
   }
@@ -1878,6 +2045,7 @@ export function battleUI() {
       B.quit = false;
       clear();
       B.m = null;
+      drop();
       B.sel = -1;
       B.busy = false;
       SFX.ui("close");
@@ -1916,6 +2084,7 @@ export function battleUI() {
         return;
       }
       B.dealt = [m.hand.me[k]];
+      keep();
       render();
       return;
     }
@@ -1972,8 +2141,11 @@ export function battleUI() {
   // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
   if (location.hash === "#battle") render();
   // paidLeft: today's full-pay wins still to play, so the Play poster can say when they're used up
-  window.battleSummary = () =>
-    S ? { rank: BB_RANKS[bbState().rank], live: !!B.m, paidLeft: Math.max(0, BB_FULL_WINS - bbState().pd.n) } : null;
+  window.battleSummary = () => {
+    if (!S) return null;
+    back(); // so the poster says Resume for a match saved before the page loaded
+    return { rank: BB_RANKS[bbState().rank], live: !!B.m, paidLeft: Math.max(0, BB_FULL_WINS - bbState().pd.n) };
+  };
   /* thumb through the hand: hold and slide; the card under your thumb is picked, shown large, and its row lights up */
   function peekHTML(p) {
     const ab = bbAbOf(p);
