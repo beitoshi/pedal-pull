@@ -448,6 +448,9 @@
   background:#111;
   box-shadow:0 1px 0 rgba(255,255,255,.08);
 }
+/* a cable is thin, so it feels a touch well past its edges, over the inner sides of the two pedals */
+.pbcab:not(.none){z-index:1}
+.pbcab:not(.none)::after{content:"";position:absolute;inset:-3px -10px}
 .pbcab i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--pbc,transparent);box-shadow:0 0 0 2px #111}
 /* until a cable has been tapped once, a ring like a jack socket's spreads from the first one */
 .pbcab.tip i::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--pbc);animation:pbtip 1.9s ease-out infinite}

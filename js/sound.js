@@ -145,7 +145,7 @@ export const SFX = {
   },
   // play a recording; stays silent if it hasn't loaded yet
   play(n, o = {}) {
-    const { gain = 0.8, delay = 0, vary = 0, from = this.lead[n] || 0 } = o;
+    const { gain = 0.8, delay = 0, vary = 0, rate = 1, from = this.lead[n] || 0 } = o;
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
@@ -157,7 +157,7 @@ export const SFX = {
     const s = c.createBufferSource(),
       g = c.createGain();
     s.buffer = b;
-    if (vary) s.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
+    if (vary || rate !== 1) s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary); // rate under 1 is lower and slower
     g.gain.value = gain;
     s.connect(g).connect(this.out);
     s.start(c.currentTime + 0.005 + delay, from);
@@ -240,6 +240,23 @@ export const SFX = {
   },
   clank(g = 1) {
     this.play("clank", { gain: 0.65 * g, vary: 0.03 });
+  },
+  // a card landing in Battle, from 0 (a small one) to 2 (the biggest, with a low knock under it)
+  land(hard) {
+    this.play("clank", { gain: [0.42, 0.6, 0.75][hard], rate: [1.12, 1, 0.84][hard], vary: 0.03 });
+    if (hard === 2) this.play("shake", { gain: 0.5, rate: 0.8 });
+  },
+  // a round lost, and the whole battle: the palm-muted string, then a lower one
+  lost(all) {
+    this.play("mute", { gain: 0.55, vary: 0.02 });
+    if (all) this.play("mute", { gain: 0.6, rate: 0.75, delay: 0.3 });
+  },
+  // the Crowd in Gig Night: k is how many pedals in, so a good set climbs; a drop is the dull string
+  cheer(k) {
+    this.play("pop", { gain: 0.7, rate: 1 + 0.09 * k });
+  },
+  boo() {
+    this.play("mute", { gain: 0.45, rate: 1.15, vary: 0.02 });
   },
   // a tapped tin: the lid pops free, swings over and knocks as it reaches the end of its swing
   lid() {

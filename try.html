@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: eight fixes, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:26px 0 4px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:8px 0}b{color:#f2ede4}button{display:block;width:100%;margin:12px 0;min-height:54px;border:0;border-radius:9px;font:700 17px system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}</style></head>
+<body><h1>Eight fixes, test copy 2</h1><p>These buttons use a test save. Your real save isn't touched.</p>
+<h2>With 139 pedals</h2>
+<button data-to="index.html" data-s="full" data-h="#play">Start with a collection</button>
+<ol><li><b>Picked card (new):</b> in Battle, tap a card. Only that one has a gold edge.</li><li><b>Battle save:</b> play a few cards, close the tab, come back here and tap Carry on.</li><li><b>Deck:</b> in Battle, open Your deck and tap Pick my strongest.</li><li><b>Landings:</b> play a 2, then a 10. Lose a round too, with sound on.</li><li><b>Gig Night:</b> put a pedal the band didn't ask for on the board, then play.</li><li><b>Best pull:</b> open a box and swipe fast through all five cards.</li><li><b>Touch areas:</b> tap the cables on the Board, and Leave or Pass in Battle.</li></ol>
+<h2>As a brand new player</h2>
+<button data-to="index.html" data-s="new" data-h="#packs">Start from nothing</button>
+<ol start="8"><li><b>First card:</b> open a box, then don't touch the card for a few seconds.</li><li><b>First battle:</b> play one and see how hard it feels.</li></ol>
+<h2>Other</h2>
+<button data-to="index.html" data-h="#play">Carry on where I was</button>
+<button class="old" data-to="old/index.html" data-s="full" data-h="#play">As it is now, with 139 pedals</button>
+<script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const s=b.dataset.s,L=localStorage;if(s){const f=s=="full"?await(await fetch("test.json")).text():"";for(const k of Object.keys(L))if(k.startsWith("pedalpull"))L.removeItem(k);if(f)L.setItem("pedalpull.v1",f)}L.setItem("pedalpull.sw","0");location.href=b.dataset.to+"?sw=0"+b.dataset.h})</script></body></html>

@@ -671,7 +671,9 @@ boxbtn.addEventListener("pointercancel", liftEnd);
 
 export const RW = $("#revealWrap");
 let rIdx = 0,
-  rBusy = false;
+  rBusy = false,
+  rHold = false, // the hush before the best pull may turn: a swipe or tap made now is kept in rNext, not lost
+  rNext = null;
 let leaveT = 0;
 function showStage() {
   // the reveal fades out over the Boxes screen instead of vanishing
@@ -697,7 +699,9 @@ function showStage() {
 }
 function showReveal() {
   rIdx = 0;
-  rBusy = false;
+  rBusy = rHold = false;
+  rNext = null;
+  coach();
   SFX.deal();
   clearTimeout(leaveT);
   // where the cards left the tin, so the stack is dealt up out of it rather than from below the screen
@@ -809,6 +813,7 @@ function setStack(focus = true) {
 }
 function flipTop(dir = 0, ms = 0) {
   const slot = slots()[rIdx];
+  if (slot && rHold) rNext = [dir, ms];
   if (!slot || rBusy) return;
   if (slot.dataset.state === "done") {
     advance();
@@ -893,10 +898,16 @@ function advance() {
     return;
   }
   if (rIdx === current.length - 1 && current.length > 1) {
-    rBusy = true;
+    rBusy = rHold = true;
+    rNext = null;
+    const best = slots()[rIdx];
     setTimeout(
       () => {
-        rBusy = false;
+        if (slots()[rIdx] !== best || !rHold) return;
+        rBusy = rHold = false;
+        // a swipe made during the hush plays now
+        if (rNext) flipTop(...rNext);
+        rNext = null;
       },
       RM.matches ? 0 : TIMING.best.lock
     );
@@ -1225,9 +1236,11 @@ function joinCollection() {
     (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
   wishFound = "";
   box.hidden = false;
+  const num = $("#jNum");
   const bump = x => {
+    if (!num.isConnected) return; // the next box was opened while these were still flying
     n++;
-    $("#jNum").textContent = n;
+    num.textContent = n;
     $("#jFill").style.width = (n / tot) * 100 + "%";
     const fid = byId[x.id].f,
       chip = box.querySelector(`.jfam[data-f="${fid}"]`);
@@ -1238,10 +1251,10 @@ function joinCollection() {
       void chip.offsetWidth;
       chip.classList.add("tick");
     }
-    const num = $("#jNum").parentElement;
-    num.classList.remove("tick");
-    void num.offsetWidth;
-    num.classList.add("tick");
+    const line = num.parentElement;
+    line.classList.remove("tick");
+    void line.offsetWidth;
+    line.classList.add("tick");
     SFX.play("tick", { gain: 0.4, vary: 0.03 });
     buzz(5);
   };
@@ -1326,7 +1339,14 @@ function joinCollection() {
 const drag = { on: false };
 $("#reveal").addEventListener("pointerdown", e => {
   const slot = e.target.closest(".slot.cur");
-  if (!slot || rBusy || e.button > 0) return;
+  clearTimeout(coachT);
+  if (!slot || e.button > 0) return;
+  if (rBusy && !rHold) {
+    // the best pull is turning: it answers the touch, but stays until it has been seen
+    if (slot.classList.contains("slow") && slot.dataset.state === "going") lean(slot);
+    return;
+  }
+  if (rNext) return;
   const st = slot.dataset.state;
   if (st && st !== "done") return;
   const f = slot.querySelector(".flip"),
@@ -1388,6 +1408,11 @@ $("#reveal").addEventListener("pointermove", e => {
   }
   const ang = Math.max(-180, Math.min(180, (dx / (drag.w * 0.9)) * 180));
   drag.ang = ang;
+  if (rHold) {
+    // during the hush the card leans after your thumb, but doesn't show its face yet
+    drag.f.style.setProperty("--a", (Math.sign(ang) * Math.min(48, Math.abs(ang) * 0.5)).toFixed(1));
+    return;
+  }
   drag.f.style.setProperty("--a", ang.toFixed(1));
   const past = Math.abs(ang) > 90;
   if (past !== drag.past) {
@@ -1475,13 +1500,37 @@ function wiggle(slot) {
     { duration: 420, easing: "ease-out" }
   );
 }
-function nudge(slot) {
+function lean(slot) {
+  if (RM.matches || !slot.animate) return;
+  slot.animate(
+    [{ transform: "none" }, { transform: "translateX(9px) rotate(1.2deg)", offset: 0.4 }, { transform: "none" }],
+    { duration: 260, easing: "ease-out" }
+  );
+}
+/* the first card of the first box shows the swipe itself: left alone for a few seconds, it leans to one side and back,
+   up to three times, until it is touched */
+const COACH = { wait: 3000, every: 4200, times: 3 };
+let coachT = 0;
+function coach(k = 0) {
+  clearTimeout(coachT);
+  if (S.opened > 1 || RM.matches || k >= COACH.times) return;
+  coachT = setTimeout(
+    () => {
+      const slot = slots()[0];
+      if (!slot || RW.hidden || rIdx || slot.dataset.state) return;
+      if (!document.hidden && !document.querySelector("dialog[open]")) nudge(slot, 420);
+      coach(k + 1);
+    },
+    k ? COACH.every : COACH.wait
+  );
+}
+function nudge(slot, ms = 260) {
   const f = slot.querySelector(".flip");
   if (slot.dataset.state) return;
   f.style.setProperty("--a", -32);
   setTimeout(() => {
-    if (!slot.dataset.state) f.style.setProperty("--a", 0);
-  }, 260);
+    if (!slot.dataset.state && !(drag.on && drag.moved)) f.style.setProperty("--a", 0);
+  }, ms);
   $("#rHint").textContent = "Swipe the card sideways to flip it";
 }
 $("#reveal").addEventListener("click", e => {

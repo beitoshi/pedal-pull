@@ -71,41 +71,40 @@
   {"step":"claims","hash":"69ac5266f18a3663"},
   {"step":"gig open","hash":"d73837593beaba3f"},
   {"step":"gig board","hash":"d3df360b33e0f909"},
-  {"step":"gig played","hash":"c9cd1d22bb618182"},
+  {"step":"gig played","hash":"6154d797a169abdc"},
   {"step":"gig back","hash":"438e6b0aa59d43be"},
   {"step":"board built","hash":"0c3237724e917550"},
   {"step":"board swapped","hash":"0bfb6b4667c4a60b"},
   {"step":"board cable","hash":"d60c02de889e21dd"},
   {"step":"battle home","hash":"a8c0e0a2598185d1"},
-  {"step":"battle start","hash":"4731301f2294073a"},
-  {"step":"battle turn 0","hash":"8043c7d72454feb5"},
-  {"step":"battle turn 4","hash":"8d42c461681d3bc3"},
-  {"step":"battle next round 7","hash":"db30b08e961f658e"},
-  {"step":"battle turn 8","hash":"8dd58b7ec5fe381d"},
-  {"step":"battle turn 12","hash":"bf5a4f18c540490b"},
-  {"step":"battle end","hash":"2c8837826e052799"},
-  {"step":"inspect full","hash":"4b97d15faecb9fcc"},
-  {"step":"share full","hash":"482b55c8c96c2121"},
-  {"step":"box 3 opened","hash":"6594e1adc925238f"},
-  {"step":"box 3 flipped one by one","hash":"cd8a1442b036eb68"},
-  {"step":"box 3 all shown","hash":"6161be399b94a750"},
-  {"step":"box 3 done","hash":"20a545e529088125"},
-  {"step":"box 4 opened","hash":"60f7e6a1ff5693ba"},
-  {"step":"box 4 all shown","hash":"2dc3a0f24d020356"},
-  {"step":"box 4 done","hash":"f3da94f9ca8abb11"},
-  {"step":"box 5 opened","hash":"b5cd39a7eac4d5e7"},
-  {"step":"box 5 all shown","hash":"d22971abee9ff68b"},
-  {"step":"box 5 done","hash":"f00b6b9adaf6edad"},
-  {"step":"box 6 opened","hash":"c64d59057b6b3852"},
-  {"step":"box 6 all shown","hash":"83cd21a5674b162e"},
-  {"step":"box 6 done","hash":"f5091fd1087f62f1"},
-  {"step":"box 7 opened","hash":"4e688ee7f6db8dd1"},
-  {"step":"box 7 all shown","hash":"c3dcd90c4733e358"},
-  {"step":"box 7 done","hash":"6fa08f6aab403676"},
-  {"step":"box 8 opened","hash":"c32644086a890355"},
-  {"step":"box 8 all shown","hash":"b21a1ca5fd910029"},
-  {"step":"box 8 done","hash":"912d1946788aed6b"},
-  {"step":"a day passed","hash":"59b35fe9eedd7791"}
+  {"step":"battle start","hash":"6842049b5400db60"},
+  {"step":"battle turn 0","hash":"2381d9119f3ac7f4"},
+  {"step":"battle turn 4","hash":"2b8fb243595e268c"},
+  {"step":"battle next round 7","hash":"e4a38f281bb33df7"},
+  {"step":"battle turn 8","hash":"8ba3baf51d5e6708"},
+  {"step":"battle end","hash":"0ed5ca5ddbe2d3bc"},
+  {"step":"inspect full","hash":"107e103e2235d198"},
+  {"step":"share full","hash":"bfb66329a29fbe78"},
+  {"step":"box 3 opened","hash":"78ab2e039e7351cf"},
+  {"step":"box 3 flipped one by one","hash":"18cdd01721a62d9e"},
+  {"step":"box 3 all shown","hash":"82e8b52b54c0e07d"},
+  {"step":"box 3 done","hash":"32e885fb4d53605f"},
+  {"step":"box 4 opened","hash":"1deddee1defec1ce"},
+  {"step":"box 4 all shown","hash":"f40be5072df41cfa"},
+  {"step":"box 4 done","hash":"d0addd88b0f3332c"},
+  {"step":"box 5 opened","hash":"91c04d5a8f88abfd"},
+  {"step":"box 5 all shown","hash":"bef289d2b215f612"},
+  {"step":"box 5 done","hash":"23cd169c527d2c6f"},
+  {"step":"box 6 opened","hash":"8cd8be14f6001e97"},
+  {"step":"box 6 all shown","hash":"9a7952d257aa8241"},
+  {"step":"box 6 done","hash":"042b7bfe5815a06f"},
+  {"step":"box 7 opened","hash":"9fadb560c9c2e0bb"},
+  {"step":"box 7 all shown","hash":"22f80acc93871e2c"},
+  {"step":"box 7 done","hash":"79510a4e9dbe9e4a"},
+  {"step":"box 8 opened","hash":"87ac4012a436c0dc"},
+  {"step":"box 8 all shown","hash":"d0608d9f5d47b8af"},
+  {"step":"box 8 done","hash":"02dbc5f92fe8e8a3"},
+  {"step":"a day passed","hash":"25e167d83144ce03"}
  ],
  "returning": [
   {"step":"returning load","hash":"4aeede84dbb07e97"},
@@ -328,19 +327,23 @@
   {"step":"read the story","hash":"95b87bfe08d72134"}
  ],
  "loans": [
-  {"step":"loans deck","hash":"8e1eac1575bfd07f"},
-  {"step":"loans dealt","hash":"1b594eb34df547d4"}
+  {"step":"loans deck","hash":"b972b7ab11181bec"},
+  {"step":"loans dealt","hash":"c389752b4bf4ade6"}
+ ],
+ "resume": [
+  {"step":"resume in a round","hash":"6831e9d293ffc762"},
+  {"step":"resume over","hash":"57e89a3c9623ea2b"}
  ],
  "tilt": [
   {"step":"tilt","hash":"d678a966034120a1"}
  ],
  "zoom": [
-  {"step":"zoom","hash":"5dc08a1cf7c083bf"}
+  {"step":"zoom","hash":"95ee553a44705bc3"}
  ],
  "backup": [
   {"step":"backup asks","hash":"b1226635f013211d"},
   {"step":"backup back in","hash":"4f9992f6d41a2b99"},
-  {"step":"backup in the middle of the games","hash":"08385c08e548a392"}
+  {"step":"backup in the middle of the games","hash":"6ed3ef471cc005ba"}
  ],
  "spoken": [
   {"step":"spoken last card","hash":"6d50533b0b319dff"},

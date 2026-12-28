@@ -241,6 +241,54 @@ module.exports.loans = async ({ load, tick, snap, fail }) => {
   snap(w, "loans dealt");
 };
 
+// A battle outlives the game being closed: after each kind of moment the save is loaded into a fresh page, and the same
+// match has to be there, with the same cards, whoever's move it was, and play on to its end. A broken one is dropped.
+module.exports.resume = async ({ load, tick, snap, fail }) => {
+  const want = (ok, what) => { if (!ok) fail(what); };
+  let w, t;
+  const run = () => JSON.parse(w.localStorage.getItem("pedalpull.v1")).bb.run;
+  const open = async save => {
+    w = await load(url, { "pedalpull.v1": JSON.stringify(save) }); t = tools(w, tick);
+    await tick(500); await t.go("#play", 300);
+  };
+  const closed = async (what, ms = 1500) => {
+    const was = JSON.stringify(run()); await open(JSON.parse(w.localStorage.getItem("pedalpull.v1")));
+    want(/Resume/.test(t.$(".pbattle").textContent), `after ${what}, the Play poster doesn't say Resume`);
+    want(JSON.stringify(run()) === was, `after ${what}, the saved match changes by itself`);
+    const r = JSON.parse(was); await t.go("#battle", 60);
+    want(!t.$("#bbArena").hidden, `after ${what}, the battle isn't on screen`);
+    const ids = (q, a = "data-id") => t.$$(q).map(e => e.getAttribute(a)).sort().join();
+    want(ids("#bbArena .bbh1") === r.hand.me.toSorted().join(), `after ${what}, the hand is different`);
+    want(ids('#bbArena [data-side="me"] .bbc') === r.board.me.flat().map(c => c.id).sort().join(), `after ${what}, your cards are different`);
+    want(ids('#bbArena [data-side="ai"] .bbc') === r.board.ai.flat().map(c => c.id).sort().join(), `after ${what}, the band's cards are different`);
+    await tick(ms);
+  };
+  const owned = Object.fromEntries(["ts808", "ts9", "bm-ram", "dly-dm2", "wah-gcb95"].map(id => [id, { n: 1, foil: false, at: 1 }]));
+  await open({ v: 1, welcomed: true, packs: 3, opened: 5, owned, bb: { rank: 0, w: 0, won: 5, played: 5, tut: true } });
+  await t.go("#battle", 300); await t.click("[data-band]", 400);
+  await t.click("#bbArena [data-card]", 60); await t.click("#bbSwap", 60); await closed("a swap"); want(run().swaps === 1, "the swap is given back");
+  await t.click("#bbStart", 100); await closed("the round's opening"); await tick(3000);
+  const play = async ms => { await t.click("#bbArena [data-card]:not([aria-disabled])", 60); if (t.$("#bbPlay")) await t.click("#bbPlay", ms); };
+  await play(100); want(run().turn === "ai", "the band's turn isn't saved"); await closed("your card", 3000);
+  want(run().board.ai.flat().length || run().passed.ai, "the band doesn't play on after the game was closed on its turn");
+  snap(w, "resume in a round");
+  let between = 0;
+  for (let i = 0; i < 60 && run(); i++) {
+    if (t.$("#bbNext")) { if (!between++) await closed("a round"); await t.click("#bbNext", 3500); continue; }
+    if (!t.$("#bbPass.myturn")) { await tick(1200); continue; }
+    if (i % 5 === 4 || !t.$("#bbArena [data-card]:not([aria-disabled])")) await t.click("#bbPass", 2500); else await play(2500);
+  }
+  want(between && !run() && t.$("#bbAgain"), "a battle that was closed can't be finished");
+  await t.click("#bbAgain", 300); want(run(), "a new battle isn't saved"); await t.click("#bbQuit", 60); await t.click("#bbQuit", 300);
+  want(!run(), "a battle that was given up comes back"); snap(w, "resume over");
+  await t.click("[data-band]", 400); const bad = JSON.parse(w.localStorage.getItem("pedalpull.v1"));
+  for (const break1 of [r => (r.band = "x"), r => (r.hand.me[0] = "nope"), r => (r.board.me = 3), r => (r.day = "<b>"), r => delete r.wins, r => (r.pick = { id: "constructor" })]) {
+    const s = JSON.parse(JSON.stringify(bad)); break1(s.bb.run); await open(s); await t.go("#battle", 200);
+    want(t.$("[data-band]") || !t.$("#bbArena").hidden, "a broken battle in the save stops Battle from opening");
+    if (!s.bb.run.pick) want(!run() && t.$("#bbArena").hidden, "a broken battle in the save is played on");
+  }
+};
+
 // The open card following the phone's tilt (js/tilt.js), with a made-up phone: tilt has to turn itself off when the phone
 // can't keep up, and at the next start when the game was stopped while a card followed it.
 module.exports.tilt = async ({ load, tick, snap, fail }) => {
