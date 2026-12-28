@@ -494,6 +494,7 @@ function tear(lifted) {
   }
   tinHint();
   tearing = true;
+  SFX.settle(0.6); // the last box's legendary may still be ringing
   boxbtn.disabled = true;
   $("#openBtn").disabled = true;
   renderSeason();

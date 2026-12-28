@@ -20,7 +20,7 @@ tuned to E flat, layered, given echo and room, and levelled for Pedal Pull.
 uncommon.mp3   one harmonic, with a short echo                         - uncommon reveal, one star
 rare.mp3       four harmonics raked together                           - rare reveal, challenge claim, right quiz answer, round win, two stars
 epic.mp3       six harmonics over a deep clean chord                   - epic reveal, family complete, match win
-legendary.mp3  a slide up the neck into two layered amp chords         - legendary reveal, match win that moves you up
+legendary.mp3  a slide up the neck into two layered amp chords, left to ring - legendary reveal, match win that moves you up
 
 The recordings in them:
 "guitar12fretharmonics.wav" by guitarguy1985    https://freesound.org/s/52047/    - uncommon, rare, epic

@@ -13,8 +13,9 @@ import { GEAR, MENU, RATE } from "./gear.js";
 const UI = { GAIN: 0.74, ONCE: 40, LATE: 200, FADE: 0.006 };
 
 /* Under a big moment the smaller sounds step back: from a rare reveal up, everything else (the menus too) is turned down by
-   DUCK.by dB, more for a bigger moment, until the big sound has all but died away. IN and OUT are how fast, in seconds. */
-const DUCK = { by: { rare: 3, epic: 4.5, legendary: 6, chord: 6 }, IN: 0.012, OUT: 0.12, TAIL: 0.7 };
+   DUCK.by dB, more for a bigger moment, for TAIL of the big sound's length but never more than MAX seconds, so a long
+   ending doesn't hold them down. IN and OUT are how fast, in seconds. */
+const DUCK = { by: { rare: 3, epic: 4.5, legendary: 6, chord: 6 }, IN: 0.012, OUT: 0.12, TAIL: 0.7, MAX: 2 };
 /* How far a sound that comes round again and again may drift in pitch each time, so that no two are the same */
 const DRIFT = 0.05;
 
@@ -169,17 +170,31 @@ export const SFX = {
     if (vary || rate !== 1) s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary); // rate under 1 is lower and slower
     g.gain.value = gain;
     const big = DUCK.by[n];
+    if (big) this.settle();
     s.connect(g).connect(big ? this.out : this.low);
     s.start(c.currentTime + 0.005 + delay, from);
     if (big) this.duck(big, b.duration);
+    if (n === "legendary") this.ring = { s, g };
     return { s, g };
+  },
+  // a legendary's last chord rings on for seconds: the next big moment, the next box or Sound off lets it go, over `secs`
+  ring: null,
+  settle(secs = 0.3) {
+    const v = this.ring;
+    if (!v) return;
+    this.ring = null;
+    const t = this.ctx.currentTime;
+    v.g.gain.setTargetAtTime(0, t, secs / 4);
+    try {
+      v.s.stop(t + secs * 2);
+    } catch (e) {}
   },
   // turn the smaller sounds down by `by` dB while a big one of `secs` seconds plays
   ducked: { by: 0, end: 0 },
   duck(by, secs) {
     const t = this.ctx.currentTime,
       d = this.ducked;
-    let end = t + secs * DUCK.TAIL;
+    let end = t + Math.min(secs * DUCK.TAIL, DUCK.MAX);
     // two big moments together: the deeper dip and the later end win
     if (t < d.end) {
       by = Math.max(by, d.by);
