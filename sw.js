@@ -108,7 +108,14 @@ async function keepShell() {
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
   // images that only the stylesheets use, so the first card and tin drawn offline still have their paper and paint (the brushed metal is inside css/3-shell.css)
-  const art = ["assets/paper-grain.png", "assets/paper-grain-flat.png", "assets/tin-flake.png"];
+  const art = [
+    "assets/paper-grain.png",
+    "assets/paper-grain-flat.png",
+    "assets/tin-flake.png",
+    "assets/burst.webp",
+    "assets/tweed.webp",
+    "assets/maple.webp"
+  ];
   // sounds index.html doesn't preload (js/sound.js fetches them), so a short first visit still keeps every one
   const sounds = ["chord", "deal", "fan", "next", "uncommon", "rare", "epic", "legendary"].map(n => `sfx/${n}.mp3`);
   const more = [...art, ...sounds].map(u => new URL(u, SCOPE).href);

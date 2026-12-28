@@ -4801,8 +4801,7 @@ export const rng = seed => () => {
 };
 export function scene(p, wide) {
   /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
-     as light: commons are one flat ink, uncommons add a halftone screen (and a black name strip, in
-     css/4-cards.css), rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
+     as light: commons are one flat ink, uncommons add a halftone screen, rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
      gold foil on black stock (the only card that glows; see goldScene below). */
   if (p.t >= 4) return goldScene(p, wide);
   const id = "s" + ++uid,
@@ -5203,6 +5202,11 @@ const centred = (svg, id) => {
     r = n => +n.toFixed(2);
   return svg.replace('viewBox="0 0 200 200"', `viewBox="${r(o + f[0])} ${r(o + f[1])} ${w} ${w}"`);
 };
+// which part of the maple picture a rare's name strip is cut from, so no two neighbours look alike: how far along, how far down
+export const mapleCut = p => {
+  const sd = seedOf(p.id);
+  return [((sd >>> 7) % 5) / 4, ((sd >>> 11) % 3) / 2];
+};
 // the pedal as a full card draws it (centred and sized as on the card), for the share picture
 export const cardArt = p => centred(art(p, false), p.id);
 export const famColour = p => famCol(p.f),
@@ -5225,7 +5229,13 @@ export function card(p, o = {}) {
     wseed = seedOf(p.id + "/wear");
   return (
     `<div class="card t${p.t} g${FAM_G[p.f] ?? 2}${own ? "" : " miss"}${foil ? " foil" : ""}${full ? " full" : ""}` +
-    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}">` +
+    `${worn ? " worn" : ""}${o.dot ? " hasdot" : ""}" style="--fc:${famCol(p.f)}${
+      full && p.t === 2
+        ? `;--cut:${mapleCut(p)
+            .map(k => k * 100 + "%")
+            .join(" ")}`
+        : ""
+    }">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +

@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: new card banners, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:26px 0 4px}p{color:#cfc6b8;margin:6px 0}button{display:block;width:100%;margin:12px 0;min-height:54px;border:0;border-radius:9px;font:700 17px system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}</style></head>
+<body><h1>New card banners and the Dark fix, test copy</h1><p>These buttons use a test save. Your real save isn't touched.</p>
+<h2>See the cards</h2>
+<button data-to="index.html" data-s="full" data-h="#collection">Collection with 139 pedals</button>
+<p>Common has the sunburst, uncommon has the tweed, and rare has flame maple. Epic and legendary are as they are today. Scroll it fast, open a few cards, and go to the Board and back.</p>
+<button data-to="index.html" data-s="full" data-h="#packs">Open a box</button>
+<p>On this test copy every box holds one card of each rarity.</p>
+<h2>Check the Dark fix</h2>
+<p>First put your iPhone in light mode. Both buttons open the game with its look set to Dark.</p>
+<button data-to="index.html" data-s="full" data-h="#packs" data-t="dark">Fixed: open a box in Dark</button>
+<p>Open the box. The screen behind the cards should stay dark.</p>
+<button class="old" data-to="old/index.html" data-s="full" data-h="#packs" data-t="dark">Today: open a box in Dark</button>
+<p>In today's game it can turn cream, with pale text.</p>
+<h2>Compare the cards</h2>
+<button class="old" data-to="old/index.html" data-s="full" data-h="#collection">Collection as it is today</button>
+<script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const s=b.dataset.s,L=localStorage;if(s){const f=await(await fetch("test.json")).text();for(const k of Object.keys(L))if(k.startsWith("pedalpull"))L.removeItem(k);L.setItem("pedalpull.v1",f);if(b.dataset.t)L.setItem("pedalpull.theme",b.dataset.t)}L.setItem("pedalpull.sw","0");location.href=b.dataset.to+"?sw=0"+b.dataset.h})</script></body></html>
