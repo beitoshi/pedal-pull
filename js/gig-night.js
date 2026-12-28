@@ -636,8 +636,32 @@ export function gigUI() {
       `</div></div>`
     );
   }
+  /* under 3 stars, the result says what held the set back: the rule that cost the most Crowd, or else a kind of pedal
+     the band asked for that isn't on the board */
+  function whyHTML(r) {
+    const { g } = dayGigs()[G.open],
+      cost = {},
+      off = [];
+    r.steps.forEach(s => {
+      s.crowd.forEach(c => c.v < 0 && (cost[c.rule] = (cost[c.rule] || 0) + c.v));
+      const k = gigKind(byId[s.id]);
+      if (!g.w.includes(k) && !off.includes(k)) off.push(k);
+    });
+    const id = Object.keys(cost).sort((a, b) => cost[a] - cost[b])[0],
+      on = r.steps.map(s => gigKind(byId[s.id])),
+      gone = g.w.find(k => !on.includes(k)),
+      list = ks => ks.map(k => GIG_KN[k].toLowerCase()).join(" or ");
+    if (id)
+      return (
+        `<p class="gwhy"><b>${esc(gigRule[id].n)}, Crowd ${crowdFmt(cost[id])}.</b> ` +
+        (id === "off" ? `The band didn't ask for ${list(off)}.` : esc(gigRule[id].t)) +
+        `</p>`
+      );
+    return gone ? `<p class="gwhy"><b>No ${list([gone])} yet.</b> The band asked for it.</p>` : "";
+  }
   function resultHTML(x) {
-    const { r, stars, pay, encore, pick, fresh, best, next } = x;
+    const { r, stars, pay, encore, pick, fresh, best, next } = x,
+      why = stars < 3 ? whyHTML(r) : "";
     return (
       `<div class="gares${stars === 3 ? " win" : ""}"><div class="garb">${starRow(stars)}<b class="gfinal">${r.score.toLocaleString()}` +
       `</b>` +
@@ -648,10 +672,13 @@ export function gigUI() {
           ? "A solid set. The band would book you again."
           : stars === 1
             ? "You got through the set."
-            : "A quiet night. Try more of the pedals the band wants.") +
+            : why
+              ? "A quiet night."
+              : "A quiet night. Try more of the pedals the band wants.") +
       `${best ? " New best for this gig." : ""}${pay ? ` <b>+${pay} parts.</b>` : ""}` +
       (encore ? " <b>9 stars today: a box is waiting in Boxes.</b>" : "") +
       `</p>` +
+      why +
       pickGot(pick) +
       (fresh.length
         ? `<p class="gfound">` +
@@ -870,7 +897,7 @@ export function gigUI() {
           const el = slots[k];
           slots.forEach(x => x.classList.remove("now"));
           el.classList.add("on", "now");
-          SFX.clank(0.8);
+          SFX.play("clank", { gain: 0.52, rate: 1 + 0.07 * k }); // each pedal a little higher, as the Tone builds
           buzz(8);
           el.querySelector(".gpop").innerHTML = [
             `<b class="pt">+${s.tone}</b>`,
@@ -880,7 +907,8 @@ export function gigUI() {
           if (s.crowd.length)
             later(() => {
               countTo($("#gCrowd"), s.crowdSoFar, beat * 0.4, crowdFmt);
-              SFX.pop();
+              if (s.crowd.reduce((n, x) => n + x.v, 0) < 0) SFX.boo();
+              else SFX.cheer(k);
               const c = $("#gCrowd").parentNode;
               c.classList.remove("bump");
               void c.offsetWidth;
