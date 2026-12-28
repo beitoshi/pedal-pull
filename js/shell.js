@@ -178,6 +178,7 @@ $("#mute").addEventListener("click", () => {
   S.mute = !S.mute;
   save();
   if (!S.mute) SFX.ui("on");
+  else SFX.settle(0.05);
 });
 /* Light and dark switch: tap to go System, Light, Dark and round again. Kept on this device, apart from
    the save, so starting over as a new player keeps your look. The work is done by the small script in

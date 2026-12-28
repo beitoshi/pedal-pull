@@ -172,10 +172,9 @@ Box and card sounds are from Kenney's Casino Audio, released under CC0 (https://
 
 The rarity reveal sounds are from Freesound (https://freesound.org), all released under CC0:
 
-- `uncommon.mp3`: "Gem Drop Treasure - Rare item drop in games" by el_boss (https://freesound.org/s/826644/)
-- `rare.mp3`: "Short Success Sound Glockenspiel Treasure Video Game" by FunWithSound (https://freesound.org/s/456965/)
-- `epic.mp3`: "Level Up" by qubodup (https://freesound.org/s/442943/)
-- `legendary.mp3`: "Angel Reveal" by MarknKris1996 (https://freesound.org/s/608892/)
+- `uncommon.mp3` and `rare.mp3`: "guitar12fretharmonics.wav" by guitarguy1985 (https://freesound.org/s/52047/)
+- `epic.mp3`: the same harmonics over "Guitar chord 2.wav" by uzerx (https://freesound.org/s/60138/)
+- `legendary.mp3`: "slide.wav", "a.wav" and "d.wav" by guitarguy1985 (https://freesound.org/s/52391/, https://freesound.org/s/52384/, https://freesound.org/s/52387/)
 
 The power chord is a real guitar, also from Freesound and released under CC0:
 
