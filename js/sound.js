@@ -12,6 +12,12 @@ import { GEAR, MENU, RATE } from "./gear.js";
 // only start LATE ms after its press (the audio was asleep) is dropped
 const UI = { GAIN: 0.74, ONCE: 40, LATE: 200, FADE: 0.006 };
 
+/* Under a big moment the smaller sounds step back: from a rare reveal up, everything else (the menus too) is turned down by
+   DUCK.by dB, more for a bigger moment, until the big sound has all but died away. IN and OUT are how fast, in seconds. */
+const DUCK = { by: { rare: 3, epic: 4.5, legendary: 6, chord: 6 }, IN: 0.012, OUT: 0.12, TAIL: 0.7 };
+/* How far a sound that comes round again and again may drift in pitch each time, so that no two are the same */
+const DRIFT = 0.05;
+
 /* These recordings open with 70 to 170 ms of near silence, which made every one of them late. Each is played from its
    first real sound: the first sample over LEAD.over of its loudest, less LEAD.lip seconds so that it never starts with a
    click. It is found in the decoded sound, since browsers add different amounts of silence of their own. */
@@ -124,6 +130,9 @@ export const SFX = {
       this.out = c.createGain();
       this.out.gain.value = 0.85;
       this.out.connect(comp).connect(c.destination);
+      // everything but the big moments goes through here, so it can be turned down under them
+      this.low = c.createGain();
+      this.low.connect(this.out);
       // the menu goes round the compressor, which would hold each press back by a few ms
       this.menu = c.createGain();
       this.menu.gain.value = UI.GAIN;
@@ -159,9 +168,32 @@ export const SFX = {
     s.buffer = b;
     if (vary || rate !== 1) s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary); // rate under 1 is lower and slower
     g.gain.value = gain;
-    s.connect(g).connect(this.out);
+    const big = DUCK.by[n];
+    s.connect(g).connect(big ? this.out : this.low);
     s.start(c.currentTime + 0.005 + delay, from);
+    if (big) this.duck(big, b.duration);
     return { s, g };
+  },
+  // turn the smaller sounds down by `by` dB while a big one of `secs` seconds plays
+  ducked: { by: 0, end: 0 },
+  duck(by, secs) {
+    const t = this.ctx.currentTime,
+      d = this.ducked;
+    let end = t + secs * DUCK.TAIL;
+    // two big moments together: the deeper dip and the later end win
+    if (t < d.end) {
+      by = Math.max(by, d.by);
+      end = Math.max(end, d.end);
+    }
+    this.ducked = { by, end };
+    for (const [bus, full] of [
+      [this.low, 1],
+      [this.menu, UI.GAIN]
+    ]) {
+      bus.gain.cancelScheduledValues(t);
+      bus.gain.setTargetAtTime(full * 10 ** (-by / 20), t, DUCK.IN);
+      bus.gain.setTargetAtTime(full, end, DUCK.OUT);
+    }
   },
   // fade out what is still sounding, so a quick next press replaces it instead of piling up
   cut(v) {
@@ -233,7 +265,7 @@ export const SFX = {
     else this.tier(n);
   },
   thud() {
-    this.play("shake", { gain: 0.75 });
+    this.play("shake", { gain: 0.75, vary: DRIFT });
   },
   pop() {
     this.play("pop", { gain: 0.7, vary: 0.03 });
@@ -244,7 +276,7 @@ export const SFX = {
   // a card landing in Battle, from 0 (a small one) to 2 (the biggest, with a low knock under it)
   land(hard) {
     this.play("clank", { gain: [0.42, 0.6, 0.75][hard], rate: [1.12, 1, 0.84][hard], vary: 0.03 });
-    if (hard === 2) this.play("shake", { gain: 0.5, rate: 0.8 });
+    if (hard === 2) this.play("shake", { gain: 0.5, rate: 0.8, vary: DRIFT });
   },
   // a round lost, and the whole battle: the palm-muted string, then a lower one
   lost(all) {
@@ -261,22 +293,22 @@ export const SFX = {
   // a tapped tin: the lid pops free, swings over and knocks as it reaches the end of its swing
   lid() {
     this.pop();
-    this.play("clank", { gain: 0.3, delay: 0.52 });
+    this.play("clank", { gain: 0.3, delay: 0.52, vary: DRIFT });
   },
   shimmer() {
-    this.play("takeout", { gain: 0.5 });
+    this.play("takeout", { gain: 0.5, vary: DRIFT });
   },
   flip() {
     this.play("flip", { gain: 0.85, vary: 0.04 });
   },
   deal() {
-    this.play("deal", { gain: 0.75 });
+    this.play("deal", { gain: 0.75, vary: DRIFT });
   },
   // tail: the shelf dealing itself again behind a press, softer, and one at a time
   fan(tail) {
-    if (!tail) return this.play("fan", { gain: 0.55 });
+    if (!tail) return this.play("fan", { gain: 0.55, vary: DRIFT });
     this.cut(this.fanNow);
-    this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04 });
+    this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04, vary: DRIFT });
   },
   next() {
     this.play("next", { gain: 0.5, vary: 0.05 });
