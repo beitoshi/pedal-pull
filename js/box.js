@@ -1561,23 +1561,29 @@ $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
   rBusy = true; // until the next box: nothing else may turn a card while they all turn
   $("#revealAll").hidden = true;
-  const left = current.length - rIdx;
+  const left = current.length - rIdx,
+    seen = slots()[current.length - 1]?.dataset.state === "done"; // the best pull is face up and has had its moment
   for (let k = 0; k < left; k++)
     setTimeout(() => {
-      const s = slots()[rIdx];
+      const s = slots()[rIdx],
+        up = s?.dataset.state === "done";
       if (s) {
         s.querySelector(".flip").classList.add("flipped");
       }
       thumb(rIdx);
-      SFX.flip();
+      // a card that was already face up only moves to the tray
+      if (up) SFX.next();
+      else SFX.flip();
       rIdx++;
       setStack(false);
     }, k * TIMING.revealAll.step);
   setTimeout(
     () => {
       const p = byId[current[current.length - 1].id];
-      SFX.tier(p.t);
-      if (p.t >= 3) burst(`var(--t${p.t})`);
+      if (!seen) {
+        SFX.tier(p.t);
+        if (p.t >= 3) burst(`var(--t${p.t})`);
+      }
       finished();
     },
     left * TIMING.revealAll.step + TIMING.revealAll.end

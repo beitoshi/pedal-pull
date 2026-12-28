@@ -13,20 +13,23 @@ fan.mp3      from card-fan-1.ogg                         - summary of all five c
 
 tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small moments: swipe past the flip point, a game's quiet turns
 
-Rarity reveal sounds come from Freesound (https://freesound.org), each released under
-Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews,
-then trimmed, faded and levelled to -14 LUFS for Pedal Pull.
+Rarity reveal sounds are one family of guitar sounds, made from recordings on Freesound (https://freesound.org),
+each released under Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews, then cut,
+tuned to E flat, layered, given echo and room, and levelled for Pedal Pull.
 
-uncommon.mp3   "Gem Drop Treasure - Rare item drop in games" by el_boss
-               https://freesound.org/s/826644/ (0.03-1.18 s)          - uncommon reveal
-rare.mp3       "Short Success Sound Glockenspiel Treasure Video Game" by FunWithSound
-               https://freesound.org/s/456965/ (0.08-1.5 s)           - rare reveal, challenge claim, right quiz answer, round win
-epic.mp3       "Level Up" by qubodup
-               https://freesound.org/s/442943/ (0-1.67 s)             - epic reveal, family complete, match win
-legendary.mp3  "Angel Reveal" by MarknKris1996
-               https://freesound.org/s/608892/ (2.0-4.0 s)            - legendary reveal
+uncommon.mp3   one harmonic, with a short echo                         - uncommon reveal, one star
+rare.mp3       four harmonics raked together                           - rare reveal, challenge claim, right quiz answer, round win, two stars
+epic.mp3       six harmonics over a deep clean chord                   - epic reveal, family complete, match win
+legendary.mp3  a slide up the neck into two layered amp chords         - legendary reveal, match win that moves you up
 
-These replace the Mixkit sounds used before 2026-12-16.
+The recordings in them:
+"guitar12fretharmonics.wav" by guitarguy1985    https://freesound.org/s/52047/    - uncommon, rare, epic
+"Guitar chord 2.wav" by uzerx                   https://freesound.org/s/60138/    - epic
+"slide.wav" by guitarguy1985                    https://freesound.org/s/52391/    - legendary
+"a.wav" by guitarguy1985                        https://freesound.org/s/52384/    - legendary
+"d.wav" by guitarguy1985                        https://freesound.org/s/52387/    - legendary
+
+These replace the Freesound chimes used from 2026-12-16 to 2026-12-28.
 
 The power chord is a real guitar, also from Freesound under CC0 1.0, taken from its high-quality MP3 preview:
 chord.mp3      "g-powerchord.WAV" by stomachache

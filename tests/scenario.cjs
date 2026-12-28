@@ -522,5 +522,16 @@ module.exports.sounds = async ({ load, tick, rec, fail, mod }) => {
   const S = () => core.S, last = Object.keys(S().owned).slice(-40);
   for (const id of last) delete S().owned[id];
   S().bb = { ...(S().bb || {}), tut: true }; core.save();
+  // a box's rarity sounds: each card once, and never again once every card is face up
+  const tiers = [], tier = SFX.tier; SFX.tier = n => tiers.push(n);
+  S().packs = Math.max(S().packs, 2); await t.go("#packs", 300);
+  await t.click("#openBtn", 2600);
+  for (let i = 0; i < 4; i++) { await t.click("#reveal .slot.cur", 900); await t.click("#reveal .slot.cur", 900); }
+  await t.click("#reveal .slot.cur", 1200); const one = tiers.length;
+  await t.click("#revealAll", 2500);
+  if (one !== 5 || tiers.length !== 5) fail(`five cards turned one by one play ${one} rarity sounds, then ${tiers.length - one} more on Reveal all`);
+  tiers.length = 0; await t.click("#nextPack", 2600); await t.click("#revealAll", 2500);
+  if (tiers.length !== 1) fail(`Reveal all on a new box plays ${tiers.length} rarity sounds`);
+  await t.click("#doneBtn", 2500); SFX.tier = tier;
   rec("menu sounds", (await require("./menu-sounds.cjs")({ ...t, tick, SFX, S, fail })).join("\n"));
 };
