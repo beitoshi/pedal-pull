@@ -21,7 +21,7 @@ import {
   shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card, cardArt, famColour, famLabel, scene, setNo, WIDE } from "./pedal-art.js";
+import { art, card, cardArt, famColour, famLabel, mapleCut, scene, setNo, WIDE } from "./pedal-art.js";
 import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
@@ -760,8 +760,8 @@ function wrapText(x, text, maxW, maxLines) {
   }
   return lines;
 }
-/* The share picture is the card as it is printed in the app: the name in its ink strip (the family's ink for a
-   common, black for uncommons and rares, brushed silver for an epic, black with the name in gold foil for a legendary), the family's
+/* The share picture is the card as it is printed in the app: the name on its strip (a sunburst for a
+   common, amp tweed for an uncommon and flame maple for a rare, all three in the family's colour, brushed silver for an epic, black with the name in gold foil for a legendary), the family's
    printed stock with the pedal and its hard shadow, paper grain, and the cream plate with the rarity, its printed
    squares, the year and the red stamped set number. It sits on dark tolex under a warm light, like a card held up
    at the shop counter; the picture stays dark in light mode too. Only a legendary glows. */
@@ -794,14 +794,14 @@ const mixHex = (a, b, k) => {
     c = s => Math.round(((A >> s) & 255) * k + ((B >> s) & 255) * (1 - k));
   return `rgb(${c(16)},${c(8)},${c(0)})`;
 };
-let grainImg = null;
-const loadGrain = () =>
-  (grainImg ||= new Promise(res => {
+const shareImgs = {};
+const loadImg = src =>
+  (shareImgs[src] ||= new Promise(res => {
     const im = new Image();
     im.onload = () => res(im);
     im.onerror = () => res(null);
     setTimeout(() => res(null), 1500); // never hold the picture up for the grain: draw without it
-    im.src = "assets/paper-grain.png";
+    im.src = src;
   }));
 async function drawShare(p, best) {
   try {
@@ -816,7 +816,8 @@ async function drawShare(p, best) {
     t = p.t,
     fc = famColour(p),
     foil = !!S.owned[p.id]?.foil,
-    grainP = loadGrain(),
+    grainP = loadImg("assets/paper-grain.png"),
+    stripP = t < 3 ? loadImg(["assets/burst.webp", "assets/tweed.webp", "assets/maple.webp"][t]) : null,
     disp = `"Big Shoulders Display","Libre Franklin",system-ui,sans-serif`,
     sans = `"Libre Franklin",system-ui,sans-serif`,
     K = 720 / 172; // the card in the app is about 172px wide: everything below is the app's size times K
@@ -955,7 +956,7 @@ async function drawShare(p, best) {
     x.fillStyle = g;
   } else if (t >= 4) {
     x.fillStyle = GOLD_STOCK;
-  } else x.fillStyle = t === 0 ? mixHex(fc, SHARE_KEY, 0.5) : SHARE_KEY;
+  } else x.fillStyle = mixHex(fc, "#ffffff", 0.96);
   x.fillRect(cx, cy, cw, sh);
   if (t === 3) {
     // brushed: fine hairlines across the silver
@@ -971,6 +972,67 @@ async function drawShare(p, best) {
     }
     x.restore();
   }
+  if (t < 3) {
+    // the sunburst, the tweed or the maple, layer by layer as in css/4-cards.css
+    const pic = await stripP,
+      shade = (a, b, end) => {
+        g = x.createLinearGradient(cx, 0, cx + cw, 0);
+        g.addColorStop(0, `rgba(21,17,13,${a})`);
+        g.addColorStop(t === 1 ? 0.58 : 0.55, `rgba(21,17,13,${b})`);
+        g.addColorStop(end, "rgba(21,17,13,0)");
+        x.fillStyle = g;
+        x.fillRect(cx, cy, cw, sh);
+      },
+      glow = (px, py, rx, ry, stops) => {
+        x.save();
+        x.translate(cx + px * cw, cy + py * sh);
+        x.scale(rx * cw, ry * sh);
+        g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+        stops.forEach(([at, c]) => g.addColorStop(at, c));
+        x.fillStyle = g;
+        x.fillRect(-2, -2, 4, 4);
+        x.restore();
+      };
+    x.save();
+    x.beginPath();
+    x.rect(cx, cy, cw, sh);
+    x.clip();
+    if (t === 0) {
+      glow(0.74, 0.46, 0.7, 1, [
+        [0, mixHex(fc, "#ffc65c", 0.8)],
+        [0.36, mixHex(fc, "#5a3210", 0.74)],
+        [0.72, mixHex(fc, "#2c1709", 0.5)],
+        [1, mixHex(fc, SHARE_KEY, 0.4)]
+      ]);
+      if (pic) x.drawImage(pic, cx, cy, cw, sh);
+    } else if (t === 1) {
+      const w = 56 * K;
+      if (pic)
+        for (let j = 0; j * w < sh; j++)
+          for (let i = 1; (i - 1) * w < cw; i++) x.drawImage(pic, cx + cw - i * w, cy + j * w, w, w);
+      shade(0.54, 0.46, 0.96);
+    } else {
+      glow(0.55, 0.45, 0.85, 1.3, [
+        [0, mixHex(fc, "#ffffff", 0.94)],
+        [0.62, mixHex(fc, SHARE_KEY, 0.8)],
+        [1, mixHex(fc, SHARE_KEY, 0.58)]
+      ]);
+      if (pic) {
+        const [a, b] = mapleCut(p),
+          w = 1.7 * cw,
+          h = (w * pic.height) / pic.width;
+        x.drawImage(pic, cx + a * (cw - w), cy + b * (sh - h), w, h);
+      }
+      shade(0.34, 0.2, 0.88);
+      g = x.createLinearGradient(0, cy, 0, cy + 0.4 * sh);
+      g.addColorStop(0, "rgba(255,255,255,.3)");
+      g.addColorStop(0.95, "rgba(255,255,255,.07)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g;
+      x.fillRect(cx, cy, cw, sh);
+    }
+    x.restore();
+  }
   if (t >= 4) {
     x.fillStyle = "#c58f36";
     x.fillRect(cx, cy + sh - 1.5 * K, cw, 1.5 * K);
@@ -981,7 +1043,16 @@ async function drawShare(p, best) {
   x.textAlign = "left";
   x.textBaseline = "alphabetic";
   x.font = `800 ${Math.round(15 * K)}px ${disp}`;
-  lines.forEach((l, i) => x.fillText(l, cx + (t >= 4 ? 12 : 10) * K, cy + 7.5 * K + (i + 0.8) * lh));
+  if (t < 3) {
+    x.shadowColor = `rgba(21,17,13,${t ? 0.85 : 0.6})`;
+    x.shadowBlur = 10;
+  }
+  const print = () =>
+    lines.forEach((l, i) => x.fillText(l, cx + (t >= 4 ? 12 : 10) * K, cy + 7.5 * K + (i + 0.8) * lh));
+  print();
+  if (t === 1 || t === 2) print(); // twice, for a deeper shade round the letters: the weave and the wood behind them have light bands
+  x.shadowColor = "transparent";
+  x.shadowBlur = 0;
 
   // the cream plate, printed in the key ink; a legendary's is black, printed in gold
   const py = cy + ch - plateH;

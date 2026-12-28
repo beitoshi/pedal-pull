@@ -130,6 +130,7 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --mono:"Libre Franklin",system-ui,sans-serif;
   --paper:#efe6d3;
   --key:#15110d;
+  --light:#fffaf0;
 }
 :root{--prule:color-mix(in srgb,var(--ink) 16%,transparent)}
 :root{--stepback:saturate(.62) brightness(.86)}
