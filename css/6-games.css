@@ -281,7 +281,6 @@
   background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 70%);
 }
 .bbh1 .bbcn{font-size:11px}
-.bbh1.leg{box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 2px var(--tc),0 2px 0 var(--lip)}
 .bbh1[aria-disabled="true"]{opacity:.45}
 .bbbudget{height:6px;overflow:hidden;margin:4px 0 12px;border:0;background:var(--groove);box-shadow:var(--grooveIn);border-radius:4px}
 .bbbudget i{display:block;height:100%;border-radius:4px;background:linear-gradient(180deg,#f3b757,#cf8424)}
@@ -328,6 +327,8 @@
 .bbband:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
 .bbfams{display:flex;flex-wrap:wrap}
 .bbtray{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.bbc.leg,.bbh1.leg{--legstock:radial-gradient(ellipse 62% 46% at 50% 52%,#b98a3a,#5a3f1c 55%,transparent),#15100b}
+.bbc.leg .gart,.bbh1.leg .gart{background:none}
 .bbc .gart{
   display:grid;
   place-items:center;
@@ -344,7 +345,8 @@
   color:#24211e;
   box-shadow:inset 0 0 0 1px rgba(36,33,30,.4),0 2px 0 rgba(0,0,0,.4);
 }
-.bbc.leg{box-shadow:inset 0 0 0 2px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 60%,transparent)}
+/* a legendary is printed on black, like its card, with a lamp behind the pedal. Never a gold edge: that means picked */
+.bbc.leg{background:var(--legstock);color:#f3d58a}
 .bbc.kin::before{
   content:"kin";
   position:absolute;
@@ -788,7 +790,8 @@ body.bbon{overflow:hidden}
 #bbArena .bbtot small{color:rgb(var(--bink) / .74)}
 #bbArena .bbtot i{color:rgb(var(--bink) / .74)}
 #bbArena .bbtot b.me{color:var(--brassink);text-shadow:none}
-#bbArena .bbh1.leg{box-shadow:0 0 0 2px #d9a521,0 2px 0 2px rgba(0,0,0,.35)}
+#bbArena .bbh1.leg{background:var(--legstock)}
+#bbArena .bbh1.leg .bbhp{background:linear-gradient(135deg,#fbe9b0,#d9a838);color:#1c1408}
 #bbArena .bbh1.sel{transform:translateY(-8px) scale(1.06);box-shadow:0 0 0 2.5px var(--brass),3px 5px 0 1px rgba(0,0,0,.4)}
 #bbArena .bbvenue small .bbtwc{
   display:inline-block;
