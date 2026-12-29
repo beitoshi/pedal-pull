@@ -1191,8 +1191,8 @@ async function drawShare(p, best) {
     x.stroke();
   };
   if (t === 2) {
-    line(0, 10, EDGE_LINE);
-    line(0, 8.4, edgeColour(p));
+    line(0, 6.6, EDGE_LINE);
+    line(0, 5.2, edgeColour(p));
   } else if (t === 3) {
     g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
     STEEL_FRAME.forEach(([o, c]) => g.addColorStop(o, c));
@@ -1205,7 +1205,7 @@ async function drawShare(p, best) {
     if (t < 2) {
       line(0, 8.4, "#4a4453");
       line(0, 7, g);
-    } else line(4.3 * K, 1.7, g);
+    } else line((t === 2 ? 3.4 : 4.3) * K, 1.7, g);
   }
   x.restore();
 

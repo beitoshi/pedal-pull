@@ -5323,20 +5323,20 @@ function longName(p, o) {
   if (!o.dot || p.n.length <= 28) return "";
   return p.n.length > 45 ? " long longest" : " long";
 }
-// a rare's painted edge: one plain colour a family
+// a rare's painted edge: a deeper shade of each family's own colour, rich enough that a slim line shows on a dark shelf
 const EDGE = {
-  ts: "#901c2f",
-  bm: "#006555",
-  ff: "#006681",
-  kl: "#4e388a",
-  wah: "#667015",
-  dly: "#076941",
-  rv: "#154e87",
-  rat: "#a51f1e",
-  bb: "#b2511e",
-  oct: "#c45914",
-  ch: "#cb4832",
-  ph: "#1e4e9e"
+  ts: "#015e28",
+  bm: "#8f151c",
+  ff: "#8a2b0b",
+  kl: "#815c0a",
+  wah: "#5d2d97",
+  dly: "#98184c",
+  rv: "#673b1e",
+  rat: "#4d5665",
+  bb: "#254a6e",
+  oct: "#124597",
+  ch: "#006072",
+  ph: "#9f440b"
 };
 export const edgeColour = p => EDGE[p.f] || "#3a3f47";
 // the year on the plate: the first year when it is known, else the decade, else a plain word

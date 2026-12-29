@@ -309,7 +309,7 @@
     color-mix(in srgb,var(--fc) 60%,#f3e3c0);
 }
 .card.full.t2 .meta .sno{color:#7d1c0d}
-.card.full.t2:not(.miss){--ed:color-mix(in srgb,var(--paint) 55%,#0c0806);--line:#f4e7c9;border-color:var(--paint);box-shadow:0 0 0 1px var(--ed),0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+.card.full.t2:not(.miss){--ed:color-mix(in srgb,var(--paint) 55%,#0c0806);--line:#f4e7c9;border-color:var(--paint);background:var(--paint);box-shadow:0 0 0 1px var(--ed),0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
 .card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{color:#f3d58a;background:#15100b;box-shadow:inset 0 -1.5px 0 var(--gline)}
 @supports ((-webkit-background-clip:text) or (background-clip:text)) {
   /* the light runs across the letters */
@@ -365,11 +365,11 @@
 .card.full.t3 .meta .spec{color:rgba(234,241,246,.8)}
 .card.full.t3 .meta .sno{color:#eaf1f6}
 .card.full.t3:not(.miss){border-color:#39434e;box-shadow:0 0 0 1px #39434e,0 1px 0 rgba(0,0,0,.25),0 10px 22px -10px rgba(0,0,0,.65)!important}
-/* the edges climb with the rarity: a common and an uncommon have none, a rare one plain painted colour chosen for its family (EDGE in js/pedal-art.js) with a fine line inside it, an epic a bevelled steel frame, a legendary the gold one above. The metal ones are one still picture that keeps its own size */
+/* the edges climb with the rarity: a common and an uncommon have none, a rare a slim painted one, a deeper shade of its family's own colour (EDGE in js/pedal-art.js) with a fine line inside it, an epic a bevelled steel frame, a legendary the gold one above. The metal ones are one still picture that keeps its own size */
 .card.full.t2:not(.miss)::before{
   z-index:4;
   border-radius:var(--rin);
-  box-shadow:inset 0 0 0 3.2px var(--paint),inset 0 0 0 4px var(--line)!important;
+  box-shadow:inset 0 0 0 1.6px var(--paint),inset 0 0 0 2.3px var(--line)!important;
 }
 .card.full.t3:not(.miss)::before{
   z-index:4;
@@ -436,6 +436,7 @@
   border-radius:calc(var(--rin) - 3.5px);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='70' y2='100' spreadMethod='repeat'%3E%3Cstop offset='0.0' stop-color='%23ffc9e8'/%3E%3Cstop offset='0.2' stop-color='%23fff0c2'/%3E%3Cstop offset='0.4' stop-color='%23c6ffe0'/%3E%3Cstop offset='0.6' stop-color='%23bfe6ff'/%3E%3Cstop offset='0.8' stop-color='%23dcc8ff'/%3E%3Cstop offset='1' stop-color='%23ffc9e8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='17' fill='none' stroke='url(%23g)' stroke-width='3.4' /%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
 }
+.card.full.foil.t2::after{inset:1.6px;border-radius:calc(var(--rin) - 1.6px)}
 /* a foil card keeps its moving hot spot as well as the paper grain: both are on the same layer, which the grain rule above had taken over. The hot spot is a little brighter here because the layer is at .55. */
 .card.full.foil .art::after{
   z-index:3;
