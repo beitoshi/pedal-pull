@@ -17,11 +17,11 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
   &nbsp;
   <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the TS-808 Tube Screamer, black card with its name, frame and a sunburst in gold foil, and the pedal in a gold ring" width="30%">
   &nbsp;
-  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Deluxe Memory Man, with the Foil sticker and a rainbow sheen" width="30%">
+  <img src="docs/screenshots/foil.jpg" alt="A foil card: the Electro-Harmonix Deluxe Memory Man, on smoked steel, with the Foil sticker, a pearl edge and a rainbow sheen" width="30%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves, with flame maple, gold, steel, sunburst and tweed banners, and each card's rarity, year and stamped set number" width="30%">
+  <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves: sunburst commons, tweed uncommons, flame maple rares with a slim painted edge, smoked steel epics and black and gold legendaries, each with its rarity, year and stamped set number" width="30%">
   &nbsp;
   <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer, a Fuzz Face and a Deluxe Memory Man in a chain, with notes on what's unusual about the order" width="30%">
   &nbsp;
@@ -130,7 +130,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
 - `js/sound.js`: sounds and vibration. `js/gear.js`: the sounds it makes in code, the three pedal sounds (the footswitch, the jack plug and the muted string) and the eight menu sounds.
-- `js/pedal-art.js`: the pedal drawings and cards. The banners are drawn in `css/4-cards.css`, with three small pictures in `assets/`: `burst.webp`, `tweed.webp` and `maple.webp`.
+- `js/pedal-art.js`: the pedal drawings and cards. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
