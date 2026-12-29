@@ -21,7 +21,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves, each with its rarity, year and stamped set number" width="30%">
+  <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves, with flame maple, gold, steel, sunburst and tweed banners, and each card's rarity, year and stamped set number" width="30%">
   &nbsp;
   <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer, a Fuzz Face and a Deluxe Memory Man in a chain, with notes on what's unusual about the order" width="30%">
   &nbsp;
@@ -36,7 +36,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
   <img src="docs/screenshots/mystery.jpg" alt="Mystery Pedal: a pedal's silhouette with its rarity, country and family clues, and four names to pick from" width="30%">
 </p>
 
-Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next (a tap does both too), and the best pull always comes last. Legendary cards come in black and gold, with the pedal in a gold ring. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
+Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next (a tap does both too), and the best pull always comes last. You can tell a card's rarity by the banner behind its name, made like a guitar or an amp: a sunburst for a common, amp tweed for an uncommon and flame maple for a rare, all in the family's colour, then brushed steel for an epic. Legendary cards come in black and gold, with the pedal in a gold ring. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
@@ -130,7 +130,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
 - `js/sound.js`: sounds and vibration. `js/gear.js`: the sounds it makes in code, the three pedal sounds (the footswitch, the jack plug and the muted string) and the eight menu sounds.
-- `js/pedal-art.js`: the pedal drawings and cards.
+- `js/pedal-art.js`: the pedal drawings and cards. The banners are drawn in `css/4-cards.css`, with three small pictures in `assets/`: `burst.webp`, `tweed.webp` and `maple.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
