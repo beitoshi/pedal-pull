@@ -847,9 +847,7 @@ async function drawShare(p, best) {
     foil = !!S.owned[p.id]?.foil,
     grainP = loadImg("assets/paper-grain.png"),
     stripP =
-      t < 4
-        ? loadImg(["assets/burst.webp", "assets/tweed.webp", "assets/maple.webp", "assets/brushed.webp"][t])
-        : null,
+      t < 4 ? loadImg(["assets/burst.webp", "assets/tweed.webp", "assets/maple.webp", "assets/brushed.webp"][t]) : null,
     engraveP = t === 3 ? loadImg("assets/engrave.webp") : null,
     disp = `"Big Shoulders Display","Libre Franklin",system-ui,sans-serif`,
     sans = `"Libre Franklin",system-ui,sans-serif`,

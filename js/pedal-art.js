@@ -4566,8 +4566,18 @@ export function art(p, dim, worn) {
    narrower. A new pedal needs its own entry; without one it gets the most common. */
 const FLOOR = Object.fromEntries(
   [
-    [100, 50, 177, "ts-od855 ts808 ts9 st9 ts9-ri ts9dx ts808-ri ts808hw ts9b nts keeley-ts9 boss-sd1 dly-dm2 dly-dd2 dly-dm3 dly-dd3 dly-dm2w dly-re2 rv-rv2 rv-rv3 rv-rv5 rv-rv6 ch-ce2 ch-ce3 ch-ce5 ch-ch1 ch-ce2w ch-dc2 ph-ph1 ph-ph3"],
-    [100, 49, 177, "maxon-od808 ts7 hoof rat-white rat-black rat-rat2 rat-turbo rat-brat rat-ydr rat-rat2s rat-wfri rat-fat ch-tc10"],
+    [
+      100,
+      50,
+      177,
+      "ts-od855 ts808 ts9 st9 ts9-ri ts9dx ts808-ri ts808hw ts9b nts keeley-ts9 boss-sd1 dly-dm2 dly-dd2 dly-dm3 dly-dd3 dly-dm2w dly-re2 rv-rv2 rv-rv3 rv-rv5 rv-rv6 ch-ce2 ch-ce3 ch-ce5 ch-ch1 ch-ce2w ch-dc2 ph-ph1 ph-ph3"
+    ],
+    [
+      100,
+      49,
+      177,
+      "maxon-od808 ts7 hoof rat-white rat-black rat-rat2 rat-turbo rat-brat rat-ydr rat-rat2s rat-wfri rat-fat ch-tc10"
+    ],
     [100, 57, 179, "ff-arb ff-dallas ff-crest ff-arb90 jdf2 jhf1 jbf3b ejf1 rv-hg"],
     [100, 65, 177, "bm-tri bm-v3 bm-opamp sov-cw sov-tall sov-green sov-black bm-nyc"],
     [100, 47, 181, "bm-tri-ri bm-ram-ri bm-opamp-ri green-ri nano-bm bm2 soulfood"],
