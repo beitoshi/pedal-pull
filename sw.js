@@ -115,7 +115,6 @@ async function keepShell() {
     "assets/burst.webp",
     "assets/tweed.webp",
     "assets/maple.webp",
-    "assets/grille.webp",
     "assets/brushed.webp",
     "assets/engrave.webp"
   ];

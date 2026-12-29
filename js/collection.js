@@ -21,7 +21,7 @@ import {
   shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card, cardArt, famColour, mapleCut, plateYear, scene, setNo, WIDE } from "./pedal-art.js";
+import { art, card, cardArt, edgeColour, famColour, mapleCut, plateYear, scene, setNo, WIDE } from "./pedal-art.js";
 import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
@@ -761,9 +761,9 @@ function wrapText(x, text, maxW, maxLines) {
   return lines;
 }
 /* The share picture is the card as it is printed in the app: the name on its strip (a sunburst for a common, amp tweed
-   for an uncommon and flame maple for a rare, all three in the family's colour, engraved steel for an epic, black with
+   for an uncommon and flame maple for a rare, all three in the family's colour, smoked steel for an epic, black with
    the name in gold foil for a legendary), the family's printed stock with the pedal, paper grain, the plate with the
-   rarity, its printed squares, the year and the stamped set number (cream, grille cloth, pale maple, steel or black),
+   rarity, its printed squares, the year and the stamped set number (cream, pale tweed, pale maple, steel or black),
    and the edge the rarer cards have. It sits on dark tolex under a warm light, like a card held up
    at the shop counter; the picture stays dark in light mode too. Only a legendary glows. */
 const SHARE_KEY = "#15110d",
@@ -789,21 +789,20 @@ const GOLD_STOCK = "#15100b",
     [0.9, "#fff1c0"],
     [1, "#c08a30"]
   ];
-// an epic's steel, a rare's rope edge and a foil's pearl edge, the same as on the card
+// an epic's smoked steel, the fine line inside a rare's painted edge and a foil's pearl edge, the same as on the card
 const STEEL = [
-    [0, "#dfe7ee"],
-    [0.24, "#8b99a7"],
-    [0.41, "#eef4f8"],
-    [0.52, "#a7b4c0"],
-    [0.72, "#65727f"],
-    [0.88, "#b9c5cf"],
-    [1, "#76838f"]
+    [0, "#4a5561"],
+    [0.26, "#2b333c"],
+    [0.44, "#74828f"],
+    [0.58, "#39434e"],
+    [0.78, "#262e36"],
+    [1, "#5b6874"]
   ],
   STEEL_PLATE = [
-    [0, "#ced8e1"],
-    [0.4, "#a3b0bc"],
-    [0.64, "#dbe4eb"],
-    [1, "#9aa8b5"]
+    [0, "#414c57"],
+    [0.4, "#2c343d"],
+    [0.66, "#5d6a77"],
+    [1, "#323b45"]
   ],
   STEEL_FRAME = [
     [0, "#ffffff"],
@@ -815,9 +814,9 @@ const STEEL = [
     [0.9, "#f7fbff"],
     [1, "#8796a4"]
   ],
-  ROPE = ["#1b1410", "#f6ead0"],
+  EDGE_LINE = "#f4e7c9",
   PEARL = ["#ffc9e8", "#fff0c2", "#c6ffe0", "#bfe6ff", "#dcc8ff"],
-  CLOTH_INK = "#fbf0d6";
+  STEEL_INK = "#eaf1f6";
 const mixHex = (a, b, k) => {
   const A = parseInt(a.slice(1), 16),
     B = parseInt(b.slice(1), 16),
@@ -851,7 +850,7 @@ async function drawShare(p, best) {
       t < 4
         ? loadImg(["assets/burst.webp", "assets/tweed.webp", "assets/maple.webp", "assets/brushed.webp"][t])
         : null,
-    extraP = t === 1 ? loadImg("assets/grille.webp") : t === 3 ? loadImg("assets/engrave.webp") : null,
+    engraveP = t === 3 ? loadImg("assets/engrave.webp") : null,
     disp = `"Big Shoulders Display","Libre Franklin",system-ui,sans-serif`,
     sans = `"Libre Franklin",system-ui,sans-serif`,
     K = 720 / 172; // the card in the app is about 172px wide: everything below is the app's size times K
@@ -969,7 +968,7 @@ async function drawShare(p, best) {
   }
 
   const pic = await stripP,
-    extra = await extraP,
+    engrave = await engraveP,
     // a still picture repeated over a box, w wide, from the left or the right edge
     tile = (im, X, Y, bw, bh, w, right) => {
       if (!im) return;
@@ -995,13 +994,13 @@ async function drawShare(p, best) {
   if (t === 3) {
     wash(cx, cy, cw, sh, STEEL);
     tile(pic, cx, cy, cw, sh, 320 * K);
-    if (extra) {
-      const w = (sh * extra.width) / extra.height;
+    if (engrave) {
+      const w = (sh * engrave.width) / engrave.height;
       x.save();
       x.beginPath();
       x.rect(cx, cy, cw, sh);
       x.clip();
-      x.drawImage(extra, cx + cw - w, cy, w, sh);
+      x.drawImage(engrave, cx + cw - w, cy, w, sh);
       x.restore();
     }
     wash(
@@ -1010,10 +1009,9 @@ async function drawShare(p, best) {
       cw,
       sh,
       [
-        [0, "rgba(255,255,255,.38)"],
-        [0.3, "rgba(255,255,255,0)"],
-        [0.58, "rgba(12,18,26,0)"],
-        [1, "rgba(12,18,26,.3)"]
+        [0, "rgba(255,255,255,.2)"],
+        [0.34, "rgba(255,255,255,0)"],
+        [1, "rgba(0,0,0,.3)"]
       ],
       true
     );
@@ -1084,11 +1082,11 @@ async function drawShare(p, best) {
     g = x.createLinearGradient(cx, cy, cx + cw, cy + sh);
     GOLD_NAME.forEach(([o, c]) => g.addColorStop(o, c));
     x.fillStyle = g;
-  } else x.fillStyle = t === 3 ? SHARE_KEY : SHARE_PAPER;
+  } else x.fillStyle = t === 3 ? "#f3f8fc" : SHARE_PAPER;
   x.textAlign = "left";
   x.textBaseline = "alphabetic";
   x.font = `800 ${Math.round(15 * K)}px ${disp}`;
-  if (t < 3) {
+  if (t < 4) {
     x.shadowColor = `rgba(21,17,13,${t ? 0.85 : 0.6})`;
     x.shadowBlur = 10;
   }
@@ -1099,15 +1097,18 @@ async function drawShare(p, best) {
   x.shadowColor = "transparent";
   x.shadowBlur = 0;
 
-  // the plate: cream, grille cloth, pale maple, steel, or a legendary's black printed in gold
+  // the plate: cream, pale tweed, pale maple, smoked steel, or a legendary's black printed in gold
   const py = cy + ch - plateH;
   x.fillStyle =
-    t >= 4 ? GOLD_STOCK : t === 1 ? mixHex(fc, "#3a2214", 0.44) : t === 2 ? mixHex(fc, "#f3e3c0", 0.6) : SHARE_PAPER;
+    t >= 4 ? GOLD_STOCK : t === 1 ? mixHex(fc, "#e8cf9c", 0.4) : t === 2 ? mixHex(fc, "#f3e3c0", 0.6) : SHARE_PAPER;
   x.fillRect(cx, py, cw, plateH);
   if (t === 1) {
-    tile(extra, cx, py + 2 * K, cw, plateH - 2 * K, 58 * K);
-    x.fillStyle = "rgba(16,10,7,.38)";
+    tile(pic, cx, py, cw, plateH, 56 * K);
+    x.save();
+    x.globalAlpha = 0.71;
+    x.fillStyle = mixHex(fc, "#faeed2", 0.2);
     x.fillRect(cx, py, cw, plateH);
+    x.restore();
   } else if (t === 2) {
     if (pic) {
       const [a, b] = mapleCut(p),
@@ -1136,15 +1137,15 @@ async function drawShare(p, best) {
       cw,
       plateH,
       [
-        [0, "rgba(255,255,255,.38)"],
+        [0, `rgba(255,255,255,${t === 3 ? 0.16 : 0.35})`],
         [0.42, "rgba(255,255,255,0)"],
-        [1, t === 3 ? "rgba(12,18,26,.16)" : "rgba(255,255,255,0)"]
+        [1, t === 3 ? "rgba(0,0,0,.25)" : "rgba(255,255,255,0)"]
       ],
       true
     );
-  x.fillStyle = t >= 4 ? "#c58f36" : SHARE_KEY;
+  x.fillStyle = t >= 4 ? "#c58f36" : t === 3 ? "#8d9aa8" : SHARE_KEY;
   x.fillRect(cx, py, cw, 1.5 * K);
-  const ink = t >= 4 ? GOLD_INK : t === 1 ? CLOTH_INK : SHARE_KEY;
+  const ink = t >= 4 ? GOLD_INK : t === 3 ? STEEL_INK : SHARE_KEY;
   x.fillStyle = ink;
   // the print keeps clear of the edge on the cards that have one
   const up = t >= 2 ? 2 * K : 0,
@@ -1172,7 +1173,7 @@ async function drawShare(p, best) {
   x.translate(nx + nw / 2, ny + nh / 2);
   x.rotate((-2.5 * Math.PI) / 180);
   x.globalAlpha = 0.88;
-  x.strokeStyle = x.fillStyle = t >= 4 || t === 1 ? ink : t === 0 ? "#b23a26" : "#8a1d0e";
+  x.strokeStyle = x.fillStyle = t >= 3 ? ink : t === 0 ? "#b23a26" : "#8a1d0e";
   x.lineWidth = K;
   x.strokeRect(-nw / 2, -nh / 2, nw, nh);
   x.textAlign = "center";
@@ -1181,23 +1182,17 @@ async function drawShare(p, best) {
   x.restore();
   x.textBaseline = "alphabetic";
 
-  // the edges: a rope on a rare, bevelled steel on an epic, then a foil card's pearl line. Each line is drawn on the
+  // the edges: one painted colour on a rare, bevelled steel on an epic, then a foil card's pearl line. Each line is drawn on the
   // card's own edge, so its outer half is cut off, as on the card
-  const line = (inset, w, stroke, dash = 0, off = 0) => {
+  const line = (inset, w, stroke) => {
     rrect(x, cx + inset, cy + inset, cw - 2 * inset, ch - 2 * inset, R - inset);
-    x.setLineDash(dash ? [dash * K, dash * K] : []);
-    x.lineDashOffset = off * K;
     x.lineWidth = w * K;
     x.strokeStyle = stroke;
     x.stroke();
-    x.setLineDash([]);
   };
   if (t === 2) {
-    line(0, 8.8, ROPE[0]);
-    for (let i = 0; i < 4; i++) {
-      line(0, 6.6 * (1 - i / 4), ROPE[1]);
-      line(0, 6.6 * (1 - i / 4), ROPE[0], 3.2, -i * 1.6);
-    }
+    line(0, 10, EDGE_LINE);
+    line(0, 8.4, edgeColour(p));
   } else if (t === 3) {
     g = x.createLinearGradient(cx, cy, cx + cw, cy + ch);
     STEEL_FRAME.forEach(([o, c]) => g.addColorStop(o, c));

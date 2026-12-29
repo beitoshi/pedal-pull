@@ -267,7 +267,7 @@
   border-radius:var(--rin);
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23fff8dc'/%3E%3Cstop offset='.12' stop-color='%23e0b04a'/%3E%3Cstop offset='.3' stop-color='%238c5c1a'/%3E%3Cstop offset='.46' stop-color='%23f8e2a0'/%3E%3Cstop offset='.58' stop-color='%23c58f36'/%3E%3Cstop offset='.74' stop-color='%237d5118'/%3E%3Cstop offset='.9' stop-color='%23fff1c0'/%3E%3Cstop offset='1' stop-color='%23c08a30'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='url(%23g)' stroke-width='7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
 }
-/* The name strips, plates and edges are made like guitars and amps, a step up with each rarity: a sunburst, an amp's tweed and grille cloth, flame maple with a rope edge, engraved steel, then black and gold. Every picture is still, the same for every family, and see-through where the colour under it shows. */
+/* The name strips, plates and edges are made like guitars and amps, a step up with each rarity: a sunburst, an amp's tweed, flame maple with a painted edge, smoked and engraved steel, then black and gold. Every picture is still, the same for every family, and see-through where the colour under it shows. */
 /* a common: a sunburst. The family's colour glows warm along the strip and darkens to all four edges, over a faint, dark wood grain */
 .card.full.t0 .nm,.stack .face.front .card.full.t0 .nm{
   color:var(--light);
@@ -275,7 +275,7 @@
   background:url("../assets/burst.webp") 0 0/100% 100% no-repeat,
     radial-gradient(70% 100% at 74% 46%,color-mix(in srgb,var(--fc) 80%,#ffc65c),color-mix(in srgb,var(--fc) 74%,#5a3210) 36%,color-mix(in srgb,var(--fc) 50%,#2c1709) 72%,color-mix(in srgb,var(--fc) 40%,var(--key)));
 }
-/* an uncommon is a small amp: tweed in the family's colour on top, with a shade behind the name, and dark grille cloth with gold threads for its plate. The weaves keep their own size, so small cards don't get finer threads */
+/* an uncommon is an amp's tweed: in the family's colour on top, with a shade behind the name, and bleached pale for its plate, so the print stays dark on it. The weaves keep their own size, so small cards don't get finer threads */
 .card.full.t1 .nm,.stack .face.front .card.full.t1 .nm{
   color:var(--light);
   text-shadow:0 0 2px color-mix(in srgb,var(--fc) 22%,var(--key)),0 1px 0 color-mix(in srgb,var(--fc) 14%,var(--key)),0 0 5px color-mix(in srgb,var(--fc) 26%,var(--key)),0 0 9px color-mix(in srgb,var(--fc) 26%,var(--key));
@@ -286,15 +286,11 @@
 }
 #inspect .card.full.t1{--weave:88px}
 .card.full.t1 .meta,.stack .face.front .card.full.t1 .meta{
-  color:#fbf0d6;
-  border-top-color:color-mix(in srgb,var(--fc) 30%,#120b07);
-  background:linear-gradient(90deg,rgba(16,10,7,.5),rgba(16,10,7,.25) 50%,rgba(16,10,7,.5)),
-    url("../assets/grille.webp") 0 2px/58px auto,
-    color-mix(in srgb,var(--fc) 44%,#3a2214);
-  box-shadow:inset 0 3px 5px rgba(0,0,0,.45);
+  background:linear-gradient(color-mix(in srgb,var(--fc) 14%,rgba(250,238,210,.66)) 0 0),
+    url("../assets/tweed.webp") 0 0/56px auto,
+    color-mix(in srgb,var(--fc) 40%,#e8cf9c);
 }
-.card.full.t1 .meta .spec{color:rgba(251,240,214,.8)}
-.card.full.t1 .meta .sno{color:#fbf0d6}
+.card.full.t1 .meta .sno{color:#8a1d0e}
 /* a rare: flame maple stained in the family's colour, like a polished guitar top: a gloss along the top edge, a little shade behind the name, the figure of the wood (one still picture for every family, see-through where the stain shows; mapleCut in js/pedal-art.js picks which part of it a card gets), and a stain that darkens to the edges like a sunburst */
 .card.full.t2 .nm,.stack .face.front .card.full.t2 .nm{
   color:var(--light);
@@ -313,7 +309,7 @@
     color-mix(in srgb,var(--fc) 60%,#f3e3c0);
 }
 .card.full.t2 .meta .sno{color:#7d1c0d}
-.card.full.t2:not(.miss){border-color:#1b1410;box-shadow:0 0 0 1px #1b1410,0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+.card.full.t2:not(.miss){--ed:color-mix(in srgb,var(--paint) 55%,#0c0806);--line:#f4e7c9;border-color:var(--paint);box-shadow:0 0 0 1px var(--ed),0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
 .card.full.t4 .nm,.stack .face.front .card.full.t4 .nm{color:#f3d58a;background:#15100b;box-shadow:inset 0 -1.5px 0 var(--gline)}
 @supports ((-webkit-background-clip:text) or (background-clip:text)) {
   /* the light runs across the letters */
@@ -326,7 +322,6 @@
 }
 .card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{color:#f3dca0;background:#15100b;border-top-color:var(--gline)}
 .card.full:not(.miss) .tier{color:var(--key)!important}
-.card.full.t1:not(.miss) .tier{color:#fbf0d6!important}
 .card.full.t4:not(.miss) .tier{color:#f3d58a!important}
 .card.full.t4 .meta .spec{color:rgba(243,220,160,.8)}
 .card.full.t4 .meta .sno{color:#f3d58a}
@@ -348,29 +343,33 @@
 .card.full.t4 .meta,.stack .face.front .card.full.t4 .meta{padding:7px 12px 9px}
 .card.full.t4 .art > .cnt{right:8px}
 .card.full.t4 .art > .foiltag{left:11px;bottom:8px}
-/* an epic: engraved steel. Brushed grain (one still picture, light and dark only) over a cool steel that turns in the light, with a running scroll cut into the right of it, clear of most names, like the engraved metal top of a guitar */
+/* an epic: smoked steel, dark enough for pale print. Brushed grain (one still picture, light and dark only) over a cool steel that turns in the light, with a running scroll cut into the right of it that fades out towards the name, like the engraved metal top of a guitar */
 .card.full.t3 .nm,.stack .face.front .card.full.t3 .nm{
-  color:#10161c;
-  text-shadow:0 1px 0 rgba(255,255,255,.65);
-  background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 30%,rgba(12,18,26,0) 58%,rgba(12,18,26,.3)),
+  color:#f3f8fc;
+  text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 4px rgba(10,14,18,.7);
+  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 34%,rgba(0,0,0,.3)),
     url("../assets/engrave.webp") 100% 50%/auto 100% no-repeat,
     url("../assets/brushed.webp") 0 0/320px 90px,
-    linear-gradient(103deg,#dfe7ee,#8b99a7 24%,#eef4f8 41%,#a7b4c0 52%,#65727f 72%,#b9c5cf 88%,#76838f);
-  box-shadow:inset 0 -1.5px 0 #28313a;
+    linear-gradient(103deg,#4a5561,#2b333c 26%,#74828f 44%,#39434e 58%,#262e36 78%,#5b6874);
+  box-shadow:inset 0 -1.5px 0 #0f1418;
 }
-/* the plate under the art is the same steel, lighter behind the print */
+/* the plate under the art is the same steel, calmer behind the print */
 .card.full.t3 .meta,.stack .face.front .card.full.t3 .meta{
-  background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 40%,rgba(12,18,26,.16)),
+  color:#eaf1f6;
+  border-top-color:#8d9aa8;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%,rgba(0,0,0,.25)),
     url("../assets/brushed.webp") 0 0/320px 90px,
-    linear-gradient(103deg,#ced8e1,#a3b0bc 40%,#dbe4eb 64%,#9aa8b5);
+    linear-gradient(103deg,#414c57,#2c343d 40%,#5d6a77 66%,#323b45);
 }
-.card.full.t3 .meta .sno{color:#8a1d0e}
+.card.full.t3:not(.miss) .tier{color:#eaf1f6!important}
+.card.full.t3 .meta .spec{color:rgba(234,241,246,.8)}
+.card.full.t3 .meta .sno{color:#eaf1f6}
 .card.full.t3:not(.miss){border-color:#39434e;box-shadow:0 0 0 1px #39434e,0 1px 0 rgba(0,0,0,.25),0 10px 22px -10px rgba(0,0,0,.65)!important}
-/* the edges climb with the rarity: a common and an uncommon have none, a rare a rope of black and cream like the binding on an old acoustic, an epic a bevelled steel frame, a legendary the gold one above. Each is one still picture that keeps its own size, as the legendary's is */
+/* the edges climb with the rarity: a common and an uncommon have none, a rare one plain painted colour chosen for its family (EDGE in js/pedal-art.js) with a fine line inside it, an epic a bevelled steel frame, a legendary the gold one above. The metal ones are one still picture that keeps its own size */
 .card.full.t2:not(.miss)::before{
   z-index:4;
   border-radius:var(--rin);
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3C/defs%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%231b1410' stroke-width='8.8' /%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%23f6ead0' stroke-width='6.60' /%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%231b1410' stroke-width='6.60' stroke-dasharray='3.2 3.2' stroke-dashoffset='0.00'/%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%23f6ead0' stroke-width='4.95' /%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%231b1410' stroke-width='4.95' stroke-dasharray='3.2 3.2' stroke-dashoffset='-1.60'/%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%23f6ead0' stroke-width='3.30' /%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%231b1410' stroke-width='3.30' stroke-dasharray='3.2 3.2' stroke-dashoffset='-3.20'/%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%23f6ead0' stroke-width='1.65' /%3E%3Crect width='100%25' height='100%25' rx='21' fill='none' stroke='%231b1410' stroke-width='1.65' stroke-dasharray='3.2 3.2' stroke-dashoffset='-4.80'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 3.2px var(--paint),inset 0 0 0 4px var(--line)!important;
 }
 .card.full.t3:not(.miss)::before{
   z-index:4;

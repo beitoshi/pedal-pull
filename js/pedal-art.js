@@ -5323,6 +5323,22 @@ function longName(p, o) {
   if (!o.dot || p.n.length <= 28) return "";
   return p.n.length > 45 ? " long longest" : " long";
 }
+// a rare's painted edge: one plain colour a family
+const EDGE = {
+  ts: "#901c2f",
+  bm: "#006555",
+  ff: "#006681",
+  kl: "#4e388a",
+  wah: "#667015",
+  dly: "#076941",
+  rv: "#154e87",
+  rat: "#a51f1e",
+  bb: "#b2511e",
+  oct: "#c45914",
+  ch: "#cb4832",
+  ph: "#1e4e9e"
+};
+export const edgeColour = p => EDGE[p.f] || "#3a3f47";
 // the year on the plate: the first year when it is known, else the decade, else a plain word
 export const plateYear = p => String(p.y || /\b\d{3}0s\b/.exec(p.yr)?.[0] || "Undated");
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
@@ -5338,7 +5354,7 @@ export function card(p, o = {}) {
       full && p.t === 2
         ? `;--cut:${mapleCut(p)
             .map(k => k * 100 + "%")
-            .join(" ")}`
+            .join(" ")};--paint:${edgeColour(p)}`
         : ""
     }">` +
     (o.dot ? `<i class="ndot" aria-hidden="true"></i>` : "") +
