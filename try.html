@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: new card art, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:26px 0 4px}p{color:#cfc6b8;margin:6px 0}button{display:block;width:100%;margin:12px 0;min-height:54px;border:0;border-radius:9px;font:700 17px system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:700;padding:0;margin-bottom:6px}.seg{display:flex;gap:8px}.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:6px;border-radius:9px;background:#29241d;border:2px solid #4a4238;font-size:15px;line-height:1.25}.seg input:checked+span{border-color:#f2e6cc;background:#4a4238;font-weight:700}.seg input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}</style></head>
+<body><h1>New card art, test copy</h1><p>These buttons use a test save. Your real save isn't touched.</p>
+<p>These are the final cards: smoked steel epics, pale tweed uncommons and a slim rare edge in a deeper shade of the card's own color.</p>
+<h2>See them in the game</h2>
+<button data-to="index.html" data-h="#collection">Collection with 139 pedals</button>
+<p>Scroll it fast, open a few cards, and go to the Board and back. Try Share on a card too.</p>
+<button data-to="index.html" data-h="#packs">Open a box</button>
+<p>On this test copy every box holds one card of each rarity.</p>
+<h2>Compare</h2>
+<button class="old" data-to="old/index.html" data-h="#collection">Collection as it is today</button>
+<button class="old" data-to="old/index.html" data-h="#packs">Open a box as it is today</button>
+<script>const L=localStorage;document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const f=await(await fetch("test.json")).text();for(const k of Object.keys(L))if(k.startsWith("pedalpull"))L.removeItem(k);L.setItem("pedalpull.v1",f);L.setItem("pedalpull.sw","0");location.href=b.dataset.to+"?sw=0"+b.dataset.h})</script></body></html>
