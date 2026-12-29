@@ -1439,8 +1439,9 @@ export function art(p, dim, worn) {
               ridge(100, 62, 9.5) +
               (dim ? "" : `<circle cx="100" cy="31" r="2.9" fill="#9a9ea3"/>`) +
               led2(100, 31) +
-              T(v === "od855" ? 75 : 77, 63.5, k[0], v === "od855" ? 3.7 : 4, lt) +
-              T(124, 63.5, k[1], 4, lt) +
+              // clear of the middle knob's dots
+              T(73.5, 63.5, k[0], 3.4, lt) +
+              T(126.5, 63.5, k[1], 3.4, lt) +
               (v === "hw" ? T(100, 49.5, "TONE", 3.4, lt) : "");
             if (v === "hw") {
               parts +=
@@ -1564,7 +1565,7 @@ export function art(p, dim, worn) {
               led2(100, v === "b" ? 31 : 30.5);
             const ink = v === "st9" ? "#123b33" : wh;
             if (v === "ts9")
-              parts += T(77, 62, "DRIVE", 4, ink) + T(123, 62, "LEVEL", 4, ink) + T(100, 52.5, "TONE", 3.2, ink);
+              parts += T(77, 62, "DRIVE", 4, ink) + T(123, 62, "LEVEL", 4, ink) + T(100, 50.4, "TONE", 3.2, ink);
             if (v === "dx")
               parts +=
                 T(78, 55.5, "DRIVE", 3.6, ink) +
@@ -4538,13 +4539,13 @@ export function art(p, dim, worn) {
   }
   return (
     `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}` +
-    // one light, from the left and a little above, like a lamp beside the bench: the left side catches it, the
-    // right side falls into shade, and the floor shadow falls to the right
+    // one light, from the left and a little above, like a lamp beside the bench: the left side catches it and
+    // the right side falls into shade
     `" x1="0" y1=".3" x2="1" y2=".7">` +
     `<stop offset="0" stop-color="#fff" stop-opacity=".3"/>` +
     `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${extra}</defs>` +
-    `<ellipse class="fs" cx="114" cy="186" rx="64" ry="9" fill="#000" opacity=".35"/>` +
+    floorShadow(p.id) +
     // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
     (dim
       ? ""
@@ -4558,6 +4559,112 @@ export function art(p, dim, worn) {
     `</svg>`
   );
 }
+
+/* where each pedal's case meets the floor, in the drawing's 200 by 200 box: the middle of the case, half the shadow's
+   width and the case's lowest line, then the pedals that share them. Measured from the case alone, without its jacks or
+   plugs, so the shadow sits centred under it. A round case touches the floor on a narrower patch, so its shadow is
+   narrower. A new pedal needs its own entry; without one it gets the most common. */
+const FLOOR = Object.fromEntries(
+  [
+    [100, 50, 177, "ts-od855 ts808 ts9 st9 ts9-ri ts9dx ts808-ri ts808hw ts9b nts keeley-ts9 boss-sd1 dly-dm2 dly-dd2 dly-dm3 dly-dd3 dly-dm2w dly-re2 rv-rv2 rv-rv3 rv-rv5 rv-rv6 ch-ce2 ch-ce3 ch-ce5 ch-ch1 ch-ce2w ch-dc2 ph-ph1 ph-ph3"],
+    [100, 49, 177, "maxon-od808 ts7 hoof rat-white rat-black rat-rat2 rat-turbo rat-brat rat-ydr rat-rat2s rat-wfri rat-fat ch-tc10"],
+    [100, 57, 179, "ff-arb ff-dallas ff-crest ff-arb90 jdf2 jhf1 jbf3b ejf1 rv-hg"],
+    [100, 65, 177, "bm-tri bm-v3 bm-opamp sov-cw sov-tall sov-green sov-black bm-nyc"],
+    [100, 47, 181, "bm-tri-ri bm-ram-ri bm-opamp-ri green-ri nano-bm bm2 soulfood"],
+    [100, 45, 163, "ffm1 ffm2 ffm3 ffm4 ffm6 oct-octavia"],
+    [100, 50, 183, "wah-clyde-pic wah-clyde-script wah-v846 wah-zw45 wah-v846hw"],
+    [100, 49, 183, "wah-to-cb wah-jen-cb wah-gcb95 wah-gcb95f wah-cm95"],
+    [100, 69, 179, "rat-bud rat-fringe rat-metal rat-filter rat-vri"],
+    [100, 40, 171, "ph-p90script ph-p90block ph-p90 ph-p90sri ph-p45"],
+    [100, 85, 173, "dly-dm1 rv-6g15 rv-tube76 rv-63ri"],
+    [100, 51, 175, "little-bm bass-bm ch-sch1"],
+    [100, 43, 177, "sunface rat-lil ch-fx65"],
+    [100, 41, 167, "bb-pot bb-mg bb-pantheon"],
+    [100, 49, 179, "musket ph-ph7"],
+    [100, 81, 165, "fm3 ph-ps1"],
+    [100, 45, 177, "fulltone69 oct-honey"],
+    [100, 76, 175, "klon-gold klon-silver"],
+    [100, 36, 179, "tumnus horseman"],
+    [94, 55, 183, "wah-535q wah-105q"],
+    [100, 81, 175, "dly-ep3 ph-minip"],
+    [100, 53, 179, "rv-srv1 rat-roadkill"],
+    [100, 85, 169, "rat-jug rat-deuce"],
+    [100, 55, 171, "bb-original bb-reissue"],
+    [100, 40, 167, "bb-1962 bb-1962x"],
+    [100, 43, 173, "oct-of2 ch-smallclone"],
+    [100, 43, 175, "oct-3699 ph-smallstone"],
+    [100, 39, 177, "ch-cs505 ch-cs9"],
+    [100, 51, 155, "ch-scf ch-scfgold"],
+    [100, 51, 177, "ts10"],
+    [100, 62, 179, "ts5"],
+    [100, 35, 177, "tsmini"],
+    [98, 57, 149, "muff-fuzz"],
+    [100, 69, 173, "bm-ram"],
+    [100, 85, 171, "deluxe-bm"],
+    [100, 61, 177, "behringer-vd"],
+    [100, 46, 181, "supa-tb"],
+    [100, 51, 179, "m173"],
+    [100, 58, 181, "tonebender"],
+    [100, 75, 175, "ktr"],
+    [100, 45, 179, "archer"],
+    [100, 47, 179, "conspiracy"],
+    [100, 77, 175, "zentara"],
+    [100, 49, 181, "badmonkey"],
+    [98, 59, 183, "wah-95q"],
+    [105, 54, 183, "wah-sw95"],
+    [100, 41, 183, "wah-cbm95"],
+    [100, 59, 183, "wah-morley-pw"],
+    [100, 61, 183, "wah-badhorsie"],
+    [100, 81, 179, "dly-echoplex"],
+    [100, 83, 175, "dly-copicat"],
+    [100, 83, 173, "dly-echorec"],
+    [100, 87, 171, "dly-re201"],
+    [100, 85, 179, "dly-re20"],
+    [100, 81, 171, "dly-mm"],
+    [100, 83, 168, "dly-dmm"],
+    [100, 85, 177, "dly-dmm1100"],
+    [100, 47, 177, "dly-cc"],
+    [100, 87, 173, "rv-voxer"],
+    [100, 91, 159, "rv-gramp"],
+    [100, 89, 159, "rv-prem90"],
+    [100, 53, 177, "rv-fx45"],
+    [100, 79, 173, "rv-spking"],
+    [100, 75, 177, "rv-bluesky"],
+    [100, 91, 173, "rv-bigsky"],
+    [100, 89, 175, "rv-rv500"],
+    [100, 49, 173, "bb-bb2"],
+    [100, 79, 145, "bb-kot-early"],
+    [100, 69, 153, "bb-kot"],
+    [100, 35, 169, "bb-dot"],
+    [100, 43, 185, "bb-brothers"],
+    [100, 45, 167, "bb-snouse"],
+    [100, 41, 179, "oct-tycobrahe"],
+    [100, 39, 179, "oct-rocket"],
+    [100, 41, 165, "oct-octavix"],
+    [100, 41, 171, "oct-mxr"],
+    [100, 47, 175, "oct-superfuzz"],
+    [100, 79, 151, "oct-foxx"],
+    [100, 81, 151, "oct-blender"],
+    [100, 91, 155, "oct-shields"],
+    [100, 53, 161, "oct-scrambler"],
+    [100, 82, 161, "ch-ce1"],
+    [100, 55, 163, "ch-analogman"],
+    [100, 57, 177, "ph-badstone"],
+    [100, 85, 157, "ph-ap7"],
+    [100, 47, 183, "ph-mutron"],
+    [100, 44, 179, "ph-pt909"],
+    [100, 79, 165, "ph-ph44"]
+  ].flatMap(([x, r, y, ids]) => ids.split(" ").map(id => [id, [x, r, y]]))
+);
+// two soft ovals, one wide and faint, one close and darker, straight under the case
+const floorShadow = id => {
+  const [x, r, y] = FLOOR[id] || [100, 50, 177],
+    h = Math.max(6, Math.round(r * 0.12));
+  return (
+    `<ellipse class="fs" cx="${x}" cy="${y}" rx="${r + 7}" ry="${h + 2}" fill="#000" opacity=".14"/>` +
+    `<ellipse class="fs" cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="#000" opacity=".3"/>`
+  );
+};
 
 /* ---------- the kit drawings (Season 3 families) ----------
    One drawing routine for many pedals, steered by the pedal's own art data:
@@ -4801,7 +4908,7 @@ export const rng = seed => () => {
 };
 export function scene(p, wide) {
   /* printed card stock: each family has its own ink, printed flat on cream card. Rarity shows as print cost, not
-     as light: commons are one flat ink, uncommons add a halftone screen, rares a third ink in the family's bright colour, epics a metallic silver ink, legendaries
+     as light: commons are one flat ink, uncommons add a halftone screen, rares stand on a floor in the family's bright colour, epics on one of brushed steel, legendaries
      gold foil on black stock (the only card that glows; see goldScene below). */
   if (p.t >= 4) return goldScene(p, wide);
   const id = "s" + ++uid,
@@ -4832,30 +4939,31 @@ export function scene(p, wide) {
     (t >= 1
       ? `<rect x="${dx - 3}" y="${dy - 3}" width="${W + 6}" height="${H + 6}" fill="url(#${id}h)" mask="url(#${id}m)" opacity=".55"/>`
       : "");
+  // a pale spot of bare card behind the pedal, so a green pedal still reads on green stock. It goes under the floor, so
+  // a rare's colour and an epic's steel stay clean
+  g += `<rect width="${W}" height="${H}" fill="url(#${id}o)"/>`;
   if (t >= 2) {
-    // a third ink: a band of the family's bright colour behind the pedal's floor, printed slightly out of register
+    // a third ink: the floor the pedal stands on, in the family's bright colour, printed slightly out of register and
+    // running down behind the plate
     const ink3 = t === 3 ? `url(#${id}s)` : fc;
     if (t === 3)
       defs +=
-        `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f3"/>` +
-        `<stop offset=".28" stop-color="#9ba1a9"/><stop offset=".46" stop-color="#f4f6f8"/>` +
-        `<stop offset=".6" stop-color="#868c95"/><stop offset=".82" stop-color="#c9cdd3"/>` +
-        `<stop offset="1" stop-color="#6c727a"/></linearGradient>` +
+        `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf0f5"/>` +
+        `<stop offset=".28" stop-color="#7f8d9b"/><stop offset=".46" stop-color="#f8fbfd"/>` +
+        `<stop offset=".6" stop-color="#66727f"/><stop offset=".82" stop-color="#c3ced8"/>` +
+        `<stop offset="1" stop-color="#505c68"/></linearGradient>` +
         // brushed metal: fine light and dark hairlines along the band's slope
         `<pattern id="${id}b" width="${W}" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-5.14)">` +
         `<rect width="${W}" height=".6" fill="#fff" opacity=".32"/><rect y="1.7" width="${W}" height=".5" fill="#000" opacity=".1"/></pattern>`;
-    const band = `M0 ${168 + dy}L${W} ${150 + dy}V${236 + dy}L0 ${254 + dy}Z`;
+    const band = `M0 ${168 + dy}L${W} ${150 + dy}V${H + 4}H0Z`;
     g += `<path d="${band}" fill="${ink3}" opacity="${t === 3 ? 1 : 0.85}"/>`;
     if (t === 3)
-      // the brushed grain, a bright bevel on the top edge and a dark one underneath, like a pressed metal plate
+      // the brushed grain, and a bright bevel on the far edge, like a sheet of metal
       g +=
         `<path d="${band}" fill="url(#${id}b)"/>` +
         `<path d="M0 ${168 + dy}L${W} ${150 + dy}" stroke="#fff" stroke-width="2" opacity=".85"/>` +
-        `<path d="M0 ${171 + dy}L${W} ${153 + dy}" stroke="#4a5058" stroke-width=".8" opacity=".35"/>` +
-        `<path d="M0 ${254 + dy}L${W} ${236 + dy}" stroke="#3e434a" stroke-width="2.2" opacity=".7"/>`;
+        `<path d="M0 ${171 + dy}L${W} ${153 + dy}" stroke="#4a5058" stroke-width=".8" opacity=".35"/>`;
   }
-  // a pale spot of bare card behind the pedal, so a green pedal still reads on green stock
-  g += `<rect width="${W}" height="${H}" fill="url(#${id}o)"/>`;
   return (
     `<svg class="scene-art" viewBox="0 0 ${W} ${H}` +
     `" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${defs}</defs>${g}</svg>`
@@ -4951,201 +5059,196 @@ const famName = f => P.families.find(x => x.id === f)?.n || "";
    [x, y] move the box so the pedal (with its floor shadow) sits in the middle; measured from the drawings with
    scripts/fit-art.py. A pedal not listed keeps its box as drawn. */
 const FIT = {
-  "ts-od855": [0, 8],
-  ts808: [0, 8],
-  "maxon-od808": [0, 10],
-  ts9: [0, 8],
-  st9: [0, 8],
-  ts10: [0, 10],
-  ts5: [0, 12],
-  "ts9-ri": [0, 8],
-  ts9dx: [0, 8],
-  ts7: [0, 10],
-  "ts808-ri": [0, 8],
-  ts808hw: [0, 8],
-  ts9b: [0, 8],
-  tsmini: [0, 12],
-  nts: [0, 8],
-  "keeley-ts9": [0, 8],
-  "boss-sd1": [0, 10],
-  "muff-fuzz": [9, 30],
-  "bm-tri": [0, 8],
-  "bm-tri-ri": [0, 8],
-  "bm-ram": [0, 12],
-  "bm-ram-ri": [0, 8],
-  "bm-v3": [0, 8],
-  "bm-opamp": [0, 8],
-  "bm-opamp-ri": [0, 8],
-  "sov-cw": [0, 8],
-  "sov-tall": [0, 8],
-  "sov-green": [0, 8],
-  "sov-black": [0, 8],
-  "green-ri": [0, 8],
-  "bm-nyc": [0, 8],
-  "little-bm": [0, 12],
-  "nano-bm": [0, 8],
-  "deluxe-bm": [0, 20],
-  "bass-bm": [0, 12],
-  bm2: [0, 8],
-  hoof: [0, 12],
-  musket: [0, 8],
-  "behringer-vd": [0, 10],
-  "supa-tb": [0, 4],
-  fm3: [3, 28],
-  "ff-arb": [0, 10],
-  "ff-dallas": [0, 10],
-  "ff-crest": [0, 10],
-  "ff-arb90": [0, 10],
-  jdf2: [0, 10],
-  jhf1: [0, 10],
-  jbf3b: [0, 10],
-  ejf1: [0, 10],
-  ffm1: [0, 18],
-  ffm2: [0, 18],
-  ffm3: [0, 18],
-  ffm4: [0, 18],
-  ffm6: [0, 18],
-  m173: [0, 8],
-  sunface: [0, 8],
-  fulltone69: [0, 8],
-  tonebender: [0, 5],
-  "klon-gold": [0, 23],
-  "klon-silver": [0, 23],
-  ktr: [4, 24],
-  soulfood: [0, 8],
-  archer: [0, 8],
-  tumnus: [0, 12],
-  conspiracy: [0, 9],
-  horseman: [0, 12],
-  zentara: [0, 20],
-  badmonkey: [0, 8],
-  "wah-clyde-pic": [0, 8],
-  "wah-clyde-script": [0, 8],
-  "wah-to-cb": [0, 8],
-  "wah-v846": [0, 8],
-  "wah-jen-cb": [0, 8],
-  "wah-gcb95": [0, 8],
-  "wah-535q": [-6, 8],
-  "wah-105q": [-6, 8],
-  "wah-95q": [-2, 8],
-  "wah-gcb95f": [0, 8],
-  "wah-zw45": [0, 8],
-  "wah-sw95": [5, 8],
-  "wah-cm95": [0, 8],
-  "wah-cbm95": [0, 34],
-  "wah-v846hw": [0, 8],
-  "wah-morley-pw": [0, 13],
-  "wah-badhorsie": [0, 10],
-  "dly-echoplex": [0, 10],
-  "dly-copicat": [0, 16],
-  "dly-echorec": [0, 18],
-  "dly-ep3": [0, 14],
-  "dly-re201": [0, 22],
-  "dly-dm1": [0, 16],
-  "dly-dm2": [0, 10],
-  "dly-dd2": [0, 10],
-  "dly-dm3": [0, 10],
-  "dly-dd3": [0, 10],
-  "dly-dm2w": [0, 10],
-  "dly-re20": [0, 12],
-  "dly-re2": [0, 10],
-  "dly-mm": [0, 15],
-  "dly-dmm": [0, 13],
-  "dly-dmm1100": [0, 15],
-  "dly-cc": [0, 12],
-  "rv-6g15": [0, 18],
-  "rv-voxer": [0, 22],
-  "rv-gramp": [0, 30],
-  "rv-prem90": [0, 32],
-  "rv-tube76": [0, 18],
-  "rv-fx45": [0, 10],
-  "rv-srv1": [0, 8],
-  "rv-rv2": [0, 10],
-  "rv-spking": [0, 18],
-  "rv-rv3": [0, 10],
-  "rv-63ri": [0, 18],
-  "rv-rv5": [0, 10],
-  "rv-hg": [0, 10],
-  "rv-bluesky": [0, 10],
-  "rv-bigsky": [0, 14],
-  "rv-rv6": [0, 10],
-  "rv-rv500": [0, 12],
-  "rat-bud": [0, 12],
-  "rat-fringe": [0, 12],
-  "rat-metal": [0, 12],
-  "rat-jug": [0, 22],
-  "rat-filter": [0, 12],
-  "rat-white": [0, 10],
-  "rat-black": [0, 10],
-  "rat-rat2": [0, 10],
-  "rat-turbo": [0, 10],
-  "rat-vri": [0, 12],
-  "rat-roadkill": [0, 8],
-  "rat-brat": [0, 10],
-  "rat-deuce": [0, 22],
-  "rat-ydr": [0, 10],
-  "rat-rat2s": [0, 10],
-  "rat-wfri": [0, 10],
-  "rat-lil": [0, 8],
-  "rat-fat": [0, 10],
-  "bb-original": [0, 12],
-  "bb-bb2": [0, 14],
-  "bb-reissue": [0, 12],
-  "bb-kot-early": [0, 24],
-  "bb-kot": [0, 18],
-  "bb-pot": [0, 12],
-  "bb-dot": [0, 18],
-  "bb-brothers": [0, 5],
-  "bb-mg": [0, 14],
-  "bb-pantheon": [0, 10],
-  "bb-1962": [0, 14],
-  "bb-1962x": [0, 14],
-  "bb-snouse": [0, 14],
-  "oct-octavia": [0, 18],
-  "oct-tycobrahe": [0, 10],
-  "oct-of2": [0, 12],
-  "oct-rocket": [0, 10],
-  "oct-octavix": [0, 14],
-  "oct-mxr": [0, 12],
-  "oct-honey": [0, 10],
-  "oct-superfuzz": [0, 10],
-  "oct-foxx": [0, 24],
-  "oct-3699": [0, 8],
-  "oct-blender": [0, 20],
-  "oct-shields": [0, 23],
-  "oct-scrambler": [0, 14],
-  "ch-ce1": [0, 20],
-  "ch-ce2": [0, 10],
-  "ch-ce3": [0, 10],
-  "ch-ce5": [0, 10],
-  "ch-ch1": [0, 10],
-  "ch-ce2w": [0, 10],
-  "ch-dc2": [0, 10],
-  "ch-smallclone": [0, 10],
-  "ch-analogman": [0, 18],
-  "ch-cs505": [0, 10],
-  "ch-cs9": [0, 10],
-  "ch-tc10": [0, 10],
-  "ch-sch1": [0, 12],
-  "ch-fx65": [0, 10],
-  "ch-scf": [0, 10],
-  "ch-scfgold": [0, 10],
-  "ph-ps1": [0, 24],
-  "ph-minip": [0, 24],
-  "ph-p90script": [0, 14],
-  "ph-p90block": [0, 14],
-  "ph-p90": [0, 14],
-  "ph-p90sri": [0, 14],
-  "ph-p45": [0, 14],
-  "ph-smallstone": [0, 12],
-  "ph-badstone": [0, 12],
-  "ph-ap7": [0, 24],
-  "ph-ph1": [0, 10],
-  "ph-ph3": [0, 10],
-  "ph-mutron": [0, 8],
-  "ph-pt909": [0, 10],
-  "ph-ph44": [0, 24],
-  "ph-ph7": [0, 10]
+  "ts-od855": [0, 2],
+  ts808: [0, 2],
+  "maxon-od808": [0, 4],
+  ts9: [0, 2],
+  st9: [0, 2],
+  ts10: [0, 4],
+  ts5: [0, 8],
+  "ts9-ri": [0, 2],
+  ts9dx: [0, 2],
+  ts7: [0, 4],
+  "ts808-ri": [0, 2],
+  ts808hw: [0, 2],
+  ts9b: [0, 2],
+  tsmini: [0, 6],
+  nts: [0, 2],
+  "keeley-ts9": [0, 2],
+  "boss-sd1": [0, 4],
+  "muff-fuzz": [9, 11],
+  "bm-tri": [0, 4],
+  "bm-tri-ri": [0, 4],
+  "bm-ram": [0, 6],
+  "bm-ram-ri": [0, 4],
+  "bm-v3": [0, 4],
+  "bm-opamp": [0, 4],
+  "bm-opamp-ri": [0, 4],
+  "sov-cw": [0, 4],
+  "sov-tall": [0, 4],
+  "sov-green": [0, 4],
+  "sov-black": [0, 4],
+  "green-ri": [0, 4],
+  "bm-nyc": [0, 4],
+  "little-bm": [0, 6],
+  "nano-bm": [0, 4],
+  "deluxe-bm": [0, 12],
+  "bass-bm": [0, 6],
+  bm2: [0, 4],
+  hoof: [0, 6],
+  musket: [0, 4],
+  "behringer-vd": [0, 4],
+  fm3: [3, 18],
+  "ff-arb": [0, 6],
+  "ff-dallas": [0, 6],
+  "ff-crest": [0, 6],
+  "ff-arb90": [0, 6],
+  jdf2: [0, 6],
+  jhf1: [0, 6],
+  jbf3b: [0, 6],
+  ejf1: [0, 6],
+  ffm1: [0, 6],
+  ffm2: [0, 6],
+  ffm3: [0, 6],
+  ffm4: [0, 6],
+  ffm6: [0, 6],
+  m173: [0, 3],
+  sunface: [0, 2],
+  fulltone69: [0, 2],
+  tonebender: [0, 2],
+  "klon-gold": [0, 18],
+  "klon-silver": [0, 18],
+  ktr: [4, 19],
+  soulfood: [0, 4],
+  archer: [0, 3],
+  tumnus: [0, 6],
+  conspiracy: [0, 4],
+  horseman: [0, 6],
+  zentara: [0, 14],
+  badmonkey: [0, 4],
+  "wah-clyde-pic": [0, 6],
+  "wah-clyde-script": [0, 6],
+  "wah-to-cb": [0, 6],
+  "wah-v846": [0, 6],
+  "wah-jen-cb": [0, 6],
+  "wah-gcb95": [0, 6],
+  "wah-535q": [-6, 6],
+  "wah-105q": [-6, 6],
+  "wah-95q": [-2, 6],
+  "wah-gcb95f": [0, 6],
+  "wah-zw45": [0, 14],
+  "wah-sw95": [5, 6],
+  "wah-cm95": [0, 6],
+  "wah-cbm95": [0, 32],
+  "wah-v846hw": [0, 6],
+  "wah-morley-pw": [0, 11],
+  "wah-badhorsie": [0, 7],
+  "dly-echoplex": [0, 8],
+  "dly-copicat": [0, 12],
+  "dly-echorec": [0, 12],
+  "dly-ep3": [0, 10],
+  "dly-re201": [0, 14],
+  "dly-dm1": [0, 10],
+  "dly-dm2": [0, 4],
+  "dly-dd2": [0, 4],
+  "dly-dm3": [0, 4],
+  "dly-dd3": [0, 4],
+  "dly-dm2w": [0, 4],
+  "dly-re20": [0, 9],
+  "dly-re2": [0, 4],
+  "dly-mm": [0, 8],
+  "dly-dmm": [0, 5],
+  "dly-dmm1100": [0, 11],
+  "dly-cc": [0, 6],
+  "rv-6g15": [0, 13],
+  "rv-voxer": [0, 17],
+  "rv-gramp": [0, 18],
+  "rv-prem90": [0, 20],
+  "rv-tube76": [0, 13],
+  "rv-fx45": [0, 4],
+  "rv-srv1": [0, 4],
+  "rv-rv2": [0, 4],
+  "rv-spking": [0, 11],
+  "rv-rv3": [0, 4],
+  "rv-63ri": [0, 13],
+  "rv-rv5": [0, 4],
+  "rv-hg": [0, 6],
+  "rv-bluesky": [0, 5],
+  "rv-bigsky": [0, 9],
+  "rv-rv6": [0, 4],
+  "rv-rv500": [0, 7],
+  "rat-bud": [0, 8],
+  "rat-fringe": [0, 8],
+  "rat-metal": [0, 8],
+  "rat-jug": [0, 14],
+  "rat-filter": [0, 8],
+  "rat-white": [0, 4],
+  "rat-black": [0, 4],
+  "rat-rat2": [0, 4],
+  "rat-turbo": [0, 4],
+  "rat-vri": [0, 8],
+  "rat-roadkill": [0, 4],
+  "rat-brat": [0, 4],
+  "rat-deuce": [0, 14],
+  "rat-ydr": [0, 4],
+  "rat-rat2s": [0, 4],
+  "rat-wfri": [0, 4],
+  "rat-lil": [0, 2],
+  "rat-fat": [0, 4],
+  "bb-original": [0, 4],
+  "bb-bb2": [0, 6],
+  "bb-reissue": [0, 4],
+  "bb-kot-early": [0, 4],
+  "bb-pot": [0, 2],
+  "bb-dot": [0, 8],
+  "bb-brothers": [0, 3],
+  "bb-mg": [0, 2],
+  "bb-1962": [0, 2],
+  "bb-1962x": [0, 2],
+  "bb-snouse": [0, 4],
+  "oct-octavia": [0, 4],
+  "oct-tycobrahe": [0, 6],
+  "oct-of2": [0, 4],
+  "oct-rocket": [0, 6],
+  "oct-octavix": [0, 2],
+  "oct-mxr": [0, 4],
+  "oct-honey": [0, 4],
+  "oct-superfuzz": [0, 3],
+  "oct-foxx": [0, 7],
+  "oct-blender": [0, 4],
+  "oct-shields": [0, 8],
+  "ch-ce1": [0, 8],
+  "ch-ce2": [0, 4],
+  "ch-ce3": [0, 4],
+  "ch-ce5": [0, 4],
+  "ch-ch1": [0, 4],
+  "ch-ce2w": [0, 4],
+  "ch-dc2": [0, 4],
+  "ch-smallclone": [0, 2],
+  "ch-analogman": [0, 5],
+  "ch-cs505": [0, 4],
+  "ch-cs9": [0, 4],
+  "ch-tc10": [0, 4],
+  "ch-sch1": [0, 4],
+  "ch-fx65": [0, 4],
+  "ch-scf": [0, -7],
+  "ch-scfgold": [0, -7],
+  "ph-ps1": [0, 14],
+  "ph-minip": [0, 18],
+  "ph-p90script": [0, 6],
+  "ph-p90block": [0, 6],
+  "ph-p90": [0, 6],
+  "ph-p90sri": [0, 6],
+  "ph-p45": [0, 6],
+  "ph-smallstone": [0, 6],
+  "ph-badstone": [0, 6],
+  "ph-ap7": [0, 10],
+  "ph-ph1": [0, 4],
+  "ph-ph3": [0, 4],
+  "ph-mutron": [0, 6],
+  "ph-pt909": [0, 4],
+  "ph-ph44": [0, 13],
+  "ph-ph7": [0, 4]
 };
 /* mini pedals are drawn as big as full-size ones, so on a card they shrink to roughly their real size next to the
    full-size pedal of their family (measured drawing heights, scaled to the real length ratio):
@@ -5188,7 +5291,7 @@ const centred = (svg, id) => {
       w = (200 * far) / SEAT_R;
     // no floor shadow: the pedal hangs in its ring, and the shadow would dull the gold at one side
     return svg
-      .replace(/<ellipse class="fs"[^>]*>/, "")
+      .replace(/<ellipse class="fs"[^>]*>/g, "")
       .replace(
         'viewBox="0 0 200 200"',
         `viewBox="${(100 - w / 2).toFixed(2)} ${(cy - w / 2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}"`
@@ -5220,6 +5323,8 @@ function longName(p, o) {
   if (!o.dot || p.n.length <= 28) return "";
   return p.n.length > 45 ? " long longest" : " long";
 }
+// the year on the plate: the first year when it is known, else the decade, else a plain word
+export const plateYear = p => String(p.y || /\b\d{3}0s\b/.exec(p.yr)?.[0] || "Undated");
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
@@ -5248,8 +5353,8 @@ export function card(p, o = {}) {
     (o.count && S.owned[p.id]?.n > 1 ? `<span class="cnt">x${S.owned[p.id].n}</span>` : "") +
     `${full ? centred(art(p, !own, worn), p.id) : art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
-    // a pedal with no known year keeps an empty line, so the plate is the same height on every card
-    `${esc(p.y || "") || "&nbsp;"}` +
+    // every card has a line here, so the plate is the same height on all of them
+    `${esc(plateYear(p))}` +
     // the spec plate's second line: the family and the pedal's number in the set
     (full
       ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`
