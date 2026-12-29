@@ -177,6 +177,34 @@ function faceEdge(a) {
       return () => [58, 142];
   }
 }
+/* slab capitals drawn as shapes, 10 high: [width, outline]. A drawing whose name is all it has to go by looks the same
+   with them everywhere, the share picture included, where web lettering can't load. */
+const SLAB = {
+  W: [
+    17.2,
+    "M0 0H5.4V1.8H4.5L5.7 6.2 7.2 0H10L11.5 6.2 12.7 1.8H11.8V0H17.2V1.8H16.1L13.5 10H10.3L8.6 4.4 6.9 10H3.7L1.1 1.8H0Z"
+  ],
+  A: [13, "M0 8.2H1.1L4.3 0H8.7L11.9 8.2H13V10H7.6V8.2H8.5L8.1 7H4.9L4.5 8.2H5.4V10H0ZM6.5 2.4 5.5 5.3H7.5Z"],
+  H: [12, "M0 0H5V1.8H4V4.1H8V1.8H7V0H12V1.8H11V8.2H12V10H7V8.2H8V5.9H4V8.2H5V10H0V8.2H1V1.8H0Z"],
+  P: [10, "M0 0H6.6A3.4 3.4 0 0 1 6.6 6.8H4.9V8.2H6.1V10H0V8.2H1.2V1.8H0ZM4.9 1.9V4.9H6.2A1.5 1.5 0 0 0 6.2 1.9Z"],
+  E: [9.7, "M0 0H9.6V3.4H7.6V1.9H4.6V4H7V5.9H4.6V8.1H7.7V6.5H9.7V10H0V8.2H1.2V1.8H0Z"],
+  D: [11, "M0 0H6A5 5 0 0 1 6 10H0V8.2H1.2V1.8H0ZM4.7 1.9V8.1H5.9A3.1 3.1 0 0 0 5.9 1.9Z"],
+  L: [9.2, "M0 0H5.8V1.8H4.7V8.1H7.2V5.9H9.2V10H0V8.2H1.2V1.8H0Z"],
+  "-": [4.5, "M0 4.2H4.5V6.2H0Z"]
+};
+// a word in them: its middle, the line it stands on, how tall
+const slabWord = (word, cx, y, h, col) => {
+  const gap = 1.2,
+    n = v => +v.toFixed(2);
+  let x = 0;
+  const d = [...word].map(ch => {
+    const at = x;
+    x += SLAB[ch][0] + gap;
+    return `<path transform="translate(${n(at)})" d="${SLAB[ch][1]}"/>`;
+  });
+  const k = h / 10;
+  return `<g fill="${col}" fill-rule="evenodd" transform="translate(${n(cx - ((x - gap) * k) / 2)} ${n(y - h)}) scale(${n(k)})">${d.join("")}</g>`;
+};
 export function art(p, dim, worn) {
   const a = p.a,
     id = "g" + ++uid;
@@ -202,6 +230,7 @@ export function art(p, dim, worn) {
         `" cy="${y}" r="3.5" fill="#ff3b3b"/>`;
   let body = "",
     parts = "",
+    under = "", // drawn behind the case
     extra = "";
   const row = (n, y, x0, x1, r) => {
     let s = "";
@@ -3220,7 +3249,7 @@ export function art(p, dim, worn) {
       // on the right),
       // cbc (an early Cry Baby with a chrome rocker), vx (the Vox kind: chrome rocker, grey base, raised plate in
       // the middle of the rubber),
-      // cm (the first wah: chrome rocker, plain rubber), sw (metallic red, distortion knobs on the right), zw
+      // cm (the first wah: black base, chrome rocker; a.bp = with its base plate beside it), sw (metallic red, distortion knobs on the right), zw
       // (chrome rocker, bullseye rubber),
       // pw (the big chrome Morley box), bh (the switchless Morley box with a tapered treadle).
       // Makers' names and logos, people's names and faces and signature graphics are left off on purpose (project
@@ -3377,9 +3406,66 @@ export function art(p, dim, worn) {
                 T(bx - 6, (sm ? 96 : 64) + i * (side.length > 2 ? 24 : 30) + 9.5, `${i + 1}`, 3.6, "#cfcfcf")
               )
               .join("");
-      } else if (v === "vx" || v === "cm") {
-        // chrome rocker over a grey hammered base, black ribbed rubber; the Vox kind has a raised plate in the
-        // middle where the badge sits
+      } else if (v === "cm") {
+        // the first wah, from photos: a black crinkle base with a blank front, a chrome rocker that shows at toe and
+        // heel, and ribbed rubber with a raised plate in the middle between two strips naming the jacks. The plate's
+        // chrome letters are the maker's name on the real one, so ours say what it is.
+        // a.bp stands its base plate beside it. From above the two versions are the same pedal, and the base plate is
+        // what sets the first one apart: its name in slab capitals and a picture tile. The face on the tile is left
+        // off.
+        const bp = a.bp,
+          at = bp ? "translate(67 100) scale(.86) translate(-100 -100)" : "";
+        body = `<rect x="55" y="34" width="90" height="144" rx="9"${bp ? ` transform="${at}"` : ""}/>`;
+        const rock =
+          (dim ? "" : `<rect x="58" y="25" width="84" height="132" rx="6" fill="#000" opacity=".4"/>`) +
+          `<rect x="58" y="22" width="84" height="132" rx="6" fill="${CH}"/>` +
+          (dim
+            ? ""
+            : `<rect x="58" y="22" width="84" height="132" rx="6" fill="none" stroke="#6d7177" stroke-width=".8"/>`) +
+          `<rect x="64" y="32" width="72" height="113" rx="3.5" fill="${rub}"/>` +
+          ribs(65, 32, 70, 30, 0.13) +
+          ribs(65, 115, 70, 30, 0.13) +
+          (dim
+            ? ""
+            : `<rect x="73" y="62" width="54" height="53" rx="1.5" fill="#1e1e1f" stroke="#45464a" stroke-width=".9"/>` +
+              T(68.6 + 1.5, 88.5, "Instrument", 4.4, "#a3a5a8", 'rot="-90" letter-spacing=".5" textLength="44"') +
+              T(131.4 - 1.5, 88.5, "Amplifier", 4.4, "#a3a5a8", 'rot="90" letter-spacing=".5" textLength="40"') +
+              slabWord("WAH", 100, 85.6, 10.6, "#e4e6e9") +
+              slabWord("WAH", 100, 102, 10.6, "#e4e6e9"));
+        const foot = (x, y) =>
+          `<circle cx="${x}" cy="${y}" r="6.4" fill="${D("#0b0b0b")}"/>` +
+          (dim
+            ? ""
+            : `<circle cx="${x}" cy="${y}" r="6.4" fill="none" stroke="#4b4c50" stroke-width=".9"/>` +
+              `<circle cx="${x}" cy="${y}" r="3" fill="#a9acb0"/><line x1="${x - 2.2}" y1="${y - 1.2}" x2="${x + 2.2}" y2="${y + 1.2}" stroke="#55585d" stroke-width="1"/>`);
+        const small = (y, w) =>
+          `<rect x="${100 - w / 2}" y="${y}" width="${w}" height="1.7" rx=".8" fill="#d9d2bd" opacity=".55"/>`;
+        if (bp)
+          under =
+            `<g transform="translate(135.5 99) rotate(6) scale(.86) translate(-100 -103)">` +
+            `<rect x="61" y="30" width="78" height="146" rx="10" fill="${D("#17171a")}"/>` +
+            (dim
+              ? ""
+              : `<rect x="61.6" y="30.6" width="76.8" height="144.8" rx="9.4" fill="none" stroke="#6a6c71" stroke-width="1.2"/>` +
+                slabWord("WAH-WAH", 100, 45, 7, "#f0e6c8") +
+                slabWord("PEDAL", 100, 56.5, 7, "#f0e6c8") +
+                `<rect x="79" y="74" width="42" height="52" rx="1" fill="#efe3c2"/>` +
+                `<ellipse cx="100" cy="100" rx="16" ry="21" fill="#c9b687" opacity=".55"/>` +
+                `<ellipse cx="100" cy="100" rx="16" ry="21" fill="none" stroke="#6b5836" stroke-width="1"/>` +
+                `<rect x="81.5" y="76.5" width="37" height="47" fill="none" stroke="#6b5836" stroke-width=".7"/>` +
+                small(134, 46) +
+                small(140, 38) +
+                small(146, 42) +
+                small(152, 24)) +
+            foot(71.5, 55) +
+            foot(128.5, 55) +
+            foot(71, 163) +
+            foot(129, 163) +
+            `</g>`;
+        parts = tex(body) + (bp ? `<g transform="${at}">${rock}</g>` : rock);
+      } else if (v === "vx") {
+        // chrome rocker over a grey hammered base, black ribbed rubber, and a raised plate in the middle where the
+        // badge sits
         const bx = 55,
           by = 34,
           bw = 90,
@@ -3398,14 +3484,12 @@ export function art(p, dim, worn) {
           (dim ? "" : `<rect x="${tx}" y="${ty + 3}" width="${tw}" height="${th}" rx="6" fill="#000" opacity=".35"/>`) +
           `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="6" fill="${CH}"/>` +
           pad(px, py, pw, ph) +
-          (v === "vx"
-            ? `<rect x="73" y="68" width="54" height="42" rx="3" fill="${D("#0c0c0c")}"/>` +
-              (dim
-                ? ""
-                : `<rect x="73" y="68" width="54" height="42" rx="3" fill="none" stroke="#3a3a3a" stroke-width=".8"/>`) +
-              T(100, 90, a.name || "Wah-Wah", 10, "#d9dadc", `${SER} font-weight="700" textLength="46"`) +
-              T(100, 100, sub, 4.2, "#a9abae", `letter-spacing=".8" textLength="44"`)
-            : T(100, 170, a.name || "Wah-Wah", 7, "#e2e3e5", `${SER} font-weight="700" textLength="60"`));
+          `<rect x="73" y="68" width="54" height="42" rx="3" fill="${D("#0c0c0c")}"/>` +
+          (dim
+            ? ""
+            : `<rect x="73" y="68" width="54" height="42" rx="3" fill="none" stroke="#3a3a3a" stroke-width=".8"/>`) +
+          T(100, 90, a.name || "Wah-Wah", 10, "#d9dadc", `${SER} font-weight="700" textLength="46"`) +
+          T(100, 100, sub, 4.2, "#a9abae", `letter-spacing=".8" textLength="44"`);
       } else if (v === "sw") {
         // metallic red base and rocker, black ribbed rubber with a separate toe block, distortion knobs on the
         // right side, two lights
@@ -4546,6 +4630,7 @@ export function art(p, dim, worn) {
     `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
     `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${extra}</defs>` +
     floorShadow(p.id) +
+    under +
     // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
     (dim
       ? ""
@@ -4582,7 +4667,8 @@ const FLOOR = Object.fromEntries(
     [100, 65, 177, "bm-tri bm-v3 bm-opamp sov-cw sov-tall sov-green sov-black bm-nyc"],
     [100, 47, 181, "bm-tri-ri bm-ram-ri bm-opamp-ri green-ri nano-bm bm2 soulfood"],
     [100, 45, 163, "ffm1 ffm2 ffm3 ffm4 ffm6 oct-octavia"],
-    [100, 50, 183, "wah-clyde-pic wah-clyde-script wah-v846 wah-zw45 wah-v846hw"],
+    [98, 72, 171, "wah-clyde-pic"],
+    [100, 50, 183, "wah-clyde-script wah-v846 wah-zw45 wah-v846hw"],
     [100, 49, 183, "wah-to-cb wah-jen-cb wah-gcb95 wah-gcb95f wah-cm95"],
     [100, 69, 179, "rat-bud rat-fringe rat-metal rat-filter rat-vri"],
     [100, 40, 171, "ph-p90script ph-p90block ph-p90 ph-p90sri ph-p45"],
@@ -5285,7 +5371,7 @@ const SEAT = {
   "bm-tri": [99.5, 96],
   "ff-arb": [104.5, 84],
   "klon-gold": [115.5, 88],
-  "wah-clyde-pic": [102.5, 89],
+  "wah-clyde-pic": [102, 92],
   "dly-echoplex": [102.5, 105],
   "rv-6g15": [112.5, 98],
   "rat-bud": [103.5, 96],
