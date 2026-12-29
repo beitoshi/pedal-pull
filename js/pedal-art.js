@@ -205,6 +205,32 @@ const slabWord = (word, cx, y, h, col) => {
   const k = h / 10;
   return `<g fill="${col}" fill-rule="evenodd" transform="translate(${n(cx - ((x - gap) * k) / 2)} ${n(y - h)}) scale(${n(k)})">${d.join("")}</g>`;
 };
+/* a trumpet as an old line engraving, in the ink of the tile it is printed on: 34 long, lying level around 0 0, then
+   tipped up. The ink under each tube is wide and the light on it thin, so on a small card it stays one dark shape. */
+const TRUMPET = (() => {
+  const ink = "#4d3d20",
+    pipe = "M-15.4-1.6H9M5.4-1.6A2.7 2.7 0 0 1 5.4 3.8H-6.2A2.7 2.7 0 0 1-6.2-1.6",
+    line = (d, col, w) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`,
+    valves = [-3, 0, 3]
+      .map(
+        x =>
+          `<rect x="${x - 1.15}" y="-3.4" width="2.3" height="8.8" rx=".5" fill="${ink}"/>` +
+          `<rect x="${x - 0.35}" y="-6" width=".7" height="3" fill="${ink}"/>` +
+          `<rect x="${x - 1}" y="-6.7" width="2" height="1" rx=".5" fill="${ink}"/>` +
+          line(`M${x - 0.35}-2.4V4.4`, "#efe3c2", 0.4)
+      )
+      .join("");
+  return (
+    `<g transform="translate(99.8 97.6) rotate(-54) scale(1.16)">` +
+    line(pipe, ink, 2) +
+    line(pipe, "#efe3c2", 0.55) +
+    `<path d="M-17-3.1C-16.2-2.2-15.4-2.3-14-2.3V-.9C-15.4-.9-16.2-1-17-.1Z" fill="${ink}"/>` +
+    `<path d="M6.5-2.6C11-2.8 14-4 16.6-7.2C17.4-3.4 17.4.2 16.6 4C14 .8 11-.4 6.5-.6Z" fill="${ink}"/>` +
+    line("M9-1.9C12-2.1 14-3 15.6-4.7M9.6-1.2C12-1.1 14.2-.6 15.7 1.1M12.4-1.6H16", "#efe3c2", 0.45) +
+    valves +
+    `</g>`
+  );
+})();
 export function art(p, dim, worn) {
   const a = p.a,
     id = "g" + ++uid;
@@ -3449,10 +3475,11 @@ export function art(p, dim, worn) {
               : `<rect x="61.6" y="30.6" width="76.8" height="144.8" rx="9.4" fill="none" stroke="#6a6c71" stroke-width="1.2"/>` +
                 slabWord("WAH-WAH", 100, 45, 7, "#f0e6c8") +
                 slabWord("PEDAL", 100, 56.5, 7, "#f0e6c8") +
-                `<rect x="79" y="74" width="42" height="52" rx="1" fill="#efe3c2"/>` +
-                `<ellipse cx="100" cy="100" rx="16" ry="21" fill="#c9b687" opacity=".55"/>` +
-                `<ellipse cx="100" cy="100" rx="16" ry="21" fill="none" stroke="#6b5836" stroke-width="1"/>` +
-                `<rect x="81.5" y="76.5" width="37" height="47" fill="none" stroke="#6b5836" stroke-width=".7"/>` +
+                `<rect x="76" y="67.5" width="48" height="59" rx="1" fill="#efe3c2"/>` +
+                `<ellipse cx="100" cy="97" rx="19.6" ry="25" fill="#d9c99c" opacity=".55"/>` +
+                `<ellipse cx="100" cy="97" rx="19.6" ry="25" fill="none" stroke="#6b5836" stroke-width="1"/>` +
+                TRUMPET +
+                `<rect x="78.6" y="70.1" width="42.8" height="53.8" fill="none" stroke="#6b5836" stroke-width=".7"/>` +
                 small(134, 46) +
                 small(140, 38) +
                 small(146, 42) +

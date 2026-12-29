@@ -471,7 +471,7 @@ P.pedals.push(
     v: ["Line drawing of McCoy on the base plate", "Chrome-plated rocker on Thomas units", "Round brown 'halo' inductor"],
     tip: "Check the base plate for the drawing, and look for the halo inductor and period potentiometers inside. In the 2011 Vintage Guitar price guide a 1966 to 1967 Clyde McCoy was worth $700 to $1,100.",
     u: "Eric Clapton and Jimi Hendrix made the wah famous in 1967.",
-    fl: ["Which picture units were built in the US and which in Italy is not confirmed.", "People's names and faces are kept off the drawing, so the picture on its base plate is left blank."], s: ["wwah", "vsclyde", "gwwah", "vg25"], a: { s: "wh", v: "cm", c: "#38393d", bp: 1 } },
+    fl: ["Which picture units were built in the US and which in Italy is not confirmed.", "The drawing follows photos of real ones, but shows no real names or faces: a trumpet stands in for McCoy's portrait on the base plate."], s: ["wwah", "vsclyde", "gwwah", "vg25"], a: { s: "wh", v: "cm", c: "#38393d", bp: 1 } },
   { id: "wah-clyde-script", f: "wah", n: "Vox Clyde McCoy Wah-Wah (script)", m: "Vox (Thomas Organ)", yr: "1967 to 1968", y: 1967, c: "Italy", t: 3, p: "wah-clyde-pic", r: "later version",
     lore: "The drawing gave way to McCoy's name in bold cursive, shortly before his name was dropped altogether.",
     h: "On later units the drawing on the base plate was replaced by 'Clyde McCoy' in script. Thomas soon dropped McCoy's name once guitarists, not horn players, turned out to be the buyers, so few pedals carry it.",
