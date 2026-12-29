@@ -253,7 +253,7 @@ export let current = [],
 let pendingPulls = null,
   wishFound = "";
 function nextPulls() {
-  if (!pendingPulls) pendingPulls = rollPack();
+  if (!pendingPulls) pendingPulls = ['ts10', 'ts-od855', 'wah-v846', 'wah-clyde-script', 'wah-clyde-pic'].map(id => ({ id, foil: false })); // test copy: both wahs
   return pendingPulls;
 }
 function openPack() {
