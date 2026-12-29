@@ -708,14 +708,14 @@ function showReveal() {
   // where the cards left the tin, so the stack is dealt up out of it rather than from below the screen
   const src = boxbtn.querySelector(".pc:nth-child(3)") || boxbtn.querySelector(".scene"),
     sr = src && !$("#stage").hidden ? src.getBoundingClientRect() : null;
-  RW.classList.remove("summary", "leaving", "hush");
+  RW.classList.remove("summary", "leaving", "hush", "swept");
   RW.hidden = false;
   syncLock();
   $("#revealAll").hidden = S.opened <= 1;
   $("#nextPack").hidden = true;
   $("#doneBtn").hidden = true;
   $("#shareBest").hidden = true;
-  $("#revealTitle").textContent = "Your pulls";
+  nameTier(null);
   // the tray shows an empty slot for every card in the box, so each card flies to a place that is already there
   $("#rTray").innerHTML = current
     .map((x, i) => `<span class="tslot" data-s="${i}" aria-hidden="true"></span>`)
@@ -724,8 +724,6 @@ function showReveal() {
   $("#rJoin").innerHTML = "";
   RW.classList.remove("finale", "landed");
   $("#reveal").className = "stack";
-  $(".rhead").classList.remove("banner");
-  $(".rhead").style.removeProperty("--g");
   $("#reveal").innerHTML =
     `<div class="rays" aria-hidden="true"></div>` +
     current
@@ -801,6 +799,7 @@ function setStack(focus = true) {
   const n = current.length;
   RW.classList.toggle("finale", n > 1 && rIdx === n - 1);
   RW.classList.remove("landed");
+  if (rIdx < n) nameTier(null);
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
   $("#rHint").textContent =
     rIdx === n - 1
@@ -811,6 +810,14 @@ function setStack(focus = true) {
   $("#rLore").classList.remove("on");
   $("#rRead").hidden = true;
   if (focus && rIdx < n) slots()[rIdx].querySelector(".flip").focus({ preventScroll: true });
+}
+// the title over the card: the rarity that just landed, or the plain words again for the next card
+function nameTier(p) {
+  const head = $(".rhead");
+  head.classList.toggle("banner", !!p);
+  if (p) head.style.setProperty("--g", `var(--t${p.t})`);
+  else head.style.removeProperty("--g");
+  $("#revealTitle").textContent = p ? TIERS[p.t] + (p.t >= 3 ? "!" : "") : "Your pulls";
 }
 function flipTop(dir = 0, ms = 0) {
   const slot = slots()[rIdx];
@@ -854,7 +861,12 @@ function flipTop(dir = 0, ms = 0) {
           payoff(p);
           RW.classList.add("landed"); // the buttons come back to full strength once the best pull is face up
         } else {
-          if (p.t >= 3) burst(`var(--t${p.t})`);
+          // an epic or better that isn't the box's best still gets its name called and a small landing
+          if (p.t >= 3) {
+            nameTier(p);
+            f.classList.add("beat");
+            burst(`var(--t${p.t})`);
+          }
           if (p.t >= 2) buzz([20, 40, 20]);
         }
         slot.classList.add("done");
@@ -1087,12 +1099,11 @@ export function growEntry(fromEl) {
   );
 }
 function payoff(p) {
-  const st = $("#reveal"),
-    head = $(".rhead");
-  head.style.setProperty("--g", `var(--t${p.t})`);
-  head.classList.add("banner");
-  $("#revealTitle").textContent = TIERS[p.t] + (p.t >= 3 ? "!" : "");
+  const st = $("#reveal");
+  nameTier(p);
   if (p.t < 3) {
+    // most boxes end on a rare: it lands with a small bounce
+    if (p.t === 2) st.querySelector(".slot.cur .flip")?.classList.add("beat");
     buzz([20, 40, 20]);
     return;
   }
@@ -1562,6 +1573,7 @@ $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
   rBusy = true; // until the next box: nothing else may turn a card while they all turn
   $("#revealAll").hidden = true;
+  RW.classList.add("swept"); // cards turned this fast get their light on the shelf at the end instead
   const left = current.length - rIdx,
     seen = slots()[current.length - 1]?.dataset.state === "done"; // the best pull is face up and has had its moment
   for (let k = 0; k < left; k++)
