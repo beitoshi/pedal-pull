@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: Blind Test trial</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:18px 0;min-height:54px;border:0;border-radius:9px;font:700 17px system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}</style></head>
+<body><h1>Blind Test</h1><p>A rough trial of the game that could replace Gig Night. It uses a test save, so your real game isn't touched. Headphones help.</p>
+<ol><li>Tap the hidden pedal to hear a riff through it.</li><li>Tap it again for the clean guitar, and name the pedal.</li><li>After you answer, tap any of the four to hear the same riff through it.</li></ol>
+<button>Play the trial</button>
+<script>
+document.querySelector("button").onclick=async()=>{const s=await fetch("test.json").then(r=>r.json());s.gig=null;for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",JSON.stringify(s));location.href="blind/index.html?sw=0#gigs"}</script></body></html>

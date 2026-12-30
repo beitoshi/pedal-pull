@@ -1,0 +1,325 @@
+/* TRIAL ONLY, not part of the game. Blind Test: a riff plays through a hidden pedal and you name the pedal.
+   The riffs are single recorded guitar notes (Black And Green Guitars, CC0) put together in code, sent through circuits
+   modelled in code, then one tube amp, one speaker and one small room for all of them. Every clip of a riff starts at
+   the same instant and is equally loud, so the pedal can be stepped on and off while it plays. */
+import { $, byId, keepFocus, redraw } from "./core.js";
+import { buzz, SFX } from "./sound.js";
+import { art } from "./pedal-art.js";
+import { burst, RM } from "./box.js";
+
+// name, the drawing it wears, what to listen for
+const K = {
+  ts: ["Tube Screamer", "ts808", "The lows thin out and the middle steps forward, with a soft, even breakup."],
+  kl: ["Klon", "klon-gold", "The clean string stays underneath, with a harder edge on top."],
+  bb: ["Bluesbreaker", "bb-original", "The gentlest drive here. The guitar opens up but still sounds like itself."],
+  rat: ["RAT", "rat-white", "Hard, gritty clipping, tight lows and a rough middle."],
+  bm: ["Big Muff", "bm-ram", "A thick wall of sustain with the middle scooped out."],
+  ff: ["Fuzz Face", "ff-dallas", "Round and woolly, with the pick attack squashed flat."],
+  oct: ["Octavia", "oct-tycobrahe", "A fuzz with a second voice an octave up. Single high notes show it best."],
+  wah: ["Wah", "wah-gcb95", "A narrow band of sound that rocks from dark to bright and back."],
+  ph: ["Phaser", "ph-p90script", "A slow swirl that moves through the sound."],
+  ch: ["Chorus", "ch-ce2", "Like two guitars at once, very slightly out of tune with each other."],
+  dl: ["Analog delay", "dly-dm2", "Repeats behind the notes, each one darker than the last."],
+  rv: ["Spring reverb", "rv-63ri", "A wet, splashy tail with a metallic drip."]
+};
+const RIFFS = ["blues", "chords", "riff", "funk", "picked"];
+/* how far apart two pedals sound, in dB, averaged over the riffs (measured, finish.py). Far apart is easy. */
+const KS = ["ts", "kl", "bb", "rat", "bm", "ff", "oct", "wah", "ph", "ch", "dl", "rv"];
+const FAR = [[0.0,3.1,4.2,5.8,7.4,4.8,7.2,9.0,7.3,6.2,5.8,6.9],[3.1,0.0,3.9,5.1,6.2,3.6,6.4,9.3,7.2,6.3,6.1,7.0],[4.2,3.9,0.0,7.8,8.2,5.4,8.0,8.9,5.4,4.3,4.7,5.9],[5.8,5.1,7.8,0.0,5.8,5.6,6.2,10.1,9.5,9.1,8.8,9.1],[7.4,6.2,8.2,5.8,0.0,5.3,7.0,11.7,9.6,9.4,9.0,10.3],[4.8,3.6,5.4,5.6,5.3,0.0,5.6,10.5,8.0,7.4,6.9,8.3],[7.2,6.4,8.0,6.2,7.0,5.6,0.0,10.8,9.4,9.0,8.5,9.2],[9.0,9.3,8.9,10.1,11.7,10.5,10.8,0.0,8.5,8.0,8.9,8.2],[7.3,7.2,5.4,9.5,9.6,8.0,9.4,8.5,0.0,5.1,6.0,6.7],[6.2,6.3,4.3,9.1,9.4,7.4,9.0,8.0,5.1,0.0,5.1,6.0],[5.8,6.1,4.7,8.8,9.0,6.9,8.5,8.9,6.0,5.1,0.0,6.0],[6.9,7.0,5.9,9.1,10.3,8.3,9.2,8.2,6.7,6.0,6.0,0.0]];
+const ROUNDS = 5;
+const pickN = (a, n) => {
+  const b = a.slice(),
+    o = [];
+  while (o.length < n && b.length) o.push(b.splice(Math.floor(Math.random() * b.length), 1)[0]);
+  return o;
+};
+/* a set: five pedals, five riffs, each round's wrong answers closer to the right one than the last */
+function deal(last = []) {
+  const ans = pickN(KS.filter(k => !last.includes(k)), ROUNDS),
+    riffs = pickN(RIFFS, ROUNDS);
+  return ans.map((k, i) => {
+    const near = KS.filter(x => x !== k).sort((a, b) => FAR[KS.indexOf(k)][KS.indexOf(a)] - FAR[KS.indexOf(k)][KS.indexOf(b)]);
+    const pool = [near.slice(6), near.slice(4), near.slice(2, 7), near.slice(0, 5), near.slice(0, 4)][i];
+    return { k, riff: riffs[i], opts: pickN([k, ...pickN(pool, 3)], 4) };
+  });
+}
+
+/* ---------- the player: the clean guitar and one pedal run side by side, and stepping on the pedal crosses over ---------- */
+let AC = null;
+const files = {};
+const load = n =>
+  (files[n] =
+    files[n] ||
+    fetch(`sfx/blind/${n}.mp3`)
+      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then(b => new Promise((ok, no) => ctx().decodeAudioData(b, ok, no)))
+      .catch(e => {
+        delete files[n];
+        throw e;
+      }));
+function ctx() {
+  if (!AC) {
+    // a listening game should be heard with the phone's silent switch on
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+    } catch {}
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  return AC;
+}
+const V = { on: true, playing: false, t0: 0, at: 0, len: 1, src: [], g: null };
+const pos = () => (V.playing ? Math.max(0, AC.currentTime - V.t0) % V.len : V.at);
+function halt() {
+  V.at = pos();
+  V.playing = false;
+  V.src.forEach(s => {
+    s.g.gain.setTargetAtTime(0, AC.currentTime, 0.012);
+    s.n.stop(AC.currentTime + 0.08);
+  });
+  V.src = [];
+}
+function start(bufs, at) {
+  halt();
+  const t = AC.currentTime + 0.03;
+  V.len = Math.min(bufs[0].duration, bufs[1].duration);
+  V.at = at % V.len;
+  V.t0 = t - V.at;
+  V.src = bufs.map((b, i) => {
+    const n = AC.createBufferSource(),
+      g = AC.createGain();
+    n.buffer = b;
+    n.loop = true;
+    n.loopEnd = V.len;
+    g.gain.value = 0;
+    g.gain.setTargetAtTime((i === 1) === V.on ? 1 : 0, t, 0.006);
+    n.connect(g).connect(AC.destination);
+    n.start(t, V.at);
+    return { n, g };
+  });
+  V.playing = true;
+}
+const cross = () => V.src.forEach((s, i) => s.g.gain.setTargetAtTime((i === 1) === V.on ? 1 : 0, AC.currentTime, 0.008));
+
+export function blindUI() {
+  const A = document.createElement("div");
+  A.id = "blArena";
+  A.hidden = true;
+  A.tabIndex = -1;
+  A.setAttribute("role", "region");
+  A.setAttribute("aria-label", "Blind Test trial");
+  document.body.appendChild(A);
+  keepFocus(A);
+  let set = deal(),
+    i = 0,
+    got = [],
+    hear = "", // after the answer: which option is playing
+    end = false,
+    busy = false,
+    bad = false,
+    best = 0;
+  const R = () => set[i],
+    guessed = () => got[i];
+  const now = () => (guessed() ? hear || R().k : R().k);
+
+  async function sound(from = 0) {
+    ctx().resume(); // inside the tap, which is when iPhones allow sound to start
+    const r = R(),
+      k = now(),
+      wait = setTimeout(() => {
+        busy = true;
+        render();
+      }, 250);
+    try {
+      const b = await Promise.all([load(`${r.riff}_clean`), load(`${r.riff}_${k}`)]);
+      if (A.hidden || end || r !== R() || k !== now()) return;
+      bad = false;
+      start(b, from);
+    } catch {
+      bad = true;
+    } finally {
+      clearTimeout(wait);
+      busy = false;
+      render();
+    }
+  }
+  // the next round loads while this one is being played
+  const ahead = () => set.slice(i, i + 2).forEach(r => ["clean", r.k].forEach(k => load(`${r.riff}_${k}`).catch(() => {})));
+
+  const box = (r, open) =>
+    `<button class="blbox${V.playing ? " play" : ""}${V.on ? " lit" : ""}${open ? " open" : ""}" id="blPedal" aria-pressed="${V.playing && V.on}" ` +
+    `aria-label="${V.playing ? (V.on ? "Pedal on. Tap for the clean guitar" : "Clean guitar. Tap for the pedal") : "Play the riff"}">` +
+    (open
+      ? `<span class="blart">${art(byId[K[now()][1]])}</span>`
+      : `<span class="blcase"><i class="blk"></i><i class="blk"></i><i class="blk"></i><b>?</b><i class="blfs"></i></span>`) +
+    `<i class="blled"></i></button>`;
+  function render() {
+    const on = location.hash === "#gigs";
+    A.hidden = !on;
+    document.body.classList.toggle("gigon", on);
+    if (!on) return;
+    if (end) return renderEnd();
+    const r = R(),
+      g = guessed(),
+      ok = g && g === r.k;
+    const say = bad
+      ? "The sound didn't load. Tap the pedal to try again."
+      : busy
+        ? "Tuning up…"
+        : !V.playing
+          ? g
+            ? "Tap the pedal to hear it again."
+            : "Tap the pedal to hear the riff."
+          : V.on
+            ? `<b>${g ? K[now()][0] : "Pedal on"}.</b> Tap it for the clean guitar.`
+            : `<b>Pedal off.</b> This is the clean guitar.`;
+    redraw(
+      A,
+      `<div class="blmain"><div class="gatop"><a class="btn small ghost" href="#play">Leave</a><span class="gard">Blind test · ${i + 1} of ${ROUNDS}</span>` +
+        `<span class="bldots" aria-label="${got.filter((x, j) => x === set[j].k).length} right so far">${set
+          .map((s, j) => `<i class="${got[j] ? (got[j] === s.k ? "ok" : "no") : j === i ? "now" : ""}"></i>`)
+          .join("")}</span></div>` +
+        `<div class="blstage">${box(r, !!g)}<p class="blsay" id="blSay" role="status">${say}</p>` +
+        `<div class="blbar"><button class="btn small ghost" id="blStop" ${V.playing || g ? "" : "disabled"}>${V.playing ? "Pause" : "Play"}</button>` +
+        `<span class="bltrack"><i id="blPos"></i></span></div></div>` +
+        (g
+          ? `<div class="blnote ${ok ? "ok" : "no"}"><b>${ok ? "Yes, it's the " : "It was the "}${K[r.k][0]}.</b> ${K[r.k][2]}</div>`
+          : `<p class="blask">Which pedal is it?</p>`) +
+        `<div class="blopts">${r.opts
+          .map(k => {
+            const c = g ? (k === r.k ? " right" : k === g ? " wrong" : " rest") : "";
+            return (
+              `<button class="blopt${c}${g && now() === k && V.playing ? " hear" : ""}" data-k="${k}" aria-label="${K[k][0]}${
+                g ? (k === r.k ? ", the right answer" : k === g ? ", your guess" : "") + ". Tap to hear it" : ""
+              }"><span class="gart">${art(byId[K[k][1]])}</span><b>${K[k][0]}</b></button>`
+            );
+          })
+          .join("")}</div>` +
+        `<div class="gaact">${
+          g
+            ? `<button class="btn" id="blNext">${i + 1 < ROUNDS ? "Next sound" : "See how you did"}</button>`
+            : `<p class="blfoot">Same guitar, amp and room every time. Only the pedal changes.</p>`
+        }</div></div>`,
+      g ? "#blNext" : ""
+    );
+  }
+  function renderEnd() {
+    const n = got.filter((x, j) => x === set[j].k).length,
+      stars = n >= 5 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
+    redraw(
+      A,
+      `<div class="blmain"><div class="gatop"><a class="btn small ghost" href="#play">Leave</a><span class="gard">Blind test</span><span class="bldots"></span></div>` +
+        `<div class="blend"><span class="gstars" aria-label="${stars} of 3 stars">${[0, 1, 2].map(j => `<i class="${j < stars ? "on" : ""}"></i>`).join("")}</span>` +
+        `<b class="gfinal">${n} of ${ROUNDS}</b><p>${["Tough set. The hints after each sound are the way in.", "Tough set. The hints after each sound are the way in.", "A good start. The last rounds are the close calls.", "Nice ears. The last rounds are the close calls.", "One away from a clean sweep.", "All five. Golden ears."][n]}</p>` +
+        `<ul>${set
+          .map((s, j) => `<li class="${got[j] === s.k ? "ok" : "no"}"><span class="gart">${art(byId[K[s.k][1]])}</span><b>${K[s.k][0]}</b><small>${got[j] === s.k ? "Right" : "You said " + K[got[j]][0]}</small></li>`)
+          .join("")}</ul></div><div class="gaact"><button class="btn" id="blAgain">Another set</button></div></div>`,
+      "#blAgain"
+    );
+    return stars;
+  }
+  A.addEventListener("click", e => {
+    const hit = s => e.target.closest(s);
+    if (hit("#blPedal")) {
+      buzz(8);
+      if (!V.playing) {
+        V.on = true;
+        SFX.stomp();
+        return sound(V.at);
+      }
+      V.on = !V.on;
+      SFX.stomp();
+      cross();
+      return render();
+    }
+    if (hit("#blStop")) {
+      SFX.ui("press");
+      if (V.playing) {
+        halt();
+        return render();
+      }
+      return sound(V.at);
+    }
+    const o = hit(".blopt");
+    if (o) {
+      const k = o.dataset.k;
+      if (!guessed()) {
+        got[i] = k;
+        hear = R().k;
+        V.on = true;
+        if (k === R().k) {
+          SFX.pop();
+          buzz(12);
+        } else {
+          SFX.wrong();
+          buzz(15);
+        }
+        R().opts.forEach(x => load(`${R().riff}_${x}`).catch(() => {}));
+        if (V.playing) cross();
+        render();
+        return V.playing ? undefined : sound(0);
+      }
+      hear = k;
+      V.on = true;
+      return sound(pos());
+    }
+    if (hit("#blNext")) {
+      halt();
+      V.at = 0;
+      V.on = true;
+      hear = "";
+      SFX.ui("press");
+      if (i + 1 < ROUNDS) {
+        i++;
+        ahead();
+        sound(0);
+        return render();
+      }
+      end = true;
+      const s = renderEnd();
+      if (s) SFX.stars(s);
+      if (s === 3 && !RM.matches) burst("var(--t4)");
+      return;
+    }
+    if (hit("#blAgain")) {
+      set = deal(set.slice(-2).map(x => x.k));
+      i = 0;
+      got = [];
+      end = false;
+      SFX.ui("press");
+      ahead();
+      sound(0);
+      render();
+    }
+  });
+  const tick = () => {
+    if (A.hidden) return;
+    const p = $("#blPos");
+    if (p) p.style.transform = `scaleX(${pos() / V.len})`;
+    requestAnimationFrame(tick);
+  };
+  const show = () => {
+    render();
+    if (!A.hidden) {
+      ahead();
+      requestAnimationFrame(tick);
+    }
+  };
+  window.renderGigs = show;
+  window.gigSummary = () => null;
+  window.blindState = () => ({ set, i, got, V }); // for the checks
+  const quiet = () => {
+    if (V.playing) {
+      halt();
+      if (!A.hidden) render();
+    }
+  };
+  addEventListener("hashchange", () => {
+    if (location.hash !== "#gigs") {
+      quiet();
+      A.hidden = true;
+      document.body.classList.remove("gigon");
+    }
+  });
+  document.addEventListener("visibilitychange", () => document.hidden && quiet());
+  if (location.hash === "#gigs") show();
+}
