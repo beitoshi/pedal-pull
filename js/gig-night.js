@@ -36,8 +36,9 @@ import { carryFeel, ownFeel, PICK_CROWD, earnPick, pickGot } from "./picks.js";
      same gigs all day and new ones at midnight.
    - scoreChain scores a board. pedalTone gives each pedal's Tone; the order rules (GIG_RULES) add to or take from
      the Crowd, which starts at 1 and never drops below 0.5.
-   - Stars are measured against the best board you could build from the pedals you own (bestPossible), so a small
-     collection can still reach 3. Stars pay parts once (GIG_STAR_PARTS), and 3 stars on all three gigs pays a box.
+   - Stars are measured against the best board you could build from the pedals you own, before the Full pedalboard
+     rule (bestPossible), so a small collection can still reach 3. Stars pay parts once (GIG_STAR_PARTS), and 3 stars
+     on all three gigs pays a box.
    - The day's stars, best scores and boards are kept in S.gig (see docs/save-format.md). */
 
 export const GIG_KIND = {
@@ -79,6 +80,10 @@ const GIG_STAR_AT = [0.35, 0.65, 0.9]; // stars at these shares of the best boar
 // its other kinds, and tier for each step of rarity above Common
 const GIG_TONE = { base: 10, main: 30, also: 15, tier: 3 };
 const GIG_OFF = -1; // Crowd lost for each pedal of a kind the band didn't ask for, so the best board follows the brief
+/* A full pedalboard, the kind a guitarist would build: at least GIG_RIG_KINDS kinds of pedal, with everything the band
+   asked for among them. It adds GIG_RIG to the Crowd, and its other kinds cost nothing. */
+const GIG_RIG_KINDS = 3;
+const GIG_RIG = 2;
 
 /* Band briefs. Bands and their names are made up. w: the kinds of pedal the sound wants, main first. pk: a few
    bands also ask for a light touch or a heavy attack, and a carried pick with that feel adds PICK_CROWD to the
@@ -116,7 +121,7 @@ const GIGS = [
     id: "boutique",
     band: "The Copper Pennies",
     sound: "a clean boost",
-    say: "Push the amp harder without changing its voice. Drive pedals only.",
+    say: "Push the amp harder without changing its voice. A good drive does it.",
     w: ["drive"]
   },
   {
@@ -265,12 +270,24 @@ const GIG_RULES = [
   { id: "line", n: "Family line", v: 1, secret: true, t: "A pedal and the one it came from, both on the board." },
   { id: "whole", n: "Their whole sound", v: 1, t: "Every kind of pedal the band asked for is on the board." },
   {
+    id: "rig",
+    n: "Full pedalboard",
+    v: GIG_RIG,
+    t: "Three or more kinds of pedal, with everything the band asked for."
+  },
+  {
     id: "pick",
     n: "Right pick",
     v: PICK_CROWD,
     t: "The band asks for a light touch or a heavy attack, and the pick in your pocket has that feel."
   },
-  { id: "off", n: "Not their sound", v: GIG_OFF, each: true, t: "Each pedal of a kind the band didn't ask for." }
+  {
+    id: "off",
+    n: "Not their sound",
+    v: GIG_OFF,
+    each: true,
+    t: "Each pedal of a kind the band didn't ask for. A Full pedalboard loses nothing."
+  }
 ];
 const gigRule = Object.fromEntries(GIG_RULES.map(r => [r.id, r]));
 const gigMax = v => v.max || 4;
@@ -292,10 +309,15 @@ function pedalTone(p, g, v) {
 }
 
 /* Score one board. ids: pedal ids in order. pk: true when the pick counts (the one you carry has the feel the band
-   asks for, or, for the star lines, you own one that does). Returns each pedal's steps, so the screen can play
-   them back. */
-function scoreChain(ids, g, v, pk) {
+   asks for, or, for the star lines, you own one that does). plain: true leaves the Full pedalboard rule out, for the
+   star lines. Returns each pedal's steps, so the screen can play them back. */
+function scoreChain(ids, g, v, pk, plain) {
   const ch = ids.map(id => byId[id]).filter(Boolean);
+  const isRig = ps => {
+    const ks = new Set(ps.map(gigKind));
+    return ks.size >= GIG_RIG_KINDS && g.w.every(k => ks.has(k));
+  };
+  const rig = !plain && isRig(ch);
   const dirt = p => gigKind(p) === "drive" || gigKind(p) === "fuzz";
   const space = p => gigKind(p) === "delay" || gigKind(p) === "reverb";
   let tone = 0,
@@ -313,8 +335,8 @@ function scoreChain(ids, g, v, pk) {
       c.push({ v: x, rule: id });
       fired.push(id);
     };
-    // every off-brief pedal counts, so it skips add()'s once-only check
-    if (!g.w.includes(gigKind(p))) c.push({ v: GIG_OFF, rule: "off" });
+    // every off-brief pedal counts, so it skips add()'s once-only check; on a full pedalboard none does
+    if (!rig && !g.w.includes(gigKind(p))) c.push({ v: GIG_OFF, rule: "off" });
     // Fuzz Face family only, as the Board teaches, and only for a band that wants fuzz
     if (i === 0 && p.f === "ff" && g.w.includes("fuzz") && ch.length > 1) add("fuzzfirst", 1 * (v.fuzzx || 1));
     if (i === 0 && g.pk && pk) add("pick", PICK_CROWD);
@@ -326,6 +348,7 @@ function scoreChain(ids, g, v, pk) {
     if ((gigKind(p) === "chorus" || gigKind(p) === "phaser") && ch.slice(0, i).some(dirt)) add("swirl", 0.5);
     if (ch.some(q => q !== p && (q.p === p.id || p.p === q.id))) add("line", 1);
     if (g.w.length > 1 && g.w.every(k => ch.slice(0, i + 1).some(q => gigKind(q) === k))) add("whole", 1);
+    if (rig && isRig(ch.slice(0, i + 1))) add("rig", GIG_RIG);
     tone += pt.n;
     // the Crowd changes as each pedal is reached, so the screen can play the set back pedal by pedal
     crowd = Math.max(0.5, crowd + c.reduce((s, x) => s + x.v, 0));
@@ -339,8 +362,9 @@ const gigPar = {},
 /* The best score a board of the given pedals could reach (every pedal if none given), by a beam search over ordered
    boards: build boards one pedal longer at a time, keep the 30 most promising, and remember the best seen.
    It may miss the true best board in rare cases, which only makes the stars a little easier.
-   The star lines come from the pedals you own, so a new collection can still reach 3 stars. Results are cached by
-   gig, venue and pool in gigPar. */
+   The star lines come from the pedals you own, so a new collection can still reach 3 stars. They leave the Full
+   pedalboard rule out: it helps a board reach 3 stars and never moves the marks, so no other board loses a star to
+   it. Results are cached by gig, venue and pool in gigPar. */
 function bestPossible(g, v, pool) {
   // same order every time, so the same pedals give the same par
   const list = (pool && pool.length ? pool : P.pedals).slice().sort((a, b) => (a.id < b.id ? -1 : 1));
@@ -367,7 +391,7 @@ function bestPossible(g, v, pool) {
       for (const id of ids) {
         if (ch.includes(id)) continue;
         const c = [...ch, id],
-          r = scoreChain(c, g, v, pk);
+          r = scoreChain(c, g, v, pk, true);
         next.push({ c, s: r.score + r.tone * 0.5 });
         if (r.score > best.score) best = { score: r.score, ids: c };
       }
@@ -534,7 +558,7 @@ export function gigUI() {
       ? "Tap your pedals below to put them on the board, guitar first. Green ones are what the band wants."
       : G.pick >= 0
         ? "Tap another slot to swap, or the same one to take it off."
-        : "The order changes the Crowd, and you'll see how they react when you play. Try a Fuzz Face first, or a delay or reverb last.";
+        : "Play what they want plus other kinds for a Full pedalboard. Order counts: a wah before dirt, a delay or reverb last.";
     // the rules and the result lie over the gig, so nothing under them takes the keyboard meanwhile
     const over = G.res || G.help ? " inert" : "",
       html =
@@ -624,7 +648,7 @@ export function gigUI() {
       `<p><b>Crowd</b> starts at 1 and changes with the order. ` +
       `You see the crowd react, and your score and stars, when you play. ` +
       `Your score is Tone times Crowd. ` +
-      `Stars come from the best board you could build from the pedals you own, so a small collection can still reach 3. ` +
+      `Stars come from the best board you could build from the pedals you own, before the Full pedalboard bonus, so a small collection can still reach 3. ` +
       `Each rule counts once, except Not their sound, which counts for every pedal the band didn't ask for.</p><ul>` +
       GIG_RULES.map(r =>
         r.secret && !f[r.id]
@@ -637,7 +661,7 @@ export function gigUI() {
     );
   }
   /* under 3 stars, the result says what held the set back: the rule that cost the most Crowd, or else a kind of pedal
-     the band asked for that isn't on the board */
+     the band asked for that isn't on the board, or else that a third kind would make it a full pedalboard */
   function whyHTML(r) {
     const { g } = dayGigs()[G.open],
       cost = {},
@@ -650,14 +674,21 @@ export function gigUI() {
     const id = Object.keys(cost).sort((a, b) => cost[a] - cost[b])[0],
       on = r.steps.map(s => gigKind(byId[s.id])),
       gone = g.w.find(k => !on.includes(k)),
-      list = ks => ks.map(k => GIG_KN[k].toLowerCase()).join(" or ");
+      list = ks => ks.map(k => GIG_KN[k].toLowerCase()).join(" or "),
+      rig = `<b>${esc(gigRule.rig.n)}, Crowd +${GIG_RIG}.</b> `;
     if (id)
       return (
         `<p class="gwhy"><b>${esc(gigRule[id].n)}, Crowd ${crowdFmt(cost[id])}.</b> ` +
-        (id === "off" ? `The band didn't ask for ${list(off)}.` : esc(gigRule[id].t)) +
+        (id === "off"
+          ? `The band didn't ask for ${list(off)}. ` +
+            (gone
+              ? `Put a ${list([gone])} on the board first.`
+              : `One more kind of pedal makes a Full pedalboard, and nothing is lost.`)
+          : esc(gigRule[id].t)) +
         `</p>`
       );
-    return gone ? `<p class="gwhy"><b>No ${list([gone])} yet.</b> The band asked for it.</p>` : "";
+    if (gone) return `<p class="gwhy"><b>No ${list([gone])} yet.</b> The band asked for it.</p>`;
+    return r.fired.includes("rig") ? "" : `<p class="gwhy">${rig}Try three kinds of pedal or more.</p>`;
   }
   function resultHTML(x) {
     const { r, stars, pay, encore, pick, fresh, best, next } = x,
@@ -929,6 +960,7 @@ export function gigUI() {
               )
               .join("")
           );
+          $("#gRules").scrollLeft = 1e4; // a long row keeps its newest rule in view
         },
         300 + k * beat
       )

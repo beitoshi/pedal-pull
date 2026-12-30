@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: Gig Night, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:14px 0;min-height:54px;border:0;border-radius:9px;font:700 17px system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}</style></head>
+<body><h1>Gig Night, test copy</h1><p>Both buttons open Gig Night with a test save of 142 pedals. A board with one pedal for each job is already set up for every gig. Your real save isn't touched.</p>
+<ol><li>Open a gig and press Play the gig.</li><li>Come back here and do the same on the other button.</li><li>On the new one, change the board and see if the stars feel fair.</li></ol>
+<button data-to="index.html">New</button><button class="old" data-to="old/index.html">As it is now</button>
+<script>
+const ymd=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
+document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const [s,all]=await Promise.all(["test.json","boards.json"].map(f=>fetch(f).then(r=>r.json())));const d=ymd();
+s.gig={d,best:[0,0,0],stars:[0,0,0],ch:all[d]||[[],[],[]],enc:0,f:{}};for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pedalpull.v1",JSON.stringify(s));location.href=b.dataset.to+"?sw=0#gigs"})</script></body></html>

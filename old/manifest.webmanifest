@@ -1,0 +1,60 @@
+{
+  "name": "Pedal Pull",
+  "short_name": "Pedal Pull",
+  "description": "Open boxes of guitar pedal cards and learn each pedal's history and lineage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16120e",
+  "theme_color": "#16120e",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/install/boxes.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Open a tin of five pedal cards"
+    },
+    {
+      "src": "assets/install/collection.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Collect 195 pedals in 12 families"
+    },
+    {
+      "src": "assets/install/board.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Build a pedalboard and learn what the order does"
+    },
+    {
+      "src": "assets/install/collection-wide.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "The collection, on its wooden shelves"
+    }
+  ]
+}
