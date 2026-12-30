@@ -144,7 +144,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/tilt.js`: turns the open card with the phone, for players who switch it on in Settings.
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
-- `scripts/og-card.html`: draws `assets/og-card.png`, the picture a shared link shows.
+- `scripts/og-card.html`: draws `assets/link-picture-2026-12-30.png`, the picture a shared link shows.
 - `css/`: the styles, in six files that load in number order:
   - `1-tokens.css`: colours, type, light and dark, and the plain page.
   - `2-parts.css`: the parts every screen is built from: keys, slots, lamps, meters, tape and the family plates.
