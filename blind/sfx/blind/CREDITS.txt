@@ -1,3 +1,11 @@
-TRIAL ONLY. The riffs are single notes from "Black And Green Guitars" by Karoryfer Lecolds (a Gretsch Anniversary
-recorded by Brian Wood), CC0 1.0, https://github.com/sfzinstruments/karoryfer.black-and-green-guitars, played into
-new riffs in code. Speaker cabinet: Freesound 618897 by jesterdyne, CC0 1.0. The pedals, the amp and the room are code.
+TRIAL ONLY.
+Guitar, played dry and changed here (trimmed, faded, sent through pedals, an amp and a speaker):
+- lead_*, bluesy_*: "DryGuitarSamples" by Mike Oliphant, CC BY 4.0,
+  https://github.com/mikeoliphant/DryGuitarSamples, https://creativecommons.org/licenses/by/4.0/
+- jangle_*, funk_*, melody_*: "dry-guitar-samples" by danieljfarrell, CC0 1.0,
+  https://github.com/danieljfarrell/dry-guitar-samples
+Speaker: "Jensen Cab SM57 right" by jesterdyne, CC BY 4.0, https://freesound.org/people/jesterdyne/sounds/116745/
+Amp (a Fender Twin), Tube Screamer (TS9) and Klon-style pedal: sound rendered with captures by Tim R and Keith B from
+https://github.com/pelennor2170/NAM_models. RAT and Big Muff (Little Big Muff): captures from
+https://github.com/GuitarML/ToneLibrary. Both sets are GPL v3; the capture files themselves are not included here.
+The other pedals and the room are made in code. Names only describe the sounds; no maker is involved.

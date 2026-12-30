@@ -1,7 +1,8 @@
 /* TRIAL ONLY, not part of the game. Blind Test: a riff plays through a hidden pedal and you name the pedal.
-   The riffs are single recorded guitar notes (Black And Green Guitars, CC0) put together in code, sent through circuits
-   modelled in code, then one tube amp, one speaker and one small room for all of them. Every clip of a riff starts at
-   the same instant and is equally loud, so the pedal can be stepped on and off while it plays. */
+   The riffs are dry takes by two guitarists. The Tube Screamer, Klon, RAT and Big Muff are captures of real pedals and
+   the other eight are circuits modelled in code. All of them go into a capture of one real clean amp, one real speaker
+   and a little room, with no compressor. Every clip of a riff starts at the same instant and is equally loud, so the
+   pedal can be stepped on and off while it plays. Who played what, and the licences: sfx/blind/CREDITS.txt. */
 import { $, byId, keepFocus, redraw } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art } from "./pedal-art.js";
@@ -22,10 +23,12 @@ const K = {
   dl: ["Analog delay", "dly-dm2", "Repeats behind the notes, each one darker than the last."],
   rv: ["Spring reverb", "rv-63ri", "A wet, splashy tail with a metallic drip."]
 };
-const RIFFS = ["blues", "chords", "riff", "funk", "picked"];
-/* how far apart two pedals sound, in dB, averaged over the riffs (measured, finish.py). Far apart is easy. */
+const RIFFS = ["lead", "bluesy", "jangle", "funk", "melody"];
+/* how far apart two pedals sound, in dB, averaged over the riffs (measured). Far apart is easy, and two that
+   measure under FAIR are never offered together, because nobody could tell them apart. */
 const KS = ["ts", "kl", "bb", "rat", "bm", "ff", "oct", "wah", "ph", "ch", "dl", "rv"];
-const FAR = [[0.0,3.1,4.2,5.8,7.4,4.8,7.2,9.0,7.3,6.2,5.8,6.9],[3.1,0.0,3.9,5.1,6.2,3.6,6.4,9.3,7.2,6.3,6.1,7.0],[4.2,3.9,0.0,7.8,8.2,5.4,8.0,8.9,5.4,4.3,4.7,5.9],[5.8,5.1,7.8,0.0,5.8,5.6,6.2,10.1,9.5,9.1,8.8,9.1],[7.4,6.2,8.2,5.8,0.0,5.3,7.0,11.7,9.6,9.4,9.0,10.3],[4.8,3.6,5.4,5.6,5.3,0.0,5.6,10.5,8.0,7.4,6.9,8.3],[7.2,6.4,8.0,6.2,7.0,5.6,0.0,10.8,9.4,9.0,8.5,9.2],[9.0,9.3,8.9,10.1,11.7,10.5,10.8,0.0,8.5,8.0,8.9,8.2],[7.3,7.2,5.4,9.5,9.6,8.0,9.4,8.5,0.0,5.1,6.0,6.7],[6.2,6.3,4.3,9.1,9.4,7.4,9.0,8.0,5.1,0.0,5.1,6.0],[5.8,6.1,4.7,8.8,9.0,6.9,8.5,8.9,6.0,5.1,0.0,6.0],[6.9,7.0,5.9,9.1,10.3,8.3,9.2,8.2,6.7,6.0,6.0,0.0]];
+const FAR = [[0.0,3.1,2.7,4.2,6.1,6.5,8.0,7.2,6.3,5.4,5.6,5.1],[3.1,0.0,3.5,5.4,7.3,8.1,9.5,6.8,5.5,4.4,5.1,4.9],[2.7,3.5,0.0,4.0,5.8,6.1,7.8,7.5,5.8,5.0,5.4,4.8],[4.2,5.4,4.0,0.0,7.6,6.9,7.2,7.1,6.3,5.8,6.5,5.3],[6.1,7.3,5.8,7.6,0.0,4.4,7.3,9.2,8.6,8.2,7.9,8.0],[6.5,8.1,6.1,6.9,4.4,0.0,5.5,9.2,8.8,8.4,8.3,8.0],[8.0,9.5,7.8,7.2,7.3,5.5,0.0,9.6,9.7,9.4,9.4,8.9],[7.2,6.8,7.5,7.1,9.2,9.2,9.6,0.0,6.7,6.1,6.9,6.4],[6.3,5.5,5.8,6.3,8.6,8.8,9.7,6.7,0.0,4.5,5.9,5.2],[5.4,4.4,5.0,5.8,8.2,8.4,9.4,6.1,4.5,0.0,5.0,4.4],[5.6,5.1,5.4,6.5,7.9,8.3,9.4,6.9,5.9,5.0,0.0,4.5],[5.1,4.9,4.8,5.3,8.0,8.0,8.9,6.4,5.2,4.4,4.5,0.0]];
+const FAIR = 3.2;
 const ROUNDS = 5;
 const pickN = (a, n) => {
   const b = a.slice(),
@@ -38,9 +41,12 @@ function deal(last = []) {
   const ans = pickN(KS.filter(k => !last.includes(k)), ROUNDS),
     riffs = pickN(RIFFS, ROUNDS);
   return ans.map((k, i) => {
-    const near = KS.filter(x => x !== k).sort((a, b) => FAR[KS.indexOf(k)][KS.indexOf(a)] - FAR[KS.indexOf(k)][KS.indexOf(b)]);
-    const pool = [near.slice(6), near.slice(4), near.slice(2, 7), near.slice(0, 5), near.slice(0, 4)][i];
-    return { k, riff: riffs[i], opts: pickN([k, ...pickN(pool, 3)], 4) };
+    const d = (a, b) => FAR[KS.indexOf(a)][KS.indexOf(b)];
+    const near = KS.filter(x => x !== k && d(k, x) >= FAIR).sort((a, b) => d(k, a) - d(k, b));
+    const pool = pickN([near.slice(5), near.slice(3), near.slice(1, 7), near.slice(0, 6), near.slice(0, 5)][i], 99);
+    const wrong = [];
+    for (const x of [...pool, ...near]) if (wrong.length < 3 && wrong.every(w => w !== x && d(w, x) >= FAIR)) wrong.push(x);
+    return { k, riff: riffs[i], opts: pickN([k, ...wrong], 4) };
   });
 }
 
@@ -197,7 +203,7 @@ export function blindUI() {
         `<div class="gaact">${
           g
             ? `<button class="btn" id="blNext">${i + 1 < ROUNDS ? "Next sound" : "See how you did"}</button>`
-            : `<p class="blfoot">Same guitar, amp and room every time. Only the pedal changes.</p>`
+            : `<p class="blfoot">Only the pedal changes. The rest stays the same.</p>`
         }</div></div>`,
       g ? "#blNext" : ""
     );
