@@ -29,7 +29,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/gig.jpg" alt="Gig Night: three pedals on the board for a band that wants a drive and a wah" width="30%">
+  <img src="docs/screenshots/gig.jpg" alt="Gig Night: three pedals on the board for a band that wants a wah and a fuzz" width="30%">
   &nbsp;
   <img src="docs/screenshots/crate.jpg" alt="Crate Dig: six pedals shelved in order of the year they first came out, and the next one to place" width="30%">
   &nbsp;
