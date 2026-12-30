@@ -189,6 +189,81 @@ const small = (k, c, ink, o = {}) =>
     ...o
   });
 
+// the maker's fat shadowed letters, on every later one in other colours
+const fat = (x, y, h, w, fill, edge, o = {}) =>
+  W("bowlby-one-400", x, y, o.t || "BIG MUFF", h, fill, {
+    W: w,
+    st: [edge, o.st ?? h * 0.17],
+    sh: [o.sx ?? h * 0.1, o.sy ?? h * 0.12, o.shc || edge],
+    al: o.al
+  });
+/* the small aluminium box of the 2010s: a bare rim round a printed plate, two knobs up, one between, a light by the switch
+   o: rim, c the plate, ink, t the three names, knob, plate: what else goes on the plate */
+function nano(k, o) {
+  const d = o.ink || "#1b1b1b";
+  k.case(56, 24, 88, 150, 5, o.rim || "#c7c9c6");
+  if (!o.whole) k.skin("brush", { op: 0.7 });
+  k.jack("l", 74);
+  k.jack("r", 74);
+  if (!o.whole) k.p(R(61, 29, 78, 140, 1.6, o.c || "#d6d6d0", 'stroke="#000" stroke-opacity=".35" stroke-width=".5"'));
+  o.plate?.(k, d);
+  if (!o.whole)
+    k.p(
+      R(
+        61,
+        29,
+        78,
+        140,
+        1.6,
+        k.lg(
+          "np",
+          [
+            [0, "#fff", 0.28],
+            [0.4, "#fff", 0],
+            [1, "#000", 0.1]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      )
+    );
+  const [v, s, t] = o.t || ["VOLUME", "SUSTAIN", "TONE"];
+  const f = o.f ? (x, y, q) => W(o.f, x, y, q, 4.6, o.li || d) : (x, y, q) => T(x, y, q, 3.4, o.li || d);
+  k.p(f(78, 71, v), f(122, 71, s), f(100, 95, t));
+  const kn = o.knob || { s: "k" };
+  k.knob(80, 53, 10.4, { a: -34, ...kn });
+  k.knob(120, 53, 10.4, { a: 30, ...kn });
+  k.knob(100, 78, 10, { a: 4, ...kn });
+  o.top?.(k, d);
+  k.foot(100, o.fy || 150, 9.6);
+  if (o.led !== 0) k.led(122, o.fy || 150, 2.4);
+}
+/* the big Russian boxes: painted steel with bare edges, one knob above and two below, a wide chrome dome to step on */
+function russian(k, o) {
+  const d = o.ink;
+  k.case(38, 24, 124, 150, 2.4, o.c);
+  k.skin("speck", { op: 0.6 });
+  k.jack("t", 66);
+  k.jack("t", 134);
+  for (const x of [38, 159.4]) k.p(R(x, 24, 2.6, 150, 1.2, "#a9ada8", 'opacity=".75"'));
+  const L3 = (x, y, t) => T(x, y, t, 3.8, o.li || d, { f: o.lf || "b" });
+  k.p(
+    L3(66, 34, o.io?.[0] || "OUTPUT"),
+    L3(134, 34, o.io?.[1] || "INPUT"),
+    L3(100, 39.6, o.t[0]),
+    L3(62, 60, o.t[1]),
+    L3(138, 60, o.t[2])
+  );
+  k.knob(100, 53, 11, { s: o.knob || "k", a: 8 });
+  k.knob(62, 73.4, 11, { s: o.knob || "k", a: -36 });
+  k.knob(138, 73.4, 11, { s: o.knob || "k", a: 30 });
+  k.led(100, 74, 2.8);
+  o.name(k, d);
+  k.foot(100, 149, 12, { big: 1 });
+}
+
 export const FUZZES = {
   "bm-tri": k => {
     const d = "#201f1d";
@@ -654,5 +729,471 @@ export const FUZZES = {
     );
     k.led(100, 124, 2.6);
     k.foot(100, 148, 10.6);
+  },
+  "bm-v3": k => redBlack(k, { top: ["AMPLIFIER", "OFF    ON", "INPUT"] }),
+  "bm-nyc": k =>
+    redBlack(k, { top: ["AMPLIFIER", "", "INPUT"], more: (k, { cx, Y, s }) => k.led(cx - 18.5 * s, Y(64.4), 2.4) }),
+  "muff-fuzz": k => {
+    const d = "#1f1f1e";
+    // it plugs straight into the amp, so a plug stands out of its left side
+    k.u(
+      k.dim
+        ? R(24, 100, 22, 8, 2, k.g("", 0.3))
+        : R(35, 96, 9, 16, 1.4, k.metal(), 'stroke="#2c2d30" stroke-width=".6"') +
+            R(14, 100.4, 22, 7.2, 1.6, k.metal(), 'stroke="#2c2d30" stroke-width=".6"') +
+            D("M14 100.4L8 102.4V105.6L14 107.6Z", "#c9ccd0", 'stroke="#2c2d30" stroke-width=".5"') +
+            L(28, 100.4, 28, 107.6, "#222", 1.6)
+    );
+    steel(k, 42, 58, 122, 94, 3);
+    k.jack("r", 104, { r: 6 });
+    k.p(
+      T(53, 104, "AMP", 3.8, d, { rot: -90 }),
+      T(154, 104, "INPUT", 3.8, d, { rot: 90 }),
+      T(74, 73.4, "BOOST", 3.6, d),
+      T(74, 106.6, "OFF", 3.6, d),
+      T(128, 106.6, "VOLUME", 3.6, d),
+      W("jost-500", 103, 134, "MUFF FUZZ", 12, d, { W: 86, sp: 0.6 })
+    );
+    k.p(R(66, 77, 16, 23, 1.6, "#1a1b1c", 'stroke="#000" stroke-opacity=".5" stroke-width=".6"'));
+    k.slide(70.6, 80, 6.8, 17, 0.1);
+    k.knob(128, 87, 13.4, { s: "m", a: 30 });
+    for (const [x, y] of [
+      [49, 65],
+      [157, 65],
+      [49, 145],
+      [157, 145]
+    ])
+      k.screw(x, y, 2.4, x + y);
+  },
+  "bm-tri-ri": k =>
+    nano(k, {
+      t: ["VOL", "SUSTAIN", "TONE"],
+      plate: (k, d) =>
+        k.p(
+          T(68, 36, "OUT", 3, d),
+          T(132, 36, "IN", 3, d),
+          ...[..."BIG MUFF"].map((q, i) =>
+            q === " "
+              ? ""
+              : W(
+                  "caveat-brush-400",
+                  71.4 + i * 8.5 - (i > 3 ? 2.6 : 0),
+                  114 + [0, 0.6, -0.4, 0, 0.5, -0.4, 0.4, -0.3][i],
+                  q,
+                  12.4,
+                  d,
+                  { skew: 13, rot: [-2, 1, 2, 0, -1, 2, -2, 1][i], st: [d, 0.35] }
+                )
+          ),
+          pi(114, 131, 12.6, d),
+          T(84, 125.4, "TRIANGLE", 3.2, d)
+        )
+    }),
+  "bm-ram-ri": k =>
+    nano(k, {
+      f: "federant-400",
+      t: ["volume", "sustain", "tone"],
+      knob: { s: "m" },
+      plate: (k, d) =>
+        k.p(
+          W("federant-400", 70, 36.6, "amp", 4, d),
+          W("federant-400", 130, 36.6, "input", 4, d),
+          W("federant-400", 100, 114, "BIG MUFF", 13, RED, { W: 68, st: [RED, 0.6] }),
+          pi(100, 132, 13, RED)
+        )
+    }),
+  "bm-opamp-ri": k => {
+    const o = "#ee8226",
+      w = "#f3f2ee";
+    nano(k, {
+      li: w,
+      t: ["VOL", "SUSTAIN", "TONE"],
+      knob: { s: "d", sk: "#5a5c60" },
+      plate: k =>
+        k.p(
+          R(61, 29, 78, 140, 1.6, o),
+          D("M62.6 29H137.4Q139 29 139 30.6V110H61V30.6Q61 29 62.6 29Z", "#151516"),
+          F(64, 32, 72, 68, 1.6, o, 1),
+          // the drop the pi hangs in
+          D("M112 109H138.6C139 120 135.6 133 126 133S112.6 122 112 109Z", "#151516"),
+          fat(99, 121, 19, 73, w, "#151516", { st: 3, sx: 1.4, sy: 1.8 }),
+          pi(125.6, 130, 8, o),
+          T(76, 90, "OP-AMP", 3, w),
+          T(124.6, 79, "ON", 2.6, o),
+          T(124.6, 94.4, "OFF", 2.6, o)
+        ),
+      top: k => k.toggle(124.6, 86.4, "u", 5.4, { r: 3.4 })
+    });
+  },
+  "sov-tall": k =>
+    russian(k, {
+      c: "#4d5a3a",
+      ink: "#12140e",
+      t: ["DISTORTION", "VOLUME", "TONE"],
+      name: (k, d) =>
+        k.p(W("anton-400", 88, 126, "BIG MUFF", 32, d, { W: 82 }), R(131.4, 109, 5, 3, 0, d), pi(146, 126, 18, d))
+    }),
+  "sov-green": k =>
+    russian(k, {
+      c: "#5b6338",
+      ink: "#14160d",
+      t: ["DISTORTION", "VOLUME", "TONE"],
+      name: (k, d) =>
+        k.p(
+          W("varela-round-400", 88, 114, "BIG MUFF", 16.4, d, { W: 86, st: [d, 1.7] }),
+          R(133.4, 106, 5, 3, 1.4, d),
+          pi(147, 115, 14, d)
+        )
+    }),
+  "sov-black": k => {
+    const y = "#f0c22e";
+    russian(k, {
+      c: "#1e1f21",
+      ink: y,
+      lf: "s",
+      knob: "c",
+      io: ["INPUT", "OUTPUT"],
+      t: ["SUSTAIN", "VOLUME", "TONE"],
+      name: k =>
+        k.p(
+          fat(98, 113, 18, 100, "#1e1f21", y, { st: 1.8, sx: 1.8, sy: 2 }),
+          pi(100, 134, 15, "#1e1f21", `stroke="${y}" stroke-width="2.2"`)
+        )
+    });
+  },
+  "green-ri": k =>
+    nano(k, {
+      whole: 1,
+      rim: "#666b3c",
+      ink: "#15170d",
+      plate: (k, d) => {
+        k.skin("speck", { op: 0.5 });
+        k.p(
+          F(61, 29, 78, 140, 1.6, "#000", 0.8, 'opacity=".25"'),
+          W("saira-stencil-one-400", 100, 117, "BIG MUFF", 18, d, { W: 78 }),
+          at(127, 136, D("M-11-16H11V-11H7.4V0H2.6V-11H-2.6V0H-7.4V-11H-11Z", d)),
+          W("ruslan-display-400", 100, 168.4, "ОВЕРДРАЙВ", 5, d, { W: 40 })
+        );
+      }
+    }),
+  "little-bm": k => {
+    const d = "#1c1c1d",
+      w = "#f3f1ec";
+    steel(k, 50, 30, 100, 140, 4);
+    k.jack("l", 58);
+    k.jack("r", 58);
+    k.p(
+      F(56, 36, 88, 42, 3, d, 0.9),
+      T(73, 74, "SUSTAIN", 3.4, d),
+      T(100, 74, "TONE", 3.4, d),
+      T(127, 74, "VOLUME", 3.4, d),
+      D("M56 104H144V159Q144 164 139 164H61Q56 164 56 159Z", "#161617"),
+      D("M112 102H144V118C143 128 137 134 128.6 134S113 126 112 102Z", "#161617", `stroke="${RED}" stroke-width="1.8"`),
+      fat(100, 109, 15.4, 84, w, RED, { st: 3, sx: 1.4, sy: 1.6 }),
+      fat(60, 90.4, 7.4, 34, w, RED, { t: "LITTLE", st: 2.2, sx: 0.8, sy: 0.9, al: "s" }),
+      pi(128, 129.6, 13, RED)
+    );
+    k.knob(73, 54, 10.8, { s: "k", a: -36 });
+    k.knob(100, 54, 10.8, { s: "k", a: 4 });
+    k.knob(127, 54, 10.8, { s: "k", a: 30 });
+    k.led(118, 86, 2.4);
+    k.foot(94, 146, 10);
+  },
+  "nano-bm": k =>
+    nano(k, {
+      c: "#efece4",
+      plate: (k, d) =>
+        k.p(
+          F(63.4, 32, 73.2, 64, 1.6, d, 0.8),
+          D("M61 112H139V167.4Q139 169 137.4 169H62.6Q61 169 61 167.4Z", "#161617"),
+          D(
+            "M111 110H138.4C138.6 124 134 136 125.6 136S111.6 128 111 110Z",
+            "#161617",
+            `stroke="${RED}" stroke-width="1.5"`
+          ),
+          fat(99.4, 119, 16.6, 73, "#fff", RED, { st: 2.8, sx: 1.2, sy: 1.5 }),
+          W("yellowtail-400", 75, 102, "Nano", 7.6, RED, { rot: -7 }),
+          pi(125.4, 132, 11, RED),
+          T(66.6, 78, "AMP", 2.6, d, { rot: -90 }),
+          T(133.4, 78, "INPUT", 2.6, d, { rot: 90 })
+        )
+    }),
+  "deluxe-bm": k => {
+    const w = "#f1f0ea",
+      g = "#b9bcc0";
+    k.case(17, 42, 166, 126, 5, "#e8e8e4");
+    k.jack("r", 74);
+    k.jack("l", 74);
+    k.jack("r", 98);
+    k.p(
+      R(23, 48, 154, 114, 2, "#161617"),
+      F(25.4, 50.4, 149.2, 109.2, 1.4, w, 0.7, 'opacity=".85"'),
+      ...[
+        ["VOLUME", 38],
+        ["TONE", 62],
+        ["SUSTAIN", 86],
+        ["ATTACK", 110],
+        ["GATE", 134]
+      ].map(([t, x]) => T(x, 78.6, t, 3, w)),
+      T(161, 78.6, "LEVEL", 2.8, w),
+      T(161, 102, "FREQ", 2.8, w),
+      T(148, 84, "MIDS", 2.6, RED, { f: "b" }),
+      T(40, 86, "BASS BOOST", 2.5, w),
+      T(40, 101.6, "NORMAL", 2.5, w),
+      T(133, 86, "HIGH Q", 2.5, w),
+      T(133, 101.6, "LOW Q", 2.5, w),
+      // the red bars the name stands between
+      R(25.4, 105.6, 149.2, 3, 0, RED),
+      R(25.4, 131, 149.2, 3, 0, RED),
+      fat(88, 128.4, 18, 114, "#1a1a1b", g, { st: 2, sx: 2.2, sy: 2.6, shc: RED }),
+      W("michroma-400", 86, 98.4, "deluxe", 6, w, { W: 40 }),
+      pi(162, 128.4, 17, RED),
+      T(58, 158, "MIDS", 2.6, w),
+      T(142, 158, "BYPASS", 2.6, w)
+    );
+    [38, 62, 86, 110, 134].forEach((x, i) =>
+      k.knob(x, 64.4, 9, { s: "d", sk: "#6e7176", a: [-34, 4, 20, -50, 34][i] })
+    );
+    k.knob(161, 64.4, 7.6, { s: "d", sk: "#6e7176", a: 10 });
+    k.knob(161, 89.6, 7.6, { s: "d", sk: "#6e7176", a: -30 });
+    k.toggle(40, 92.6, "u", 5.4, { r: 3.4 });
+    k.toggle(133, 92.6, "d", 5.4, { r: 3.4 });
+    k.led(60, 147, 2.2);
+    k.led(140, 147, 2.2);
+    k.foot(41, 148, 9);
+    k.foot(159, 148, 9);
+  },
+  "bass-bm": k => {
+    const d = "#17190f";
+    steel(k, 50, 30, 100, 140, 4);
+    k.jack("l", 58);
+    k.jack("r", 58);
+    k.p(
+      R(55, 35, 90, 130, 1.6, "#8fbf3a", 'stroke="#000" stroke-opacity=".4" stroke-width=".6"'),
+      R(
+        55,
+        35,
+        90,
+        130,
+        1.6,
+        k.lg(
+          "bb",
+          [
+            [0, "#fff", 0.3],
+            [0.5, "#fff", 0],
+            [1, "#1c3a08", 0.3]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      `<g ${k.clip("bp", R(55, 35, 90, 130, 1.6, "#fff"))}>` + pi(110, 158, 74, "#2c3d17") + `</g>`,
+      T(74, 70, "VOLUME", 3.4, d),
+      T(100, 70, "TONE", 3.4, d),
+      T(126, 70, "SUSTAIN", 3.4, d),
+      T(100, 76.6, "BASS BOOST", 2.8, d),
+      T(89.6, 85, "NORM", 2.8, d, { al: "e" }),
+      T(110.4, 85, "DRY", 2.8, d, { al: "s" }),
+      W("michroma-400", 60, 104, "bass", 8, "#f6f6ee", { al: "s", W: 32 }),
+      fat(98.4, 124, 16, 78, "#fbfbf4", d, { st: 3, sx: 1.6, sy: 1.9 })
+    );
+    k.knob(74, 51.6, 10.4, { s: "k", a: -36 });
+    k.knob(100, 51.6, 10.4, { s: "k", a: 4 });
+    k.knob(126, 51.6, 10.4, { s: "k", a: 30 });
+    k.toggle(100, 83.6, "u", 5.4, { r: 3.6 });
+    k.led(100, 133.6, 2.3);
+    k.foot(100, 150, 9.6);
+  },
+  bm2: k => {
+    nano(k, {
+      whole: 1,
+      rim: "#bf272c",
+      ink: "#1a1112",
+      plate: (k, d) => {
+        k.skin("speck", { op: 0.4 });
+        k.p(
+          F(61, 29, 78, 140, 1.6, "#000", 0.8, 'opacity=".25"'),
+          k.dial(80, 53, 12, { n: 11, len: 1.6, w: 0.7, c: d }),
+          k.dial(120, 53, 12, { n: 11, len: 1.6, w: 0.7, c: d }),
+          T(100, 101, "DUAL OP-AMP", 3.2, d),
+          fat(98.6, 119, 15.4, 72, "#c9292f", d, { st: 2.4, sx: 1.7, sy: 2 }),
+          W("bowlby-one-400", 126, 138.6, "2", 14, "#f0e4c4", { st: [d, 2], sh: [1.3, 1.5, d] })
+        );
+      }
+    });
+  },
+  // two inked hooves over a shaggy black patch
+  hoof: k => {
+    const d = "#17130c",
+      g = "#c8a03c";
+    k.case(56, 28, 88, 146, 5, g);
+    k.skin("flake", { op: 0.5 });
+    k.jack("l", 64);
+    k.jack("r", 64);
+    const tuft = rep(13, i => {
+      const x = 142 - i * 6.6,
+        h = [96, 104, 93, 101, 92, 99, 90, 100, 92, 104, 94, 102, 95][i];
+      return `L${n1(x - 1.6)} ${h}L${n1(x - 6.6 + (i === 12 ? 1.4 : 0))} ${h - 11 + (i % 3) * 2}`;
+    });
+    // one leg, reaching in from the side: shaggy above, a tuft over the hoof, the hoof itself cut flat
+    const leg =
+      D(
+        "M-24-44L-8-34C-4-24-4-14-1-7C1-3 5-1 8 1L-13 8C-15 2-16-4-18-10C-20-18-24-24-27-28Z",
+        g,
+        `stroke="${d}" stroke-width="1.5" stroke-linejoin="round"`
+      ) +
+      S("M-20-36C-15-28-13-20-11-11M-14-34C-9-25-8-16-6-9M-24-31C-19-24-17-16-15-8", d, 0.8, 'stroke-linecap="round"') +
+      D(
+        "M-13 8L8 1Q11 1 12 4L20 21Q20.6 24.6 17 25.4L-12 28Q-15.6 28-15.8 24.6L-15 11Q-15 8.6-13 8Z",
+        d,
+        `stroke="${d}" stroke-width="1.4" stroke-linejoin="round"`
+      ) +
+      S("M-9.6 12.6C-3 12.6 4 10 8.6 6.4M12 9L17 20.6M-11 17L-11.4 23.6", g, 1.1, 'stroke-linecap="round"') +
+      // hair falling over the top of it
+      D(
+        "M-17 2L-19 13L-13.6 8.4L-13 17L-8.6 8.6L-6 15.4L-3 7L1 12L2.6 4.6L8.6 7.4L7-1L-6-3Z",
+        g,
+        `stroke="${d}" stroke-width="1.1" stroke-linejoin="round"`
+      );
+    k.p(
+      D(`M58 34Q58 30 62 30H138Q142 30 142 34V88${tuft}V34Z`, d),
+      `<g ${k.clip("hf", R(57, 29, 86, 144, 4, "#fff"))}>` +
+        at(80, 116, leg, 0, 0.92) +
+        `<g transform="translate(200 0) scale(-1 1)">` +
+        at(80, 116, leg, 0, 0.92) +
+        `</g></g>`,
+      T(78, 70.6, "level", 4, g, { f: "h" }),
+      T(122, 70.6, "fuzz", 4, g, { f: "h" }),
+      T(100, 61.4, "tone", 4, g, { f: "h" }),
+      W("mystery-quest-400", 100, 171, "Hoof Fuzz", 6.6, d, { w: 44, st: [d, 0.35] })
+    );
+    k.knob(78, 54, 10.4, { s: "p", a: -34, c: "#2c2d30" });
+    k.knob(122, 54, 10.4, { s: "p", a: 30, c: "#2c2d30" });
+    k.knob(100, 76, 10, { s: "p", a: 4, c: "#2c2d30" });
+    k.led(82, 152, 2.4, "#38e36b");
+    k.foot(100, 152, 9.4);
+  },
+  musket: k => {
+    const w = "#f0efe9";
+    k.case(56, 24, 88, 150, 8, "#1c1d1f");
+    k.skin("speck", { op: 0.5 });
+    k.jack("l", 60);
+    k.jack("r", 60);
+    k.p(
+      `<g ${k.clip("mu", R(56.6, 24.6, 86.8, 148.8, 7.4, "#fff"))}>` +
+        D(
+          "M56 133L60 131.4L64 134L70 131L76 133.6L83 131.6L90 134.2L97 131.8L104 133.6L111 131L118 134L125 131.8L132 133.8L138 131.4L144 133V175H56Z",
+          w
+        ) +
+        R(56, 113, 88, 21, 0, w) +
+        D(
+          "M56 114L60 110.6L66 113L72 109.4L79 112.6L86 108.8L92 112L99 109L106 112.4L113 108.4L120 112L127 109.4L134 112.8L140 110L144 112V116H56Z",
+          w
+        ) +
+        `</g>`,
+      // the lone peak
+      D("M80 107L89 96.4L92.4 98.6L100 88L106.6 96.8L110 95L120 107L113 104.4L108 106.6L101 103L95 106.4L88 104Z", w),
+      S("M100 88L98 96L101.6 99.4L99 103.4M89 96.4L90.6 101", "#1c1d1f", 0.8),
+      rep(26, i =>
+        C(n1(59 + ((i * 37) % 82)), n1(142 + ((i * 53) % 29)), 0.5 + (i % 3) * 0.25, "#1c1d1f", 'opacity=".35"')
+      ),
+      W("alfa-slab-one-400", 100, 138, "MUSKET", 25, "#161617", { W: 78 }),
+      ...[
+        ["PRE", 74, 57],
+        ["MIDS", 100, 57],
+        ["FOCUS", 126, 57],
+        ["FUZZ", 74, 84],
+        ["TONE", 100, 84],
+        ["VOL", 126, 84]
+      ].map(([t, x, y]) => T(x, y, t, 4, w, { f: "h" }))
+    );
+    [
+      [74, 43],
+      [100, 43],
+      [126, 43],
+      [74, 70],
+      [100, 70],
+      [126, 70]
+    ].forEach(([x, y], i) =>
+      k.knob(x, y, 8.6, { s: "k", c: "#eceae2", l: "#1c1d1f", a: [-30, 6, 28, 34, -20, 10][i] })
+    );
+    k.led(76, 155, 2.4);
+    k.foot(100, 155, 9.6);
+  },
+  "behringer-vd": k => {
+    const r = "#d8302c",
+      w = "#f1f0ea",
+      d = "#1f2022";
+    k.case(42, 24, 116, 150, 3, "#bfc2c4");
+    k.skin("brush", { op: 0.6 });
+    k.p(
+      D(
+        "M46 28H154V82C150 92 142 96 138 106V166Q138 170 134 170H66Q62 170 62 166V106C58 96 50 92 46 82Z",
+        d,
+        'stroke="#000" stroke-width=".7"'
+      ),
+      T(66, 34.4, "OUTPUT", 3, w),
+      T(134, 34.4, "INPUT", 3, w),
+      ...[
+        ["LEVEL", 66],
+        ["TONE", 100],
+        ["SUSTAIN", 134]
+      ].map(
+        ([t, x]) =>
+          k.dial(x, 53.6, 12.4, { n: 11, len: 1.8, w: 0.8, c: w }) +
+          T(x - 11.4, 68, "0", 2.4, w) +
+          T(x + 11.4, 68, "10", 2.4, w) +
+          T(x, 74, t, 3.6, w)
+      ),
+      W("bowlby-one-400", 100, 92.6, "VINTAGE", 11.4, r, { W: 74, st: ["#111", 1.6] }),
+      W("bowlby-one-400", 100, 109.6, "DISTORTION", 13.4, r, { W: 108, st: ["#111", 1.8] }),
+      T(100, 118.4, "DISTORTION / SUSTAINER", 3.6, r),
+      T(100, 165, "VD1", 5, w, { f: "b" })
+    );
+    [
+      [66, -34],
+      [100, 6],
+      [134, 30]
+    ].forEach(([x, a]) => k.knob(x, 53.6, 10.8, { a }));
+    k.led(100, 126, 2.4);
+    k.foot(100, 144, 10.4);
+    for (const [x, y] of [
+      [49, 105],
+      [151, 105],
+      [49, 167],
+      [151, 167]
+    ])
+      k.screw(x, y, 2, x + y);
+  },
+  fm3: k => {
+    const w = "#efeee8";
+    k.case(18, 58, 164, 104, 4, "#1d1e20");
+    k.skin("speck", { op: 0.5 });
+    k.jack("r", 116);
+    k.jack("r", 138);
+    k.p(
+      R(18.6, 62, 162.8, 38, 0, "#2b2c30"),
+      L(19, 100, 181, 100, w, 1),
+      L(19, 121, 181, 121, w, 1),
+      ...[
+        ["VOLUME", 40],
+        ["TONE", 70],
+        ["VOLUME", 100],
+        ["TONE", 130],
+        ["SUSTAIN", 160]
+      ].map(([t, x]) => T(x, 91.6, t, 3.2, w)),
+      S("M32 94.4V95.8H48M62 95.8H78V94.4M92 94.4V95.8H112M134 95.8H168V94.4", w, 0.6),
+      T(55, 97, "BOOSTER", 2.8, w),
+      T(123, 97, "FUZZ", 2.8, w),
+      W("syncopate-700", 26, 114.4, "FUZZ MASTER", 8.6, w, { al: "s", W: 112 }),
+      W("syncopate-700", 174, 114.4, "FM-3", 5.6, w, { al: "e" }),
+      T(58, 132, "BOOSTER / FUZZ", 3.2, w),
+      T(142, 132, "NORMAL / EFFECT", 3.2, w)
+    );
+    [40, 70, 100, 130, 160].forEach((x, i) => k.knob(x, 75.6, 9.6, { s: "m", a: [-34, 6, 24, -14, 34][i] }));
+    k.foot(58, 146, 9);
+    k.foot(142, 146, 9);
   }
 };

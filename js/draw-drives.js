@@ -197,7 +197,7 @@ function cast(k, c, ink, o = {}) {
   }
   k.led(44.4, 102.6, 2.1);
   k.foot(119, 142, 9.6);
-  k.p(W("cinzel-700", 146, 144, o.name || "CENTAUR", 4.4, ink, { w: 28 }));
+  k.p(W("cinzel-700", 146, 144, o.name || "CENTAUR", 4.4, ink, { w: 28 }), o.sub ? T(146, 149, o.sub, 2.6, ink) : "");
 }
 
 /* ---------- RATs ---------- */
@@ -275,6 +275,108 @@ const compass = (x, y, r, c, letters) =>
   );
 
 const GOLD = "#d9b45a";
+
+// the small folded-steel box, almost square: a rail down each side, three big knobs under a strip with their names
+function smallRat(k, o = {}) {
+  const ink = o.ink || INK,
+    ky = o.ky || 60;
+  k.case(43, 33, 114, 136, 3, "#1b1c1f");
+  k.skin("speck", { op: 0.5 });
+  k.jack("t", 70);
+  k.jack("t", 130);
+  for (const x of [43, 151])
+    k.p(
+      R(x, 33, 6, 136, 2.4, "#2a2b2f"),
+      L(x < 100 ? 49 : 151, 35, x < 100 ? 49 : 151, 167, "#000", 1.2, 'opacity=".65"'),
+      L(x + 1, 36, x + 1, 166, "#fff", 0.8, 'opacity=".3"')
+    );
+  const xs = [68, 100, 132],
+    ts = o.names || ["DISTORTION", "FILTER", "VOLUME"];
+  if (o.strip !== 0) {
+    k.p(F(52, 37.6, 96, 7.6, 0, ink, 0.8), L(84, 37.6, 84, 45.2, ink, 0.8), L(116, 37.6, 116, 45.2, ink, 0.8));
+  }
+  xs.forEach((x, i) => {
+    k.p(T(x, o.ny || 42.8, ts[i], 3.2, ink, { w: 28 }));
+    if (o.arc) k.p(S(`M${x - 10.4} ${ky + 9.4}A14 14 0 1 1 ${x + 10.4} ${ky + 9.4}`, ink, 0.9));
+    if (o.ticks) k.p(k.dial(x, ky, 13, { n: 11, len: 2.6, w: 1.1, c: o.ticks }));
+    k.knob(x, ky, 11.8, { s: "r", a: [-40, 6, 34][i], c: "#202124" });
+  });
+  if (o.slope)
+    k.p(L(50, 127, 150, 127, "#000", 1.2, 'opacity=".7"'), L(50, 128.2, 150, 128.2, "#fff", 0.7, 'opacity=".35"'));
+  k.foot(100, 147, 10.4);
+  k.screw(56.6, 161, 2.6, 30);
+  k.screw(143.4, 161, 2.6, 60);
+}
+// the name plate: white or black, RAT to the right of the part that held the maker's name
+const ratPlate = (k, white, o = {}) => {
+  const a = white ? "#f1f1ec" : "#0b0b0c",
+    b = white ? "#111" : INK;
+  k.p(
+    R(54, 88, 92, 28, 0.6, a),
+    F(54, 88, 92, 28, 0.6, white ? "#c9c9c2" : INK, white ? 0.5 : 1.2),
+    W("archivo-black-400", o.full ? 100 : 104, 111, "RAT", o.full ? 22 : 20, b, { W: o.full ? 80 : 68 })
+  );
+  if (!o.full) k.p(L(63.6, 92, 63.6, 112, b, 1), L(60, 92, 60, 112, b, 1));
+};
+// a light behind the A of the name
+const lit = (k, x = 100.6, y = 105) => k.led(x, y, 2.2, "#ff3126", { bez: 0 });
+
+// black bars above and below, black rails, and a panel between: the case two of them share
+const barred = (k, face) => {
+  k.case(43, 32, 114, 138, 3.4, "#1b1c1f");
+  k.skin("speck", { op: 0.5 });
+  k.jack("l", 62);
+  k.jack("r", 62);
+  k.p(
+    R(49, 44, 102, 114, 1.4, face, 'stroke="#000" stroke-width="1"'),
+    R(
+      49,
+      44,
+      102,
+      114,
+      1.4,
+      k.lg(
+        "bf",
+        [
+          [0, "#fff", 0.2],
+          [0.5, "#fff", 0],
+          [1, "#000", 0.16]
+        ],
+        0,
+        0,
+        1,
+        1
+      )
+    )
+  );
+  for (const y of [32, 157])
+    k.p(
+      R(43, y, 114, 13, 3, "#2a2b2f", 'stroke="#000" stroke-opacity=".6" stroke-width=".8"'),
+      L(46, y + 1.4, 154, y + 1.4, "#fff", 0.9, 'opacity=".35"')
+    );
+};
+// a ragged splash, always the same one for the same seed
+const splat = (x, y, r, c, seed = 1) => {
+  let s = seed * 9301;
+  const q = () => ((s = (s * 9301 + 49297) % 233280), s / 233280);
+  const m = 11,
+    z = i => ((i / m) * Math.PI * 2).toFixed(3),
+    at2 = (a, e) => `${n1(x + Math.cos(a) * e)} ${n1(y + Math.sin(a) * e)}`;
+  // lobes of different lengths with round valleys between them
+  let d = `M${at2(-Math.PI / m, r * 0.7)}`;
+  for (let i = 0; i < m; i++) {
+    const e = r * (0.9 + q() * 0.75);
+    d += `Q${at2(z(i) - 0.09, r * 0.8)} ${at2(z(i) - 0.07, e)}Q${at2(+z(i), e * 1.1)} ${at2(+z(i) + 0.07, e)}Q${at2(+z(i) + 0.09, r * 0.8)} ${at2(+z(i) + Math.PI / m, r * 0.7)}`;
+  }
+  return (
+    D(d + "Z", c, "") +
+    rep(7, i => {
+      const a = q() * 6.28,
+        e = r * (1.35 + q() * 0.35);
+      return C(n1(x + Math.cos(a) * e), n1(y + Math.sin(a) * e), n1(0.5 + q() * 1.1), c);
+    })
+  );
+};
 
 export const DRIVES = {
   ts808: k => square808(k, { c: "#2f9c57", sub2: "TS-808", sub: "Overdrive Pro" }),
@@ -799,5 +901,462 @@ export const DRIVES = {
           T(139.6, 98.6, "SD-1", 3.4, d, { al: "e", f: "b" })
         );
       }
-    })
+    }),
+  "rat-filter": k => {
+    bigRat(k, { knob: "r", mid: "FILTER" });
+    k.p(T(98, 101.4, "The", 6.4, INK, { f: "s", al: "e" }), W("caprasimo-400", 100, 122.4, "Rat", 19, INK, { W: 58 }));
+  },
+  "rat-vri": k => {
+    bigRat(k, { knob: "r", mid: "FILTER", marks: 1 });
+    k.p(T(98, 101.4, "The", 6.4, INK, { f: "s", al: "e" }), W("caprasimo-400", 100, 122.4, "Rat", 19, INK, { W: 58 }));
+  },
+  "rat-white": k => {
+    smallRat(k, { arc: 1 });
+    ratPlate(k, 1);
+    // forty years of it: paint worn off the corners
+    k.p(
+      D(
+        "M43 160V169H56L48 167L46 163ZM157 158V169H146L152 166L155 161ZM43 44V36Q43 33 46 33H55L47 36L45 40Z",
+        "#b9bcc0",
+        'opacity=".55"'
+      ),
+      S("M56 114.6l5 -.4M139 90l5 .5M70 90l3 .3", "#8f8f88", 0.8, 'opacity=".7"')
+    );
+  },
+  "rat-wfri": k => {
+    smallRat(k, { arc: 1 });
+    ratPlate(k, 1);
+  },
+  "rat-black": k => {
+    smallRat(k, { arc: 1 });
+    ratPlate(k, 0);
+  },
+  "rat-rat2": k => {
+    smallRat(k, { arc: 1 });
+    ratPlate(k, 0, { full: 1 });
+    lit(k);
+  },
+  "rat-rat2s": k => {
+    smallRat(k, { arc: 1, slope: 1 });
+    ratPlate(k, 0, { full: 1 });
+    lit(k);
+  },
+  "rat-turbo": k => {
+    const r = "#e23034";
+    smallRat(k, { ticks: r, strip: 0 });
+    k.p(
+      L(52, 86, 148, 86, INK, 0.9),
+      L(52, 117, 148, 117, INK, 0.9),
+      W("orbitron-700", 54, 108.6, "Turbo", 13, r, { al: "s", W: 48, skew: 14, st: [r, 0.5] }),
+      W("archivo-black-400", 146.6, 108.6, "RAT", 15, INK, { al: "e", W: 40 })
+    );
+    k.led(98.6, 104.6, 1.9, "#ff3126", { bez: 0 });
+  },
+  "rat-ydr": k => {
+    smallRat(k, { ticks: "#e23034", strip: 0 });
+    const t = (f, x, y, s, h, o) => W(f, x, y, s, h, INK, o);
+    k.p(
+      ...[..."YOU"].map((c, i) =>
+        t("spicy-rice-400", 59 + i * 10.6, 97.4 + [0, 1.4, 0.2][i], c, 12.6, { rot: [-5, 3, -3][i] })
+      ),
+      ...[..."DIRTY"].map((c, i) =>
+        t("spicy-rice-400", 93.6 + [0, 9.4, 18, 28.4, 39.6][i], 97.4 + [1, 0, 1.4, 0.2, 1][i], c, 13.4, {
+          rot: [3, -4, 4, -3, 5][i]
+        })
+      ),
+      ...[..."RAT"].map((c, i) =>
+        t("spicy-rice-400", 79 + i * 21.6, 121 + [0.6, 0, 0.8][i], c, 21, { rot: [-4, 2, 5][i], W: 21 })
+      ),
+      // tails
+      S(
+        "M66 119.6C56 126 50.6 119 55 111.6C57.6 107 64 109.6 61 113.6M132 121C140 127 149.6 122 146.6 114C144.6 108.4 137.6 110 140 114.4M138 96C143 104 148 103 148 98",
+        INK,
+        1.5,
+        'stroke-linecap="round"'
+      )
+    );
+    k.led(100, 131, 2);
+  },
+  "rat-fat": k => {
+    k.case(43, 33, 114, 136, 3, "#1b1c1f");
+    k.skin("speck", { op: 0.5 });
+    k.jack("l", 60);
+    k.jack("r", 60);
+    for (const x of [43, 151])
+      k.p(
+        R(x, 33, 6, 136, 2.4, "#2a2b2f"),
+        L(x < 100 ? 49 : 151, 35, x < 100 ? 49 : 151, 167, "#000", 1.2, 'opacity=".65"'),
+        L(x + 1, 36, x + 1, 166, "#fff", 0.8, 'opacity=".3"')
+      );
+    k.toggle(80, 46.4, "u", 7, { r: 4 });
+    k.toggle(120, 46.4, "d", 7, { r: 4 });
+    k.led(100, 46.4, 2.8);
+    [
+      [68, "DISTORTION", -40],
+      [100, "FILTER", 6],
+      [132, "VOLUME", 34]
+    ].forEach(([x, t, a]) => {
+      k.p(k.dial(x, 71, 12.6, { n: 11, len: 2.2, w: 1 }), T(x, 91.4, t, 3.2, INK, { w: 28 }));
+      k.knob(x, 71, 11.4, { a, c: "#202124" });
+    });
+    k.p(
+      R(53, 97, 94, 26, 0.6, "#0b0b0c", `stroke="${INK}" stroke-width="1.2"`),
+      R(53, 97, 47, 26, 0.6, INK),
+      W("archivo-black-400", 76.8, 117.4, "FAT", 16, "#111", { W: 41, st: ["#111", 1] }),
+      W("archivo-black-400", 123.2, 117.4, "RAT", 16, INK, { W: 40 })
+    );
+    k.foot(100, 146, 10.4);
+    k.screw(56.6, 160, 2.6, 30);
+    k.screw(143.4, 160, 2.6, 60);
+  },
+  "rat-lil": k => {
+    k.case(57, 34, 86, 136, 3, "#1b1c1f");
+    k.skin("speck", { op: 0.5 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    for (const x of [57, 138.6])
+      k.p(
+        R(x, 34, 4.4, 136, 2, "#2a2b2f"),
+        L(x < 100 ? 61.4 : 138.6, 36, x < 100 ? 61.4 : 138.6, 168, "#000", 1, 'opacity=".65"')
+      );
+    k.p(
+      F(64, 38, 72, 7.2, 0, INK, 0.8),
+      T(76.6, 43, "DISTORTION", 2.9, INK, { w: 22 }),
+      T(100, 43, "FILTER", 2.9, INK),
+      T(123.6, 43, "VOLUME", 2.9, INK, { w: 20 }),
+      L(89, 38, 89, 45.2, INK, 0.8),
+      L(111, 38, 111, 45.2, INK, 0.8),
+      S("M100 45.2V63", INK, 0.6, 'opacity=".8"')
+    );
+    k.knob(78, 58, 8.6, { a: -36, c: "#202124" });
+    k.knob(122, 58, 8.6, { a: 30, c: "#202124" });
+    k.knob(100, 72, 8.6, { a: 4, c: "#202124" });
+    k.p(
+      W("archivo-black-400", 66, 92.6, "LIL'", 6.6, INK, { al: "s" }),
+      R(65, 95.6, 70, 25, 0.6, "#0b0b0c", `stroke="${INK}" stroke-width="1.2"`),
+      W("archivo-black-400", 100, 115.8, "RAT", 18, INK, { W: 60 })
+    );
+    lit(k, 100.6, 111);
+    k.foot(100, 146, 10.4);
+  },
+  "rat-brat": k => {
+    const y = "#ffe14a";
+    barred(k, "#ee3f94");
+    [
+      ["VOLUME", 70, -30],
+      ["TONE", 100, 8],
+      ["DISTORTION", 130, 30]
+    ].forEach(([t, x, a]) => {
+      k.p(T(x, 53, t, 3.2, y, { w: 27 }));
+      k.knob(x, 67.6, 11.2, { a, c: "#202124" });
+    });
+    k.p(
+      W("permanent-marker-400", 101.6, 116.4, "BRAT", 26, y, { W: 88, rot: -7, st: [y, 1.6] }),
+      W("permanent-marker-400", 100, 114.6, "BRAT", 26, "#141415", { W: 88, rot: -7, st: ["#141415", 1.3] }),
+      S("M58 124.4L140 113.4", "#141415", 1.8, 'stroke-linecap="round" stroke-dasharray="22 2 9 1.6 30 3"')
+    );
+    k.led(66, 134, 2.4);
+    k.foot(100, 139.4, 10.4);
+  },
+  "rat-roadkill": k => {
+    const r = "#d2222a";
+    barred(k, "#141416");
+    k.p(splat(100, 139, 15, r, 3), splat(124, 100, 7, r, 5), splat(70, 94, 5, r, 8));
+    [
+      ["LEVEL", 70, -30],
+      ["TONE", 100, 8],
+      ["DIST.", 130, 30]
+    ].forEach(([t, x, a]) => {
+      k.p(T(x, 53, t, 3.4, "#f0383c"));
+      k.knob(x, 67.6, 11.2, { a, c: "#202124" });
+    });
+    k.p(W("rubik-wet-paint-400", 100, 107, "ROADKILL", 18, INK, { W: 92, rot: -3 }));
+    k.led(66, 134, 2.4);
+    k.foot(100, 139.4, 10.4);
+  },
+  "rat-deuce": k => {
+    const r = "#e23034";
+    k.case(17, 56, 166, 98, 3, "#1b1c1f");
+    k.skin("speck", { op: 0.5 });
+    k.jack("t", 50);
+    k.jack("t", 150);
+    for (const x of [17, 178])
+      k.p(
+        R(x, 56, 5, 98, 2, "#2a2b2f"),
+        L(x < 100 ? 22 : 178, 58, x < 100 ? 22 : 178, 152, "#000", 1, 'opacity=".65"')
+      );
+    ["DIST", "FILTER", "VOL", "DIST", "FILTER", "VOL"].forEach((t, i) => {
+      const x = 36.6 + i * 25.4 + (i > 2 ? 1 : -1);
+      k.p(
+        T(x, 63.6, t, 3.2, INK),
+        rep(11, q => {
+          const a = ((-140 + q * 28) * Math.PI) / 180;
+          return C(n1(x + Math.sin(a) * 11.6), n1(79 - Math.cos(a) * 11.6), 0.75, r);
+        })
+      );
+      k.knob(x, 79, 9.8, { a: [-30, 8, 26, -44, 14, 34][i], c: "#202124" });
+    });
+    k.p(
+      W("archivo-black-400", 100, 107.4, "DEUCETONE", 9, INK, { W: 78 }),
+      W("archivo-black-400", 101.4, 127.6, "RAT", 16, r, { W: 50 }),
+      W("archivo-black-400", 100, 126.4, "RAT", 16, INK, { W: 50 }),
+      T(40, 121.4, "Channel A", 4, r),
+      T(160, 121.4, "Channel B", 4, r)
+    );
+    k.led(40, 110.4, 2.6);
+    k.led(160, 110.4, 2.6);
+    k.foot(66, 139, 9.4);
+    k.foot(134, 139, 9.4);
+  },
+  "rat-jug": k => {
+    k.case(17, 54, 166, 102, 3, "#1b1c1f");
+    k.skin("speck", { op: 0.5 });
+    k.jack("t", 60);
+    k.jack("t", 140);
+    // one name bracketed over the three knobs of the distortion side
+    k.p(
+      S("M38 65.4V61.6H50M88 61.6H100V65.4", INK, 0.8),
+      T(69, 63, "DISTORTION", 3.6, INK),
+      T(131, 63, "MIX", 3.6, INK),
+      T(162, 63, "MASTER", 3.6, INK)
+    );
+    [-36, 4, 24, -50, 30].forEach((a, i) => k.knob(38 + i * 31, 77.6, 10.4, { s: "m", a }));
+    k.p(
+      W("cinzel-700", 48, 106, "The", 6.6, INK, { al: "s" }),
+      W("cinzel-700", 100, 121, "JUGGERNAUT", 11.6, INK, { W: 118 }),
+      // the swash under the end of the name
+      S("M112 123.6C128 130 150 131 160 121.6C152 127.4 132 127.6 118 123Z", INK, 0.9, 'fill="' + INK + '"'),
+      T(56, 151, "DISTORTION", 3, INK),
+      T(144, 151, "EFFECT", 3, INK)
+    );
+    k.foot(56, 137, 9.4);
+    k.foot(144, 137, 9.4);
+    k.screw(27, 146, 2.6, 30);
+    k.screw(173, 146, 2.6, 60);
+  },
+
+  ktr: k => {
+    k.case(29, 54, 142, 116, 6, "#a3141f");
+    k.skin("speck", { op: 0.3 });
+    k.jack("r", 84);
+    k.jack("r", 142);
+    k.p(
+      ...["Kindly remember:", "the ridiculous hype", "that offends so many", "is not of my making."].map((t, i) =>
+        T(43, 113 + i * 9.4, t, 5.4, "#f4f1ea", { f: "l", al: "s", w: 72 })
+      )
+    );
+    [
+      [78, -36],
+      [113, 6],
+      [148, 30]
+    ].forEach(([y, a]) => k.knob(146, y, 11.6, { s: "p", c: "#efece2", a, l: "#a3141f" }));
+    k.led(121, 146, 2.4);
+    k.foot(57, 80, 10);
+  },
+  soulfood: k => {
+    const d = "#1b1b1b",
+      r = "#cf262b";
+    k.case(56, 24, 88, 150, 5, "#b9bdc1");
+    k.skin("hammer", { op: 0.8, s: 0.7 });
+    k.jack("l", 108);
+    k.jack("r", 108);
+    k.p(
+      R(61, 29, 78, 140, 1.4, "#e2cf9c", 'stroke="#7a6a3c" stroke-width=".5"'),
+      R(61, 29, 78, 140, 1.4, k.fill("brush"), 'opacity=".6"'),
+      R(
+        61,
+        29,
+        78,
+        140,
+        1.4,
+        k.lg(
+          "sf",
+          [
+            [0, "#fff", 0.45],
+            [0.45, "#fff", 0],
+            [0.62, "#fff", 0.25],
+            [1, "#7a5a10", 0.22]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      F(64, 32, 72, 134, 0.6, d, 0.9),
+      T(100, 38.4, "9V", 3.4, d),
+      T(78, 71, "VOL", 3.6, d),
+      T(122, 71, "DRIVE", 3.6, d),
+      T(100, 93.4, "TREBLE", 3.4, d),
+      T(67.6, 108, "AMP", 3, d, { rot: -90 }),
+      T(132.4, 108, "INPUT", 3, d, { rot: 90 }),
+      C(100, 117, 20.6, "none", `stroke="${d}" stroke-width="1.1"`),
+      W("yellowtail-400", 95, 115, "Soul", 20, r, { rot: -8, st: ["#7c1014", 1.1] }),
+      W("yellowtail-400", 106, 130, "Food", 20, r, { rot: -8, st: ["#7c1014", 1.1] })
+    );
+    k.knob(80, 54, 10.4, { s: "k", a: -34 });
+    k.knob(120, 54, 10.4, { s: "k", a: 28 });
+    k.knob(100, 78.6, 9.6, { s: "k", a: 4 });
+    k.led(118, 150, 2.4);
+    k.foot(100, 150, 10);
+  },
+  archer: k => {
+    const d = "#17181a";
+    k.case(56, 28, 88, 146, 4, "#c9ccd0");
+    k.skin("brush", { op: 0.7 });
+    k.jack("t", 78);
+    k.jack("t", 122);
+    k.p(
+      T(76, 71.6, "OUTPUT", 3.8, d, { f: "s" }),
+      T(124, 71.6, "TREBLE", 3.8, d, { f: "s" }),
+      T(100, 71.6, "GAIN", 3.8, d, { f: "s" }),
+      W("libre-baskerville-700", 134, 121.6, "ARCHER", 7.6, d, { al: "e", W: 42 })
+    );
+    k.knob(79, 52, 11.6, { s: "p", c: "#5a1417", a: -34, l: "#f3e7d2" });
+    k.knob(121, 52, 11.6, { s: "p", c: "#5a1417", a: 30, l: "#f3e7d2" });
+    k.knob(100, 88, 11.6, { s: "p", c: "#5a1417", a: 4, l: "#f3e7d2" });
+    k.led(100, 61.6, 2.4);
+    k.foot(100, 142, 10.4);
+  },
+  tumnus: k => {
+    const d = "#2a1c0c",
+      gear = (x, y, r, m) =>
+        C(x, y, r, "none", `stroke="${d}" stroke-width="1"`) +
+        C(x, y, r * 0.32, "none", `stroke="${d}" stroke-width=".8"`) +
+        S(
+          rep(m, i => {
+            const a = (i / m) * 6.283;
+            return `M${n1(x + Math.cos(a) * r)} ${n1(y + Math.sin(a) * r)}L${n1(x + Math.cos(a) * (r + 2.2))} ${n1(y + Math.sin(a) * (r + 2.2))}`;
+          }),
+          d,
+          2
+        ) +
+        S(
+          rep(5, i => {
+            const a = (i / 5) * 6.283;
+            return `M${n1(x + Math.cos(a) * r * 0.36)} ${n1(y + Math.sin(a) * r * 0.36)}L${n1(x + Math.cos(a) * r * 0.94)} ${n1(y + Math.sin(a) * r * 0.94)}`;
+          }),
+          d,
+          0.8
+        );
+    k.case(66, 28, 68, 146, 5, "#d0a44e");
+    k.skin("brush", { op: 0.45 });
+    k.jack("l", 118);
+    k.jack("r", 118);
+    k.p(
+      `<g opacity=".17" ${k.clip("tm", R(68, 30, 64, 142, 4, "#fff"))}>` +
+        gear(80, 98, 13, 16) +
+        gear(110, 112, 16, 20) +
+        gear(84, 134, 12, 16) +
+        gear(122, 82, 10, 14) +
+        gear(116, 150, 14, 18) +
+        gear(78, 160, 8, 12) +
+        `</g>`,
+      T(80, 67, "GAIN", 3.2, d, { f: "s" }),
+      T(121, 67, "TREBLE", 3.2, d, { f: "s", w: 26 }),
+      T(100, 86, "VOLUME", 3.2, d, { f: "s" }),
+      L(74, 92.6, 126, 92.6, d, 1),
+      W("libre-baskerville-700", 100, 103.6, "TUMNUS", 7.6, d, { W: 46 }),
+      L(74, 107.4, 126, 107.4, d, 1)
+    );
+    k.knob(83, 50, 10, { a: -36 });
+    k.knob(117, 50, 10, { a: 30 });
+    k.knob(100, 71, 9.6, { a: 4 });
+    k.led(100, 121, 2.6, "#4aa0ff");
+    k.foot(100, 146, 10);
+  },
+  conspiracy: k => {
+    const d = "#7d1c20";
+    k.case(56, 28, 88, 146, 4, "#dc9632");
+    k.skin("brush", { op: 0.5 });
+    k.jack("t", 78);
+    k.jack("t", 122);
+    k.p(
+      T(75, 69.6, "OUTPUT", 3.4, d),
+      T(125, 69.6, "GAIN", 3.4, d),
+      T(100, 71, "TREBLE", 3.2, d),
+      W("big-shoulders-stencil-800", 98, 113, "CONSPIRACY", 13, d, { W: 74, rot: -5 }),
+      W("big-shoulders-stencil-800", 110, 126, "THEORY", 13, d, { W: 46, rot: -5 }),
+      T(100, 132.6, "PROFESSIONAL OVERDRIVE", 3, d, { w: 76 })
+    );
+    k.knob(78, 52, 11, { c: "#b3202a", a: -34 });
+    k.knob(122, 52, 11, { c: "#b3202a", a: 28 });
+    k.knob(100, 84, 11, { c: "#b3202a", a: 4 });
+    k.led(100, 62.6, 2.4, "#4aa0ff");
+    k.foot(100, 152, 10);
+  },
+  horseman: k => {
+    const d = "#231608";
+    k.case(66, 28, 68, 146, 5, "#d2a03c");
+    k.skin("flake", { op: 0.35 });
+    k.jack("l", 118);
+    k.jack("r", 118);
+    k.p(
+      T(80, 66.6, "TREBLE", 3.2, d),
+      T(120, 66.6, "OUTPUT", 3.2, d),
+      T(100, 89.6, "GAIN", 3.2, d),
+      T(94, 37.6, "SILVER", 2.6, d, { al: "e" }),
+      T(106, 37.6, "GOLD", 2.6, d, { al: "s" }),
+      ...[..."HORSEMAN"].map((c, i) =>
+        W(
+          i % 3 === 1 ? "uncial-antiqua-400" : "metamorphous-400",
+          76.4 + i * 6.8,
+          120 + [0, 0.8, -0.4, 0.6, 0, 0.6, -0.5, 0.4][i],
+          c,
+          8.2,
+          d,
+          { w: 7, st: [d, 0.35] }
+        )
+      )
+    );
+    k.pad(97.6, 33.8, 4.8, 4.8, 2.4, "#d9dbdc");
+    k.knob(83, 50, 9.6, { s: "p", a: -34 });
+    k.knob(117, 50, 9.6, { s: "p", a: 30 });
+    k.knob(100, 74, 9.6, { s: "p", a: 4 });
+    k.led(100, 103, 2.6);
+    k.foot(100, 146, 10);
+  },
+  zentara: k => cast(k, "#caa04a", "#2e1810", { grain: 0.2, name: "ZENTARA", sub: "OVERDRIVE" }),
+  badmonkey: k => {
+    const d = "#0d2a08",
+      o = "#f6a23c";
+    k.case(56, 24, 88, 150, 5, "#56b930");
+    k.skin("speck", { op: 0.3 });
+    k.jack("l", 62);
+    k.jack("r", 62);
+    [
+      ["LEVEL", -30],
+      ["LOW", 6],
+      ["HIGH", -10],
+      ["GAIN", 32]
+    ].forEach(([t, a], i) => {
+      const x = 68.5 + i * 21;
+      k.p(k.dial(x, 46, 9.6, { n: 11, len: 1.4, w: 0.6, c: d }), T(x, 62, t, 3.2, d));
+      k.knob(x, 46, 8.8, { a });
+    });
+    k.led(100, 73.6, 2.8);
+    k.p(
+      // the lower part stands higher than the upper one
+      R(57, 82.6, 86, 3, 0, "#000", 'opacity=".35"'),
+      R(57, 85.6, 86, 88, 3, k.g("#5fc437", 0.12)),
+      L(58, 86.2, 142, 86.2, "#fff", 1.1, 'opacity=".6"'),
+      R(60, 90, 80, 22.6, 1, "#121312"),
+      ...[..."BAD"].map((c, i) =>
+        W("slackey-400", 65.4 + i * 9, 103.6 + [0, 0.8, -0.6][i], c, 10, o, {
+          rot: [-5, 4, -3][i],
+          W: 8.6,
+          st: [o, 0.5]
+        })
+      ),
+      ...[..."MONKEY"].map((c, i) =>
+        W("slackey-400", 95 + [0, 8.8, 17, 25, 32.8, 40.4][i], 103.6 + [0.6, -0.5, 0.8, -0.6, 0.5, 0][i], c, 10, o, {
+          rot: [3, -4, 4, -5, 3, 6][i],
+          W: i ? 7.6 : 9,
+          st: [o, 0.5]
+        })
+      ),
+      T(100, 110.4, "TUBE OVERDRIVE", 3.4, o, { sp: 0.6 })
+    );
+    k.pad(62, 117, 76, 51, 2, "#33363a");
+  }
 };
