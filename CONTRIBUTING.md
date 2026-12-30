@@ -93,7 +93,7 @@ Pedals live in `data.js`. The comment at the top lists every field. The ones you
 | `lore` / `h` / `v` / `tip` / `u` | Reveal line, history, versions (a list, even for one), collector tip, notable users |
 | `fl` | Facts the sources didn't confirm |
 | `s` | Source ids, defined in `sources` |
-| `a` | The drawing: `s` shape, `v` variant, `c` colour, `k` knobs and the rest read by `js/pedal-art.js` |
+| `a` | `s`: the kind of case, a short word shared by pedals of the same outline. Mystery Pedal reads it, so that two look-alike silhouettes are never set against each other |
 | `rq` | Optional: what to search for on Reverb, when the name alone isn't enough |
 
 Things to know:
@@ -102,7 +102,7 @@ Things to know:
 - **Rarity is fixed for the season.** Don't change a shipped pedal's `t` within a season.
 - **Every fact needs a source.** Write facts in your own words from the sources in `s`. Anything you couldn't confirm goes in `fl`, not in the history.
 - **Give it Board notes.** Add an entry for the id in `board-notes.js` (see below).
-- **Check the drawing.** The shape in `a.s` must be one that `js/pedal-art.js` draws. The `kit` shape draws a pedal from its own data (case, knobs, knob names, printed words, switches and lights), so a new pedal can often be drawn without new code; the comment above `kitArt` lists the fields. Open the pedal's card in light and dark mode, normal, foil and road-worn.
+- **Draw it.** Every pedal has a function under its id in one of four files: `js/draw-drives.js`, `js/draw-fuzzes.js`, `js/draw-echoes.js` or `js/draw-waves.js`. It draws on a sheet from `js/draw-kit.js`, which has the shared parts: cases, paint, knobs, footswitches, lights, jacks and lettering, all in a box of 200 by 200. Work from photos of the real pedal, seen from above, and leave off makers' names, logos and people. Letters are outlines, so they look the same in the share picture: after changing any words, run `node scripts/lettering.mjs <folder of fonts>`, which remakes `js/lettering.js`. Then open the pedal's card in light and dark mode, normal, foil and road-worn, and small in Collection.
 
 ## Adding a family
 
@@ -112,7 +112,7 @@ A new family touches more than `data.js`. Add its id to each of these:
 - `js/battle.js`: its row in `BB_ROW` and its abilities by rarity in `BB_POOL`.
 - `js/gig-night.js`: the kind of pedal it counts as for the bands, in `GIG_KIND` (`drive`, `fuzz`, `wah`, `chorus`, `phaser`, `delay` or `reverb`).
 - `js/board.js`: its kind (`PB_KIND`), whether it is a dirt pedal (`PB_DIRT`), where it usually sits in a chain (`PB_RANK`), and its general note and source.
-- `js/pedal-art.js`: drawings for its shapes.
+- `js/draw-*.js`: a drawing for each of its pedals.
 - `js/family-plates.js`: its faceplate (`PLATES`), the colour of the button's side (`PLATE_SIDE`) and its name as lettered on the plate (`NAMES`). Keep the family's `c` in `data.js` close to the plate's colour, so its cards match.
 - `README.md`: the family lists and the counts of pedals.
 

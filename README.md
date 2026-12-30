@@ -130,7 +130,8 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
 - `js/sound.js`: sounds and vibration. `js/gear.js`: the sounds it makes in code, the three pedal sounds (the footswitch, the jack plug and the muted string) and the eight menu sounds.
-- `js/pedal-art.js`: the pedal drawings and cards. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
+- `js/draw-drives.js`, `draw-fuzzes.js`, `draw-echoes.js` and `draw-waves.js`: a drawing for every pedal, made from the shared parts in `js/draw-kit.js` and the letter outlines in `js/lettering.js`.
+- `js/pedal-art.js`: the cards and what is behind each pedal. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
 - `js/box.js`: the tin, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.

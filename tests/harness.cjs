@@ -3,7 +3,7 @@
 // You normally run it through check.cjs (npm test), which runs every session and compares the results.
 // usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|resume|tilt|zoom|backup> <out.json>
 const { JSDOM, VirtualConsole } = require("jsdom");
-const fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
+const crypto = require("crypto"), fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
 const [scen = "main", outFile = "out.json"] = process.argv.slice(2);
 const dir = path.join(__dirname, ".."); // the game's folder: the repo root
 const realSetImmediate = setImmediate;
@@ -117,11 +117,14 @@ function norm(html) {
   // ids made with a running counter differ by how many drawings came before: renumber them in order of use
   return html.replace(/\b(g|s)(\d+)\b/g, (m, p, d) => { const k = p + d; if (!(k in map)) map[k] = p + "#" + (++n); return map[k]; });
 }
+// a pedal drawing is some 20,000 characters and a page can show dozens: a snapshot keeps a fingerprint of each instead
+// (the "art" session records every drawing whole)
+const brief = html => html.replace(/<svg [^>]*><defs>[\s\S]*?<\/svg>/g, d => (d.length < 4000 ? d : `<svg drawing="${crypto.createHash("sha256").update(d).digest("hex").slice(0, 16)}"></svg>`));
 function snap(w, label) {
   const d = w.document;
   const ls = {}; for (let i = 0; i < w.localStorage.length; i++) { const k = w.localStorage.key(i); ls[k] = w.localStorage.getItem(k); }
   if (ls["pedalpull.v1"]) { const s = JSON.parse(ls["pedalpull.v1"]); ls["pedalpull.v1"] = s; }
-  snaps.push({ label, hash: w.location.hash, html: norm(d.body.innerHTML), root: d.documentElement.className + "|" + JSON.stringify({ ...d.documentElement.dataset }) + "|" + d.documentElement.getAttribute("style"), ls, errors: errors.splice(0) });
+  snaps.push({ label, hash: w.location.hash, html: brief(norm(d.body.innerHTML)), root: d.documentElement.className + "|" + JSON.stringify({ ...d.documentElement.dataset }) + "|" + d.documentElement.getAttribute("style"), ls, errors: errors.splice(0) });
 }
 
 (async () => {
