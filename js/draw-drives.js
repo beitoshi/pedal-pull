@@ -5,13 +5,13 @@ import { arc, at, C, compact, D, F, L, O, R, rep, S, shade, T, three, W } from "
 const INK = "#f4f1e6",
   n1 = v => +v.toFixed(1);
 // a case in two steps: a narrower knob deck (x0 to x1, down to ym) on a wider foot (X0 to X1, down to y1)
-const stepped = (x0, x1, y0, ym, X0, X1, y1, r = 5) =>
+export const stepped = (x0, x1, y0, ym, X0, X1, y1, r = 5) =>
   `M${x0 + r} ${y0}H${x1 - r}A${r} ${r} 0 0 1 ${x1} ${y0 + r}V${ym}H${X1 - r}A${r} ${r} 0 0 1 ${X1} ${ym + r}V${y1 - r}` +
   `A${r} ${r} 0 0 1 ${X1 - r} ${y1}H${X0 + r}A${r} ${r} 0 0 1 ${X0} ${y1 - r}V${ym + r}A${r} ${r} 0 0 1 ${X0 + r} ${ym}H${x0}V${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}Z`;
 
 /* ---------- Tube Screamers ---------- */
 // the small square button of the first ones
-const silverKey = (k, x, y) => {
+export const silverKey = (k, x, y) => {
   k.pad(x, y, 23, 20, 1.6, "#b9bdc1");
   k.hp(
     R(x, y, 23, 20, 1.6, k.metal(), 'opacity=".75"'),
@@ -64,7 +64,7 @@ function square808(k, o) {
   silverKey(k, 88.5, 134);
 }
 // the 1980s kind: silver-topped knobs, and a wide sprung foot plate in a black rubber frame
-function plate9(k, o) {
+export function plate9(k, o) {
   k.shape(stepped(60, 140, 20, 75, 55, 145, 172), o.c, [55, 20, 90, 152], {
     hi: "M61.4 73V25A3.6 3.6 0 0 1 65 21.4H135"
   });
@@ -377,6 +377,29 @@ const splat = (x, y, r, c, seed = 1) => {
     })
   );
 };
+
+// what these purple ones have in common: gold print, knobs black and plain, the toggle's three names beside it
+const ods = (k, x, y, c, al) => ["OD", "BOOST", "DIST"].map((t, i) => T(x, y + i * 4.6, t, 3, c, { f: "c", al }));
+/* the woven or plain amp-like face two of them share: a panel above, a band with the number, and what's below */
+function amp1962(k, o) {
+  k.case(56, 28, 88, 146, 4, o.c);
+  k.skin("speck", { op: 0.4 });
+  k.jack("l", 74);
+  k.jack("r", 74);
+  o.under?.(k);
+  const d = o.ink;
+  k.p(T(72, 67.6, o.t[0], 3.6, d), T(128, 67.6, o.t[2], 3.6, d), T(100, 63, o.t[1], 3.4, d));
+  k.knob(76, 51, 11, { s: "k", a: -34 });
+  k.knob(124, 51, 11, { s: "k", a: 30 });
+  k.knob(100, 49, 8.4, { s: "k", a: 4 });
+  k.p(
+    R(56.4, 74, 87.2, 22, 0, o.band),
+    L(56.4, 74, 143.6, 74, o.edge, 1.3),
+    L(56.4, 96, 143.6, 96, o.edge, 1.3),
+    W("holtwood-one-sc-400", o.x ? 98 : 100, 91, "1962", 13, o.no, { W: o.x ? 46 : 54 }),
+    o.x ? W("holtwood-one-sc-400", 129, 91, "x", 10.4, o.no) : ""
+  );
+}
 
 export const DRIVES = {
   ts808: k => square808(k, { c: "#2f9c57", sub2: "TS-808", sub: "Overdrive Pro" }),
@@ -1358,5 +1381,285 @@ export const DRIVES = {
       T(100, 110.4, "TUBE OVERDRIVE", 3.4, o, { sp: 0.6 })
     );
     k.pad(62, 117, 76, 51, 2, "#33363a");
+  },
+  "bb-reissue": k => DRIVES["bb-original"](k),
+  "bb-bb2": k => {
+    const d = "#26221a",
+      b = "#7fb2ec";
+    k.shape(
+      "M60 28H140Q146 28 146.6 34L149 112C149 142 142 162 130 170Q126 172.6 120 172.6H80Q74 172.6 70 170C58 162 51 142 51 112L53.4 34Q54 28 60 28Z",
+      "#c9b88e",
+      [51, 28, 98, 145],
+      { floor: [100, 47, 176], hi: "M53 110L55.6 35Q56 30 61 30H138" }
+    );
+    k.skin("speck", { op: 0.5 });
+    k.jack("l", 58);
+    k.jack("r", 58);
+    k.p(
+      R(58, 33, 84, 32, 3, "#e9e3d0", 'stroke="#000" stroke-opacity=".3" stroke-width=".6"'),
+      ...[
+        ["MODE", 69],
+        ["DRIVE", 90],
+        ["TONE", 111],
+        ["VOLUME", 132]
+      ].map(([t, x]) => T(x, 62.4, t, 2.9, d)),
+      O(100, 97, 34, 19, "#1c2246", `stroke="#d9c98f" stroke-width="1.6"`),
+      T(100, 87, "BB-2", 5, "#f2eee0", { f: "b" }),
+      T(100, 113.6, "PEDAL", 3, "#f2eee0"),
+      W("russo-one-400", 100, 102, "BLUESBREAKER", 11.4, b, { W: 90, st: ["#10142e", 2.4] }),
+      W("russo-one-400", 100, 102, "BLUESBREAKER", 11.4, b, { W: 90 }),
+      T(100, 108.8, "II", 4.6, "#f2eee0", { f: "s" })
+    );
+    [69, 90, 111, 132].forEach((x, i) => k.knob(x, 47, 9, { s: "s", a: [-60, -20, 10, 34][i] }));
+    k.led(100, 70.4, 2.2);
+    k.foot(100, 142, 11.4);
+  },
+  "bb-pot": k => {
+    const g = GOLD;
+    k.case(58, 28, 84, 146, 5, "#4b2147");
+    k.skin("flake", { op: 0.35 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    k.p(
+      T(79, 35.4, "V", 4, g, { f: "c" }),
+      T(121, 35.4, "D", 4, g, { f: "c" }),
+      T(100, 85.6, "T", 4, g, { f: "c" }),
+      ...ods(k, 126, 72, g, "s"),
+      compass(100, 109, 16, g, 0)
+    );
+    k.knob(79, 51, 13, { s: "k", a: -34, c: "#1d1c20" });
+    k.knob(121, 51, 13, { s: "k", a: 28, c: "#1d1c20" });
+    k.knob(99, 73, 8.4, { s: "k", a: 6, c: "#1d1c20" });
+    k.toggle(118.6, 74.6, "u", 6, { r: 3.8 });
+    k.led(100, 109, 2.6);
+    k.p(W("elsie-swash-caps-900", 100, 134, "PRINCE of TONE", 6.4, g, { W: 70 }));
+    k.foot(100, 153, 10);
+  },
+  "bb-dot": k => {
+    const g = "#e6b86c";
+    k.case(64, 32, 72, 140, 5, "#4a2050");
+    k.skin("flake", { op: 0.35 });
+    k.jack("l", 80);
+    k.jack("r", 80);
+    k.p(
+      T(80.6, 67, "VOLUME", 3.4, g, { f: "c" }),
+      T(120, 67, "DRIVE", 3.4, g, { f: "c" }),
+      T(120, 93, "TONE", 3.4, g, { f: "c" }),
+      ...ods(k, 84, 75.6, g, "s"),
+      // the plate the maker's name was on, left blank
+      F(82, 97, 36, 8.6, 1.4, g, 0.9),
+      W("cinzel-700", 100, 114.6, "DUKE of TONE", 5.4, g, { W: 58 }),
+      // rays round the switch, long and short
+      rep(32, i => {
+        const a = (i / 32) * 6.283,
+          b = i % 2 ? 22 : i % 4 ? 26 : 30,
+          p = (z, r) => `${n1(100 + Math.cos(z) * r)} ${n1(144 + Math.sin(z) * Math.min(r, 25.4))}`;
+        return D(`M${p(a - 0.075, 13)}L${p(a, b)}L${p(a + 0.075, 13)}Z`, g);
+      })
+    );
+    k.knob(82, 51, 10.6, { s: "k", a: -34, c: "#1d1c20" });
+    k.knob(118, 51, 10.6, { s: "k", a: 28, c: "#1d1c20" });
+    k.knob(118, 79.6, 8.2, { s: "k", a: 6, c: "#1d1c20" });
+    k.toggle(77, 78.6, "u", 6, { r: 3.8 });
+    k.foot(100, 144, 10);
+    k.led(71, 164, 2.2);
+  },
+  "bb-brothers": k => {
+    const w = "#f6ece4",
+      y = "#ffcf3a";
+    k.case(56, 24, 88, 150, 5, "#55224a");
+    k.skin("flake", { op: 0.35 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    k.p(
+      ...[
+        ["GAIN 2", 73, 50],
+        ["VOL 2", 100, 50],
+        ["TONE 2", 127, 50],
+        ["GAIN 1", 73, 75.4],
+        ["VOL 1", 100, 75.4],
+        ["TONE 1", 127, 75.4]
+      ].map(([t, x, q]) => T(x, q, t, 3, w)),
+      W("fredoka-700", 66, 116.4, "Brothers", 11, w, { al: "s", W: 50 }),
+      rep(12, i => {
+        const a = (i / 12) * 6.283;
+        return L(
+          n1(130 + Math.cos(a) * 6.8),
+          n1(111 + Math.sin(a) * 6.8),
+          n1(130 + Math.cos(a) * 9.6),
+          n1(111 + Math.sin(a) * 9.6),
+          y,
+          1.5,
+          'stroke-linecap="round"'
+        );
+      }),
+      C(130, 111, 5.4, y)
+    );
+    [
+      [73, 37],
+      [100, 37],
+      [127, 37],
+      [73, 62.4],
+      [100, 62.4],
+      [127, 62.4]
+    ].forEach(([x, q], i) => k.knob(x, q, 9, { s: "k", c: "#8a1d2c", l: y, a: [-34, 4, 28, -10, 30, -50][i] }));
+    ["u", "d", "u"].forEach((q, i) => k.toggle(73 + i * 27, 88, q, 7, { r: 4.4 }));
+    k.led(74, 130, 2.4);
+    k.led(126, 130, 2.4, "#ffcf3a");
+    k.foot(74, 151, 9.6);
+    k.foot(126, 151, 9.6);
+    k.pad(96, 147, 8, 8, 4, "#d9dbdc");
+  },
+  "bb-mg": k => {
+    const d = "#211b0c",
+      w = "#efe8d4";
+    k.case(56, 28, 88, 146, 5, "#a3924a");
+    k.skin("flake", { op: 0.6 });
+    k.jack("l", 74);
+    k.jack("r", 74);
+    const spray = [-64, -44, -24, 0, 24, 44, 64].map((a, i) => {
+      const r = [21, 26, 29, 31, 29, 26, 21][i],
+        z = (a * Math.PI) / 180,
+        x = 100 + Math.sin(z) * r,
+        y = 121 - Math.cos(z) * r;
+      return (
+        S(
+          `M100 121Q${n1(100 + Math.sin(z) * r * 0.3)} ${n1(121 - r * 0.72)} ${n1(x)} ${n1(y)}`,
+          d,
+          1,
+          'stroke-linecap="round"'
+        ) +
+        `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${a})">` +
+        D("M0 2C-3.4-1-3.4-5 0-8.4C3.4-5 3.4-1 0 2Z", "none", `stroke="${d}" stroke-width=".9"`) +
+        L(0, 1, 0, -5, d, 0.6) +
+        `</g>` +
+        C(n1(100 + Math.sin(z + 0.16) * r * 0.66), n1(121 - Math.cos(z + 0.16) * r * 0.66), 0.8, d)
+      );
+    });
+    const star = (x, y, r) =>
+      D(
+        `M${x} ${y - r}L${x + r * 0.28} ${y - r * 0.28}L${x + r} ${y}L${x + r * 0.28} ${y + r * 0.28}L${x} ${y + r}L${x - r * 0.28} ${y + r * 0.28}L${x - r} ${y}L${x - r * 0.28} ${y - r * 0.28}Z`,
+        d
+      );
+    k.p(
+      T(75, 67.4, "VOLUME", 3.6, d),
+      T(125, 67.4, "DRIVE", 3.6, d),
+      T(126, 92.6, "TONE", 3.6, d),
+      T(77, 85, "GAIN", 3.4, d),
+      ...spray,
+      star(100, 125.4, 2.6),
+      star(100, 131.6, 2.2),
+      star(100, 137, 1.8)
+    );
+    k.knob(77, 51, 10.8, { s: "k", c: w, l: "#2a2416", a: -34 });
+    k.knob(123, 51, 10.8, { s: "k", c: w, l: "#2a2416", a: 28 });
+    k.knob(123, 78, 8.6, { s: "k", c: w, l: "#2a2416", a: 6 });
+    k.toggle(77, 75.6, "u", 6.4, { r: 4 });
+    k.foot(100, 153, 10.2);
+    k.led(124, 153, 2.5);
+  },
+  "bb-pantheon": k => {
+    const w = "#f1f2f6";
+    k.case(56, 26, 88, 148, 5, "#2436a8");
+    k.skin("speck", { op: 0.3 });
+    k.jack("t", 78);
+    k.jack("t", 122);
+    // a frieze, printed one shade off the paint: columns under a pediment, a key pattern above and below
+    const key = y =>
+      rep(11, i => S(`M${60 + i * 7.4} ${y + 5}V${y}H${65.4 + i * 7.4}V${y + 3.4}H${62.6 + i * 7.4}`, "#8fa2ff", 0.8));
+    k.p(
+      `<g opacity=".34">` +
+        key(84) +
+        key(164) +
+        D("M66 106L100 95L134 106Z", "none", 'stroke="#8fa2ff" stroke-width="1.1"') +
+        rep(
+          6,
+          i =>
+            R(69 + i * 11.4, 110, 5, 50, 0.6, "none", 'stroke="#8fa2ff" stroke-width=".9"') +
+            L(71.5 + i * 11.4, 112, 71.5 + i * 11.4, 158, "#8fa2ff", 0.6)
+        ) +
+        L(64, 108, 136, 108, "#8fa2ff", 1) +
+        `</g>`,
+      ...[
+        ["BASS", 74, 51.2],
+        ["TREBLE", 100, 51.2],
+        ["PRESENCE", 126, 51.2],
+        ["VOLUME", 73, 81.6],
+        ["GAIN", 127, 81.6]
+      ].map(([t, x, y]) => T(x, y, t, 3, w, { w: 23 })),
+      W("righteous-400", 100, 112, "PANTHEON", 11, w, { W: 74, st: ["#1a2785", 1.6] }),
+      W("righteous-400", 100, 112, "PANTHEON", 11, w, { W: 74 }),
+      T(100, 120, "OVERDRIVE", 3.8, w, { sp: 0.8 })
+    );
+    [
+      [74, -30],
+      [100, 6],
+      [126, 28]
+    ].forEach(([x, a]) => k.knob(x, 38.6, 7.8, { s: "k", c: "#eef0f2", l: "#1b1c1e", a }));
+    k.knob(75, 66, 10.4, { s: "k", c: "#eef0f2", l: "#1b1c1e", a: -34 });
+    k.knob(125, 66, 10.4, { s: "k", c: "#eef0f2", l: "#1b1c1e", a: 24 });
+    k.toggle(94.6, 67, "u", 6.4, { r: 3.8 });
+    k.toggle(105.4, 67, "d", 6.4, { r: 3.8 });
+    k.foot(100, 143, 10.2);
+    k.led(122, 143, 2.5);
+  },
+  "bb-1962": k => {
+    amp1962(k, {
+      c: "#1d1e20",
+      ink: "#dcc07a",
+      t: ["GAIN", "TONE", "LEVEL"],
+      band: "#c9a64a",
+      edge: "#f0dc9c",
+      no: "#17150f"
+    });
+    k.led(100, 34, 2.2);
+    k.p(T(64, 104, "OUT", 3.2, "#dcc07a", { al: "s" }), T(136, 104, "IN", 3.2, "#dcc07a", { al: "e" }));
+    k.foot(100, 142, 10.6);
+  },
+  "bb-1962x": k => {
+    amp1962(k, {
+      x: 1,
+      c: "#d6a540",
+      ink: "#1c1710",
+      t: ["GAIN", "TREBLE", "BOOST"],
+      band: "#1c2342",
+      edge: "#f1efe6",
+      no: "#f4f2ea",
+      under: k => {
+        const cl = k.pat(
+          "wv",
+          5,
+          5,
+          R(0, 0, 5, 5, 0, "#8d9094") +
+            R(0, 0, 2.5, 1.5, 0, "#c3c6c9") +
+            R(2.5, 2.5, 2.5, 1.5, 0, "#c3c6c9") +
+            R(2.5, 0, 2.5, 1.1, 0, "#5d6064") +
+            R(0, 2.5, 2.5, 1.1, 0, "#5d6064")
+        );
+        k.p(
+          R(60, 96, 80, 74, 1.6, cl),
+          R(
+            60,
+            96,
+            80,
+            74,
+            1.6,
+            k.lg("ws", [
+              [0, "#000", 0.35],
+              [0.1, "#000", 0],
+              [1, "#000", 0.25]
+            ])
+          ),
+          F(59, 32, 82, 139, 2, "#f1efe6", 1.6)
+        );
+      }
+    });
+    k.p(
+      T(95, 71.6, "KT66", 2.2, "#1c1710", { al: "e", w: 8 }),
+      T(105, 71.6, "KT88", 2.2, "#1c1710", { al: "s", w: 8 })
+    );
+    k.toggle(100, 72, "u", 6, { r: 3.6 });
+    k.led(100, 34.6, 2.1, "#4aa0ff");
+    k.foot(100, 142, 10.6);
   }
 };

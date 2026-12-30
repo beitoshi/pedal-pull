@@ -264,6 +264,33 @@ function russian(k, o) {
   k.foot(100, 149, 12, { big: 1 });
 }
 
+/* the two brushed steel ones from the same workshop. n knobs with their names, switches with lights or not, a jewel */
+function blender(k, o) {
+  const d = "#1b1b1c",
+    [x, y, w, h] = o.box,
+    cx = x + w / 2;
+  k.case(x, y, w, h, 3, "#c3c6c9");
+  k.skin("brush", { op: 0.8 });
+  if (o.plugs) for (const q of [84, 116]) k.jack("t", q);
+  k.p(
+    R(x + 5, y + 5, w - 10, o.kh, 1.4, d),
+    R(x + 5, o.fy - 13, w - 10, 26, 1.4, d),
+    ...o.knobs.map(([t, kx]) => T(kx, y + o.kh + 11.6, t, o.lt || 3.4, d, { w: o.lw || 26 })),
+    R(x + 9, y + h - 15.6, 22, 7.6, 1, d),
+    W("krona-one-400", cx + 14, y + h - 7.4, "BLENDER", 7.6, d, { W: 84, st: [d, 0.5] })
+  );
+  for (const [t, kx, a] of o.knobs) {
+    k.p(k.dial(kx, y + 5 + o.kh / 2, o.kr + 1.2, { n: 11, len: 1.4, w: 0.6, c: "#cfd2d5" }));
+    k.knob(kx, y + 5 + o.kh / 2, o.kr, { s: "d", a });
+  }
+  // the clear pilot jewel in the middle of the names
+  k.led(cx, y + o.kh + 10.6, 3.4, "#eef3f8", { off: 0 });
+  for (const fx of o.feet) {
+    if (o.leds) k.led(fx, o.fy - 17.4, 2);
+    k.foot(fx, o.fy, 9);
+  }
+}
+
 export const FUZZES = {
   "bm-tri": k => {
     const d = "#201f1d";
@@ -1195,5 +1222,281 @@ export const FUZZES = {
     [40, 70, 100, 130, 160].forEach((x, i) => k.knob(x, 75.6, 9.6, { s: "m", a: [-34, 6, 24, -14, 34][i] }));
     k.foot(58, 146, 9);
     k.foot(142, 146, 9);
+  },
+  "oct-blender": k => {
+    blender(k, {
+      box: [20, 46, 160, 112],
+      kh: 28,
+      kr: 9.6,
+      fy: 119,
+      feet: [56, 144],
+      knobs: [
+        ["VOLUME", 46, -34],
+        ["SUSTAIN", 78, 10],
+        ["TONE", 122, -6],
+        ["BLEND", 154, 28]
+      ]
+    });
+    k.p(T(56, 101, "ON / OFF", 2.9, "#1b1b1c"), T(144, 101, "TONE BOOST", 2.9, "#1b1b1c"));
+  },
+  "oct-shields": k => {
+    blender(k, {
+      plugs: 1,
+      box: [12, 50, 176, 106],
+      kh: 27,
+      kr: 8,
+      fy: 122,
+      lt: 2.9,
+      lw: 15,
+      leds: 1,
+      feet: [34, 76, 124, 166],
+      knobs: [
+        ["FUZZ", 28, -34],
+        ["OCTAVE", 48.4, 10],
+        ["TRIGGER", 68.8, -6],
+        ["SAG", 87.4, 28],
+        ["VOLUME", 114, -20],
+        ["BLEND", 133.4, 6],
+        ["TONE", 152.6, 30],
+        ["SUSTAIN", 172, -44]
+      ]
+    });
+  },
+  "oct-honey": k => {
+    k.u(k.dim ? "" : R(52, 95, 9, 6, 1, "#c9ccd0", 'stroke="#222" stroke-width=".6"'));
+    k.case(60, 26, 80, 148, 3, "#222326");
+    k.stub("l", 58, 14, 9, { c: "#b9bcc0" });
+    k.stub("l", 80, 14, 9, { c: "#b9bcc0" });
+    k.skin("hammer", { op: 1 });
+    // the badge across the top, on a slant, with nothing written on it
+    k.p(
+      at(
+        100,
+        55,
+        R(-31, -10, 62, 20, 2, "#000", 'opacity=".5" transform="translate(1.4 2)"') +
+          R(-31, -10, 62, 20, 2, k.metal(), 'stroke="#2c2d30" stroke-width=".6"') +
+          R(-28.4, -7.4, 56.8, 14.8, 1.2, "#141517") +
+          R(
+            -28.4,
+            -7.4,
+            56.8,
+            14.8,
+            1.2,
+            k.lg(
+              "hb",
+              [
+                [0, "#fff", 0.3],
+                [0.5, "#fff", 0]
+              ],
+              0,
+              0,
+              1,
+              1
+            )
+          ) +
+          L(-24, 3.4, 24, 3.4, "#c9ccd0", 0.8) +
+          L(-24, -3.4, 24, -3.4, "#c9ccd0", 0.8),
+        -8
+      )
+    );
+    k.foot(100, 91, 12);
+    for (const [x, y] of [
+      [66.6, 33],
+      [133.4, 33],
+      [66.6, 167],
+      [133.4, 167]
+    ])
+      k.screw(x, y, 2.4, x + y);
+  },
+  "oct-rocket": k => {
+    const c = "#b3b6b9";
+    // two tall fins at each shoulder, sides that narrow to a nose
+    const d =
+      "M52 52L55 22Q57 18 59.6 22L63 46L67 24Q69 20 71.6 24L76 44Q77 50 82 50H118Q123 50 124 44L128.4 24Q131 20 133 24L137 46L140.4 22Q143 18 145 22L148 52L144 108C141 138 126 164 108 172Q100 175 92 172C74 164 59 138 56 108Z";
+    k.shape(d, c, [52, 20, 96, 154], { floor: [100, 38, 177], hi: "M57 106L53.6 53L56.4 25" });
+    // the shoulders between the fins are where the knobs and plugs come out
+    k.u(
+      k.dim
+        ? ""
+        : R(82, 40, 13, 11, 1.6, "#1c1d1f", 'stroke="#000" stroke-width=".6"') +
+            rep(5, i => L(84 + i * 2.3, 41, 84 + i * 2.3, 50, "#fff", 0.5, 'opacity=".3"')) +
+            R(105, 40, 13, 11, 1.6, "#1c1d1f", 'stroke="#000" stroke-width=".6"') +
+            rep(5, i => L(107 + i * 2.3, 41, 107 + i * 2.3, 50, "#fff", 0.5, 'opacity=".3"'))
+    );
+    k.skin("hammer", { op: 0.7 });
+    k.p(
+      // the fins run on down the body as ridges
+      ...[
+        [59, 24, 63, 128],
+        [69.6, 26, 71, 124],
+        [130.4, 26, 129, 124],
+        [141, 24, 137, 128]
+      ].map(
+        ([a, b, e, f]) =>
+          L(a, b, e, f, "#fff", 1.8, 'opacity=".5" stroke-linecap="round"') +
+          L(a + 2, b, e + 2, f, "#000", 1.6, 'opacity=".28" stroke-linecap="round"')
+      ),
+      // the raised oval
+      O(101, 112, 25, 40, "#000", 'opacity=".32"'),
+      O(100, 110, 25, 40, c),
+      O(100, 110, 25, 40, k.fill("hammer"), 'opacity=".6"'),
+      O(
+        100,
+        110,
+        25,
+        40,
+        k.lg(
+          "ov",
+          [
+            [0, "#fff", 0.6],
+            [0.4, "#fff", 0],
+            [1, "#000", 0.28]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      O(100, 110, 24.4, 39.4, "none", 'stroke="#fff" stroke-opacity=".45" stroke-width="1"')
+    );
+    k.foot(100, 128, 10.4);
+  },
+  "oct-octavix": k => {
+    const t = "#2fb3b8",
+      v = "#6a49c4",
+      y = "#f3e9b0";
+    k.case(56, 24, 88, 150, 5, "#d6d8d4");
+    k.skin("brush", { op: 0.6 });
+    k.jack("l", 74);
+    k.jack("r", 74);
+    const blob = (y0, a) =>
+      D(
+        `M61 ${y0}C68 ${y0 - 7} 74 ${y0 + a} 82 ${y0 - 1}S96 ${y0 - 8} 104 ${y0}S120 ${y0 + a} 128 ${y0 - 3}S136 ${y0 - 5} 139 ${y0 - 1}V${y0 + 5}C134 ${y0 + 2} 130 ${y0 + a + 5} 122 ${y0 + 6}S108 ${y0 + 1} 100 ${y0 + 7}S86 ${y0 + a + 6} 78 ${y0 + 5}S66 ${y0 + 2} 61 ${y0 + 6}Z`,
+        v
+      );
+    k.p(
+      `<g ${k.clip("ox", R(61, 29, 78, 140, 1.6, "#fff"))}>` +
+        R(61, 29, 78, 140, 0, t) +
+        blob(38, 6) +
+        blob(53, 4) +
+        blob(68, 7) +
+        blob(83, 5) +
+        D("M61 96C70 91 78 101 88 97S108 90 116 96S132 101 139 95V169H61Z", "#141733") +
+        D("M66 47q5-3 8 0t-8 0zM110 47q6-4 9 0t-9 0zM88 78q6-3 9 0t-9 0z", y, 'opacity=".5"') +
+        `</g>`,
+      T(80, 60.8, "VOL", 3.4, y),
+      T(120, 60.8, "BOOST", 3.4, y),
+      T(100, 85, "OCTAVE", 3.4, y),
+      W("rubik-wet-paint-400", 100, 113.6, "OCTAVIX", 17, v, { W: 78, st: [y, 3] }),
+      W("rubik-wet-paint-400", 100, 113.6, "OCTAVIX", 17, "#8a63ea", { W: 78 })
+    );
+    k.knob(80, 46, 10, { s: "k", a: -34 });
+    k.knob(120, 46, 10, { s: "k", a: 28 });
+    k.knob(100, 69, 9.6, { s: "k", a: 4 });
+    k.foot(100, 146, 10);
+    k.led(122, 146, 2.5, "#4aa0ff");
+  },
+  "oct-mxr": k => {
+    const d = "#1c1c1d";
+    k.case(62, 30, 76, 140, 5, "#ebeae4");
+    k.skin("speck", { op: 0.4 });
+    k.jack("l", 78);
+    k.jack("r", 78);
+    k.p(
+      T(80, 71, "OUTPUT", 4, d),
+      T(121, 71, "FUZZ", 4, d),
+      F(80, 77, 40, 13, 3, d, 1.3),
+      W("orbitron-700", 100, 158, "OCTAVIO", 8, d, { W: 56 })
+    );
+    k.knob(82, 51, 13, { a: -34 });
+    k.knob(118, 51, 13, { a: 28 });
+    k.led(100, 103, 2.7, "#4aa0ff");
+    k.foot(100, 128, 10.4);
+  },
+  "oct-of2": k => {
+    const w = "#f3f3ee";
+    k.case(58, 28, 84, 146, 5, "#3f9ae0");
+    k.skin("speck", { op: 0.5 });
+    k.jack("l", 66);
+    k.jack("r", 66);
+    k.p(
+      T(76, 73.6, "VOLUME", 3.8, w),
+      T(124, 73.6, "BOOST", 3.8, w),
+      T(100, 47.6, "OCTAVE", 2.9, w),
+      T(100, 68.6, "FUZZ", 2.9, w),
+      W("ultra-400", 100.6, 100.4, "Octafuzz", 12.4, "#16395c", { W: 66, st: ["#16395c", 1.6] }),
+      W("ultra-400", 100, 99.4, "Octafuzz", 12.4, w, { W: 66 })
+    );
+    k.knob(79, 55, 12, { a: -34 });
+    k.knob(121, 55, 12, { a: 28 });
+    k.toggle(100, 57.6, "u", 7, { r: 4.4 });
+    k.led(100, 37, 2.5);
+    k.foot(100, 135, 11);
+  },
+  "oct-3699": k => {
+    const w = "#f2ead6",
+      g = "#e3b83c";
+    k.case(58, 26, 84, 148, 5, "#c22c2c");
+    k.skin("speck", { op: 0.5 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    k.p(
+      T(77, 63.6, "VOLUME", 3.6, w),
+      T(123, 63.6, "FUZZ", 3.6, w),
+      T(77, 93.4, "TONE", 3.6, w),
+      T(121, 70.6, "OCTAVE", 2.8, w),
+      R(62.6, 99, 74.8, 36, 2.4, w, 'stroke="#000" stroke-opacity=".4" stroke-width=".6"'),
+      R(65, 101.4, 70, 31.2, 1.4, "#2b7ccc"),
+      W("fredoka-700", 100, 115.6, "3699", 11.4, w, { W: 38 }),
+      W("fredoka-700", 100, 129.6, "FUZZ", 11.4, w, { W: 42 })
+    );
+    k.knob(79, 47, 10.4, { s: "k", c: g, l: "#3a2a08", a: -34 });
+    k.knob(121, 47, 10.4, { s: "k", c: g, l: "#3a2a08", a: 28 });
+    k.knob(79, 77, 10.4, { s: "k", c: g, l: "#3a2a08", a: 6 });
+    k.toggle(121, 81, "u", 7, { r: 4.4 });
+    k.led(100, 45, 2.5);
+    k.led(121, 92.6, 2.3);
+    k.foot(77, 153, 9.4);
+    k.foot(123, 153, 9.4);
+  },
+  "oct-scrambler": k => {
+    const w = "#d9dbdc",
+      d = "#17181a";
+    k.case(46, 30, 108, 140, 5, "#94989a");
+    k.skin("brush", { op: 0.5 });
+    k.jack("l", 58);
+    k.jack("r", 58);
+    const pan = (y, h) =>
+      R(52, y, 96, h, 1.6, d, 'stroke="#000" stroke-width=".7"') +
+      R(52, y, 96, h, 1.6, k.fill("speck")) +
+      L(53, y + h + 0.6, 147, y + h + 0.6, "#fff", 0.7, 'opacity=".4"');
+    k.p(
+      pan(35, 14),
+      pan(53, 42),
+      pan(99, 66),
+      W("krona-one-400", 100, 45, "SCRAMBLER", 6, w, { W: 74, st: [w, 0.4] }),
+      // the scales are bursts of rays
+      ...[72, 128].map(x =>
+        rep(20, i => {
+          const a = (i / 20) * 6.283,
+            r = i % 2 ? 16 : 19;
+          return L(
+            n1(x + Math.cos(a) * 13),
+            n1(74 + Math.sin(a) * 13),
+            n1(x + Math.cos(a) * r),
+            n1(74 + Math.sin(a) * r),
+            w,
+            0.9
+          );
+        })
+      ),
+      T(98, 74, "TEXTURE", 3.2, w, { rot: -90 }),
+      T(105, 74, "BALANCE", 3.2, w, { rot: -90 }),
+      C(100, 132, 22, "none", `stroke="${w}" stroke-width="2"`)
+    );
+    k.knob(72, 74, 12, { s: "m", a: -34 });
+    k.knob(128, 74, 12, { s: "m", a: 28 });
+    k.foot(100, 132, 11);
   }
 };
