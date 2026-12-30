@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>All 195 pedals, new and today's</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#ece4d3;color:#1d1a15;font:15px/1.35 system-ui,sans-serif;touch-action:manipulation}header{position:sticky;top:0;z-index:2;background:#1b1712;color:#f2ede4;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}header a{color:#f2e6cc}header button{min-height:44px;padding:0 16px;border:0;border-radius:8px;font:700 15px system-ui,sans-serif;background:#f2e6cc;color:#1b1712}main{max-width:1000px;margin:0 auto;padding:6px 12px 60px}h2{margin:22px 4px 8px;font-size:21px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.p{border:0;padding:8px 6px 10px;border-radius:10px;background:#fbf8f1;color:inherit;font:inherit;text-align:center;content-visibility:auto;contain-intrinsic-size:auto 230px}.p svg{width:100%;display:block}.p b{display:block;font-weight:600;font-size:13.5px;line-height:1.25;min-height:2.5em}.p i{font-style:normal;color:#746a59;font-size:12.5px}.p.o{background:#ddd2bb}.p.o i::after{content:" · today's"}</style></head>
+<body><header><a href="try.html">Back</a><span id="s">New drawings</span><button id="t">Show today's</button></header><main id="m">Drawing 195 pedals…</main>
+<script src="data.js"></script><script>{const o=MutationObserver.prototype.observe;MutationObserver.prototype.observe=function(n,x){if(n)o.call(this,n,x)}}</script>
+<script type="module">
+const N=await import("./js/pedal-art.js"),O=await import("./old/js/pedal-art.js"),P=window.PP,T=["Common","Uncommon","Rare","Epic","Legendary"],by=Object.fromEntries(P.pedals.map(p=>[p.id,p]));
+const OD=await(await fetch("old/data.js")).text(),w={};new Function("window",OD)(w);const ob=Object.fromEntries(w.PP.pedals.map(p=>[p.id,p]));
+const q=s=>document.querySelector(s),art=(id,o)=>(o?O.art(ob[id]):N.art(by[id]));
+q("#m").innerHTML=P.families.map(f=>`<h2>${f.n}</h2><div class="g">${P.pedals.filter(p=>p.f===f.id).sort((a,b)=>b.t-a.t).map(p=>`<button class="p" data-id="${p.id}">${art(p.id)}<b>${p.n}</b><i>${T[p.t]}</i></button>`).join("")}</div>`).join("");
+const set=(b,o)=>{if(b.classList.contains("o")===o)return;b.classList.toggle("o",o);b.querySelector("svg").outerHTML=art(b.dataset.id,o)};
+q("#m").onclick=e=>{const b=e.target.closest(".p");if(b)set(b,!b.classList.contains("o"))};
+let all=false;q("#t").onclick=()=>{all=!all;document.querySelectorAll(".p").forEach(b=>set(b,all));q("#s").textContent=all?"Today's drawings":"New drawings";q("#t").textContent=all?"Show the new ones":"Show today's"};
+</script></body></html>
