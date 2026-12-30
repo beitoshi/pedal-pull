@@ -1,6 +1,11 @@
 /* Pedal Pull: drawing the pedals and their cards.
    Each pedal is drawn as SVG from its shape, colour and knobs in data.js (p.a). Nothing here changes the save. */
 import { esc, P, S, shortName, TIERS } from "./core.js";
+import { DRIVES } from "./draw-drives.js";
+import { ECHOES } from "./draw-echoes.js";
+import { FUZZES } from "./draw-fuzzes.js";
+import { sheet } from "./draw-kit.js";
+import { WAVES } from "./draw-waves.js";
 
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
@@ -231,9 +236,15 @@ const TRUMPET = (() => {
     `</g>`
   );
 })();
+const DRAW = { ...DRIVES, ...FUZZES, ...ECHOES, ...WAVES };
 export function art(p, dim, worn) {
   const a = p.a,
     id = "g" + ++uid;
+  if (DRAW[p.id]) {
+    const k = sheet(id, !!dim);
+    DRAW[p.id](k);
+    return framed(id, k, dim, worn && !dim ? roadWorn(p, id, k.body) : "");
+  }
   const c = dim ? "rgba(128,128,140,.22)" : a.c,
     kc = dim ? "rgba(128,128,140,.32)" : a.kc || "#161616",
     metal = dim ? "rgba(128,128,140,.32)" : "#c9ccd1";
@@ -4779,9 +4790,31 @@ const FLOOR = Object.fromEntries(
     [100, 79, 165, "ph-ph44"]
   ].flatMap(([x, r, y, ids]) => ids.split(" ").map(id => [id, [x, r, y]]))
 );
+/* a finished drawing: the shadow on the floor, what stands under the case, the case with its lower side, the print with
+   the light over it, and the parts that stand on top */
+const framed = (id, k, dim, worn) =>
+  `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}` +
+  // one light, from the left and a little above, like a lamp beside the bench: the left side catches it and the right
+  // side falls into shade
+  `" x1="0" y1=".3" x2="1" y2=".7">` +
+  `<stop offset="0" stop-color="#fff" stop-opacity=".3"/>` +
+  `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
+  `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${k.defs}</defs>` +
+  floorShadow(id, k.floor) +
+  k.lay.u +
+  // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
+  (dim
+    ? ""
+    : `<g class="lip" transform="translate(0 5)"><g fill="${k.c}">${k.body}</g><g fill="#000" opacity=".42">${k.body}</g></g>`) +
+  `<g fill="${k.c}">${k.body}</g>${k.lay.p}${dim ? "" : k.over(`url(#${id})`) + (k.edge || "")}${k.lay.h}${worn}` +
+  (dim
+    ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, ` +
+      `sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>`
+    : "") +
+  `</svg>`;
 // two soft ovals, one wide and faint, one close and darker, straight under the case
-const floorShadow = id => {
-  const [x, r, y] = FLOOR[id] || [100, 50, 177],
+const floorShadow = (id, own) => {
+  const [x, r, y] = own || FLOOR[id] || [100, 50, 177],
     h = Math.max(6, Math.round(r * 0.12));
   return (
     `<ellipse class="fs" cx="${x}" cy="${y}" rx="${r + 7}" ry="${h + 2}" fill="#000" opacity=".14"/>` +

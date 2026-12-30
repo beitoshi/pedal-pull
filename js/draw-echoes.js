@@ -1,0 +1,996 @@
+/* Pedal Pull: wahs, delays and reverbs, each drawn from photos of the real one, seen from above (the big echo and reverb
+   units a little from the front). Makers' names, logos, people and characters are left off on purpose (project rule). */
+import { arc, at, C, compact, D, F, L, O, R, rep, S, shade, T, W } from "./draw-kit.js";
+
+const INK = "#f1f1ec",
+  RED = "#e2231a",
+  GOLD = "#d9b960";
+
+/* ---------- wahs ---------- */
+/* a rocker on its base, toe at the top. o: c base paint, rc rocker paint (chrome: true for a bright one), skins, plate on
+   the heel of the base, tabs [left, right] moulded in the rubber, wide the room for knobs on the side */
+function rocker(k, o) {
+  const X = o.x ?? 56,
+    w = o.w || 88,
+    y = o.y || 32,
+    h = o.h || 146,
+    tx = X + 4,
+    tw = w - 8,
+    ty = o.ty ?? 20,
+    th = o.th || 130,
+    l = o.left || 0,
+    r = o.right || 0;
+  k.case(X - l, y, w + l + r, h, 9, o.c || "#232427", { floor: o.floor });
+  if (o.skin !== 0) k.skin(o.skin || "speck", { op: o.op ?? 0.8, s: 0.6 });
+  o.base?.(k);
+  // the base falls away behind the rocker
+  k.p(R(tx - 1, ty + 8, tw + 4, th + 2, 8, "#000", 'opacity=".5"'));
+  k.h(
+    k.dim
+      ? R(tx, ty, tw, th, 7, k.g("", 0.3))
+      : R(
+          tx,
+          ty,
+          tw,
+          th,
+          7,
+          o.chrome ? "#c6cace" : o.rc || o.c || "#26272a",
+          'stroke="#000" stroke-opacity=".6" stroke-width=".8"'
+        ) +
+          (o.chrome
+            ? R(
+                tx,
+                ty,
+                tw,
+                th,
+                7,
+                k.lg(
+                  "ch",
+                  [
+                    [0, "#85898f"],
+                    [0.1, "#f7f8f9"],
+                    [0.2, "#aeb2b7"],
+                    [0.8, "#c3c7cb"],
+                    [0.92, "#fbfbfc"],
+                    [1, "#7e8288"]
+                  ],
+                  0,
+                  0,
+                  1,
+                  0
+                )
+              )
+            : R(tx, ty, tw, th, 7, k.fill(o.rskin || o.skin || "speck", { s: 0.6 }), 'opacity=".9"') +
+              R(
+                tx,
+                ty,
+                tw,
+                th,
+                7,
+                k.lg("rk", [
+                  [0, "#fff", 0.22],
+                  [0.12, "#fff", 0.04],
+                  [0.85, "#000", 0],
+                  [1, "#000", 0.4]
+                ])
+              )) +
+          S(
+            `M${tx + 1.4} ${ty + th - 8}V${ty + 8}Q${tx + 1.4} ${ty + 1.4} ${tx + 8} ${ty + 1.4}H${tx + tw - 8}`,
+            "#fff",
+            1.1,
+            `opacity="${o.chrome ? 0.9 : 0.4}" stroke-linecap="round"`
+          )
+  );
+  // the rubber, with ribs from toe to heel
+  const px = tx + 5.5,
+    pw = tw - 11,
+    py = ty + 6.5,
+    ph = th - 13;
+  k.hp(R(px, py, pw, ph, 4, o.rub || "#111213", 'stroke="#000" stroke-width=".8"'));
+  if (o.tread) o.tread(k, px, py, pw, ph);
+  else {
+    const m = Math.floor((pw - 5) / 3.4),
+      x0 = px + (pw - (m - 1) * 3.4) / 2;
+    k.hp(
+      rep(
+        m,
+        i =>
+          L(x0 + i * 3.4, py + 3.5, x0 + i * 3.4, py + ph - 3.5, "#fff", 1.5, 'opacity=".12" stroke-linecap="round"') +
+          L(x0 + i * 3.4 - 0.5, py + 3.5, x0 + i * 3.4 - 0.5, py + ph - 3.5, "#fff", 0.4, 'opacity=".28"')
+      ),
+      ...(o.tabs || []).map((t, i) =>
+        t
+          ? R(
+              i ? px + pw - 9.5 : px + 1.5,
+              py + ph * 0.3,
+              8,
+              ph * 0.4,
+              1.6,
+              "#1c1d1f",
+              'stroke="#3c3d40" stroke-width=".6"'
+            ) +
+            T(i ? px + pw - 7 : px + 7, py + ph * 0.5, t, 3.7, o.tabc || "#c4c4c0", {
+              rot: i ? 90 : -90,
+              w: ph * 0.35,
+              f: o.tabf || "a"
+            })
+          : ""
+      )
+    );
+  }
+  k.hp(S(`M${px + 3} ${py + 0.8}H${px + pw - 3}`, "#fff", 0.7, 'opacity=".3"'));
+  if (o.screws !== 0)
+    for (const x of [X + 1.2, X + w - 1.2])
+      k.hp(C(x, ty + th * 0.6, 2, "#8c9096", 'stroke="#1c1d1f" stroke-width=".5"'));
+}
+
+/* ---------- the big boxes ---------- */
+// amplifier-style leather handle, seen from the front: from x0 to x1, its feet at y, up tall
+const strap = (k, x0, x1, y, up, c, ends) =>
+  k.h(
+    k.dim
+      ? S(`M${x0} ${y}Q${(x0 + x1) / 2} ${y - up * 2} ${x1} ${y}`, k.g("", 0.36), 5)
+      : S(`M${x0 + 1} ${y + 2}Q${(x0 + x1) / 2} ${y - up * 2 + 5} ${x1 + 1} ${y + 2}`, "#000", 5, 'opacity=".35"') +
+          S(`M${x0} ${y}Q${(x0 + x1) / 2} ${y - up * 2} ${x1} ${y}`, c, 5.4, 'stroke-linecap="round"') +
+          S(
+            `M${x0 + 3} ${y - 2.4}Q${(x0 + x1) / 2} ${y - up * 2 - 1.2} ${x1 - 3} ${y - 2.4}`,
+            "#fff",
+            0.9,
+            'opacity=".45"'
+          ) +
+          [x0, x1]
+            .map(
+              x =>
+                R(x - 5, y - 3.6, 10, 7, 1.4, ends, 'stroke="#000" stroke-opacity=".6" stroke-width=".6"') +
+                C(x, y, 1.2, "#fff", 'opacity=".7"')
+            )
+            .join("")
+  );
+
+export const ECHOES = {
+  // the first American-made one: no chrome, everything in dark hammered paint, a big bordered name plate on the heel
+  "wah-to-cb": k => {
+    rocker(k, { c: "#34363a", rc: "#3a3c41", skin: "hammer", y: 30, h: 150, th: 124, ty: 18, tabs: [] });
+    k.hp(
+      R(61, 153, 78, 21, 1.6, "#0c0c0d", 'stroke="#000" stroke-width=".6"'),
+      F(62.6, 154.6, 74.8, 17.8, 1, INK, 0.9),
+      W("antonio-600", 100, 168.6, "cry baby", 11, INK, { W: 58 })
+    );
+  },
+
+  // the tape echo in its olive case: deck on the left, the cable's bay on the right
+  "dly-echoplex": k => {
+    const d = "#23241f";
+    k.case(24, 24, 152, 154, 5, "#62654a");
+    k.skin("tolex");
+    k.p(
+      // the lid's rim and catches
+      F(27, 27, 146, 148, 3, "#000", 1, 'opacity=".45"'),
+      F(28, 28, 145, 147, 3, "#fff", 0.7, 'opacity=".25"'),
+      // the bay for the mains cable
+      R(145, 31, 25, 141, 2, "#26271d"),
+      R(
+        145,
+        31,
+        25,
+        141,
+        2,
+        k.lg(
+          "by",
+          [
+            [0, "#000", 0.55],
+            [0.3, "#000", 0],
+            [1, "#fff", 0.1]
+          ],
+          0,
+          0,
+          1,
+          0
+        )
+      ),
+      S(
+        "M152 44C166 48 150 58 163 64S149 78 163 86S150 100 162 108S150 124 161 130V150",
+        "#4d4c45",
+        3.4,
+        'stroke-linecap="round"'
+      ),
+      S("M152 44C166 48 150 58 163 64S149 78 163 86S150 100 162 108S150 124 161 130V150", "#fff", 0.7, 'opacity=".22"')
+    );
+    // the deck
+    k.hp(
+      R(31, 31, 112, 141, 2, "#000", 'opacity=".4"'),
+      R(30, 30, 112, 141, 2, "#c5c8c8"),
+      R(30, 30, 112, 141, 2, k.fill("brush")),
+      R(
+        30,
+        30,
+        112,
+        141,
+        2,
+        k.lg(
+          "dk",
+          [
+            [0, "#fff", 0.35],
+            [0.5, "#fff", 0],
+            [1, "#000", 0.2]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      // the slot the playback head slides along
+      R(38, 43, 96, 5.4, 2.4, "#17181a", 'stroke="#fff" stroke-opacity=".5" stroke-width=".6"'),
+      rep(13, i => L(42 + i * 7.3, 50.4, 42 + i * 7.3, i % 3 ? 52.4 : 54, d, 0.6)),
+      T(46, 40, "SHORT", 2.4, d),
+      T(126, 40, "LONG", 2.4, d),
+      T(80, 40, "ECHO DELAY", 2.8, d),
+      // the clear cartridge: loops of tape between two hubs
+      R(39, 57, 94, 47, 23.5, "#000", 'opacity=".25"'),
+      R(38, 55.4, 94, 47, 23.5, "#dfe6e6", 'opacity=".55" stroke="#6b7274" stroke-width="1.2"'),
+      R(42, 59.4, 86, 39, 19.5, "none", 'stroke="#5a3a22" stroke-width="5.4"'),
+      R(42, 59.4, 86, 39, 19.5, "none", 'stroke="#8c6340" stroke-width=".6" stroke-dasharray="26 3"'),
+      R(48, 65.4, 74, 27, 13.5, "none", 'stroke="#75502f" stroke-width="1.6"'),
+      S("M44 72Q48 58 62 58H98", "#fff", 1.8, 'opacity=".75" stroke-linecap="round"')
+    );
+    for (const x of [64, 106])
+      k.hp(
+        C(x, 79, 7.6, "#e9eceb", 'stroke="#5b6163" stroke-width=".9"'),
+        C(x, 79, 3, "#33363a"),
+        rep(3, i => L(x, 79, x + 6.6 * Math.cos(i * 2.094), 79 + 6.6 * Math.sin(i * 2.094), "#5b6163", 1))
+      );
+    // the head on its slider
+    k.pad(102, 38.4, 12, 14.6, 1.6, "#1d1e20");
+    k.hp(L(108, 40.4, 108, 51, INK, 1.2));
+    // the ringed capitals
+    k.p();
+    k.hp(
+      ...[..."ECHOPLEX"].map((q, i) => {
+        const x = 41.6 + i * 12.7;
+        return (
+          C(x, 115, 7.4, "none", `stroke="${d}" stroke-width=".55" opacity=".7"`) +
+          C(x, 115, 6, "none", `stroke="${d}" stroke-width=".45" opacity=".5"`) +
+          W("archivo-black-400", x, 118.6, q, 7.4, d, { skew: 10, w: 9.4, st: ["#c5c8c8", 1.2] })
+        );
+      }),
+      // the boxed row of controls
+      F(35, 126, 102, 40, 1.4, d, 0.8),
+      L(72, 126, 72, 166, d, 0.7),
+      L(104, 126, 104, 166, d, 0.7),
+      T(53.5, 132, "REPEATS", 2.8, d),
+      T(88, 132, "RECORDING", 2.4, d, { w: 26 }),
+      T(120.5, 132, "VOLUME", 2.8, d),
+      T(88, 162, "ECHO", 2.6, d)
+    );
+    k.knob(53.5, 148.6, 11, { s: "c", c: "#ece5cf", l: "#222", a: -44 });
+    k.knob(120.5, 148.6, 11, { s: "c", c: "#ece5cf", l: "#222", a: 18 });
+    k.led(88, 143, 3.6, "#ffab2e");
+    k.toggle(88, 153, "u", 4, { r: 2.8 });
+    for (const [x, y] of [
+      [34, 34],
+      [138, 34],
+      [34, 167.6],
+      [138, 167.6]
+    ])
+      k.screw(x, y, 1.9, x * y);
+  },
+  // from the black-panelled valve ones: tape running up to the right over four heads, a loop of cream round the controls
+  "dly-copicat": k => {
+    const w = "#efe6cd";
+    k.case(18, 42, 164, 128, 4, "#8f8f88");
+    k.skin("tolex");
+    k.p(
+      R(23, 47, 154, 118, 2, "#101114"),
+      R(24, 48, 22, 116, 1.4, "#274a86"),
+      S("M30 54C44 60 28 70 40 78S28 92 40 100S30 118 38 126V150", "#d8d3c2", 3, 'stroke-linecap="round" opacity=".9"')
+    );
+    k.hp(
+      R(47.6, 48.6, 128, 115, 1.6, "#15171c", 'stroke="#000" stroke-width=".7"'),
+      R(
+        47.6,
+        48.6,
+        128,
+        115,
+        1.6,
+        k.lg(
+          "cp",
+          [
+            [0, "#fff", 0.2],
+            [0.35, "#fff", 0.02],
+            [0.55, "#fff", 0.1],
+            [1, "#000", 0.2]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      )
+    );
+    // the tape: round the arm's rollers, over the heads and back
+    k.hp(
+      S(
+        "M58.6 59.4L58.6 100.6Q80 112 98 108T140 94.6L154 85.4M62 57.8L153 79.6",
+        "#6a4527",
+        1.7,
+        'stroke-linejoin="round"'
+      ),
+      S("M58.6 59.4L58.6 100.6Q80 112 98 108T140 94.6L154 85.4M62 57.8L153 79.6", "#c79a6a", 0.4, 'opacity=".8"'),
+      R(56.6, 53.6, 11, 53, 5.5, "#000", 'opacity=".5"'),
+      R(55.6, 52, 11, 53, 5.5, "#33363c", 'stroke="#000" stroke-width=".6"'),
+      S("M57 98V58Q57 53.4 61 53.4", "#fff", 0.9, 'opacity=".5"')
+    );
+    for (const y of [59, 98.6])
+      k.hp(C(61, y, 5.2, k.metal(), 'stroke="#222" stroke-width=".6"'), C(61, y, 1.6, "#222"));
+    k.hp(C(154, 82, 5, k.metal(), 'stroke="#222" stroke-width=".6"'), C(154, 82, 1.7, "#222"));
+    [
+      [80, 105.4, 4],
+      [99, 104, -8],
+      [117, 99.4, -17],
+      [134, 92.6, -23]
+    ].forEach(([x, y, a]) =>
+      k.hp(
+        at(
+          x,
+          y,
+          R(-6, -5, 12, 10, 1, "#000", 'opacity=".45" transform="translate(.8 1.2)"') +
+            R(-6, -5, 12, 10, 1, "#e5dfcb", 'stroke="#5d5847" stroke-width=".5"') +
+            R(-3.4, -5, 6.8, 10, 0.4, k.metal()) +
+            C(-4.8, 0, 0.7, "#333") +
+            C(4.8, 0, 0.7, "#333"),
+          a
+        )
+      )
+    );
+    // the red plug that sets the mains voltage
+    k.pad(101, 56.6, 14, 9, 2, "#d3222a");
+    k.hp(T(108, 54.6, "MAINS", 2, w));
+    // the loop of print round the controls, and the boxed name
+    k.hp(
+      S("M80 143.6H60Q51.6 143.6 51.6 134.6T60 125.6H164Q172 125.6 172 134.6T164 143.6H146", w, 1.3),
+      R(71, 143, 80, 14.6, 7.3, "#15171c", `stroke="${w}" stroke-width="1.3"`),
+      W("anton-400", 113, 154.4, "COPICAT", 8.4, w, { al: "s", W: 32 })
+    );
+    [0, 1, 2].forEach(i => k.pad(77 + i * 11, 146, 10, 8.4, 1, "#efe6cd"));
+    k.toggle(60, 134.6, "u", 5.4, { r: 3.2 });
+    k.led(69, 134.6, 2, "#ff3126");
+    [80, 98.6, 117.2, 135.8].forEach((x, i) =>
+      k.knob(x, 134.6, 7.2, { s: "d", sk: "#efe6cd", c: "#d9ccaa", l: "#26221a", a: [-60, -20, 24, 50][i] })
+    );
+    k.sock(150, 134.6, 4.2);
+    k.sock(162, 134.6, 4.2);
+    k.hp(T(156, 122.8, "INPUTS", 2, w), T(108, 122.8, "GAIN    REVERB    GAIN", 2, w));
+    for (const [x, y] of [
+      [51.4, 52.4],
+      [171.8, 52.4],
+      [171.8, 114]
+    ])
+      k.screw(x, y, 1.6, x + y);
+  },
+  // gold-green lid over a glossy black panel, seen a little from the front
+  "dly-echorec": k => {
+    const g = "#e0bd62",
+      c = "#a5a13a";
+    k.shape(
+      "M29 52Q30 47 36 47H164Q170 47 171 52L181 100V163Q181 168 176 168H24Q19 168 19 163V100Z",
+      c,
+      [19, 47, 162, 121],
+      { floor: [100, 84, 173] }
+    );
+    k.skin("flake", { op: 0.5 });
+    k.p(
+      // the lid's top and its front edge
+      D("M29 52Q30 47 36 47H164Q170 47 171 52L179.6 93H20.4Z", "#fff", 'opacity=".2"'),
+      D(
+        "M33 53Q34 50 38 50H162Q166 50 167 53L174 87H26Z",
+        k.lg(
+          "li",
+          [
+            [0, "#fff", 0.32],
+            [0.5, "#fff", 0],
+            [1, "#000", 0.16]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      R(19.6, 93, 160.8, 8, 0, "#000", 'opacity=".18"'),
+      L(20, 93, 180, 93, "#fff", 1, 'opacity=".6"'),
+      L(19, 101.6, 181, 101.6, "#000", 1.4, 'opacity=".55"')
+    );
+    k.hp(
+      R(35, 105, 130, 57, 2, "#0d0e10", 'stroke="#000" stroke-width=".8"'),
+      R(
+        35,
+        105,
+        130,
+        57,
+        2,
+        k.lg(
+          "gl",
+          [
+            [0, "#fff", 0.26],
+            [0.3, "#fff", 0.03],
+            [0.55, "#fff", 0.1],
+            [0.6, "#fff", 0]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      F(37, 107, 126, 53, 1.4, g, 0.5, 'opacity=".6"'),
+      // the name in open gold capitals
+      W("jost-700", 159, 118.4, "ECHOREC", 6.6, "#0d0e10", { al: "e", W: 45, st: [g, 1.3] })
+    );
+    // three cream keys
+    [0, 1, 2].forEach(i => k.pad(80.6 + i * 10, 110.6, 9.4, 7, 0.8, "#efe4c3"));
+    // its cheeks, screwed on at the ends
+    for (const x of [23, 168]) {
+      k.hp(
+        R(x, 106, 9, 55, 2, shade(c, 0.12), 'stroke="#000" stroke-opacity=".4" stroke-width=".6"'),
+        L(x + 1, 108, x + 1, 159, "#fff", 0.8, 'opacity=".5"')
+      );
+      k.screw(x + 4.5, 111, 1.9, x);
+      k.screw(x + 4.5, 156, 1.9, x + 40);
+    }
+    k.hp(
+      C(100, 134.6, 6.4, "#1b2a22", `stroke="${g}" stroke-width=".7"`),
+      C(100, 134.6, 8.6, "#27e2a0", 'opacity=".22"'),
+      C(
+        100,
+        134.6,
+        5,
+        k.rg(
+          "ey",
+          [
+            [0, "#c9ffe6"],
+            [0.5, "#34e0a2"],
+            [1, "#0d7a57"]
+          ],
+          0.5,
+          0.45,
+          0.6
+        )
+      ),
+      T(100, 148.6, "LEVEL", 1.9, g)
+    );
+    [
+      ["INPUT", 46, -50],
+      ["LENGTH", 64, 10],
+      ["VOLUME", 82, 40],
+      ["TONE", 118, -20],
+      ["SELECTOR", 136, 20],
+      ["SWITCH", 154, 60]
+    ].forEach(([t, x, a]) => {
+      k.hp(
+        k.dial(x, 134.6, 8.8, { n: 9, len: 1.2, w: 0.6, c: g }),
+        C(x, 134.6, 8.8, "none", `stroke="${g}" stroke-width=".35" opacity=".8"`),
+        T(x, 148.6, t, 1.9, g, { w: 16 }),
+        L(x - 5, 151.6, x + 5, 151.6, g, 0.4, 'opacity=".7"')
+      );
+      k.knob(x, 134.6, 7.4, { s: "p", a, l: "#f5efd8" });
+      k.hp(
+        C(x, 134.6, 4, "#efe4c3", 'stroke="#000" stroke-opacity=".5" stroke-width=".5"'),
+        rep(5, i => C(x + 2.3 * Math.cos(i * 1.257), 134.6 + 2.3 * Math.sin(i * 1.257), 0.45, "#6b6247"))
+      );
+    });
+  },
+  "dly-re201": k => {
+    const g = "#3d6d49",
+      d = "#17181a",
+      st = [
+        [0, "#eef0f1"],
+        [0.45, "#b7bbbf"],
+        [0.55, "#c9cccf"],
+        [1, "#d9dcde"]
+      ];
+    k.case(12, 54, 176, 110, 5, "#1d1e20");
+    k.skin("tolex");
+    k.hp(
+      R(16, 57.6, 168, 13, 1, k.lg("s1", st), 'stroke="#000" stroke-opacity=".5" stroke-width=".5"'),
+      W("michroma-400", 22, 66.6, "SPACE ECHO", 5, d, { al: "s", W: 58, st: [d, 0.3] }),
+      T(178, 66.4, "RE-201", 4.4, d, { al: "e", f: "b" }),
+      R(16, 73, 52, 64, 1.2, "#111214", 'stroke="#fff" stroke-opacity=".25" stroke-width=".5"'),
+      R(70, 73, 44, 64, 1.2, g, 'stroke="#fff" stroke-opacity=".3" stroke-width=".5"'),
+      R(116, 73, 68, 64, 1.2, g, 'stroke="#fff" stroke-opacity=".3" stroke-width=".5"'),
+      R(
+        70,
+        73,
+        114,
+        64,
+        1.2,
+        k.lg("pn", [
+          [0, "#fff", 0.16],
+          [0.4, "#fff", 0],
+          [1, "#000", 0.2]
+        ])
+      ),
+      // the level meter
+      R(20, 78, 29, 20, 1.4, "#24272a", 'stroke="#8c9095" stroke-width=".8"'),
+      S("M24 92Q34.5 81.6 45 92", "#7fd3a0", 0.8),
+      S("M39.6 87.7Q42.6 89.4 45 92", "#ff4a3a", 1.6),
+      L(34.5, 96, 31, 85.6, INK, 0.7),
+      T(27, 96.4, "VU", 2, "#7fd3a0"),
+      T(59, 80.4, "PEAK", 2.2, INK),
+      T(24.6, 106.6, "MIC", 2.2, INK),
+      T(42, 106.6, "MIC", 2.2, INK),
+      T(59.4, 106.6, "INST", 2.2, INK),
+      T(42, 131.6, "VOLUME", 2.8, INK),
+      T(92, 79.8, "MODE SELECTOR", 2.7, INK),
+      rep(12, i => {
+        const z = ((-140 + i * 25.4) * Math.PI) / 180;
+        return T(92 + Math.sin(z) * 17.4, 106 - Math.cos(z) * 17.4 + 0.9, String(i + 1), 2.3, INK);
+      }),
+      T(80.4, 131.6, "REPEAT", 2, INK),
+      T(103.6, 131.6, "REVERB", 2, INK),
+      T(175.4, 128, "POWER", 1.8, INK)
+    );
+    k.led(59, 86, 2.6);
+    k.led(175.4, 122.6, 1.7);
+    for (const [x, a] of [
+      [24.6, -30],
+      [42, 10],
+      [59.4, 40]
+    ])
+      (k.hp(k.dial(x, 117, 7.4, { n: 9, len: 1.1, w: 0.5 })), k.knob(x, 117, 6.4, { s: "m", a }));
+    k.hp(k.dial(92, 106, 12.6, { n: 12, len: 1.6, w: 0.7 }));
+    k.knob(92, 106, 11.6, { s: "m", a: -64 });
+    [
+      ["BASS", 126, 88],
+      ["TREBLE", 145, 88],
+      ["REVERB VOL.", 164, 88],
+      ["REPEAT RATE", 126, 117],
+      ["INTENSITY", 145, 117],
+      ["ECHO VOL.", 164, 117]
+    ].forEach(([t, x, y], i) => {
+      k.hp(T(x, y - 9.6, t, 2.1, INK, { w: 17 }), k.dial(x, y, 7.6, { n: 11, len: 1.1, w: 0.5 }));
+      k.knob(x, y, 6.6, { s: "m", a: [-20, 14, 30, -50, 4, 38][i] });
+    });
+    // the steel strip of sockets
+    k.hp(
+      R(16, 139.6, 168, 21, 1, k.lg("s1", st), 'stroke="#000" stroke-opacity=".5" stroke-width=".5"'),
+      ...[
+        ["MIC", 27],
+        ["MIC", 43],
+        ["INST", 59],
+        ["LEVEL", 79],
+        ["H M L", 101],
+        ["P.A.", 122],
+        ["OUTPUT", 146],
+        ["FOOT SW", 169]
+      ].map(([t, x]) => T(x, 145.4, t, 2, d))
+    );
+    for (const x of [27, 43, 59, 122, 169]) k.sock(x, 152.6, 4.2);
+    k.hp(C(146, 152.6, 6.2, "none", 'stroke="#d42626" stroke-width="1.3"'));
+    k.sock(146, 152.6, 4.2);
+    k.slide(69, 150.6, 20, 4.2, 0.4);
+    k.slide(93, 150.6, 16, 4.2, 0.5);
+  },
+  // the five-knob one: black corner on a steel box, stencilled name
+  "dly-dmm": k => {
+    const w = "#dcdedf";
+    k.case(22, 40, 156, 123, 4, "#cbcdca");
+    k.skin("brush");
+    for (const x of [78, 104, 130]) k.jack("t", x);
+    k.u(
+      k.dim
+        ? ""
+        : R(46, 34, 8, 8, 1, "#33353a") +
+            R(48, 32, 4, 5, 0.6, "#111") +
+            R(153, 34, 8, 8, 1, "#33353a") +
+            R(155, 32, 4, 5, 0.6, "#111")
+    );
+    k.p(
+      D("M27.6 57Q27.6 51.4 32.4 54.6L139 134.4V153Q139 158 134 158H32.6Q27.6 158 27.6 153Z", "#161617"),
+      ...[
+        ["POWER", 50],
+        ["ECHO OUT", 78],
+        ["DIRECT OUT", 104],
+        ["INPUT", 130],
+        ["CHORUS VIBRATO", 157]
+      ].map(([t, x]) => T(x, 49, t, 2.4, RED, { w: 23 })),
+      T(79, 89.6, "ECHO/CHORUS/VIBRATO", 3.4, RED, { rot: 36.8, f: "b" }),
+      W("archivo-black-400", 31.6, 104.6, "DELUXE", 9.4, RED, { al: "s", W: 41, st: ["#f3efe6", 1.1] }),
+      W("allerta-stencil-400", 31.6, 124.6, "MEMORY", 12.6, w, { al: "s", W: 71 }),
+      W("allerta-stencil-400", 61, 141.6, "MAN", 12.6, w, { al: "s", W: 40 }),
+      T(119, 87.6, "LEVEL", 2.7, RED),
+      T(157, 87.6, "BLEND", 2.7, RED),
+      T(157, 122.4, "FEEDBACK", 2.7, RED),
+      T(157, 157.8, "DELAY", 2.7, RED),
+      T(119, 157.6, "CHORUS/VIBRATO", 2.4, w, { w: 34 }),
+      T(119, 101.6, "OVERLOAD", 2.3, RED)
+    );
+    [
+      [119, 70, -20],
+      [157, 70, 12],
+      [157, 104.6, -48],
+      [157, 140, 30],
+      [119, 140, 8]
+    ].forEach(([x, y, a]) => {
+      k.p(
+        S(`M${x - 9.4} ${y + 9.4}A13.3 13.3 0 1 1 ${x + 9.4} ${y + 9.4}`, RED, 0.8),
+        k.dial(x, y, 13.3, { from: -135, to: 135, n: 11, len: 1.9, w: 0.8, c: RED })
+      );
+      k.knob(x, y, 10.2, { s: "k", a });
+    });
+    k.led(50, 57, 2.5);
+    k.led(119, 95, 2.3);
+    k.foot(47, 141, 8.6);
+    for (const [x, y] of [
+      [27, 45],
+      [173, 45]
+    ])
+      k.screw(x, y, 1.8, x);
+  },
+
+  // one wide grille in a pale case, seen a little from above, the controls sunk in the top behind the handle
+  "rv-6g15": k => {
+    const c = "#c9ae90";
+    k.shape(
+      "M27 62Q28 58 33 58H167Q172 58 173 62L182 92V160Q182 165 177 165H23Q18 165 18 160V92Z",
+      c,
+      [18, 58, 164, 107],
+      { floor: [100, 87, 170] }
+    );
+    k.skin("tolex");
+    k.p(
+      D("M27 62Q28 58 33 58H167Q172 58 173 62L181.4 90H18.6Z", "#fff", 'opacity=".2"'),
+      L(18.6, 91.4, 181.4, 91.4, "#000", 1.4, 'opacity=".34"'),
+      L(19, 90, 181, 90, "#fff", 1.1, 'opacity=".55"')
+    );
+    // the sunken brown panel
+    k.hp(
+      D("M52 62.4H148L151.4 76H48.6Z", "#000", 'opacity=".45"'),
+      D("M53.6 64H146.4L149.4 75.4H50.6Z", "#3b2416", 'stroke="#1c100a" stroke-width=".8"'),
+      S("M53.8 64.4H146.2", "#000", 1.2, 'opacity=".6"'),
+      ...[
+        ["DWELL", 72],
+        ["MIXER", 88],
+        ["TONE", 104]
+      ].map(([t, x]) => T(x, 74.4, t, 1.9, "#ecdcbc"))
+    );
+    for (const [x, a] of [
+      [72, -30],
+      [88, 10],
+      [104, 34]
+    ])
+      k.knob(x, 68.8, 4, { c: "#2a1a11", a, l: "#f3e6c8", lw: 0.9 });
+    k.sock(58.6, 69.6, 2.4);
+    k.sock(120, 69.6, 2.4);
+    k.sock(128, 69.6, 2.4);
+    k.led(139, 69.4, 1.8, "#ff3126", { bez: "#c9ccd0" });
+    strap(k, 66, 134, 84, 5.4, "#4a2c1b", "#c9ccd0");
+    // the grille: wheat cloth in a narrow frame
+    const gr = k.pat(
+      "wh",
+      6,
+      6,
+      R(0, 0, 6, 6, 0, "#d7bd86") +
+        R(0, 0, 3, 1.4, 0, "#f0dcae") +
+        R(3, 3, 3, 1.4, 0, "#f0dcae") +
+        R(3, 0.2, 3, 1.1, 0, "#8f6c3c") +
+        R(0, 3.2, 3, 1.1, 0, "#8f6c3c") +
+        L(0, 2.3, 6, 2.3, "#5c4123", 0.5) +
+        L(0, 5.3, 6, 5.3, "#5c4123", 0.5) +
+        L(4.5, 0, 4.5, 6, "#fff", 0.4, 'opacity=".3"')
+    );
+    k.hp(
+      R(25, 97, 150, 62, 1.6, "#000", 'opacity=".4"'),
+      R(27, 99, 146, 58, 1, gr),
+      R(
+        27,
+        99,
+        146,
+        58,
+        1,
+        k.lg("gs", [
+          [0, "#000", 0.42],
+          [0.09, "#000", 0.06],
+          [0.5, "#fff", 0.07],
+          [1, "#000", 0.3]
+        ])
+      ),
+      R(
+        27,
+        99,
+        146,
+        58,
+        1,
+        k.lg(
+          "gt",
+          [
+            [0, "#fff", 0.16],
+            [0.5, "#fff", 0],
+            [1, "#000", 0.3]
+          ],
+          0,
+          0,
+          1,
+          0
+        )
+      ),
+      // the slanted plate, left blank
+      at(
+        48,
+        112.6,
+        R(-15, -4.6, 30, 9.2, 4.6, "#000", 'opacity=".4" transform="translate(.8 1.2)"') +
+          R(-15, -4.6, 30, 9.2, 4.6, "#d9dcdf", 'stroke="#55585d" stroke-width=".6"') +
+          R(-13, -2.8, 26, 5.6, 2.8, "#6d3c22") +
+          L(-11, -3.6, 9, -3.6, "#fff", 0.8, 'opacity=".9"'),
+        -9
+      )
+    );
+    for (const [x, y] of [
+      [22.4, 96],
+      [177.6, 96],
+      [22.4, 160],
+      [177.6, 160]
+    ])
+      k.screw(x, y, 1.9, x + y);
+  },
+  "rv-voxer": k => {
+    const c = "#c0a37a";
+    k.case(16, 50, 168, 120, 6, c);
+    k.skin("tolex");
+    k.hp(
+      // the panel, sunk in the top
+      R(39, 54, 122, 17, 2.4, "#000", 'opacity=".4"'),
+      R(40, 55, 120, 15.4, 2, "#17181a", 'stroke="#d9b95f" stroke-width=".7"'),
+      rep(4, i => R(20 + i * 4, 56, 2.2, 12, 1, "#8a6a2c") + R(165 + i * 4, 56, 2.2, 12, 1, "#8a6a2c")),
+      // white piping round the whole front
+      F(22, 77, 156, 87, 2.4, "#f4efe0", 2),
+      R(23.6, 78.6, 152.8, 11, 0.6, "#d9c39c"),
+      L(23.6, 90, 176.4, 90, "#d9b95f", 1.4)
+    );
+    const dia = k.pat(
+      "di",
+      11,
+      15,
+      R(0, 0, 11, 15, 0, "#4b2f1f") +
+        S("M5.5 0L11 7.5L5.5 15L0 7.5Z", "#c04a32", 1.5) +
+        S("M5.5 3.4L8.5 7.5L5.5 11.6L2.5 7.5Z", "#8f5a37", 1) +
+        S("M5.5 0L11 7.5L5.5 15L0 7.5Z", "#e9b48c", 0.35, 'opacity=".8"')
+    );
+    k.hp(
+      R(23.6, 91, 152.8, 71.4, 0.6, dia),
+      R(
+        23.6,
+        91,
+        152.8,
+        71.4,
+        0.6,
+        k.lg("gs", [
+          [0, "#000", 0.5],
+          [0.08, "#000", 0.05],
+          [0.6, "#fff", 0.05],
+          [1, "#000", 0.34]
+        ])
+      ),
+      R(
+        23.6,
+        91,
+        152.8,
+        71.4,
+        0.6,
+        k.lg(
+          "gt",
+          [
+            [0, "#fff", 0.14],
+            [0.5, "#fff", 0],
+            [1, "#000", 0.3]
+          ],
+          0,
+          0,
+          1,
+          0
+        )
+      )
+    );
+    k.led(48, 62.8, 1.9);
+    for (const [x, a] of [
+      [118, -30],
+      [129, 6],
+      [140, 24],
+      [151, 40]
+    ])
+      k.knob(x, 62.6, 4.6, { c: "#efe9da", a, l: "#2a2622", lw: 1 });
+    // the thick moulded grip stands in front of the panel
+    k.h(
+      k.dim
+        ? R(76, 62, 40, 9, 4.5, k.g("", 0.4))
+        : D(
+            "M72 75Q70 61 80 60H110Q120 61 118 75H111Q112 67.6 106 67.4H84Q78 67.6 79 75Z",
+            "#000",
+            'opacity=".4" transform="translate(1.4 2)"'
+          ) +
+            D(
+              "M72 75Q70 61 80 60H110Q120 61 118 75H111Q112 67.6 106 67.4H84Q78 67.6 79 75Z",
+              "#2b2320",
+              'stroke="#000" stroke-width=".7"'
+            ) +
+            S("M74.6 70Q74 62.4 81 62H109", "#fff", 1.1, 'opacity=".45" stroke-linecap="round"')
+    );
+  },
+  "rv-gramp": k => {
+    const d = "#1d1e20";
+    k.case(9, 84, 182, 70, 4, "#a9ad9a", { floor: [100, 88, 159] });
+    k.skin("tolex");
+    k.hp(
+      // the lid's front edge, the black band with its sockets, the white panel and the black foot
+      L(9, 97, 191, 97, "#000", 1.2, 'opacity=".45"'),
+      R(15, 98, 170, 51, 1.4, "#131416", 'stroke="#000" stroke-width=".6"'),
+      R(18, 107.6, 164, 32, 0.8, "#e9e8e0"),
+      R(
+        18,
+        107.6,
+        164,
+        32,
+        0.8,
+        k.lg(
+          "wp",
+          [
+            [0, "#fff", 0.5],
+            [0.6, "#fff", 0],
+            [1, "#000", 0.14]
+          ],
+          0,
+          0,
+          1,
+          1
+        )
+      ),
+      T(31, 114.4, "POWER", 2.2, d),
+      T(106, 114.4, "REVERBERATE", 2.4, d),
+      T(127, 132.6, "OVERLOAD", 1.9, d),
+      T(146, 114.4, "AUX.", 2.4, d),
+      T(169, 114.4, "MIC.", 2.4, d),
+      S("M106 116V113M97 137H178M97 137V131M178 137V131", d, 0.4),
+      T(58, 136, "REVERBERATION UNIT TYPE 636", 2.1, d, { w: 62 })
+    );
+    for (const x of [94, 104, 130, 140, 164, 174]) k.sock(x, 102.8, 2.7);
+    k.toggle(31, 123, "u", 6, { r: 3.4 });
+    k.led(127, 125.4, 1.9);
+    for (const [x, a] of [
+      [106, -30],
+      [146, 8],
+      [169, 32]
+    ])
+      (k.hp(k.dial(x, 125, 7.6, { n: 11, len: 1.2, w: 0.6, c: d })), k.knob(x, 125, 6.8, { s: "m", a }));
+    // a flat strap handle with leather ends, and side catches
+    k.h(
+      k.dim
+        ? R(62, 86, 76, 6, 3, k.g("", 0.36))
+        : R(63.4, 89.6, 76, 6, 3, "#000", 'opacity=".35"') +
+            D("M66 91.6Q100 84 134 91.6V95.4Q100 88.6 66 95.4Z", "#d5d4c8", 'stroke="#55564c" stroke-width=".6"') +
+            R(60, 88.6, 14, 7.4, 1.6, "#5d3323", 'stroke="#000" stroke-opacity=".6" stroke-width=".6"') +
+            R(126, 88.6, 14, 7.4, 1.6, "#5d3323", 'stroke="#000" stroke-opacity=".6" stroke-width=".6"') +
+            C(64, 92.4, 1, "#e8e2cf") +
+            C(136, 92.4, 1, "#e8e2cf")
+    );
+  },
+  "rv-prem90": k => {
+    const c = "#5a3a2c",
+      t = "#c79f55",
+      r = "#a51f2c";
+    k.shape(
+      "M18 78Q19 74 24 74H176Q181 74 182 78L187 94V150Q187 155 182 155H18Q13 155 13 150V94Z",
+      c,
+      [13, 74, 174, 81],
+      { floor: [100, 88, 160] }
+    );
+    k.skin("tolex");
+    k.p(
+      D("M18 78Q19 74 24 74H176Q181 74 182 78L186.6 93H13.4Z", "#fff", 'opacity=".13"'),
+      L(13.4, 94, 186.6, 94, "#000", 1.2, 'opacity=".5"'),
+      R(13.4, 100, 173.2, 40, 0, t),
+      R(13.4, 100, 173.2, 40, 0, k.fill("tolex"), 'opacity=".5"'),
+      L(13.4, 100, 186.6, 100, "#f3dc9e", 1.1),
+      L(13.4, 140, 186.6, 140, "#f3dc9e", 1.1),
+      // narrow capitals climbing to the right, with the sweep that ran under the maker's script
+      S("M42 129.6Q66 136 96 126.4", r, 2, 'stroke-linecap="round"'),
+      W("barlow-condensed-700", 122, 125, "REVERBERATION", 12.6, r, { W: 98, rot: -4 })
+    );
+    // the little panel in the top: a red knob and a white one
+    k.hp(
+      D("M134 77.6H172L174.6 91H131.4Z", "#d3b566", 'stroke="#3a2417" stroke-width="1"'),
+      D(
+        "M134 77.6H172L174.6 91H131.4Z",
+        k.lg("pp", [
+          [0, "#000", 0.35],
+          [0.4, "#000", 0]
+        ])
+      )
+    );
+    k.sock(139.6, 84.6, 2.4);
+    k.sock(147, 84.6, 2.4);
+    const tall = (x, col) =>
+      k.h(
+        k.dim
+          ? R(x - 4.6, 72, 9.2, 15, 2, k.g("", 0.4))
+          : O(x + 1, 87.6, 5.6, 2.6, "#000", 'opacity=".4"') +
+              R(x - 4.6, 72, 9.2, 15, 1.8, col, 'stroke="#000" stroke-opacity=".5" stroke-width=".6"') +
+              rep(4, i => L(x - 3 + i * 2, 74, x - 3 + i * 2, 86, "#000", 0.5, 'opacity=".25"')) +
+              R(
+                x - 4.6,
+                72,
+                9.2,
+                15,
+                1.8,
+                k.lg(
+                  "tk",
+                  [
+                    [0, "#fff", 0.45],
+                    [0.4, "#fff", 0],
+                    [1, "#000", 0.3]
+                  ],
+                  0,
+                  0,
+                  1,
+                  0
+                )
+              ) +
+              O(x, 72.6, 4.4, 1.7, "#fff", 'opacity=".55"')
+      );
+    tall(156, "#c3202b");
+    tall(167.6, "#f1ead9");
+    strap(k, 76, 122, 80, 8, "#6b4028", "#c4a45c");
+    // the copper footswitch rests on the lid
+    k.h(
+      k.dim
+        ? O(42, 78, 17, 9, k.g("", 0.4))
+        : S("M58 82C66 84 66 92 60 94S30 92 24 97", "#2b2320", 1.7, 'stroke-linecap="round"') +
+            O(43, 82.4, 18, 7, "#000", 'opacity=".4"') +
+            D(
+              "M24 80C24 71 32 66.4 42 66.4S60 71 60 80Q51 85.4 42 85.4T24 80Z",
+              "#a9623c",
+              'stroke="#4d2715" stroke-width=".8"'
+            ) +
+            D(
+              "M24 80C24 71 32 66.4 42 66.4S60 71 60 80Q51 85.4 42 85.4T24 80Z",
+              k.lg(
+                "cu",
+                [
+                  [0, "#ffd9bb", 0.75],
+                  [0.35, "#fff", 0],
+                  [1, "#2b1207", 0.45]
+                ],
+                0.1,
+                0,
+                0.8,
+                1
+              )
+            ) +
+            O(42, 67.4, 5.4, 2.4, "#7c4324") +
+            R(39, 62.4, 6, 5, 1.4, "#d9dcdf", 'stroke="#33353a" stroke-width=".5"')
+    );
+  },
+  "rv-rv2": k =>
+    compact(k, {
+      c: "#4a4d53",
+      panel: "#1a1b1d",
+      ph: 40,
+      knobs: [
+        ["E.LEVEL", "#efe6cf", -34, "#26231d"],
+        ["PRE EQ", "#efe6cf", 0, "#26231d"],
+        ["TIME", "#efe6cf", 20, "#26231d"],
+        ["MODE", "#efe6cf", -70, "#26231d"]
+      ],
+      name: ["Digital", "Reverb"],
+      k: [0.72, 1],
+      nx: 118,
+      lh: 8,
+      f: "aldrich-400",
+      nh: 7,
+      sub: "RV-2",
+      sx: 140,
+      sal: "e",
+      sh: 3.6,
+      jacks: 1,
+      face: (k, w) => k.p(T(60, 84.8, "B", 2.3, w))
+    })
+};
