@@ -741,7 +741,9 @@ export function compact(k, o) {
     ky = o.ky || 45;
   kn.forEach(([t, cap, a, kc], i) => {
     if (o.marks !== 0) k.p(k.dial(x[i], ky, r + 1.3, { n: 11, len: 1.5, w: 0.55, c: o.pink || ink }));
-    k.p(T(x[i], ky - r - 4.2, t, m > 3 ? 2.7 : 3, o.pink || ink, { w: m > 3 ? 20 : 27, f: "a" }));
+    k.p(
+      T(x[i], o.low ? ky + r + 5.4 : ky - r - 4.2, t, m > 3 ? 2.7 : 3, o.pink || ink, { w: m > 3 ? 20 : 27, f: "a" })
+    );
     k.knob(x[i], ky, r, { s: "b", cap: cap || "#1d1e21", a: a ?? -40, l: kc || "#f7f7f2" });
   });
   if (o.led !== 0) {
@@ -779,4 +781,18 @@ export function compact(k, o) {
           `<circle cx="100" cy="165" r="3.9" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.3" stroke-dasharray=".8 .9"/>` +
           L(97.8, 165, 102.2, 165, "#000", 1.2)
   );
+}
+
+/* the other way they lay three knobs out: two big ones with their names under them, a small one between and lower with its
+   name above it. v: [x, y, r, name, turned] for each */
+export function three(k, ink, v, cap, l) {
+  for (const [x, y, r, t, a] of v) {
+    k.p(
+      k.dial(x, y, r + 1.2, { n: 11, len: 1.5, w: 0.6, c: ink }),
+      T(x, r < 9 ? y - r - 3.6 : y + r + 6, t, 2.7, ink, { w: 28 })
+    );
+    k.knob(x, y, r, { s: "b", a, cap, l: l || "#f7f7f2" });
+  }
+  k.p(T(100, 28.8, "CHECK", 2.1, ink));
+  k.led(100, 32.8, 2);
 }

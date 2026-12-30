@@ -3,7 +3,8 @@
 import { arc, at, C, compact, D, F, L, O, R, rep, S, shade, T, W } from "./draw-kit.js";
 
 const INK = "#f4f1e6",
-  RED = "#d8261c";
+  RED = "#d8261c",
+  n1 = v => +v.toFixed(1);
 
 /* ---------- Big Muffs ---------- */
 // the melting pi, h high, standing on y
@@ -110,7 +111,7 @@ function face(k, o) {
         return W(
           "boogaloo-400",
           X(100 + Math.sin(z) * 43),
-          Y(108.6 - Math.cos(z) * 43 + (i % 2 ? 0.8 : -0.4)),
+          Y((o.mini ? 106 : 108.6) - Math.cos(z) * 43 + (i % 2 ? 0.8 : -0.4)),
           q,
           10.4 * s,
           ink,
@@ -121,11 +122,13 @@ function face(k, o) {
         );
       })
       .join(""),
-    T(X(51), Y(95.6), o.l?.[0] || "VOLUME", 4 * s, ink, { f: "b", rot: -20, w: 25 * s }),
-    T(X(149), Y(95.6), o.l?.[1] || "FUZZ", 4 * s, ink, { f: "b", rot: 20, w: 25 * s })
+    T(X(51), Y(o.mini ? 100.5 : 95.6), o.l?.[0] || "VOLUME", 4 * s, ink, { f: "b", rot: -20, w: 25 * s }),
+    T(X(149), Y(o.mini ? 100.5 : 95.6), o.l?.[1] || "FUZZ", 4 * s, ink, { f: "b", rot: 20, w: 25 * s })
   );
-  // the tread
-  const td = `M${X(100)} ${Y(81)}C${X(107)} ${Y(81)} ${X(111)} ${Y(86)} ${X(113.6)} ${Y(91)}L${X(140)} ${Y(143)}C${X(143)} ${Y(149)} ${X(140)} ${Y(155)} ${X(133.6)} ${Y(156)}L${X(128)} ${Y(160)}H${X(72)}L${X(66.4)} ${Y(156)}C${X(60)} ${Y(155)} ${X(57)} ${Y(149)} ${X(60)} ${Y(143)}L${X(86.4)} ${Y(91)}C${X(89)} ${Y(86)} ${X(93)} ${Y(81)} ${X(100)} ${Y(81)}Z`,
+  // the tread: its ribs run down it, or across it on the later ones; on the small ones it reaches the rim and has no strip
+  const td = o.mini
+      ? `M${X(100)} ${Y(83)}C${X(108)} ${Y(83)} ${X(113)} ${Y(88)} ${X(116)} ${Y(94)}L${X(141)} ${Y(148)}C${X(144)} ${Y(155)} ${X(141)} ${Y(161)} ${X(134)} ${Y(163.6)}C${X(114)} ${Y(172)} ${X(86)} ${Y(172)} ${X(66)} ${Y(163.6)}C${X(59)} ${Y(161)} ${X(56)} ${Y(155)} ${X(59)} ${Y(148)}L${X(84)} ${Y(94)}C${X(87)} ${Y(88)} ${X(92)} ${Y(83)} ${X(100)} ${Y(83)}Z`
+      : `M${X(100)} ${Y(81)}C${X(107)} ${Y(81)} ${X(111)} ${Y(86)} ${X(113.6)} ${Y(91)}L${X(140)} ${Y(143)}C${X(143)} ${Y(149)} ${X(140)} ${Y(155)} ${X(133.6)} ${Y(156)}L${X(128)} ${Y(160)}H${X(72)}L${X(66.4)} ${Y(156)}C${X(60)} ${Y(155)} ${X(57)} ${Y(149)} ${X(60)} ${Y(143)}L${X(86.4)} ${Y(91)}C${X(89)} ${Y(86)} ${X(93)} ${Y(81)} ${X(100)} ${Y(81)}Z`,
     cl = k.clip("td", `<path d="${td}"/>`);
   k.h(
     k.dim
@@ -133,17 +136,26 @@ function face(k, o) {
       : D(td, "#000", 'opacity=".4" transform="translate(1.4 2.4)"') +
           D(td, "#141414") +
           `<g ${cl}>` +
-          rep(
-            17,
-            i =>
-              L(X(60 + i * 5), Y(80), X(60 + i * 5), Y(162), "#000", 2 * s) +
-              L(X(61.6 + i * 5), Y(80), X(61.6 + i * 5), Y(162), "#fff", 0.8 * s, 'opacity=".24"')
-          ) +
-          D(
-            `M${X(56)} ${Y(133)}Q${X(100)} ${Y(149)} ${X(144)} ${Y(133)}V${Y(142.6)}Q${X(100)} ${Y(159)} ${X(56)} ${Y(142.6)}Z`,
-            o.band || "#efe4c0",
-            'stroke="#000" stroke-opacity=".6" stroke-width=".7"'
-          ) +
+          (o.across
+            ? rep(
+                17,
+                i =>
+                  L(X(54), Y(86 + i * 5), X(146), Y(86 + i * 5), "#000", n1(2 * s)) +
+                  L(X(54), Y(87.7 + i * 5), X(146), Y(87.7 + i * 5), "#fff", n1(0.8 * s), 'opacity=".26"')
+              )
+            : rep(
+                19,
+                i =>
+                  L(X(55 + i * 5), Y(80), X(55 + i * 5), Y(174), "#000", n1(2 * s)) +
+                  L(X(56.6 + i * 5), Y(80), X(56.6 + i * 5), Y(174), "#fff", n1(0.8 * s), 'opacity=".24"')
+              )) +
+          (o.mini
+            ? ""
+            : D(
+                `M${X(56)} ${Y(133)}Q${X(100)} ${Y(149)} ${X(144)} ${Y(133)}V${Y(142.6)}Q${X(100)} ${Y(159)} ${X(56)} ${Y(142.6)}Z`,
+                o.band || "#efe4c0",
+                'stroke="#000" stroke-opacity=".6" stroke-width=".7"'
+              )) +
           `</g>` +
           S(
             `M${X(61.6)} ${Y(142)}L${X(87.6)} ${Y(91.4)}C${X(92)} ${Y(82.6)} ${X(98)} ${Y(82)} ${X(103)} ${Y(82.8)}`,
@@ -156,8 +168,26 @@ function face(k, o) {
   k.knob(X(48.5), Y(75), (o.kr || 11.6) * s, { a: -42, ...kn });
   k.knob(X(151.5), Y(75), (o.kr || 11.6) * s, { a: 34, ...kn });
   k.foot(100, Y(119), 10.4 * s);
-  if (o.led) k.led(X(o.led[0]), Y(o.led[1]), 2.6 * s, o.led[2]);
+  if (o.led) k.led(X(o.led[0]), Y(o.led[1]), 2.2, o.led[2]);
 }
+
+// the later full-size ones: straight knobs, sockets the other way round, ribs across
+const later = (k, c, ink, o = {}) => face(k, { c, ink, knob: { s: "k" }, across: 1, io: ["IN", "OUT"], ...o });
+// the small ones of the 2010s
+const small = (k, c, ink, o = {}) =>
+  face(k, {
+    r: 57,
+    c,
+    ink,
+    mini: 1,
+    across: 1,
+    name: "FUZZFACE",
+    io: ["OUT", "IN"],
+    knob: { s: "f" },
+    kr: 13.4,
+    led: [100, 73.4],
+    ...o
+  });
 
 export const FUZZES = {
   "bm-tri": k => {
@@ -534,5 +564,95 @@ export const FUZZES = {
       W("varela-round-400", 115, 97.4, "tone machine", 7.2, "#fff", { W: 66, st: ["#fff", 0.35] }),
       T(115, 107.6, "VOLUME   SUSTAIN   OCTAVE   FUZZ", 2, "#fff", { w: 66 })
     );
+  },
+  "ff-crest": k => later(k, "#6f7f8c", INK, { skin: "speck", op: 0.35 }),
+  "ff-arb90": k => later(k, "#a7abae", "#fbfaf4", { knob: { s: "d" }, op: 1 }),
+  jdf2: k => later(k, "#d8301f", INK, { op: 0.55, band: "#f1efe8" }),
+  jhf1: k => later(k, "#35b6bd", "#12100e", { op: 1, band: "#f1efe8" }),
+  jbf3b: k => later(k, "#17181a", "#d8ad4e", { skin: 0, band: "#e9e2cd" }),
+  ejf1: k => later(k, "#b39a45", "#17130b", { op: 1, knob: { s: "r" }, kr: 9.8 }),
+  ffm1: k => small(k, "#2465c0", INK),
+  ffm2: k => small(k, "#db2a20", INK),
+  ffm3: k => small(k, "#27bfc4", "#12100e", { op: 1 }),
+  ffm4: k => small(k, "#17181a", "#d8ad4e", { skin: 0 }),
+  ffm6: k => small(k, "#a81d25", INK, { knob: { s: "f", c: "#ece6d6", l: "#23201b" } }),
+  m173: k => {
+    const d = "#13201f";
+    k.case(54, 26, 92, 148, 5, "#3fbfb8");
+    k.skin("hammer", { s: 0.35, op: 0.9 });
+    k.jack("t", 76);
+    k.jack("t", 124);
+    k.p(
+      T(76, 36, "OUTPUT", 2.8, d),
+      T(124, 36, "INPUT", 2.8, d),
+      T(100, 36, "POWER", 2.5, d),
+      T(76, 77.6, "VOLUME", 3.4, d),
+      T(124, 77.6, "FUZZ", 3.4, d),
+      T(100, 72.6, "BUFFER", 2.5, d),
+      F(72, 90, 56, 24, 12, d, 1.6),
+      W("krona-one-400", 100, 163.6, "CLASSIC 108 FUZZ", 5, d, { W: 80 })
+    );
+    k.knob(76, 57, 13, { s: "f", a: -30 });
+    k.knob(124, 57, 13, { s: "f", a: 26 });
+    k.led(100, 43, 2.5);
+    k.pad(96.4, 60, 7.2, 7.2, 3.6, "#d5d8da");
+    k.foot(100, 137, 10.6);
+  },
+  sunface: k => {
+    const c = "#c8992f",
+      r = "#a8231f";
+    k.case(61, 28, 78, 144, 5, c);
+    k.skin("flake", { op: 0.6 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    // ragged woodcut flames, bursting through a border of blocks
+    const rays = rep(16, i => {
+      const a = i * 22.5,
+        long = i % 2 ? 19 : 25,
+        w = i % 2 ? 2.6 : 3.4;
+      return `<g transform="rotate(${a})">${D(`M${-w} -10.6C${-w - 0.6} ${-long * 0.6} ${w * 0.4} ${-long * 0.7} ${i % 3 ? -1.4 : 1.6} ${-long}C${w} ${-long * 0.74} ${w + 1} ${-long * 0.55} ${w} -10.6Z`, r)}</g>`;
+    });
+    const blocks =
+      rep(9, i => R(73.4 + i * 6, 72.4, 4.4, 3, 0.4, r) + R(73.4 + i * 6, 121.4, 4.4, 3, 0.4, r)) +
+      rep(8, i => R(73.4, 76.4 + i * 5.7, 3, 4.3, 0.4, r) + R(124.8, 76.4 + i * 5.7, 3, 4.3, 0.4, r));
+    k.p(
+      T(66.4, 63, "V", 3.4, "#2a1d08", { f: "s" }),
+      T(133.6, 63, "F", 3.4, "#2a1d08", { f: "s" }),
+      blocks,
+      C(100.6, 98.6, 22.6, c),
+      at(100.6, 98.4, rays),
+      C(100.6, 98.4, 10.6, "#efb93a", `stroke="${r}" stroke-width="1.8"`),
+      C(100.6, 98.4, 7.6, "none", `stroke="${r}" stroke-width=".7"`),
+      W("new-rocker-400", 100, 135.6, "SUN FACE", 7.6, r, { W: 52 })
+    );
+    k.knob(80, 45.6, 12.6, { s: "f", a: -30 });
+    k.knob(120, 45.6, 12.6, { s: "f", a: 24 });
+    k.foot(100, 152, 11, { wc: "#f2f0e8" });
+  },
+  fulltone69: k => {
+    k.case(60, 28, 80, 144, 5, "#c2242a");
+    k.skin("speck", { op: 0.4 });
+    k.jack("t", 80);
+    k.jack("t", 120);
+    [
+      ["VOLUME", -36],
+      ["BIAS", 6],
+      ["CONTOUR", 24],
+      ["FUZZ", 44]
+    ].forEach(([t, a], i) => {
+      const x = 71 + i * 19.4;
+      k.p(T(x, 59.8, t, 2.4, INK, { w: 17 }));
+      k.knob(x, 46.6, 8, { a });
+    });
+    k.p(
+      ...[
+        ["'", 78, 88, -6, 24],
+        ["6", 93, 104, -8, 31],
+        ["9", 114, 102, 6, 31]
+      ].map(([q, x, y, a, h]) => W("chango-400", x, y, q, h, INK, { rot: a, skew: 12 })),
+      S("M72 111Q100 103 130 109", INK, 2, 'stroke-linecap="round"')
+    );
+    k.led(100, 124, 2.6);
+    k.foot(100, 148, 10.6);
   }
 };

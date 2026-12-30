@@ -1,6 +1,6 @@
 /* Pedal Pull: the drive pedals, each drawn from photos of the real one, seen from above: Tube Screamers, Klons, RATs and
    Blues Breakers. Makers' names, logos, people and characters are left off on purpose (project rule). */
-import { arc, at, C, compact, D, F, L, O, R, rep, S, shade, T, W } from "./draw-kit.js";
+import { arc, at, C, compact, D, F, L, O, R, rep, S, shade, T, three, W } from "./draw-kit.js";
 
 const INK = "#f4f1e6",
   n1 = v => +v.toFixed(1);
@@ -10,6 +10,16 @@ const stepped = (x0, x1, y0, ym, X0, X1, y1, r = 5) =>
   `A${r} ${r} 0 0 1 ${X1 - r} ${y1}H${X0 + r}A${r} ${r} 0 0 1 ${X0} ${y1 - r}V${ym + r}A${r} ${r} 0 0 1 ${X0 + r} ${ym}H${x0}V${y0 + r}A${r} ${r} 0 0 1 ${x0 + r} ${y0}Z`;
 
 /* ---------- Tube Screamers ---------- */
+// the small square button of the first ones
+const silverKey = (k, x, y) => {
+  k.pad(x, y, 23, 20, 1.6, "#b9bdc1");
+  k.hp(
+    R(x, y, 23, 20, 1.6, k.metal(), 'opacity=".75"'),
+    F(x, y, 23, 20, 1.6, "#2c2e31", 0.7),
+    F(x + 2.5, y + 2.4, 18, 15.2, 1, "#fff", 0.6, 'opacity=".55"'),
+    R(x + 3.1, y + 3, 16.8, 14, 0.8, "#000", 'opacity=".12"')
+  );
+};
 // the narrow late-1970s kind: knobs above, a framed lower face with a small square button
 function square808(k, o) {
   k.shape(stepped(58, 142, 22, 90, 55, 145, 172), o.c, [55, 22, 90, 150], {
@@ -17,7 +27,7 @@ function square808(k, o) {
   });
   k.jack("l", 104);
   k.jack("r", 104);
-  k.skin("speck", { op: 0.4 });
+  if (o.skin !== 0) k.skin("speck", { op: 0.4 });
   const w = o.ink || INK;
   k.p(
     // the step down from the knob deck
@@ -41,6 +51,7 @@ function square808(k, o) {
   k.knob(123, 45, 11.2, { a: 24 });
   k.knob(100, 64, 9.4, { a: 0 });
   k.led(100, 31.5, 2.6);
+  if (o.face) return o.face(k, w);
   // the framed face, open at the foot where the maker's name stood
   k.p(
     S("M92 163H64V99H136V163H108", w, 1.1),
@@ -50,13 +61,7 @@ function square808(k, o) {
     T(60, 131, "OUTPUT", 2.3, w, { rot: -90 }),
     T(140, 131, "INPUT", 2.3, w, { rot: 90 })
   );
-  k.pad(88.5, 134, 23, 20, 1.6, "#b9bdc1");
-  k.hp(
-    R(88.5, 134, 23, 20, 1.6, k.metal(), 'opacity=".75"'),
-    F(88.5, 134, 23, 20, 1.6, "#2c2e31", 0.7),
-    F(91, 136.4, 18, 15.2, 1, "#fff", 0.6, 'opacity=".55"'),
-    R(91.6, 137, 16.8, 14, 0.8, "#000", 'opacity=".12"')
-  );
+  silverKey(k, 88.5, 134);
 }
 // the 1980s kind: silver-topped knobs, and a wide sprung foot plate in a black rubber frame
 function plate9(k, o) {
@@ -67,20 +72,19 @@ function plate9(k, o) {
   k.jack("r", 86);
   const d = o.ink || "#15241a";
   k.p(L(60, 75.6, 140, 75.6, "#000", 1.4, 'opacity=".4"'), L(56.5, 77, 143.5, 77, "#fff", 1, 'opacity=".45"'));
+  // each knob: where, how big, its name, how far it is turned, and where the name stands if not beside it
   const kn = o.knobs || [
-    [78, 43, 12, "DRIVE"],
-    [122, 43, 12, "LEVEL"],
-    [100, 59, 10, "TONE"]
+    [78, 43, 12, "DRIVE", -34, 78, 60.8],
+    [122, 43, 12, "LEVEL", 20, 122, 60.8],
+    [100, 59, 10, "TONE", 4, 100, 45.4]
   ];
-  kn.forEach(([x, y, r, t, a, up], i) => {
+  for (const [x, y, r, t, a, lx, ly] of kn) {
     // fat square marks round each knob
-    k.p(
-      k.dial(x, y, r + 0.9, { n: 11, len: 2.3, w: 1.9, c: d }),
-      T(x, up ? y - r - 4.6 : i === 2 ? y - r - 3.6 : y + r + 5.8, t, 2.5, d)
-    );
-    k.knob(x, y, r, { s: "m", a: a ?? [-34, 20, 4][i] });
-  });
-  k.led(100, o.ly || 30.5, 2.4);
+    k.p(k.dial(x, y, r + 0.9, { n: 11, len: 2.2, w: 1.8, c: o.block || d }), T(lx, ly, t, o.lh || 2.5, o.block || d));
+    k.knob(x, y, r, { s: "m", a });
+  }
+  o.more?.(k, o.block || d);
+  k.led(100, o.ly || 29.6, 2.4);
   // the rubber frame, the name plate and the sprung plate
   k.pad(61, 84, 78, 82, 5, "#141516");
   k.hp(
@@ -109,7 +113,7 @@ function plate9(k, o) {
     T(132.5, 92.4, "IN", 1.8, "#26271f", { al: "e" }),
     W("michroma-400", 100, 102.6, o.model || "TS9", 6.6, "#1c1d1a", { w: 40, st: ["#1c1d1a", 0.5] }),
     L(70, 105.8, 130, 105.8, "#1c1d1a", 0.6),
-    W("jost-500", 100, 111.4, o.name || "Tube Screamer", 3.9, "#1c1d1a", { w: 56 }),
+    W("jost-500", 100, 111.4, o.name || "Tube Screamer", 3.9, "#1c1d1a", { w: 58 }),
     L(70, 114.4, 130, 114.4, "#1c1d1a", 0.6)
   );
   k.pad(65, 121, 70, 41, 1.8, "#c9ccd0");
@@ -429,5 +433,371 @@ export const DRIVES = {
     k.p(W("archivo-black-400", 100, 105.6, "BlackBox", 11.4, g, { W: 74 }));
     k.led(77, 133, 2.6);
     k.foot(100, 133, 10.6);
-  }
+  },
+  "ts-od855": k =>
+    square808(k, {
+      c: "#8ab33a",
+      l: ["DISTORTION", "TONE", "LEVEL"],
+      face: (k, w) => {
+        k.p(
+          F(64, 99, 72, 64, 0, w, 1.1),
+          W("oswald-600", 66.6, 118.6, "OVERDRIVE", 8.6, w, { al: "s", W: 52 }),
+          // the tall II, tucked against the E
+          W("oswald-600", 126.4, 122, "II", 15, w, { W: 11 }),
+          T(67, 126.6, "OD-855", 3.2, w, { al: "s" }),
+          T(60, 131, "OUTPUT", 2.3, w, { rot: -90 }),
+          T(140, 131, "INPUT", 2.3, w, { rot: 90 })
+        );
+        silverKey(k, 88.5, 134);
+      }
+    }),
+  "ts808-ri": k => square808(k, { c: "#38a45c", sub: "Overdrive Pro", sub2: "TS808" }),
+  ts808hw: k =>
+    square808(k, {
+      c: "#17573a",
+      skin: 0,
+      face: (k, w) => {
+        k.p(
+          // a deep gloss instead of rough paint
+          D("M59 95H100L70 170H59Q57 170 57 167V97Z", "#fff", 'opacity=".07"'),
+          W("oswald-600", 100, 117, "TUBE SCREAMER", 10.4, w, { W: 70 }),
+          T(135, 124.4, "TS808HW", 3.4, w, { al: "e" }),
+          T(60, 131, "OUTPUT", 2.3, w, { rot: -90 }),
+          T(140, 131, "INPUT", 2.3, w, { rot: 90 })
+        );
+        k.foot(100, 143, 10.4);
+      }
+    }),
+  nts: k => {
+    const g = "#1f8a55";
+    k.shape(stepped(58, 142, 22, 90, 55, 145, 172), "#ebe5d2", [55, 22, 90, 150], {
+      hi: "M59.4 88V27A3.6 3.6 0 0 1 63 23.4H137"
+    });
+    k.jack("l", 104);
+    k.jack("r", 104);
+    k.p(
+      L(58, 90.6, 142, 90.6, "#000", 1.4, 'opacity=".3"'),
+      T(93, 38, "DRIVE", 2.5, g, { al: "e", w: 9 }),
+      T(108, 38, "LEVEL", 2.5, g, { al: "s", w: 9 }),
+      T(104, 51.6, "TONE", 2.8, g),
+      T(67, 63.6, "MIX", 2.6, g),
+      T(61.4, 81.4, "CL", 2.2, g),
+      T(73, 81.4, "OD", 2.2, g),
+      S("M108 164H136V99H64V164H92", g, 1.1),
+      W("oswald-600", 100, 111.4, "TUBE SCREAMER", 8.4, g, { W: 62 }),
+      T(60, 131, "OUTPUT", 2.3, g, { rot: -90 }),
+      T(140, 131, "INPUT", 2.3, g, { rot: 90 })
+    );
+    k.knob(78, 46, 10.6, { c: "#1fa184", a: -34 });
+    k.knob(124, 46, 10.6, { c: "#1fa184", a: 24 });
+    k.knob(104, 65, 10, { c: "#1fa184", a: 4 });
+    k.knob(67, 72, 5.4, { a: 20, lw: 1.2 });
+    k.led(100, 31, 2.4);
+    // the little tube's window, with its two lit plates
+    k.hp(
+      R(81, 116, 38, 13, 2, "#0e1212", 'stroke="#000" stroke-width=".8"'),
+      ...[88, 102].map(
+        x => R(x - 1.4, 118.6, 12.8, 7.8, 1.4, "#35f0cf", 'opacity=".22"') + R(x, 120, 10, 5, 0.8, "#4df2d6")
+      ),
+      L(83, 117.6, 117, 117.6, "#fff", 0.7, 'opacity=".35"')
+    );
+    silverKey(k, 88.5, 137);
+  },
+  "maxon-od808": k => {
+    const w = "#f3f1e4";
+    k.case(56, 22, 88, 150, 5, "#2fa64f");
+    k.jack("l", 96);
+    k.jack("r", 96);
+    k.skin("speck", { op: 0.4 });
+    k.p(
+      T(73, 66.8, "OVERDRIVE", 2.7, w, { w: 23 }),
+      T(127, 66.8, "BALANCE", 2.7, w, { w: 23 }),
+      T(100, 52.4, "TONE", 2.9, w),
+      T(61.6, 118, "OUTPUT", 2.7, w, { rot: -90 }),
+      T(138.4, 118, "INPUT", 2.7, w, { rot: 90 }),
+      T(137, 147.6, "OD808", 4, w, { al: "e", f: "b" }),
+      W("bowlby-one-400", 100, 162.4, "OVERDRIVE", 11, w, { W: 78 })
+    );
+    k.knob(77, 47, 13.4, { s: "f", a: -34 });
+    k.knob(123, 47, 13.4, { s: "f", a: 26 });
+    k.knob(100, 66, 9.8, { s: "f", a: 2 });
+    k.led(100, 32, 2.6);
+    k.foot(100, 123, 10.6);
+  },
+  st9: k =>
+    plate9(k, {
+      c: "#5fc3a4",
+      ink: "#0f3f36",
+      model: "ST9",
+      name: "Super Tube Screamer",
+      lh: 2.1,
+      knobs: [
+        [75, 40, 9.2, "DRIVE", -36, 94.4, 38.6],
+        [125, 40, 9.2, "LEVEL", 22, 105.6, 43],
+        [75, 63, 9.2, "MID BOOST", 10, 97.6, 61],
+        [125, 63, 9.2, "TONE", 34, 104, 65.6]
+      ]
+    }),
+  "ts9-ri": k => plate9(k, { c: "#44c763" }),
+  "keeley-ts9": k => plate9(k, { c: "#40bf5b" }),
+  ts9dx: k =>
+    plate9(k, {
+      c: "#1f7f43",
+      block: "#eef3e6",
+      model: "TS9DX",
+      name: "Turbo Tube Screamer",
+      lh: 2.1,
+      knobs: [
+        [75, 40, 9.2, "DRIVE", -36, 94.4, 38.6],
+        [125, 40, 9.2, "LEVEL", 22, 105.6, 43],
+        [75, 63, 9.2, "", -58, 0, 0],
+        [125, 63, 9.2, "TONE", 34, 109, 53.6]
+      ],
+      more: (k, w) =>
+        k.p(
+          T(75, 52.2, "MODE", 2.1, w),
+          ...["TURBO", "HOT", "+", "TS9"].map((t, i) => T(89, 58.6 + i * 4, t, 2.1, w, { al: "s" }))
+        )
+    }),
+  ts9b: k =>
+    plate9(k, {
+      c: "#0f6a7c",
+      block: "#eef3e6",
+      model: "TS9B",
+      name: "Bass Tube Screamer",
+      lh: 2.2,
+      knobs: [
+        [73, 38, 8.4, "DRIVE", -36, 89, 31],
+        [127, 38, 8.4, "LEVEL", 22, 111, 31],
+        [100, 48, 7.8, "MIX", 0, 100, 61.4],
+        [73, 62, 8.4, "BASS", 12, 88.6, 68.6],
+        [127, 62, 8.4, "TREBLE", 30, 111.4, 68.6]
+      ]
+    }),
+  ts10: k => {
+    const d = "#16351c",
+      teal = "#2fa08a";
+    k.shape(stepped(59, 141, 22, 76, 53, 147, 172, 4), "#7cc043", [53, 22, 94, 150], {
+      hi: "M60.4 74V26.6A3 3 0 0 1 63 23.4H137"
+    });
+    k.jack("l", 88);
+    k.jack("r", 88);
+    k.skin("speck", { op: 0.4 });
+    k.p(
+      L(59, 76.6, 141, 76.6, "#000", 1.4, 'opacity=".4"'),
+      T(66, 28.6, "OUT", 2.3, d),
+      T(134, 28.6, "IN", 2.3, d),
+      T(114, 28.6, "DC", 2.3, d)
+    );
+    ["DRIVE", "TONE", "LEVEL"].forEach((t, i) => {
+      const x = 73 + i * 27;
+      k.p(T(x, 40.6, t, 2.8, d), k.dial(x, 56, 12.4, { n: 11, len: 1.6, w: 0.8, c: d }));
+      k.knob(x, 56, 11, { s: "m", cap: teal, a: [-34, 4, 30][i] });
+    });
+    k.led(100, 30, 2.2);
+    k.p(
+      R(57, 80, 86, 16, 1.4, "#26292b"),
+      W("krona-one-400", 140, 87.4, "TUBE SCREAMER", 3.7, INK, { al: "e", W: 58 }),
+      T(140, 93, "CLASSIC", 2.8, INK, { al: "e", f: "q" })
+    );
+    k.hp(
+      R(57, 99, 27, 69, 1.6, "#1b1e1f", 'stroke="#000" stroke-opacity=".5" stroke-width=".6"'),
+      T(70.5, 108.6, "TS10", 5, "#8bd24d", { f: "b" }),
+      rep(9, i => L(59.6, 114 + i * 4.4, 81.4, 114 + i * 4.4, "#6fb73c", 0.7)),
+      D("M57 156H76L80 160L76 164H57Z", "#7cc043"),
+      T(66.6, 161.2, "OPEN", 2.4, "#12290f")
+    );
+    k.pad(87, 99, 56, 69, 3, "#232527");
+    const dm = k.pat(
+      "dm",
+      9,
+      9,
+      D("M4.5 .6L8.4 4.5L4.5 8.4L.6 4.5Z", "#33363a") +
+        S("M.6 4.5L4.5 .6L8.4 4.5", "#fff", 0.5, 'opacity=".4"') +
+        S("M.6 4.5L4.5 8.4L8.4 4.5", "#000", 0.7, 'opacity=".7"')
+    );
+    k.hp(R(90, 102, 50, 63, 2, dm));
+  },
+  ts5: k => {
+    const m = "#8fe0b0";
+    k.shape("M66 26H134Q142 26 142 34V148Q142 174 100 174T58 148V34Q58 26 66 26Z", "#1f2023", [58, 26, 84, 148], {
+      hi: "M59.4 146V34.4Q59.4 27.4 66.4 27.4H133"
+    });
+    k.jack("l", 66);
+    k.jack("r", 66);
+    k.skin("speck", { op: 0.7 });
+    k.p(
+      // the mint plate and its black arch
+      D("M62 56Q100 50 138 56V84Q100 78 62 84Z", m),
+      T(75, 61.4, "LEVEL", 2.8, "#14281d"),
+      T(100, 59.6, "TONE", 2.8, "#14281d"),
+      T(125, 61.4, "DIST.", 2.8, "#14281d"),
+      W("black-ops-one-400", 100, 72.4, "TUBESCREAMER", 7, "#14281d", { W: 70 }),
+      D("M74 82.8Q75 74.6 100 74.6T126 82.8Q100 77.6 74 82.8Z", "#17191a"),
+      T(100, 78.4, "SOUNDTANK", 2.2, m),
+      T(100, 32, "TS5", 3, m, { f: "b" })
+    );
+    k.knob(75, 45, 7.4, { a: -30, s: "k" });
+    k.knob(100, 43.6, 7.4, { a: 4, s: "k" });
+    k.knob(125, 45, 7.4, { a: 30, s: "k" });
+    // the domed treadle, three dimples over two
+    const d = "M70 90H130Q134 90 134 94V143Q134 164 100 164T66 143V94Q66 90 70 90Z";
+    k.h(
+      k.dim
+        ? D(d, k.g("", 0.3))
+        : D(d, "#000", 'opacity=".55" transform="translate(1 2.6)"') +
+            D(d, "#2d2f33", 'stroke="#000" stroke-opacity=".6" stroke-width=".8"') +
+            D(
+              d,
+              k.rg(
+                "dt",
+                [
+                  [0, "#fff", 0.32],
+                  [0.5, "#fff", 0.05],
+                  [1, "#000", 0.4]
+                ],
+                0.38,
+                0.22,
+                0.8
+              )
+            ) +
+            S("M67.4 142V95Q67.4 91.4 71 91.4H129", "#fff", 1, 'opacity=".4" stroke-linecap="round"') +
+            [
+              [80, 112],
+              [100, 110],
+              [120, 112],
+              [90, 134],
+              [110, 134]
+            ]
+              .map(
+                ([x, y]) =>
+                  C(x, y, 6.4, "#1b1c1f") +
+                  S(`M${x - 5.4} ${y + 3.2}A6.4 6.4 0 0 0 ${x + 5.6} ${y + 3}`, "#fff", 1, 'opacity=".4"') +
+                  S(`M${x - 5.4} ${y - 3.2}A6.4 6.4 0 0 1 ${x + 5.6} ${y - 3}`, "#000", 1.2, 'opacity=".7"')
+              )
+              .join("")
+    );
+    k.led(137.4, 86.6, 1.7);
+  },
+  ts7: k => {
+    const d = "#25282b";
+    k.case(56, 26, 88, 146, 5, "#b9bdc0");
+    k.jack("l", 80);
+    k.jack("r", 80);
+    k.p(T(100, 32.4, "DC9V", 2, d));
+    ["DRIVE", "TONE", "LEVEL"].forEach((t, i) => {
+      const x = 73 + i * 27;
+      k.p(k.dial(x, 47, 12.2, { n: 11, len: 1.4, w: 0.7, c: d }), T(x, 65.4, t, 2.9, d));
+      k.knob(x, 47, 11, { s: "s", a: [-40, 0, 34][i] });
+    });
+    k.led(100, 75, 2.4);
+    k.slide(116, 72.4, 14, 5, 0);
+    k.p(
+      T(123, 84.4, "MODE", 2.2, d),
+      T(113, 75.8, "TS9", 2, d, { al: "e" }),
+      T(133, 75.8, "HOT", 2, d, { al: "s", w: 8 }),
+      L(56, 88, 144, 88, "#000", 1.2, 'opacity=".45"'),
+      L(56, 89.3, 144, 89.3, "#fff", 0.9, 'opacity=".6"'),
+      T(62, 95, "OUT", 2.4, d, { al: "s" }),
+      T(138, 95, "IN", 2.4, d, { al: "e" }),
+      R(62, 98.6, 23, 20, 1.6, "#83d43a", 'stroke="#2f4a14" stroke-width=".7"'),
+      R(
+        62,
+        98.6,
+        23,
+        20,
+        1.6,
+        k.lg("gw", [
+          [0, "#fff", 0.5],
+          [0.5, "#fff", 0],
+          [1, "#000", 0.2]
+        ])
+      ),
+      T(73.5, 111.2, "TS7", 6.4, "#16210c", { f: "b" }),
+      W("aldrich-400", 138, 111.4, "TUBESCREAMER", 6, d, { al: "e", W: 49 })
+    );
+    k.pad(63, 124, 74, 42, 3, "#aeb2b6");
+    k.hp(
+      R(
+        63,
+        124,
+        74,
+        42,
+        3,
+        k.lg("t7", [
+          [0, "#fff", 0.55],
+          [0.3, "#fff", 0],
+          [1, "#000", 0.25]
+        ])
+      ),
+      R(68, 129, 64, 32, 2, "#a3a7ab", 'stroke="#fff" stroke-opacity=".7" stroke-width=".7"'),
+      S("M63.6 124.6L68 129M136.4 124.6L132 129M63.6 165.4L68 161M136.4 165.4L132 161", "#4b4e52", 0.6)
+    );
+  },
+  tsmini: k => {
+    const w = "#f2efdc";
+    k.case(70, 28, 60, 144, 5, "#2fa25a");
+    k.jack("l", 74);
+    k.jack("r", 74);
+    k.skin("speck", { op: 0.4 });
+    k.p(
+      T(100, 33.4, "DC IN", 2, w),
+      T(83, 39.4, "TONE", 2.7, w),
+      T(117, 39.4, "LEVEL", 2.7, w),
+      T(100, 58.4, "OVERDRIVE", 2.7, w),
+      T(74.6, 78, "OUTPUT", 2.2, w, { rot: -90 }),
+      T(125.4, 78, "INPUT", 2.2, w, { rot: 90 }),
+      L(70, 101, 130, 101, "#000", 1.2, 'opacity=".4"'),
+      L(70, 102.3, 130, 102.3, "#fff", 0.8, 'opacity=".4"'),
+      F(75, 106, 50, 60, 0, w, 1),
+      W("oswald-600", 100, 119.6, "TUBE SCREAMER", 7, w, { W: 42 }),
+      L(78, 125, 90, 125, w, 0.8),
+      L(110, 125, 122, 125, w, 0.8),
+      T(100, 126.6, "MINI", 3.2, w)
+    );
+    k.knob(83, 47.4, 5.8, { s: "k", a: -20, lw: 1.3 });
+    k.knob(117, 47.4, 5.8, { s: "k", a: 26, lw: 1.3 });
+    k.led(100, 44, 2.2);
+    // one big knob with flat facets
+    k.h(k.dim ? C(100, 77, 16, k.g("", 0.38)) : k.drop(100, 77, 16));
+    k.hp(
+      at(
+        100,
+        77,
+        `<path d="${rep(12, i => `${i ? "L" : "M"}${(Math.cos((i * Math.PI) / 6) * 16).toFixed(1)} ${(Math.sin((i * Math.PI) / 6) * 16).toFixed(1)}`)}Z" fill="#222427" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>` +
+          rep(12, i =>
+            S(
+              `M${(Math.cos((i * Math.PI) / 6) * 16).toFixed(1)} ${(Math.sin((i * Math.PI) / 6) * 16).toFixed(1)}L${(Math.cos((i * Math.PI) / 6) * 11.4).toFixed(1)} ${(Math.sin((i * Math.PI) / 6) * 11.4).toFixed(1)}`,
+              "#fff",
+              0.6,
+              `opacity="${i > 4 && i < 10 ? 0.5 : 0.14}"`
+            )
+          ) +
+          `<circle r="11.4" fill="#1a1b1e"/><circle r="11.4" fill="${k.ball()}"/>` +
+          S("M0 -4V-14.6", w, 2.4, 'stroke-linecap="round" transform="rotate(-18)"')
+      )
+    );
+    k.foot(100, 147, 9.8);
+  },
+  "boss-sd1": k =>
+    compact(k, {
+      c: "#efc52f",
+      ink: "#17150d",
+      kx: [73, 100, 127],
+      ky: 45,
+      knobs: [],
+      led: 0,
+      face: (k, d) => {
+        three(k, d, [
+          [73, 43, 11.4, "LEVEL", -30],
+          [127, 43, 11.4, "DRIVE", 28],
+          [100, 53, 8.4, "TONE", 0]
+        ]);
+        k.p(
+          W("aldrich-400", 61, 89.6, "SUPER", 5.2, d, { al: "s", st: [d, 0.3] }),
+          W("aldrich-400", 124, 98.6, "OverDrive", 6.6, d, { al: "e", W: 49, st: [d, 0.3] }),
+          T(139.6, 98.6, "SD-1", 3.4, d, { al: "e", f: "b" })
+        );
+      }
+    })
 };
