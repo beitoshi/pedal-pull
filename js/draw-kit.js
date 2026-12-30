@@ -100,9 +100,9 @@ export function width(text, h, o = {}) {
 // a pedal's own name, set as one piece from a face that suits it: the same measures as a label
 export function W(font, x, y, text, h, c, o = {}) {
   const [w, d] = WORDS[font + "|" + text] || miss("W", font, text);
-  return d ? inked(place(x, y, o, w, h, 200), d, c, o, h / 200) : "";
+  return d ? inked(place(x, y, o, w, h, 100), d, c, o, h / 100) : "";
 }
-export const wordW = (font, text, h) => ((WORDS[font + "|" + text] || [0])[0] * h) / 200;
+export const wordW = (font, text, h) => ((WORDS[font + "|" + text] || [0])[0] * h) / 100;
 // words round a circle: a is the angle of their middle, 0 at the top, clockwise; in: they read from inside, along the foot
 export function arc(x, y, r, text, h, c, a = 0, o = {}) {
   const ch = [...String(text)],

@@ -381,7 +381,135 @@ const grail = (x, y, t, h, w, c) =>
   W("antonio-600", x, y, t, h, c, { W: w, st: ["#16181a", h * 0.2] }) +
   W("antonio-600", x, y, t, h, c, { W: w, st: [c, h * 0.04] });
 
+/* a trumpet as an old line engraving, in the ink of the tile it is printed on: 34 long, lying level around 0 0, then
+   tipped up. The ink under each tube is wide and the light on it thin, so on a small card it stays one dark shape. */
+const TRUMPET = (() => {
+  const ink = "#4d3d20",
+    pipe = "M-15.4-1.6H9M5.4-1.6A2.7 2.7 0 0 1 5.4 3.8H-6.2A2.7 2.7 0 0 1-6.2-1.6",
+    line = (d, col, w) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`,
+    valves = [-3, 0, 3]
+      .map(
+        x =>
+          `<rect x="${x - 1.15}" y="-3.4" width="2.3" height="8.8" rx=".5" fill="${ink}"/>` +
+          `<rect x="${x - 0.35}" y="-6" width=".7" height="3" fill="${ink}"/>` +
+          `<rect x="${x - 1}" y="-6.7" width="2" height="1" rx=".5" fill="${ink}"/>` +
+          line(`M${x - 0.35}-2.4V4.4`, "#efe3c2", 0.4)
+      )
+      .join("");
+  return (
+    `<g transform="translate(99.8 97.6) rotate(-54) scale(1.16)">` +
+    line(pipe, ink, 2) +
+    line(pipe, "#efe3c2", 0.55) +
+    `<path d="M-17-3.1C-16.2-2.2-15.4-2.3-14-2.3V-.9C-15.4-.9-16.2-1-17-.1Z" fill="${ink}"/>` +
+    `<path d="M6.5-2.6C11-2.8 14-4 16.6-7.2C17.4-3.4 17.4.2 16.6 4C14 .8 11-.4 6.5-.6Z" fill="${ink}"/>` +
+    line("M9-1.9C12-2.1 14-3 15.6-4.7M9.6-1.2C12-1.1 14.2-.6 15.7 1.1M12.4-1.6H16", "#efe3c2", 0.45) +
+    valves +
+    `</g>`
+  );
+})();
+
+/* the first wah: a black crinkle base with a blank front, a chrome rocker, and ribbed rubber with a raised plate in the
+   middle between two strips naming the jacks. The plate's chrome letters are the maker's name on the real one, so ours
+   say what it is. tf moves the whole pedal over */
+const clyde = (k, tf) => {
+  rocker(k, { c: "#2b2c30", chrome: 1, skin: "hammer", y: 32, h: 146, th: 132 });
+  k.hp(
+    R(74, 63, 52, 53, 1.6, "#1a1b1c", 'stroke="#4b4c50" stroke-width=".9"'),
+    R(
+      74,
+      63,
+      52,
+      53,
+      1.6,
+      k.lg(
+        "cp",
+        [
+          [0, "#fff", 0.2],
+          [0.5, "#fff", 0]
+        ],
+        0,
+        0,
+        1,
+        1
+      )
+    ),
+    R(67, 66, 6.4, 47, 1, "#1a1b1c"),
+    R(126.6, 66, 6.4, 47, 1, "#1a1b1c"),
+    T(71.6, 89.5, "INSTRUMENT", 3.7, "#b9bbbe", { rot: -90, w: 42 }),
+    T(128.4, 89.5, "AMPLIFIER", 3.7, "#b9bbbe", { rot: 90, w: 42 }),
+    ...[87, 105].map(
+      y =>
+        W("holtwood-one-sc-400", 100.6, y + 0.8, "WAH", 12, "#000", { W: 42 }) +
+        W("holtwood-one-sc-400", 100, y, "WAH", 12, "#e6e8ea", { W: 42 })
+    )
+  );
+  if (tf) {
+    k.body = k.body.replace(/\/>$/, ` transform="${tf}"/>`);
+    for (const q of ["p", "h"]) k.lay[q] = `<g transform="${tf}">${k.lay[q]}</g>`;
+    if (k.edge) k.edge = `<g transform="${tf}">${k.edge}</g>`;
+  }
+};
+
 export const ECHOES = {
+  "wah-clyde-script": k => clyde(k),
+  // from above the first version is the same pedal, and its base plate is what sets it apart, so that stands beside it.
+  // The face on the plate's picture is left off
+  "wah-clyde-pic": k => {
+    clyde(k, "translate(67 100) scale(.86) translate(-100 -100)");
+    k.floor = [98, 72, 171];
+    const f = (x, y) =>
+        C(x, y, 6.4, k.g("#0b0b0b", 0.4)) +
+        (k.dim
+          ? ""
+          : C(x, y, 6.4, "none", 'stroke="#54565a" stroke-width=".9"') +
+            C(x - 1.4, y - 1.6, 3.4, "#fff", 'opacity=".12"') +
+            C(x, y, 3, k.metal(), 'stroke="#33353a" stroke-width=".5"') +
+            L(x - 2.2, y - 1.2, x + 2.2, y + 1.2, "#3f4247", 1)),
+      line = (y, w) => R(100 - w / 2, y, w, 1.7, 0.8, "#d9d2bd", 'opacity=".55"'),
+      ink = "#6b5836",
+      cream = "#f0e6c8";
+    k.u(
+      `<g transform="translate(135.5 99) rotate(6) scale(.86) translate(-100 -103)">`,
+      k.dim ? "" : R(62.4, 34, 78, 146, 10, "#000", 'opacity=".3"'),
+      R(61, 30, 78, 146, 10, k.g("#1b1b1e", 0.3)),
+      k.dim
+        ? ""
+        : R(61, 30, 78, 146, 10, k.fill("speck")) +
+            R(
+              61,
+              30,
+              78,
+              146,
+              10,
+              k.lg(
+                "bp",
+                [
+                  [0, "#fff", 0.2],
+                  [0.4, "#fff", 0],
+                  [1, "#000", 0.25]
+                ],
+                0,
+                0,
+                1,
+                1
+              )
+            ) +
+            F(61.6, 30.6, 76.8, 144.8, 9.4, "#7a7c81", 1.2) +
+            W("holtwood-one-sc-400", 100, 45, "WAH-WAH", 7.2, cream, { W: 58 }) +
+            W("holtwood-one-sc-400", 100, 57, "PEDAL", 6.6, cream, { W: 34 }) +
+            R(76, 67.5, 48, 59, 1, "#efe3c2") +
+            O(100, 97, 19.6, 25, "#d9c99c", 'opacity=".55"') +
+            O(100, 97, 19.6, 25, "none", `stroke="${ink}" stroke-width="1"`) +
+            TRUMPET +
+            F(78.6, 70.1, 42.8, 53.8, 0, ink, 0.7) +
+            line(134, 46) +
+            line(140, 38) +
+            line(146, 42) +
+            line(152, 24),
+      f(71.5, 55) + f(128.5, 55) + f(71, 163) + f(129, 163),
+      `</g>`
+    );
+  },
   // the first American-made one: no chrome, everything in dark hammered paint, a big bordered name plate on the heel
   "wah-to-cb": k => {
     rocker(k, { c: "#34363a", rc: "#3a3c41", skin: "hammer", y: 30, h: 150, th: 124, ty: 18, tabs: [] });

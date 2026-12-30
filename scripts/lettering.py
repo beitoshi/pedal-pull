@@ -116,9 +116,9 @@ for key in want:
             gs[g].draw(b)
             if b.bounds:
                 lo, hi = min(lo, x + p.x_offset + b.bounds[0]), max(hi, x + p.x_offset + b.bounds[2])
-                parts.append((commands(gs, g, 0.7 * cap / 200), x + p.x_offset, p.y_offset))
+                parts.append((commands(gs, g, 0.6 * cap / 100), x + p.x_offset, p.y_offset))
             x += p.x_advance
-        k = 200 / cap
+        k = 100 / cap
         W[font + "|" + text] = [round((hi - lo) * k), outline(parts, k, lo * k).replace("m", "M", 1)]
 
 names = sorted({f.rsplit("-", 1)[0] for f in list(G) + [w.split("|")[0] for w in W]})
@@ -137,7 +137,7 @@ with open(out, "w") as f:
         line += add
     f.write(line + ". */\n// single letters by font: how wide, then the outline, for a capital 100 high\nexport const GLYPHS = {\n")
     f.write(",\n".join("  %s: {\n%s\n  }" % (js(a), ",\n".join("    %s: %s" % (js(c), js(v)) for c, v in sorted(g.items()))) for a, g in sorted(G.items())))
-    f.write("\n};\n// whole names as font|name: how wide, then the outline, for a capital 200 high\nexport const WORDS = {\n")
+    f.write("\n};\n// whole names as font|name: how wide, then the outline, for a capital 100 high\nexport const WORDS = {\n")
     f.write(",\n".join("  %s: %s" % (js(a), js(v)) for a, v in sorted(W.items())))
     f.write("\n};\n")
 print(os.path.getsize(out), "bytes")

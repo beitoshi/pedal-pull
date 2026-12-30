@@ -1148,7 +1148,7 @@ export const DRIVES = {
       W("cinzel-700", 48, 106, "The", 6.6, INK, { al: "s" }),
       W("cinzel-700", 100, 121, "JUGGERNAUT", 11.6, INK, { W: 118 }),
       // the swash under the end of the name
-      S("M112 123.6C128 130 150 131 160 121.6C152 127.4 132 127.6 118 123Z", INK, 0.9, 'fill="' + INK + '"'),
+      D("M112 123.6C128 130 150 131 160 121.6C152 127.4 132 127.6 118 123Z", INK),
       T(56, 151, "DISTORTION", 3, INK),
       T(144, 151, "EFFECT", 3, INK)
     );
