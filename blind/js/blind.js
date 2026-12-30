@@ -185,7 +185,7 @@ export function blindUI() {
           .map((s, j) => `<i class="${got[j] ? (got[j] === s.k ? "ok" : "no") : j === i ? "now" : ""}"></i>`)
           .join("")}</span></div>` +
         `<div class="blstage">${box(r, !!g)}<p class="blsay" id="blSay" role="status">${say}</p>` +
-        `<div class="blbar"><button class="btn small ghost" id="blStop" ${V.playing || g ? "" : "disabled"}>${V.playing ? "Pause" : "Play"}</button>` +
+        `<div class="blbar"><button class="btn small ghost" id="blStop">${V.playing ? "Pause" : "Play"}</button>` +
         `<span class="bltrack"><i id="blPos"></i></span></div></div>` +
         (g
           ? `<div class="blnote ${ok ? "ok" : "no"}"><b>${ok ? "Yes, it's the " : "It was the "}${K[r.k][0]}.</b> ${K[r.k][2]}</div>`
