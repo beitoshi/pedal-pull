@@ -1,0 +1,54 @@
+/* TRIAL ONLY */
+#vanArena{position:fixed;inset:0;z-index:40;color:rgb(var(--bink));background:var(--stagebg);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#vanArena[hidden]{display:none}
+.vmain{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:5px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#vanArena .btn.small{min-height:36px;padding:4px 14px;font-size:13px}
+.vven{margin:0;font-size:13px;line-height:1.25;text-align:center;color:rgb(var(--bink)/.85)}
+.vrows{flex:1 1 0;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+.vrow{min-height:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:6px;color:#f3e9d8;--bink:243 233 216;background:repeating-linear-gradient(180deg,#0c0b0a 0 3px,#2b2724 3px 4px,#211e1b 4px 24px);box-shadow:inset 0 0 0 2px #6d737a,0 2px 0 #0a0908;transition:box-shadow .2s}
+.vrow.now{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px -4px var(--gold)}
+.vb{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.vb > b{font:800 14.5px/1.08 var(--display);letter-spacing:-.01em}
+.vw{display:flex;flex-wrap:wrap;gap:3px}
+.vw .gwk{font-size:10.5px;padding:2px 6px}
+.vrow .gwk:not(.main){color:#7fd6ca}
+.vs{min-height:18px;display:flex;align-items:baseline;gap:5px}
+.vs b{font:800 17px/1 var(--display);color:#f0c869}
+.vs small{font:600 9.5px var(--mono);color:rgb(243 233 216/.7)}
+.vslots{gap:8px;min-height:0}
+#vanArena .gslot{aspect-ratio:auto;min-height:0;height:100%;padding:3px 2px;border-radius:4px;border:1.5px dashed rgba(243,233,216,.22);background:rgba(0,0,0,.25)}
+#vanArena .gslot:not(:last-child)::after{right:-9px;width:8px}
+#vanArena .gslot.full{border-color:transparent;background:none}
+#vanArena .gslot.fit{box-shadow:inset 0 0 0 2px var(--ok)}
+#vanArena .gslot.pick{box-shadow:0 0 0 2px var(--gold);transform:none}
+#vanArena .gslot.now{transform:translateY(-3px);box-shadow:0 0 0 2px var(--gold)}
+#vanArena .gslot .gart{flex:1 1 0;width:100%;position:relative}
+#vanArena .gslot .gart svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+#vanArena .gslot .gnum{font-size:17px;color:rgba(243,233,216,.4)}
+.vk{font:700 9.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.vadd{margin:auto;font:800 14px var(--mono);color:rgba(243,233,216,.75)}
+.vadd.ok{color:#fff;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--ok) 62%,#000)}
+#vanArena .gpop{bottom:auto;top:2px;flex-direction:row}
+.vsc{padding:2px 4px 15px!important}
+#vanArena .gtrack{height:7px;margin-top:5px;background:var(--bwell)}
+#vanArena .gtrack > i{background:rgb(var(--bink))}
+#vanArena .gmark{background:rgb(var(--bink)/.4)}
+#vanArena .gmark em{top:12px;color:rgb(var(--bink)/.74)}
+#vanArena .gmark.hit{background:var(--gold)}
+#vanArena .gmark.hit em{color:var(--brassink)}
+.vtip{margin:0;min-height:16px;font-size:12.5px;line-height:1.25;text-align:center;color:rgb(var(--bink)/.85)}
+.vvan{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.vt{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px 4px;border-radius:8px;background:#efe8dc;color:#4a4339;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 45%,transparent),0 2px 0 rgba(0,0,0,.35)}
+.vt .gart{width:100%;height:46px;display:grid;place-items:center}
+.vt .gart svg{width:92%;height:100%}
+.vt .vk{font-size:9px}
+.vt.used{opacity:.32}
+.vt.pick{box-shadow:0 0 0 3px var(--gold)}
+.vres{flex:none;min-height:134px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.vres .gfinal{font-size:36px}
+.vres p{margin:0;font-size:14px;line-height:1.3;max-width:300px}
+#vanArena .gstars i{width:26px;height:26px;background:rgb(var(--bink)/.2)}
+#vanArena .gstars i.on{background:var(--gold)}
+#vanArena .gaact .btn{padding-left:12px;padding-right:12px}
+#vanArena .gaact .btn:first-child{flex:1}
+#vanArena .gslot.now .gart svg{animation:none}
