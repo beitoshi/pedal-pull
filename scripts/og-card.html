@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- Draws assets/og-card.png, the picture a shared link shows (1200 by 630), from the game's own cards and lettering.
      Not part of the game. To redo it: npm start, open /scripts/og-card.html in a window 1200 by 630, light mode, and
-     save a screenshot of it over assets/og-card.png. -->
+     save a screenshot of it over assets/og-card.png. To try other pedals, add ?ids= and three pedal ids. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -21,10 +21,13 @@ html{color-scheme:light}
 #og h1{margin:28px 0 14px;font:900 116px/.86 "Big Shoulders Display",sans-serif;text-transform:uppercase;letter-spacing:-.01em;color:#1f1711}
 #og p{margin:0;font:700 34px/1.22 "Libre Franklin",sans-serif;color:#1f1711}
 #og p+p{margin-top:14px;font-weight:500;font-size:23px;color:#5c4c3c}
-#og .shelfrow{position:absolute;left:414px;width:750px;bottom:99px;display:flex;gap:16px;align-items:flex-end}
-#og .shelfrow .card{zoom:1.32}
-#og .shelfrow>*{flex:1 1 0}
-#og .plank{position:absolute;left:392px;right:0;bottom:66px;height:32px;background:linear-gradient(180deg,#a86d38,#7d4a21 55%,#5d3515);box-shadow:0 20px 26px -12px rgba(50,26,6,.55),inset 0 2px 0 rgba(255,222,176,.4)}
+#og .shelfrow{position:absolute;left:390px;width:786px;bottom:92px;display:flex;align-items:flex-end;justify-content:center}
+#og .shelfrow>*{flex:0 0 auto;position:relative}
+/* the middle card stands taller, so the picture still works at the size chat apps use */
+#og .shelfrow .card{zoom:1.27;width:174px}
+#og .shelfrow .card:nth-child(2){zoom:1.65;width:200px;z-index:1;margin:0 -5px;box-shadow:0 14px 30px -8px rgba(40,20,5,.6),0 0 34px rgba(255,205,96,.45)}
+#og .shelfrow .nm{text-wrap:balance}
+#og .plank{position:absolute;left:392px;right:0;bottom:60px;height:32px;background:linear-gradient(180deg,#a86d38,#7d4a21 55%,#5d3515);box-shadow:0 20px 26px -12px rgba(50,26,6,.55),inset 0 2px 0 rgba(255,222,176,.4)}
 </style>
 </head>
 <body>
@@ -47,7 +50,7 @@ for (const x of page.querySelectorAll('head > link[rel="stylesheet"]')) {
 document.head.append(own);
 const { card } = await import("../js/pedal-art.js");
 const by = Object.fromEntries(window.PP.pedals.map(p => [p.id, p]));
-document.querySelector("#row").innerHTML = ["ph-p90script", "ts808", "bm-ram"].filter(id => by[id]).map(id => card(by[id], { force: true })).join("");
+document.querySelector("#row").innerHTML = (new URLSearchParams(location.search).get("ids") || "bm-v3,klon-gold,ts9").split(",").filter(id => by[id]).map(id => card(by[id], { force: true })).join("");
 </script>
 </body>
 </html>
