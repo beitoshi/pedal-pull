@@ -365,7 +365,15 @@
 .card.full.t3 .meta .spec{color:rgba(234,241,246,.8)}
 .card.full.t3 .meta .sno{color:#eaf1f6}
 .card.full.t3:not(.miss){border-color:#39434e;box-shadow:0 0 0 1px #39434e,0 1px 0 rgba(0,0,0,.25),0 10px 22px -10px rgba(0,0,0,.65)!important}
-/* the edges climb with the rarity: a common and an uncommon have none, a rare a slim painted one, a deeper shade of its family's own colour (EDGE in js/pedal-art.js) with a fine line inside it, an epic a bevelled steel frame, a legendary the gold one above. The metal ones are one still picture that keeps its own size */
+/* the edges climb with the rarity: a common and an uncommon have only the thin dark outline that the other cards have round theirs, so all five are one size, a rare has a slim painted one, a deeper shade of its family's own colour (EDGE in js/pedal-art.js) with a fine line inside it, an epic a bevelled steel frame, a legendary the gold one above. The metal ones are one still picture that keeps its own size */
+.card.full.t0:not(.miss),.card.full.t1:not(.miss){
+  --ol:#3a2a1b;
+  border-color:var(--ol);
+  background:var(--ol);
+  box-shadow:0 0 0 1px var(--ol),0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important;
+}
+.card.full.t1:not(.miss){--ol:color-mix(in srgb,var(--fc) 38%,#0c0806)}
+.card.full.foil.t0:not(.miss),.card.full.foil.t1:not(.miss){border-color:#4a4453}
 .card.full.t2:not(.miss)::before{
   z-index:4;
   border-radius:var(--rin);
