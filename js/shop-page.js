@@ -4,7 +4,7 @@
    file only draws it. Nothing here changes the save. */
 import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, shortName, TIERS, UNLOCKS } from "./core.js";
 import { SFX } from "./sound.js";
-import { art, cardArt, isWorn, setNo, sockets } from "./pedal-art.js";
+import { art, cardArt, firstYear, isWorn, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
 
 const BYPASS_WORDS = {
@@ -58,22 +58,6 @@ function facts(p) {
 const maker = p => p.m.replace(/\s*\(.*|, .*| with .*/, "");
 const country = p =>
   !p.c ? "Country not confirmed" : p.fl.some(x => /countr/i.test(x)) ? p.c + ", not confirmed" : p.c;
-/* the first year as the tag may print it: big, with the word or the other year that keeps it honest. p.y is only for
-   sorting and names one year even where the sources don't, so the words come from p.yr: "About 1978", "1977 or 1978",
-   "late 1960s to 1975". No year in there at all: Undated */
-export function firstYear(p) {
-  const m = /^(.*?)\b(\d{4}s?)(?: or (\d{4}))?/.exec(p.yr),
-    word =
-      m &&
-      /\b(about|around|c\.|by|after|early to mid|early-mid|early|mid|late)(?=[ \d-]|$)/i.exec(m[1])?.[1].toLowerCase();
-  if (!m || /\bto $/.test(m[1])) return { big: "Undated" };
-  return {
-    big: m[2],
-    pre: /^(around|c\.)$/.test(word) ? "about" : word?.replace("early-mid", "early to mid"),
-    or: m[3]
-  };
-}
-const yearLine = y => [y.pre, y.big, y.or && `or ${y.or}`].filter(Boolean).join(" ");
 /* the drawing cut close to the pedal's own case, so a small box and a big one both fill the shelf, standing on its floor.
    A mini still looks smaller than the rest: the cut never gets closer than FIT */
 const FIT = 124;

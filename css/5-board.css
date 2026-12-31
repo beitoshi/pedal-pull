@@ -83,8 +83,14 @@
    plate beside each other whatever the phone's width */
 .mcard .card.full .meta > .tier{display:grid;gap:5px;justify-items:start;overflow:visible;letter-spacing:.01em}
 .mcard .card.full .meta > .tier::after{margin-left:0}
+.mcard .card.full .cyr{font-size:12px}
+.mcard .card.full.t4 .cyr{font-size:10.5px}
+/* sizes in px here: Safari won't draw a size in em below 9 px */
+.mcard .cyr small{font-size:8.4px}
 @media (max-width:350px) {
   .mcard{zoom:.52}
+  .mcard .card.full .meta:has(.cyr){padding-left:3px;padding-right:3px}
+  .mcard .cyr{letter-spacing:-.04em}
 }
 @media (max-width:520px) {
   /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */

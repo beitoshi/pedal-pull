@@ -562,8 +562,44 @@ const EDGE = {
   ph: "#9f440b"
 };
 export const edgeColour = p => EDGE[p.f] || "#3a3f47";
-// the year on the plate: the first year when it is known, else the decade, else a plain word
-export const plateYear = p => String(p.y || /\b\d{3}0s\b/.exec(p.yr)?.[0] || "Undated");
+/* the first year as the tag may print it: big, with the word or the other year that keeps it honest. p.y is only for
+   sorting and names one year even where the sources don't, so the words come from p.yr: "About 1978", "1977 or 1978",
+   "late 1960s to 1975". No year in there at all: Undated */
+export function firstYear(p) {
+  const m = /^(.*?)\b(\d{4}s?)(?: or (\d{4}))?/.exec(p.yr),
+    word =
+      m &&
+      /\b(about|around|c\.|by|after|early to mid|early-mid|early|mid|late)(?=[ \d-]|$)/i.exec(m[1])?.[1].toLowerCase();
+  if (!m || /\bto $/.test(m[1])) return { big: "Undated" };
+  return {
+    big: m[2],
+    pre: /^(around|c\.)$/.test(word) ? "about" : word?.replace("early-mid", "early to mid"),
+    or: m[3]
+  };
+}
+export const yearLine = y => [y.pre, y.big, y.or && `or ${y.or}`].filter(Boolean).join(" ");
+// the year on a card's plate, as true as the tag's in the little room there: "c. 1978" for about, "1977/78" for two years
+// in a row, and the decade alone where that is all the sources give. pre and post are set small beside the year
+export function plateYear(p) {
+  const { pre, big, or } = firstYear(p);
+  return {
+    pre: /^(about|by|after)$/.test(pre) ? pre.replace("about", "c.") : "",
+    big,
+    post: or && (or - big === 1 ? "/" + or.slice(2) : "\u2002or " + or)
+  };
+}
+// the same in plain words, for the line under an opened card and Battle's big card
+export function yearSay(p) {
+  const y = plateYear(p);
+  return y.big === "Undated" ? "" : `${y.pre} ${y.big}${y.post || ""}`.trim();
+}
+const plateYearHTML = p => {
+  const y = plateYear(p);
+  return y.pre || y.post
+    ? `<span class="cyr">${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.post ? `<small>${y.post}</small>` : ""}</span>`
+    : y.big;
+};
+// year: something else in the year's place (Crate Dig hides it there)
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
@@ -593,7 +629,7 @@ export function card(p, o = {}) {
     `${full ? centred(art(p, !own, worn), p.id) : art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
     // every card has a line here, so the plate is the same height on all of them
-    `${esc(plateYear(p))}` +
+    (o.year || plateYearHTML(p)) +
     // the spec plate's second line: the family and the pedal's number in the set
     (full
       ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`

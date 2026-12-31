@@ -231,6 +231,9 @@
   text-transform:none;
   color:rgba(21,17,13,.66);
 }
+/* a year the sources aren't sure of: what says so ("c.", "/78"), small beside it */
+.card .cyr{white-space:pre}
+.card .cyr small{font-size:.7em}
 /* a long family name gives way first, so the set number always shows whole */
 .card.full .meta .sfam{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-right:.45em}
 /* the foil tag is stuck on the plate, under the rarity, so it never covers the pedal */
@@ -513,6 +516,22 @@
   .card.full.t4 .meta{padding-left:9px;padding-right:9px}
   .card.full.t4 .meta > .tier{letter-spacing:0}
   .card.full.t4 .meta > .tier::after{width:23px;margin-left:3px;background:repeating-linear-gradient(90deg,currentColor 0 3px,transparent 3px 5px)}
+}
+@container (max-width:180px) {
+  .card.full.t1 .cyr{font-size:14px}
+  .card.full.t4 .cyr{font-size:12.5px;letter-spacing:-.02em}
+}
+@container (max-width:148px) {
+  .card.full:not(.t4) .cyr{font-size:12.5px}
+}
+@container (max-width:100px) {
+  .card.full .cyr,.card.full:not(.t4) .cyr{font-size:11px}
+  .card.full .cyr small{font-size:7.7px}
+}
+@container (max-width:78px) {
+  .card.full .cyr,.card.full:not(.t4) .cyr{font-size:9.5px;letter-spacing:-.02em}
+  .card.full .cyr small{font-size:7px}
+  .card.full .meta:has(.cyr){padding-left:4px;padding-right:4px}
 }
 @container (max-width:165px) {
   .card.full .meta{gap:4px}
