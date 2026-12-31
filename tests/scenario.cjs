@@ -535,3 +535,31 @@ module.exports.sounds = async ({ load, tick, rec, fail, mod }) => {
   await t.click("#doneBtn", 2500); SFX.tier = tier;
   rec("menu sounds", (await require("./menu-sounds.cjs")({ ...t, tick, SFX, S, fail })).join("\n"));
 };
+
+// Every plug on the Board sits on its jack. jsdom has no layout, so each drawing gets a box here: square, squeezed narrow
+// as on a tall phone, and low. A browser fits the drawing of 200 by 200 inside its box and centers it. Each of the 195
+// pedals takes each spot of a full board, and the start of every plug may be a pixel at most from the jack it is for.
+module.exports.cables = async ({ load, tick, rec, fail, mod }) => {
+  const w0 = await load(url); await tick(2000);
+  const { P } = await mod("core.js"), { sockets } = await mod("pedal-art.js"), { runCables } = await mod("patch-cables.js");
+  const box = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top });
+  const root = w0.document.createElement("div"); let plugs = 0;
+  for (const [w, h] of [[70, 70], [54, 54], [51.4, 70], [47, 54], [70, 50]])
+    for (let i = 0; i < P.pedals.length; i++) {
+      const ps = [0, 1, 2, 3, 4].map(k => P.pedals[(i + k * 39) % P.pedals.length]);
+      root.innerHTML = ps.map((_, k) => `<button class="pbslot full"><span class="gart"><svg></svg></span></button>` + (k < 4 ? `<button class="pbcab" data-link="${k}"></button>` : "")).join("");
+      const at = k => box(300 - k * 69, 24, w, h), cab = k => box(at(k).left - 16, 36, 14, 44);
+      root.querySelectorAll(".gart svg").forEach((e, k) => (e.getBoundingClientRect = () => at(k)));
+      root.querySelectorAll(".pbcab").forEach((e, k) => (e.getBoundingClientRect = () => cab(k)));
+      runCables(root, ps);
+      root.querySelectorAll(".pbcab").forEach((e, k) => {
+        const ends = [...e.querySelectorAll("svg > g")]; if (ends.length !== 2) return fail(`the cable from ${ps[k].id} to ${ps[k + 1].id} has ${ends.length} plugs`);
+        ends.forEach((g, q) => {
+          const p = ps[k + q], a = at(k + q), [, jx, jy] = sockets(p)[q ? "in" : "out"], z = Math.min(w, h) / 200, m = g.getAttribute("transform").match(/-?[\d.]+/g).map(Number);
+          const off = Math.hypot(cab(k).left + m[4] - (a.left + w / 2 + (jx - 100) * z), cab(k).top + m[5] - (a.top + h / 2 + (jy - 100) * z));
+          plugs++; if (off > 1) fail(`${p.id}'s ${q ? "input" : "output"} plug is ${off.toFixed(1)} px from its jack in a box of ${w} by ${h}`);
+        });
+      });
+    }
+  rec("cables", `${plugs} plugs, each on its jack`);
+};

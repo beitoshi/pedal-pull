@@ -352,5 +352,8 @@
  ],
  "sounds": [
   {"step":"menu sounds","hash":"9215545eca81a859"}
+ ],
+ "cables": [
+  {"step":"cables","hash":"f46c1c7e31cd1c1c"}
  ]
 }

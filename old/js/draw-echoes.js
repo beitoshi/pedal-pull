@@ -24,6 +24,10 @@ function rocker(k, o) {
   k.case(X - l, y, w + l + r, h, 9, o.c || "#232427", { floor: o.floor });
   if (o.skin !== 0) k.skin(o.skin || "speck", { op: o.op ?? 0.8, s: 0.6 });
   o.base?.(k);
+  // one socket on each side of the base
+  const jy = y + h * (o.jy || 0.51);
+  k.plug("l", X - l, jy, "out");
+  k.plug("r", X + w + r, jy, "in");
   // the base falls away behind the rocker
   k.p(R(tx - 1, ty + 8, tw + 4, th + 2, 8, "#000", 'opacity=".5"'));
   k.h(
@@ -268,21 +272,23 @@ function tank(k, o) {
     D("M53.6 64H146.4L149.4 75.4H50.6Z", o.panel || "#3b2416", 'stroke="#1c100a" stroke-width=".8"'),
     S("M53.8 64.4H146.2", "#000", 1.2, 'opacity=".6"'),
     ...[
-      ["DWELL", 72],
-      ["MIXER", 88],
-      ["TONE", 104]
+      ["DWELL", 84],
+      ["INPUT", 98],
+      ["MIXER", 112],
+      ["TONE", 126],
+      ["OUTPUT", 140]
     ].map(([t, x]) => T(x, 74.4, t, 1.9, o.ink || "#ecdcbc"))
   );
   for (const [x, a] of [
-    [72, -30],
-    [88, 10],
-    [104, 34]
+    [84, -30],
+    [112, 10],
+    [126, 34]
   ])
     k.knob(x, 68.8, 4, { c: o.knob || "#2a1a11", a, l: "#f3e6c8", lw: 0.9 });
-  k.sock(58.6, 69.6, 2.4);
-  k.sock(120, 69.6, 2.4);
-  k.sock(128, 69.6, 2.4);
-  k.led(139, 69.4, 1.8, "#ff3126", { bez: "#c9ccd0" });
+  k.sock(98, 69, 2.4, { io: "in" });
+  k.sock(140, 69, 2.4, { io: "out" });
+  k.toggle(57.6, 70, "u", 3, { r: 1.8 });
+  k.led(67, 69.4, 1.8, "#ff3126", { bez: "#c9ccd0" });
   strap(k, 66, 134, 84, 5.4, o.strap || "#4a2c1b", "#c9ccd0");
   // the grille: wheat cloth in a narrow frame
   const gr = k.pat(
@@ -412,7 +418,7 @@ const TRUMPET = (() => {
    middle between two strips naming the jacks. The plate's chrome letters are the maker's name on the real one, so ours
    say what it is. tf moves the whole pedal over */
 const clyde = (k, tf) => {
-  rocker(k, { c: "#2b2c30", chrome: 1, skin: "hammer", y: 32, h: 146, th: 132 });
+  rocker(k, { c: "#2b2c30", chrome: 1, skin: "hammer", y: 32, h: 146, th: 132, jy: 0.385 });
   k.hp(
     R(74, 63, 52, 53, 1.6, "#1a1b1c", 'stroke="#4b4c50" stroke-width=".9"'),
     R(
@@ -435,8 +441,8 @@ const clyde = (k, tf) => {
     ),
     R(67, 66, 6.4, 47, 1, "#1a1b1c"),
     R(126.6, 66, 6.4, 47, 1, "#1a1b1c"),
-    T(71.6, 89.5, "INSTRUMENT", 3.7, "#b9bbbe", { rot: -90, w: 42 }),
-    T(128.4, 89.5, "AMPLIFIER", 3.7, "#b9bbbe", { rot: 90, w: 42 }),
+    T(71.6, 89.5, "AMPLIFIER", 3.7, "#b9bbbe", { rot: -90, w: 42 }),
+    T(128.4, 89.5, "INSTRUMENT", 3.7, "#b9bbbe", { rot: 90, w: 42 }),
     ...[87, 105].map(
       y =>
         W("holtwood-one-sc-400", 100.6, y + 0.8, "WAH", 12, "#000", { W: 42 }) +
@@ -456,6 +462,8 @@ export const ECHOES = {
   // The face on the plate's picture is left off
   "wah-clyde-pic": k => {
     clyde(k, "translate(67 100) scale(.86) translate(-100 -100)");
+    // the wah stands to the left, so its sockets do too
+    k.jacks.forEach(j => ((j[1] = 67 + (j[1] - 100) * 0.86), (j[2] = 100 + (j[2] - 100) * 0.86)));
     k.floor = [98, 72, 171];
     const f = (x, y) =>
         C(x, y, 6.4, k.g("#0b0b0b", 0.4)) +
@@ -625,6 +633,8 @@ export const ECHOES = {
       T(120.5, 132, "VOLUME", 2.8, d),
       T(88, 162, "ECHO", 2.6, d)
     );
+    k.sock(40, 161.4, 3, { io: "in" });
+    k.sock(67, 161.4, 3, { io: "out" });
     k.knob(53.5, 148.6, 11, { s: "c", c: "#ece5cf", l: "#222", a: -44 });
     k.knob(120.5, 148.6, 11, { s: "c", c: "#ece5cf", l: "#222", a: 18 });
     k.led(88, 143, 3.6, "#ffab2e");
@@ -642,6 +652,8 @@ export const ECHOES = {
     const w = "#efe6cd";
     k.case(18, 42, 164, 128, 4, "#8f8f88");
     k.skin("tolex");
+    // its output is a lead that comes out of the bay
+    k.plug("l", 18, 104, "out");
     k.p(
       R(23, 47, 154, 118, 2, "#101114"),
       R(24, 48, 22, 116, 1.4, "#274a86"),
@@ -721,7 +733,7 @@ export const ECHOES = {
       k.knob(x, 134.6, 7.2, { s: "d", sk: "#efe6cd", c: "#d9ccaa", l: "#26221a", a: [-60, -20, 24, 50][i] })
     );
     k.sock(150, 134.6, 4.2);
-    k.sock(162, 134.6, 4.2);
+    k.sock(162, 134.6, 4.2, { io: "in" });
     k.hp(T(156, 122.8, "INPUTS", 2, w), T(108, 122.8, "GAIN    REVERB    GAIN", 2, w));
     for (const [x, y] of [
       [51.4, 52.4],
@@ -741,6 +753,9 @@ export const ECHOES = {
       { floor: [100, 84, 173] }
     );
     k.skin("flake", { op: 0.5 });
+    // its sockets are in a row along the right end, the inputs nearer the front
+    k.plug("r", 181, 142, "in");
+    k.plug("r", 181, 116, "out");
     k.p(
       // the lid's top and its front edge
       D("M29 52Q30 47 36 47H164Q170 47 171 52L179.6 93H20.4Z", "#fff", 'opacity=".2"'),
@@ -927,9 +942,9 @@ export const ECHOES = {
         ["FOOT SW", 169]
       ].map(([t, x]) => T(x, 145.4, t, 2, d))
     );
-    for (const x of [27, 43, 59, 122, 169]) k.sock(x, 152.6, 4.2);
+    for (const x of [27, 43, 59, 122, 169]) k.sock(x, 152.6, 4.2, { io: x === 59 && "in" });
     k.hp(C(146, 152.6, 6.2, "none", 'stroke="#d42626" stroke-width="1.3"'));
-    k.sock(146, 152.6, 4.2);
+    k.sock(146, 152.6, 4.2, { io: "out" });
     k.slide(69, 150.6, 20, 4.2, 0.4);
     k.slide(93, 150.6, 16, 4.2, 0.5);
   },
@@ -1051,13 +1066,15 @@ export const ECHOES = {
       )
     );
     k.led(48, 62.8, 1.9);
+    k.sock(62, 62.8, 2.4, { io: "out" });
     for (const [x, a] of [
       [118, -30],
-      [129, 6],
-      [140, 24],
-      [151, 40]
+      [128, 6],
+      [138, 24],
+      [148, 40]
     ])
-      k.knob(x, 62.6, 4.6, { c: "#efe9da", a, l: "#2a2622", lw: 1 });
+      k.knob(x, 62.6, 4.2, { c: "#efe9da", a, l: "#2a2622", lw: 1 });
+    k.sock(157, 62.8, 2.2, { io: "in" });
     // the thick moulded grip stands in front of the panel
     k.h(
       k.dim
@@ -1111,7 +1128,7 @@ export const ECHOES = {
       S("M106 116V113M97 137H178M97 137V131M178 137V131", d, 0.4),
       T(58, 136, "REVERBERATION UNIT TYPE 636", 2.1, d, { w: 62 })
     );
-    for (const x of [94, 104, 130, 140, 164, 174]) k.sock(x, 102.8, 2.7);
+    for (const x of [94, 104, 130, 140, 164, 174]) k.sock(x, 102.8, 2.7, { io: { 94: "out", 140: "in" }[x] });
     k.toggle(31, 123, "u", 6, { r: 3.4 });
     k.led(127, 125.4, 1.9);
     for (const [x, a] of [
@@ -1165,8 +1182,8 @@ export const ECHOES = {
         ])
       )
     );
-    k.sock(139.6, 84.6, 2.4);
-    k.sock(147, 84.6, 2.4);
+    k.sock(139.6, 84.6, 2.4, { io: "out" });
+    k.sock(147, 84.6, 2.4, { io: "in" });
     const tall = (x, col) =>
       k.h(
         k.dim
@@ -1253,7 +1270,7 @@ export const ECHOES = {
       face: (k, w) => k.p(T(60, 84.8, "B", 2.3, w))
     }),
   "wah-v846": k => {
-    rocker(k, { c: "#73777c", chrome: 1, skin: "hammer", y: 32, h: 146, th: 130 });
+    rocker(k, { c: "#73777c", chrome: 1, skin: "hammer", y: 32, h: 146, th: 130, jy: 0.385 });
     // the ribs stop round a smooth middle, where the maker's name was moulded
     k.hp(
       R(76, 70, 48, 26, 2, "#131415", 'stroke="#2e3033" stroke-width=".8"'),
@@ -1262,7 +1279,7 @@ export const ECHOES = {
     k.hp(W("rye-400", 100, 168.4, "WAH WAH", 7, "#e8e5d8", { W: 46 }));
   },
   "wah-v846hw": k => {
-    rocker(k, { c: "#1f2022", chrome: 1, skin: "hammer", y: 32, h: 146, th: 126 });
+    rocker(k, { c: "#1f2022", chrome: 1, skin: "hammer", y: 32, h: 146, th: 126, jy: 0.385 });
     k.hp(
       R(76, 68, 48, 26, 2, "#131415", 'stroke="#2e3033" stroke-width=".8"'),
       R(64, 155.6, 72, 17, 1.2, k.metal(), 'stroke="#000" stroke-opacity=".6" stroke-width=".7"'),
@@ -1280,6 +1297,7 @@ export const ECHOES = {
       h: 150,
       th: 124,
       ty: 18,
+      jy: 0.385,
       base: k => k.p(F(58.6, 32.6, 82.8, 144.8, 7, "#ece4c8", 1.8))
     });
     baby(k, { y: 150.6, sub: "SUPER", w: 72 });
@@ -1418,6 +1436,8 @@ export const ECHOES = {
   "wah-morley-pw": k => {
     const d = "#1c1d1f";
     k.case(40, 30, 120, 148, 4, "#c3c7cb");
+    k.plug("l", 40, 95, "out");
+    k.plug("r", 160, 95, "in");
     const ch = k.lg(
       "mc",
       [
@@ -1471,6 +1491,8 @@ export const ECHOES = {
   "wah-badhorsie": k => {
     const r = "#e02a2c";
     k.case(43, 24, 114, 154, 5, "#1f2023");
+    k.plug("l", 43, 72, "out");
+    k.plug("r", 157, 72, "in");
     k.skin("speck");
     const td = "M58 48H142L133 164Q132.6 168 128.6 168H71.4Q67.4 168 67 164Z",
       cl = k.clip("bh", `<path d="${td}"/>`);
@@ -1573,8 +1595,8 @@ export const ECHOES = {
     k.toggle(60, 150, "u", 7, { r: 4 });
     dialed(k, 79, 150, 8, -40, w, { s: "m" });
     dialed(k, 104, 150, 8, 20, w, { s: "m" });
-    k.sock(126, 150, 4.8);
-    k.sock(142, 150, 4.8);
+    k.sock(126, 150, 4.8, { io: "in" });
+    k.sock(142, 150, 4.8, { io: "out" });
     k.led(162, 150, 4);
   },
   "dly-dm1": k => {
@@ -1582,7 +1604,7 @@ export const ECHOES = {
       o = "#f0722c";
     k.case(18, 40, 164, 128, 6, "#26282b");
     k.skin("speck");
-    for (const x of [44, 64, 84, 154]) k.jack("t", x, { r: 4.8 });
+    for (const x of [44, 64, 84, 154]) k.jack("t", x, { r: 4.8, io: { 44: "in", 84: "out" }[x] });
     k.hp(
       R(23, 45, 154, 56, 2, "#101112", 'stroke="#000" stroke-width=".7"'),
       R(23, 97, 154, 4, 0.6, k.metal()),
@@ -1698,7 +1720,7 @@ export const ECHOES = {
       d = "#141516";
     k.case(18, 36, 164, 138, 4, "#28292c");
     k.skin("speck");
-    for (const x of [46, 66, 86, 140, 158]) k.jack("t", x, { r: 4.8 });
+    for (const x of [46, 66, 86, 140, 158]) k.jack("t", x, { r: 4.8, io: x === 66 && "out" });
     k.hp(
       R(22, 39, 156, 60, 2, k.metal(), 'stroke="#000" stroke-opacity=".5" stroke-width=".6"'),
       R(27, 41, 146, 9, 0.8, "#e6e8e9", 'stroke="#8d9095" stroke-width=".4"'),
@@ -1786,7 +1808,7 @@ export const ECHOES = {
     k.case(20, 40, 160, 132, 4, "#d6d8d6");
     k.skin("brush", { op: 0.7 });
     k.jack("t", 100);
-    for (const y of [82, 104]) (k.jack("l", y), k.jack("r", y));
+    for (const y of [70, 92, 114]) (k.jack("l", y, { io: y > 100 && "out" }), k.jack("r", y, { io: y > 100 && "in" }));
     k.p(
       R(26, 46, 148, 120, 2, "#1c55b8"),
       D("M98 46H172Q174 46 174 48V164Q174 166 172 166H70Z", "#3f9be0"),
@@ -2119,7 +2141,7 @@ export const ECHOES = {
     const w = "#f3f3ee";
     k.case(14, 40, 172, 128, 7, "#2a9fb7");
     k.skin("flake", { op: 0.3 });
-    for (const x of [108, 126, 144, 162]) k.jack("t", x, { r: 4.8 });
+    for (const x of [108, 126, 144, 162]) k.jack("t", x, { r: 4.8, io: x === 126 && "out" });
     k.hp(
       R(22, 49, 58, 18, 1.6, "#0d1712", 'stroke="#000" stroke-width=".8"'),
       W("orbitron-700", 51, 61.6, "HALL 1", 6.6, "#8fe763"),
@@ -2160,7 +2182,7 @@ export const ECHOES = {
       b = "#4a9cff";
     k.case(14, 34, 172, 138, 5, "#3a3c40");
     k.skin("brush", { op: 0.25 });
-    for (const x of [110, 128, 146, 164]) k.jack("t", x, { r: 4.8 });
+    for (const x of [110, 128, 146, 164]) k.jack("t", x, { r: 4.8, io: x === 128 && "out" });
     k.hp(
       W("michroma-400", 178, 46, "RV-500", 5.6, w, { al: "e", st: [w, 0.3] }),
       T(133, 45.6, "REVERB", 3.4, w, { al: "e", f: "b" }),

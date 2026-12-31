@@ -89,8 +89,9 @@ function face(k, o) {
   });
   if (o.skin !== 0) k.skin(o.skin || "hammer", { s: s * 0.8, op: o.op || 0.8 });
   // the plugs stand in a raised block across the back
-  k.jack("t", X(82), { r: 6 * s, in: 1.5 });
-  k.jack("t", X(118), { r: 6 * s, in: 1.5 });
+  const inLeft = (o.io?.[0] || "IN") === "IN";
+  k.jack("t", X(82), { r: 6 * s, in: 1.5, io: inLeft ? "in" : "out" });
+  k.jack("t", X(118), { r: 6 * s, in: 1.5, io: inLeft ? "out" : "in" });
   k.p(
     R(X(70), Y(35.4), 60 * s, 13 * s, 3 * s, "#000", 'opacity=".3"'),
     R(X(70), Y(33.6), 60 * s, 13 * s, 3 * s, o.c),
@@ -245,8 +246,9 @@ function russian(k, o) {
   const d = o.ink;
   k.case(38, 24, 124, 150, 2.4, o.c);
   k.skin("speck", { op: 0.6 });
-  k.jack("t", 66);
-  k.jack("t", 134);
+  const inLeft = o.io?.[0] === "INPUT";
+  k.jack("t", 66, { io: inLeft ? "in" : "out" });
+  k.jack("t", 134, { io: inLeft ? "out" : "in" });
   for (const x of [38, 159.4]) k.p(R(x, 24, 2.6, 150, 1.2, "#a9ada8", 'opacity=".75"'));
   const L3 = (x, y, t) => T(x, y, t, 3.8, o.li || d, { f: o.lf || "b" });
   k.p(
@@ -271,7 +273,7 @@ function blender(k, o) {
     cx = x + w / 2;
   k.case(x, y, w, h, 3, "#c3c6c9");
   k.skin("brush", { op: 0.8 });
-  if (o.plugs) for (const q of [84, 116]) k.jack("t", q);
+  if (o.plugs) for (const q of o.plugs) k.jack("t", q);
   k.p(
     R(x + 5, y + 5, w - 10, o.kh, 1.4, d),
     R(x + 5, o.fy - 13, w - 10, 26, 1.4, d),
@@ -295,8 +297,8 @@ export const FUZZES = {
   "bm-tri": k => {
     const d = "#201f1d";
     steel(k, 38, 24, 124, 150);
-    k.jack("l", 44);
-    k.jack("r", 44);
+    k.jack("t", 62);
+    k.jack("t", 138);
     k.p(
       T(48, 36.6, "AMPLIFIER", 3.3, d, { al: "s" }),
       T(152, 36.6, "INPUT", 3.3, d, { al: "e" }),
@@ -417,8 +419,8 @@ export const FUZZES = {
       }
     );
     k.skin("flake", { op: 0.5 });
-    k.jack("t", 80);
-    k.jack("t", 120);
+    k.jack("t", 80, { io: "in" });
+    k.jack("t", 120, { io: "out" });
     k.p(
       T(80, 27.4, "INSTRUMENT", 2.2, pu),
       T(120, 27.4, "AMPLIFIER", 2.2, pu),
@@ -493,6 +495,8 @@ export const FUZZES = {
     k.case(60, 50, 80, 112, 3, "#d9d4c6", { floor: [100, 45, 167] });
     k.stub("t", 80, 17, 13, { c: "#b9bcc0" });
     k.stub("t", 120, 17, 13, { c: "#b9bcc0" });
+    k.plug("t", 94, 50, "out");
+    k.plug("t", 106, 50, "in");
     const bare = "#8f8c86";
     k.p(
       // brush strokes in the paint
@@ -595,8 +599,8 @@ export const FUZZES = {
     k.skin("speck", { op: 0.4 });
     k.stub("t", 82, 17, 12);
     k.stub("t", 118, 17, 12);
-    k.jack("l", 48);
-    k.jack("l", 68);
+    k.jack("l", 48, { io: "in" });
+    k.jack("l", 68, { io: "out" });
     k.p(
       R(64, 28.4, 72, 3.4, 1, "#c9ccd0"),
       L(64, 32.4, 136, 32.4, "#000", 0.8, 'opacity=".5"'),
@@ -631,6 +635,9 @@ export const FUZZES = {
               D("M-1.4 4L-2 14A2 2 0 0 0 2 14L1.4 4Z", "#d9dcdf", 'stroke="#3b3d41" stroke-width=".5"')
       )
     );
+    // both on the back edge
+    k.jack("t", 92, { io: "in" });
+    k.jack("t", 122, { io: "out" });
     k.skin("velvet");
     // the flocking stands up at the edge, so the outline is soft
     k.p(
@@ -773,6 +780,7 @@ export const FUZZES = {
     );
     steel(k, 42, 58, 122, 94, 3);
     k.jack("r", 104, { r: 6 });
+    k.plug("l", 14, 104, "out");
     k.p(
       T(53, 104, "AMP", 3.8, d, { rot: -90 }),
       T(154, 104, "INPUT", 3.8, d, { rot: 90 }),
@@ -949,7 +957,7 @@ export const FUZZES = {
     const w = "#f1f0ea",
       g = "#b9bcc0";
     k.case(17, 42, 166, 126, 5, "#e8e8e4");
-    k.jack("r", 74);
+    k.jack("r", 74, { io: "in" });
     k.jack("l", 74);
     k.jack("r", 98);
     k.p(
@@ -1154,6 +1162,8 @@ export const FUZZES = {
       w = "#f1f0ea",
       d = "#1f2022";
     k.case(42, 24, 116, 150, 3, "#bfc2c4");
+    k.jack("t", 66);
+    k.jack("t", 134);
     k.skin("brush", { op: 0.6 });
     k.p(
       D(
@@ -1198,8 +1208,8 @@ export const FUZZES = {
     const w = "#efeee8";
     k.case(18, 58, 164, 104, 4, "#1d1e20");
     k.skin("speck", { op: 0.5 });
-    k.jack("r", 116);
-    k.jack("r", 138);
+    k.jack("r", 116, { io: "in" });
+    k.jack("r", 138, { io: "out" });
     k.p(
       R(18.6, 62, 162.8, 38, 0, "#2b2c30"),
       L(19, 100, 181, 100, w, 1),
@@ -1237,11 +1247,13 @@ export const FUZZES = {
         ["BLEND", 154, 28]
       ]
     });
+    k.jack("t", 36, { io: "in" });
+    k.jack("t", 164, { io: "out" });
     k.p(T(56, 101, "ON / OFF", 2.9, "#1b1b1c"), T(144, 101, "TONE BOOST", 2.9, "#1b1b1c"));
   },
   "oct-shields": k => {
     blender(k, {
-      plugs: 1,
+      plugs: [28, 172],
       box: [12, 50, 176, 106],
       kh: 27,
       kr: 8,
@@ -1267,6 +1279,8 @@ export const FUZZES = {
     k.case(60, 26, 80, 148, 3, "#222326");
     k.stub("l", 58, 14, 9, { c: "#b9bcc0" });
     k.stub("l", 80, 14, 9, { c: "#b9bcc0" });
+    k.jack("t", 82);
+    k.jack("t", 118);
     k.skin("hammer", { op: 1 });
     // the badge across the top, on a slant, with nothing written on it
     k.p(
@@ -1323,6 +1337,8 @@ export const FUZZES = {
             R(105, 40, 13, 11, 1.6, "#1c1d1f", 'stroke="#000" stroke-width=".6"') +
             rep(5, i => L(107 + i * 2.3, 41, 107 + i * 2.3, 50, "#fff", 0.5, 'opacity=".3"'))
     );
+    k.plug("t", 88.5, 44, "out");
+    k.plug("t", 111.5, 44, "in");
     k.skin("hammer", { op: 0.7 });
     k.p(
       // the fins run on down the body as ridges
@@ -1465,8 +1481,9 @@ export const FUZZES = {
       d = "#17181a";
     k.case(46, 30, 108, 140, 5, "#94989a");
     k.skin("brush", { op: 0.5 });
-    k.jack("l", 58);
-    k.jack("r", 58);
+    // both on the edge that faces the player
+    k.jack("b", 66, { in: -4, io: "in" });
+    k.jack("b", 134, { in: -4, io: "out" });
     const pan = (y, h) =>
       R(52, y, 96, h, 1.6, d, 'stroke="#000" stroke-width=".7"') +
       R(52, y, 96, h, 1.6, k.fill("speck")) +
