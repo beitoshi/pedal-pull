@@ -508,7 +508,8 @@ function tear(lifted) {
   if (!lifted && !again)
     at(steps[0], () => {
       boxbtn.classList.add("shake");
-      SFX.thud();
+      if (LATCH) latches("open");
+      else SFX.thud();
       buzz(15);
     });
   at(steps[1], () => {
@@ -567,6 +568,9 @@ $("#openBtn").addEventListener("click", () => {
    Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the tin. */
 const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
 const lift = { on: false };
+// TEST COPY ONLY: the owner's case latch recording, once for each latch
+const LATCH = localStorage.getItem("pp.test.latch") === "1",
+  latches = n => LATCH && [0, 0.075].forEach((d, i) => SFX.play(n, { gain: 1 - i * 0.2, delay: d, rate: 1 + i * 0.05 }));
 boxbtn.addEventListener("pointerdown", e => {
   if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
   endSlide();
@@ -603,6 +607,7 @@ boxbtn.addEventListener("pointermove", e => {
     void boxbtn.offsetWidth;
     tinHint();
     boxbtn.classList.add("lifting");
+    latches("open");
     try {
       boxbtn.setPointerCapture(e.pointerId);
     } catch (err) {}
@@ -648,6 +653,7 @@ function liftEnd(e) {
       setTimeout(() => {
         SFX.clank(Math.min(1, 0.45 + lift.ang / 80));
         buzz(15);
+        setTimeout(() => latches("close"), 60);
       }, 230);
     setTimeout(() => boxbtn.classList.remove("dropping", "lchint"), 320);
   }
