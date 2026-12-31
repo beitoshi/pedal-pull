@@ -11,11 +11,31 @@ import { WAVES } from "./draw-waves.js";
 /* ---------- art: each pedal drawn from its shape, colour and knobs ---------- */
 let uid = 0;
 const DRAW = { ...DRIVES, ...FUZZES, ...ECHOES, ...WAVES };
-export function art(p, dim, worn) {
+// foil: the pedal's own finish on its page (on a card the foil lies over the whole card, css/4-cards.css)
+export function art(p, dim, worn, foil) {
   const id = "g" + ++uid,
     k = sheet(id, !!dim);
   DRAW[p.id]?.(k);
-  return framed(id, k, dim, worn && !dim ? roadWorn(p, id, k.body) : "");
+  return framed(id, k, dim, worn && !dim ? roadWorn(p, id, k.body) : "", foil && !dim ? foilOn(k) : "");
+}
+/* the same drawing in layers, for a pedal being made on its page (js/make.js): what it stands on, its bare case, its
+   print, and one by one the parts that stand on top. Each layer is a drawing of its own, all in the same box; the colours
+   they share are in the first */
+export function layers(p, worn) {
+  const id = "g" + ++uid,
+    k = sheet(id, false);
+  DRAW[p.id]?.(k);
+  return {
+    defs: `<defs>${light(id)}${k.defs}</defs>`,
+    floor: floorShadow(k.floor),
+    jacks: k.lay.u,
+    body: k.body,
+    case: lip(k) + `<g class="mbody" fill="${k.c}">${k.body}</g>`,
+    print: k.lay.p,
+    light: k.over(`url(#${id})`) + (k.edge || ""),
+    tops: k.tops,
+    worn: worn ? roadWorn(p, id, k.body) : ""
+  };
 }
 /* which socket the guitar's side goes into and which one leads on to the amp, as [side, x, y] in the drawing's own box
    of 200 by 200: side l r t b is the edge it is on, f the face. Seen from above nearly every pedal takes the guitar in on
@@ -31,23 +51,50 @@ export const sockets = p => {
   }
   return SOCKETS[p.id];
 };
-/* a finished drawing: the shadow on the floor, what stands under the case, the case with its lower side, the print with
-   the light over it, and the parts that stand on top */
-const framed = (id, k, dim, worn) =>
-  `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="${id}` +
-  // one light, from the left and a little above, like a lamp beside the bench: the left side catches it and the right
-  // side falls into shade
-  `" x1="0" y1=".3" x2="1" y2=".7">` +
+// one light, from the left and a little above, like a lamp beside the bench: the left side catches it and the right side
+// falls into shade
+const light = id =>
+  `<linearGradient id="${id}" x1="0" y1=".3" x2="1" y2=".7">` +
   `<stop offset="0" stop-color="#fff" stop-opacity=".3"/>` +
   `<stop offset=".38" stop-color="#fff" stop-opacity="0"/>` +
-  `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>${k.defs}</defs>` +
+  `<stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>`;
+const lip = k =>
+  `<g class="lip" transform="translate(0 5)"><g fill="${k.c}">${k.body}</g><g fill="#000" opacity=".42">${k.body}</g></g>`;
+/* a foil finish on the case: thin pearl bands on a slant, see-through so the print still reads, with a few hard streaks
+   where the sheet catches the light */
+const PEARL = ["#ff9fd8", "#9fe4ff", "#fff0a0", "#b9a4ff", "#a6ffd9", "#ffc4a0"];
+export const foilOn = ({ body, id }) => {
+  const f = id + "fo",
+    n = PEARL.length;
+  return (
+    `<linearGradient id="${f}" gradientUnits="userSpaceOnUse" x1="40" y1="30" x2="112" y2="72" spreadMethod="repeat">` +
+    [...PEARL, PEARL[0]].map((c, i) => `<stop offset="${(i / n).toFixed(3)}" stop-color="${c}"/>`).join("") +
+    `</linearGradient><linearGradient id="${f}s" gradientUnits="userSpaceOnUse" x1="30" y1="40" x2="164" y2="118">` +
+    [
+      [0, 0],
+      [0.2, 0],
+      [0.27, 0.5],
+      [0.31, 0.08],
+      [0.36, 0.26],
+      [0.41, 0],
+      [0.66, 0],
+      [0.71, 0.34],
+      [0.74, 0]
+    ]
+      .map(([o, a]) => `<stop offset="${o}" stop-color="#fff" stop-opacity="${a}"/>`)
+      .join("") +
+    `</linearGradient><g fill="url(#${f})" opacity=".36">${body}</g><g fill="url(#${f}s)">${body}</g>`
+  );
+};
+/* a finished drawing: the shadow on the floor, what stands under the case, the case with its lower side, the print with
+   the light over it, and the parts that stand on top */
+const framed = (id, k, dim, worn, foil = "") =>
+  `<svg viewBox="0 0 200 200" aria-hidden="true"><defs>${light(id)}${k.defs}</defs>` +
   floorShadow(k.floor) +
   k.lay.u +
   // the box's lower side, so the pedal reads as a metal box and not a flat cut-out
-  (dim
-    ? ""
-    : `<g class="lip" transform="translate(0 5)"><g fill="${k.c}">${k.body}</g><g fill="#000" opacity=".42">${k.body}</g></g>`) +
-  `<g fill="${k.c}">${k.body}</g>${k.lay.p}${dim ? "" : k.over(`url(#${id})`) + (k.edge || "")}${k.lay.h}${worn}` +
+  (dim ? "" : lip(k)) +
+  `<g fill="${k.c}">${k.body}</g>${k.lay.p}${foil}${dim ? "" : k.over(`url(#${id})`) + (k.edge || "")}${k.lay.h}${worn}` +
   (dim
     ? `<text x="100" y="118" text-anchor="middle" font-family="Plus Jakarta Sans, ` +
       `sans-serif" font-weight="800" font-size="46" fill="rgba(128,128,140,.75)">?</text>`
@@ -562,8 +609,44 @@ const EDGE = {
   ph: "#9f440b"
 };
 export const edgeColour = p => EDGE[p.f] || "#3a3f47";
-// the year on the plate: the first year when it is known, else the decade, else a plain word
-export const plateYear = p => String(p.y || /\b\d{3}0s\b/.exec(p.yr)?.[0] || "Undated");
+/* the first year as the tag may print it: big, with the word or the other year that keeps it honest. p.y is only for
+   sorting and names one year even where the sources don't, so the words come from p.yr: "About 1978", "1977 or 1978",
+   "late 1960s to 1975". No year in there at all: Undated */
+export function firstYear(p) {
+  const m = /^(.*?)\b(\d{4}s?)(?: or (\d{4}))?/.exec(p.yr),
+    word =
+      m &&
+      /\b(about|around|c\.|by|after|early to mid|early-mid|early|mid|late)(?=[ \d-]|$)/i.exec(m[1])?.[1].toLowerCase();
+  if (!m || /\bto $/.test(m[1])) return { big: "Undated" };
+  return {
+    big: m[2],
+    pre: /^(around|c\.)$/.test(word) ? "about" : word?.replace("early-mid", "early to mid"),
+    or: m[3]
+  };
+}
+export const yearLine = y => [y.pre, y.big, y.or && `or ${y.or}`].filter(Boolean).join(" ");
+// the year on a card's plate, as true as the tag's in the little room there: "c. 1978" for about, "1977/78" for two years
+// in a row, and the decade alone where that is all the sources give. pre and post are set small beside the year
+export function plateYear(p) {
+  const { pre, big, or } = firstYear(p);
+  return {
+    pre: /^(about|by|after)$/.test(pre) ? pre.replace("about", "c.") : "",
+    big,
+    post: or && (or - big === 1 ? "/" + or.slice(2) : "\u2002or " + or)
+  };
+}
+// the same in plain words, for the line under an opened card and Battle's big card
+export function yearSay(p) {
+  const y = plateYear(p);
+  return y.big === "Undated" ? "" : `${y.pre} ${y.big}${y.post || ""}`.trim();
+}
+const plateYearHTML = p => {
+  const y = plateYear(p);
+  return y.pre || y.post
+    ? `<span class="cyr">${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.post ? `<small>${y.post}</small>` : ""}</span>`
+    : y.big;
+};
+// year: something else in the year's place (Crate Dig hides it there)
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
@@ -593,7 +676,7 @@ export function card(p, o = {}) {
     `${full ? centred(art(p, !own, worn), p.id) : art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
     // every card has a line here, so the plate is the same height on all of them
-    `${esc(plateYear(p))}` +
+    (o.year || plateYearHTML(p)) +
     // the spec plate's second line: the family and the pedal's number in the set
     (full
       ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`

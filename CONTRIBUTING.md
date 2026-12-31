@@ -43,6 +43,7 @@ npm test
 - **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
 - **backup:** Export and Import save: a backup comes back whole, the player is asked first, and a file that isn't one, or was made to do harm, changes nothing.
 - **cables:** every plug on the Board starts at its jack, for all 195 pedals, in the drawing sizes that narrow, tall and wide phones give.
+- **making:** every pedal is made and turned to foil on its page: each movement can be worked out, the shelf is left as it is drawn, and a page closed or changed halfway loses nothing.
 
 It then checks the offline cache (`tests/offline.cjs`): after a first visit, the page and every file it needs have to open with no connection.
 
@@ -141,6 +142,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 
 - Only add sounds whose licence lets anyone publish them, such as CC0.
 - Use recorded sounds. The menus, the footswitch and the cable are recordings of real gear, all in `sfx/menu.wav`, and `MENU` in `js/gear.js` says where each one is. Keep them short and quieter than the box and card sounds. When you change that file, change the table with it and raise the number after `sfx/menu.wav?v=` in `index.html`; it stays as it is on every other change, so players don't fetch the file again. Only the muted string is made in code.
+- A pedal being made moves in time with its recording: `MAKE` and `FOIL` in `js/make.js` hold the moments of `make` and `foil` in `sfx/menu.wav`, so change them together. Move things there by `transform` and `opacity` only.
 - A menu press plays one sound: `SFX.ui()` with a role from `MENU` in `js/gear.js`. Decide whether the press worked before you play it (`no` when it can't be done), and leave it out when a bigger sound answers the press. `tests/menu-sounds.cjs` checks this.
 - Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
 

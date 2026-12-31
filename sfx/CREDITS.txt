@@ -45,6 +45,9 @@ menu.wav       fingertips on a guitar's body                          - buttons;
                the latch of a pedal case                              - sheets and pages opening and closing
                a pedal's footswitch, slowed down to 85%               - family plates
                a jack plug going in and coming out                    - a pedal onto the board and off it
+               the selector, the rotary switch and the footswitch     - a pedal made from parts
+               a knock on the guitar, the plug, a run of clicks from
+               the rotary switch and the case's latch                 - a pedal turned to foil
 js/gear.js says where in the file each one is. They replace sounds the game made in code from 2026-12-27.
 
 One short sound isn't a file here: the muted string for a wrong answer, which the game makes itself in js/gear.js, with

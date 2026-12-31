@@ -126,6 +126,14 @@ export function sheet(id, dim) {
   const defs = {},
     // what is under the case, printed on it, and standing on it
     lay = { u: "", p: "", h: "" },
+    // what stands on the case goes on in one piece each (a knob, a switch, a light), with what it is and where its middle
+    // is, so js/make.js can mount them one by one
+    tops = [],
+    put = (kind, x, y, ...s) => {
+      const t = s.join("");
+      lay.h += t;
+      if (t) tops.push({ kind, x, y, svg: t });
+    },
     def = (key, make) => ((defs[key] ||= make(id + key)), `url(#${id + key})`),
     stops = s =>
       s
@@ -135,6 +143,7 @@ export function sheet(id, dim) {
     dim,
     id,
     lay,
+    tops,
     c: "#888",
     body: "",
     floor: [100, 50, 177],
@@ -145,8 +154,8 @@ export function sheet(id, dim) {
     // a colour, or grey on a pedal the player does not own yet
     g: (c, a = 0.32) => (dim ? grey(a) : c),
     p: (...s) => void (dim || (lay.p += s.join(""))),
-    h: (...s) => void (lay.h += s.join("")),
-    hp: (...s) => void (dim || (lay.h += s.join(""))),
+    h: (...s) => put("", 0, 0, ...s),
+    hp: (...s) => void (dim || put("", 0, 0, ...s)),
     u: (...s) => void (lay.u += s.join("")),
     // colours that run: straight (from x1 y1 to x2 y2) and round
     lg: (key, s, x1 = 0, y1 = 0, x2 = 0, y2 = 1) =>
@@ -445,7 +454,7 @@ export function sheet(id, dim) {
         `<path d="M${n(-q * 0.2)} ${n(q * 0.7)}V${n(-q * 0.1)}L0 ${n(-q * 0.95)}" fill="none" stroke="#fff" stroke-opacity="${dark ? 0.3 : 0.7}" stroke-width="${n(q * 0.13)}" stroke-linejoin="round" stroke-linecap="round"/></g>` +
         line(q * 0.3, q * 1.02, lw * 0.75);
     }
-    k.h(drop(x, y, r), at(x, y, g));
+    put("knob", x, y, drop(x, y, r), at(x, y, g));
   };
   // dial marks round a knob: from and to in degrees, count of them, how long
   k.dial = (x, y, r, o = {}) => {
@@ -470,7 +479,10 @@ export function sheet(id, dim) {
       const z = ((i * 60 + 12) * Math.PI) / 180;
       return `${i ? "L" : "M"}${n(Math.cos(z) * r * 0.86)} ${n(Math.sin(z) * r * 0.86)}`;
     });
-    k.h(
+    put(
+      "foot",
+      x,
+      y,
       drop(x, y, r, 0.45),
       at(
         x,
@@ -602,19 +614,29 @@ export function sheet(id, dim) {
     // only the red ones carry the names the style sheets light and dim: those rules paint them red
     const red = c === "#ff3126" && !o.off;
     if (dim) return k.h(C(x, y, r, grey(0.34)));
-    k.h(
-      o.bez === 0 ? "" : C(x, y, r * 1.5, o.bez || "#2a2b2e", 'stroke="#fff" stroke-opacity=".35" stroke-width=".5"'),
+    const bez =
+      o.bez === 0 ? "" : C(x, y, r * 1.5, o.bez || "#2a2b2e", 'stroke="#fff" stroke-opacity=".35" stroke-width=".5"');
+    put(
+      "led",
+      x,
+      y,
+      bez,
       o.off
         ? ""
         : `<circle${red ? ' class="ledg"' : ""} cx="${x}" cy="${y}" r="${n(r * 2.3)}" fill="${c}" opacity=".25"/>`,
       `<circle${red ? ' class="led"' : ""} cx="${x}" cy="${y}" r="${r}" fill="${o.off ? shade(c, -0.45) : c}"/>`,
       O(x - r * 0.3, y - r * 0.35, r * 0.38, r * 0.27, "#fff", 'opacity=".8"')
     );
+    // the same light before it is switched on, for js/make.js
+    if (!o.off) Object.assign(tops[tops.length - 1], { r, c, dark: bez + C(x, y, r, shade(c, -0.6)) });
   };
   k.screw = (x, y, r = 2.6, a = 35, o = {}) => {
     if (dim) return;
     const q = r * 0.62;
-    k.h(
+    put(
+      "screw",
+      x,
+      y,
       C(x + 0.3, y + 0.5, r * 1.12, "#000", 'opacity=".35"'),
       C(x, y, r, o.c || metal(), 'stroke="#2f3135" stroke-width=".4"'),
       at(x, y, S(o.hex ? `M${-q} 0H${q}` : `M${n(-q)} 0H${n(q)}M0 ${n(-q)}V${n(q)}`, "#26282b", n(r * 0.34)), a)

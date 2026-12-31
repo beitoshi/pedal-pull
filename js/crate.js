@@ -144,11 +144,7 @@ const lives = (R, fresh) =>
   ).join("") +
   `</span>`;
 // the card in your hand, with its year hidden: the year is the answer
-const handCard = p =>
-  card(p).replace(
-    /(<span class="tier">[^<]*<\/span><span>)\d{4}/,
-    '$1<i class="cdq" aria-label="year hidden">????</i>'
-  );
+const handCard = p => card(p, { year: '<i class="cdq" aria-label="year hidden">????</i>' });
 const pedalName = p => esc(p.n);
 function row(R, id, i, o = {}) {
   const p = byId[id],

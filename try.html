@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: making a pedal, test copy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#16130f;color:#f2ede4;font:16px/1.45 system-ui,sans-serif;padding:24px 16px 48px;max-width:560px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1{font-size:24px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:28px 0 4px}p{color:#cfc6b8;margin:0 0 12px}
+button{font:700 16px/1.25 system-ui,sans-serif;border:0;border-radius:9px;min-height:52px;padding:8px 12px;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68;cursor:pointer}
+button small{display:block;font-weight:400;font-size:14px}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #a08d68}
+button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}
+button.on{background:#e0692a;color:#1b0d04;box-shadow:0 3px 0 #8f3c12}
+.row{display:grid;gap:10px}.row button{text-align:left}
+#tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}#tiers button{font-size:13px;padding:6px 2px;min-height:44px;font-weight:600}
+#picks{font:600 16px/1.6 ui-monospace,monospace;color:#f2ede4;background:#221d17;border-radius:9px;padding:12px;user-select:all;-webkit-user-select:all}
+a{display:flex;align-items:center;justify-content:center;font:700 16px/1.25 system-ui,sans-serif;border-radius:9px;min-height:50px;padding:8px 12px;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68;text-decoration:none;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}h2 small{font-weight:400;font-size:14px;color:#cfc6b8}
+</style></head><body>
+<h1>Making a pedal, test copy</h1>
+<p>Pick a pedal, then press the button on its page and watch the shelf. Turn silent mode off to hear it. Use Back to try another. Your real save isn't touched.</p>
+<div id="list"></div>
+<h2>The whole game</h2>
+<p>With plenty of parts and many pedals still to make.</p>
+<div class="row"><a href="index.html?sw=0#collection">Open the test game</a></div>
+<script type="module">
+const LIST = [["ts808", "Tube Screamer TS-808", "Legendary"], ["klon-gold", "Klon Centaur", "Legendary"], ["ch-ce2", "Boss CE-2", "Epic"], ["rat-rat2", "RAT 2", "RAT"], ["wah-gcb95", "Cry Baby wah", "Common"], ["dly-re201", "Space Echo", "Epic"], ["ff-arb", "Fuzz Face", "Legendary"], ["rv-bigsky", "BigSky", "Common"]];
+const T = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+await new Promise((y, n) => { const s = document.createElement("script"); s.src = "data.js"; s.onload = y; s.onerror = n; document.head.append(s); });
+const tier = id => T[(window.PP.pedals.find(p => p.id === id) || {}).t];
+document.querySelector("#list").innerHTML = LIST.map(([id, n]) => `<h2>${n} <small>${tier(id)}</small></h2><div class="two"><a href="index.html?sw=0&try=${id}&role=make#collection">Make it</a><a href="index.html?sw=0&try=${id}&role=foil#collection">Make it foil</a></div>`).join("");
+if (!localStorage.getItem("pp.test.making")) {
+  const s = JSON.parse(await (await fetch("full.json")).text());
+  s.owned = Object.fromEntries(Object.entries(s.owned).filter((_, i) => i % 3)); Object.values(s.owned).forEach(o => (o.foil = false)); s.parts = 60000; s.show = []; s.board = []; s.mute = false;
+  localStorage.setItem("pedalpull.v1", JSON.stringify(s)); localStorage.setItem("pp.test.making", "1"); localStorage.setItem("pedalpull.sw", "0");
+}
+</script></body></html>

@@ -568,3 +568,46 @@ module.exports.cables = async ({ load, tick, rec, fail, mod }) => {
     }
   rec("cables", `${plugs} plugs, each on its jack`);
 };
+
+// Every pedal made and turned to foil on its page (js/make.js), in a page where nothing really moves: each movement is one a browser
+// takes, the shelf is left as it was drawn, and a page closed or changed halfway loses nothing.
+module.exports.making = async ({ load, tick, rec, fail, mod }) => {
+  const w = await load(url); await tick(2000);
+  const t = tools(w, tick), { P, S, CRAFT_COST, FOIL_MAKE } = await mod("core.js"), { openEntry } = await mod("pedal-page.js"), { MENU, MENU_RATE } = await mod("gear.js");
+  const E = w.Element.prototype, old = E.animate; let on = 0, moves = 0, last = {}, who = "";
+  E.animate = function (frames, o) {
+    moves++; on++; let at = 0;
+    frames.forEach((f, i) => { if (f.offset === undefined) return; if (!(f.offset >= at && f.offset <= 1)) fail(`${who}: step ${i} of a movement is at ${f.offset}`); at = f.offset; });
+    if (/NaN|undefined|Infinity/.test(JSON.stringify(frames)) || !(o.duration > 0) || !(o.delay >= 0)) fail(`${who}: a movement can't be worked out: ${JSON.stringify([frames, o]).slice(0, 200)}`);
+    const role = who.split(" ")[1]; last[role] = Math.max(last[role] || 0, o.delay + o.duration);
+    return { pause() {}, play() {}, cancel() { on--; }, currentTime: 0 };
+  };
+  const G = w.SVGElement.prototype;
+  G.getBBox = () => ({ x: 40, y: 20, width: 120, height: 150 }); G.getScreenCTM = () => ({ a: 1.2, d: 1.2, e: 10, f: 10 });
+  Object.defineProperty(w.document, "timeline", { value: { get currentTime() { return w.performance.now(); } }, configurable: true });
+  S.parts = 1e7; S.owned = {};
+  const shelf = () => t.$("#entry .ppped").innerHTML.replace(/\bg\d+/g, "g");
+  for (const p of P.pedals) {
+    for (const [role, btn, cost] of [["make", "#craft", CRAFT_COST[p.t]], ["foil", "#foilBtn", FOIL_MAKE[p.t]]]) {
+      who = p.id + " " + role; openEntry(p.id);
+      const parts = S.parts; await t.click(btn, 200);
+      if (!t.$("#entry .pprig")) fail(`${who}: nothing moves`);
+      if (S.parts !== parts - cost || !S.owned[p.id] || !!S.owned[p.id].foil !== (role === "foil")) fail(`${who}: not saved as it starts`);
+      if (t.$(btn)) fail(`${who}: its button is still there`);
+      await tick(1500);
+      if (t.$("#entry .pprig") || on) fail(`${who}: still moving after 1.7 s`);
+      const now = shelf(); openEntry(p.id); if (shelf() !== now) fail(`${who}: the shelf isn't left as it is drawn`);
+    }
+  }
+  // left halfway: closed, another pedal opened, or skipped with a tap on the shelf
+  const [a, b, c] = P.pedals; for (const p of [a, b, c]) delete S.owned[p.id];
+  who = a.id + " make"; openEntry(a.id); await t.click("#craft", 300); await t.click("#closeEntry", 900);
+  if (t.$("#entry").open || on || !S.owned[a.id]) fail("closing halfway");
+  who = b.id + " make"; openEntry(b.id); await t.click("#craft", 300); openEntry(a.id); await tick(1500);
+  if (on || t.$("#entry .pprig") || !S.owned[b.id]) fail("another pedal halfway");
+  who = c.id + " make"; openEntry(c.id); await t.click("#craft", 300); await t.click("#entry .ppstage", 20);
+  if (on || t.$("#entry .pprig") || !S.owned[c.id]) fail("a tap on the shelf doesn't skip to the end");
+  for (const r of ["make", "foil"]) if (last[r] / 1000 < MENU[r][0][1] / MENU_RATE) fail(`${r}: the picture is over before its sound`);
+  E.animate = old;
+  rec("making", `${P.pedals.length} pedals made and turned to foil`);
+};
