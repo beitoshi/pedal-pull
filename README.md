@@ -129,7 +129,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: where each menu, footswitch and cable sound is in `sfx/menu.wav`, and the muted string, which is made in code.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: where each menu, footswitch, cable and pedal-making sound is in `sfx/menu.wav`, and the muted string, which is made in code.
 - `js/draw-drives.js`, `draw-fuzzes.js`, `draw-echoes.js` and `draw-waves.js`: a drawing for every pedal, made from the shared parts in `js/draw-kit.js` and the letter outlines in `js/lettering.js`.
 - `js/pedal-art.js`: the cards and what is behind each pedal. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
@@ -139,6 +139,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/challenges.js`: challenges and the daily quiz.
 - `js/pedal-page.js`: opens a pedal's page and runs its buttons, its unlocks and prices (switched off for now).
 - `js/shop-page.js`: draws that page as a shop counter: the pedal on its shelf with a hang tag, and the knob that picks which papers lie on the counter (`css/7-pedal-page.css` styles it).
+- `js/make.js`: a pedal put together from parts, or turned to foil, on that page's shelf. Every movement lands on a moment of its sound.
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
 - `js/start.js`: starts the game, and fetches the games once the first screen is up. `js/games.js`: the list of what it fetches then.
 - `js/battle.js`, `js/gig-night.js`, `js/crate.js`, `js/mystery.js`, `js/board.js`: the four games and the Board.
@@ -183,9 +184,9 @@ The power chord is a real guitar, also from Freesound and released under CC0:
 
 - `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
 
-The menu, footswitch and cable sounds were recorded for Pedal Pull by beitoshi, who makes it, with a guitar, a rotary switch, a pedal case and a few pedals, under the same MIT License as the code:
+The menu, footswitch, cable and pedal-making sounds were recorded for Pedal Pull by beitoshi, who makes it, with a guitar, a rotary switch, a pedal case and a few pedals, under the same MIT License as the code:
 
-- `menu.wav`: all eleven of them in one file
+- `menu.wav`: all thirteen of them in one file
 
 The muted string isn't a recording: the game makes it itself in `js/gear.js`.
 

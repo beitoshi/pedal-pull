@@ -1,7 +1,7 @@
 /* Pedal Pull: sound and touch feedback.
    The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0). The menus, the footswitch and the cable are recordings made for the game, all in sfx/menu.wav; a menu press
-   plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string is made in js/gear.js, where the roles are too. */
+   (all CC0). The menus, the footswitch, the cable and a pedal being made are recordings made for the game, all in
+   sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string is made in js/gear.js, where the roles are too. */
 import { S } from "./core.js";
 import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
@@ -270,6 +270,12 @@ export const SFX = {
   // a pedal plugged into a board, or pulled out of it
   jack(out) {
     this.play(out ? "unplug" : "plug", { gain: out ? 0.38 : 0.55 });
+  },
+  // a pedal made from parts ("make") or turned to foil ("foil"), played `lead` seconds from now while js/make.js shows it.
+  // at: when it starts, by the audio's own clock
+  build(role, lead) {
+    const v = this.play(role, { gain: 0.55, delay: lead });
+    return v && { ...v, at: this.ctx.currentTime + 0.005 + lead };
   },
   // a wrong answer: a palm on the low string
   wrong() {

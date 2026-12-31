@@ -452,9 +452,15 @@ const clyde = (k, tf) => {
   if (tf) {
     k.body = k.body.replace(/\/>$/, ` transform="${tf}"/>`);
     for (const q of ["p", "h"]) k.lay[q] = `<g transform="${tf}">${k.lay[q]}</g>`;
+    // and the parts one by one, for js/make.js
+    k.tops.forEach(t =>
+      Object.assign(t, { svg: `<g transform="${tf}">${t.svg}</g>`, x: move(t.x, 67), y: move(t.y, 100) })
+    );
     if (k.edge) k.edge = `<g transform="${tf}">${k.edge}</g>`;
   }
 };
+
+const move = (v, to) => to + (v - 100) * 0.86;
 
 export const ECHOES = {
   "wah-clyde-script": k => clyde(k),
@@ -463,7 +469,7 @@ export const ECHOES = {
   "wah-clyde-pic": k => {
     clyde(k, "translate(67 100) scale(.86) translate(-100 -100)");
     // the wah stands to the left, so its sockets do too
-    k.jacks.forEach(j => ((j[1] = 67 + (j[1] - 100) * 0.86), (j[2] = 100 + (j[2] - 100) * 0.86)));
+    k.jacks.forEach(j => ((j[1] = move(j[1], 67)), (j[2] = move(j[2], 100))));
     k.floor = [98, 72, 171];
     const f = (x, y) =>
         C(x, y, 6.4, k.g("#0b0b0b", 0.4)) +

@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Pedal Pull: open the box, learn the pedal">
 <meta name="twitter:description" content="Open tins of illustrated guitar pedal cards, collect 195 pedals across 12 families, and learn each one's history and lineage. Free to play in your browser, online or off.">
 <meta name="twitter:image" content="https://beitoshi.github.io/pedal-pull/assets/link-picture-2026-12-30.png">
-<link rel="preload" href="sfx/menu.wav?v=1" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="sfx/menu.wav?v=2" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="sfx/tick.mp3" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="sfx/shake.mp3" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="sfx/pop.mp3" as="fetch" crossorigin fetchpriority="low">
@@ -45,14 +45,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-31g">
-<link rel="stylesheet" href="css/2-parts.css?v=2026-12-31g">
-<link rel="stylesheet" href="css/3-shell.css?v=2026-12-31g">
+<link rel="stylesheet" href="css/1-tokens.css?v=2026-12-31h">
+<link rel="stylesheet" href="css/2-parts.css?v=2026-12-31h">
+<link rel="stylesheet" href="css/3-shell.css?v=2026-12-31h">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2026-12-31g" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2026-12-31g" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2026-12-31g" media="print" class="later">
-<link rel="stylesheet" href="css/7-pedal-page.css?v=2026-12-31g" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2026-12-31h" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2026-12-31h" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2026-12-31h" media="print" class="later">
+<link rel="stylesheet" href="css/7-pedal-page.css?v=2026-12-31h" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -532,7 +532,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
   <div class="wrap">
     <p>Pedal Pull is a fan-made collector's database. It is not affiliated with or endorsed by Ibanez, Maxon, Boss, Electro-Harmonix, Sovtek, Dunlop, Arbiter, Klon or any other maker named here. Names are used only to describe the pedals, and the card art is our own drawing with no logos.</p>
     <p>Facts were written from the sources listed on each entry. Anything marked "not confirmed" is still being checked. Pedal Pull shows no prices; each pedal page links to a Reverb search instead.</p>
-    <p class="small">Box and card sounds: Casino Audio by Kenney (kenney.nl), released under CC0. Rarity reveal sounds are made from guitar recordings on Freesound (freesound.org), released under CC0: guitar12fretharmonics, slide, a and d by guitarguy1985, and Guitar chord 2 by uzerx. The power chord is a real guitar, g-powerchord by stomachache, also from Freesound and released under CC0. The menu, footswitch and cable sounds are recordings of a guitar, pedals and a pedal case by beitoshi, who makes Pedal Pull. The muted string is made by the game itself.</p>
+    <p class="small">Box and card sounds: Casino Audio by Kenney (kenney.nl), released under CC0. Rarity reveal sounds are made from guitar recordings on Freesound (freesound.org), released under CC0: guitar12fretharmonics, slide, a and d by guitarguy1985, and Guitar chord 2 by uzerx. The power chord is a real guitar, g-powerchord by stomachache, also from Freesound and released under CC0. The menu, footswitch, cable and pedal-making sounds are recordings of a guitar, pedals and a pedal case by beitoshi, who makes Pedal Pull. The muted string is made by the game itself.</p>
     <p id="saveNote" class="small"></p>
   </div>
 </footer>
@@ -618,42 +618,43 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2026-12-31g" defer></script>
+<script src="data.js?v=2026-12-31h" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2026-12-31g",
-  "./js/core.js": "./js/core.js?v=2026-12-31g",
-  "./js/sound.js": "./js/sound.js?v=2026-12-31g",
-  "./js/gear.js": "./js/gear.js?v=2026-12-31g",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-31g",
-  "./js/draw-kit.js": "./js/draw-kit.js?v=2026-12-31g",
-  "./js/draw-drives.js": "./js/draw-drives.js?v=2026-12-31g",
-  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2026-12-31g",
-  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2026-12-31g",
-  "./js/draw-waves.js": "./js/draw-waves.js?v=2026-12-31g",
-  "./js/lettering.js": "./js/lettering.js?v=2026-12-31g",
-  "./js/picks.js": "./js/picks.js?v=2026-12-31g",
-  "./js/box.js": "./js/box.js?v=2026-12-31g",
-  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-31g",
-  "./js/collection.js": "./js/collection.js?v=2026-12-31g",
-  "./js/challenges.js": "./js/challenges.js?v=2026-12-31g",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-31g",
-  "./js/shop-page.js": "./js/shop-page.js?v=2026-12-31g",
-  "./js/shell.js": "./js/shell.js?v=2026-12-31g",
-  "./js/start.js": "./js/start.js?v=2026-12-31g",
-  "./js/games.js": "./js/games.js?v=2026-12-31g",
-  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-31g",
-  "./js/crate.js": "./js/crate.js?v=2026-12-31g",
-  "./js/mystery.js": "./js/mystery.js?v=2026-12-31g",
-  "./js/battle.js": "./js/battle.js?v=2026-12-31g",
-  "./js/board.js": "./js/board.js?v=2026-12-31g",
-  "./js/patch-cables.js": "./js/patch-cables.js?v=2026-12-31g",
-  "./js/backup.js": "./js/backup.js?v=2026-12-31g",
-  "./js/offline.js": "./js/offline.js?v=2026-12-31g",
-  "./js/tilt.js": "./js/tilt.js?v=2026-12-31g",
-  "./js/zoom.js": "./js/zoom.js?v=2026-12-31g"
+  "./board-notes.js": "./board-notes.js?v=2026-12-31h",
+  "./js/core.js": "./js/core.js?v=2026-12-31h",
+  "./js/sound.js": "./js/sound.js?v=2026-12-31h",
+  "./js/gear.js": "./js/gear.js?v=2026-12-31h",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2026-12-31h",
+  "./js/draw-kit.js": "./js/draw-kit.js?v=2026-12-31h",
+  "./js/draw-drives.js": "./js/draw-drives.js?v=2026-12-31h",
+  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2026-12-31h",
+  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2026-12-31h",
+  "./js/draw-waves.js": "./js/draw-waves.js?v=2026-12-31h",
+  "./js/lettering.js": "./js/lettering.js?v=2026-12-31h",
+  "./js/picks.js": "./js/picks.js?v=2026-12-31h",
+  "./js/box.js": "./js/box.js?v=2026-12-31h",
+  "./js/family-plates.js": "./js/family-plates.js?v=2026-12-31h",
+  "./js/collection.js": "./js/collection.js?v=2026-12-31h",
+  "./js/challenges.js": "./js/challenges.js?v=2026-12-31h",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2026-12-31h",
+  "./js/shop-page.js": "./js/shop-page.js?v=2026-12-31h",
+  "./js/make.js": "./js/make.js?v=2026-12-31h",
+  "./js/shell.js": "./js/shell.js?v=2026-12-31h",
+  "./js/start.js": "./js/start.js?v=2026-12-31h",
+  "./js/games.js": "./js/games.js?v=2026-12-31h",
+  "./js/gig-night.js": "./js/gig-night.js?v=2026-12-31h",
+  "./js/crate.js": "./js/crate.js?v=2026-12-31h",
+  "./js/mystery.js": "./js/mystery.js?v=2026-12-31h",
+  "./js/battle.js": "./js/battle.js?v=2026-12-31h",
+  "./js/board.js": "./js/board.js?v=2026-12-31h",
+  "./js/patch-cables.js": "./js/patch-cables.js?v=2026-12-31h",
+  "./js/backup.js": "./js/backup.js?v=2026-12-31h",
+  "./js/offline.js": "./js/offline.js?v=2026-12-31h",
+  "./js/tilt.js": "./js/tilt.js?v=2026-12-31h",
+  "./js/zoom.js": "./js/zoom.js?v=2026-12-31h"
 } }
 </script>
-<script type="module" src="js/main.js?v=2026-12-31g"></script>
+<script type="module" src="js/main.js?v=2026-12-31h"></script>
 </body>
 </html>

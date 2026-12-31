@@ -26,10 +26,12 @@ import {
   ymd
 } from "./core.js";
 import { SFX } from "./sound.js";
-import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING } from "./box.js";
+import { celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING } from "./box.js";
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
+import { endMake, paperOf, showFoil, showMake } from "./make.js";
+import { isWorn } from "./pedal-art.js";
 import { openAt, pageHTML, runKnob, turnTo } from "./shop-page.js";
 
 let SALES = [];
@@ -150,6 +152,7 @@ function unshrink() {
 }
 const onScreen = r => r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
 dlg.playExit = () => {
+  endMake();
   const src = entrySrc,
     c = dlg.querySelector(".ppped .lip");
   if (!src || !src.isConnected || !c || !dlg.animate) return 0;
@@ -192,6 +195,7 @@ export function openEntry(id, fromEl, atText) {
   if (!p) return;
   markSeen(id);
   dlg.classList.remove("leaving");
+  endMake(true);
   unshrink();
   const prevId = entryId;
   entryId = id;
@@ -450,10 +454,9 @@ dlg.addEventListener("click", async e => {
     checkFamilies();
     save();
     stats();
-    SFX.tier(Math.max(2, p.t));
-    burst("#b3ecff");
-    toast(`Your ${p.n} is foil now.`);
+    const was = paperOf(dlg);
     openEntry(p.id);
+    showFoil(dlg, was, p, isWorn(p.id), () => toast(`Your ${p.n} is foil now.`));
     return;
   }
   if (e.target.closest("#craft")) {
@@ -466,10 +469,9 @@ dlg.addEventListener("click", async e => {
     checkFamilies();
     save();
     stats();
-    if (p.t) SFX.tier(p.t);
-    else SFX.ui("on"); // a common has no reveal sound of its own
-    if (p.t >= 3) burst(`var(--t${p.t})`);
+    const was = paperOf(dlg);
     openEntry(p.id);
+    showMake(dlg, was, p);
     return;
   }
   const del = e.target.closest("[data-del]");

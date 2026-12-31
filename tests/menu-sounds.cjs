@@ -40,7 +40,10 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   await want("a lineage link", on("#entry [data-go]"), "press");
   await want("closing the page", on("#closeEntry", 20), "close");
   await want("Close again on its way out", on("#closeEntry", 600), "");
-  if (miss) { await want("a card you don't own", on(miss, 900), "open"); await want("Escape on a page", esc("#entry"), "close"); }
+  if (miss) { await want("a card you don't own", on(miss, 900), "open"); 
+    S().parts = 1e5; await want("Make it for parts", on("#craft", 1600), "#make");
+    await want("the knob", on('#entry [data-stop="play"]'), "detent"); await want("Make it foil", on("#foilBtn", 1600), "#foil");
+    await want("Escape on a page", esc("#entry"), "close"); }
   const others = Object.keys(S().owned).filter(id => id !== own.dataset.id).slice(0, 3);
   if (others.length === 3) {
     S().show = others;

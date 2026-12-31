@@ -111,5 +111,10 @@ export const MENU = {
   stomp: [[53843, 6174]],
   /* a cable's plug going in, and coming out */
   plug: [[60458, 11907]],
-  unplug: [[72806, 6615]]
+  unplug: [[72806, 6615]],
+  /* a pedal made from parts: the pickup selector twice, seven clicks of the rotary switch, and the footswitch */
+  make: [[79862, 39690]],
+  /* and turned to foil: a knock on the guitar, the plug going in, nine quick clicks, and the case's latch. js/make.js moves to
+     both, so its times change with them */
+  foil: [[119993, 33471]]
 };

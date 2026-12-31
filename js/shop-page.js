@@ -61,16 +61,15 @@ const country = p =>
 /* the drawing cut close to the pedal's own case, so a small box and a big one both fill the shelf, standing on its floor.
    A mini still looks smaller than the rest: the cut never gets closer than FIT */
 const FIT = 124;
-function onShelf(p) {
+export function shelfBox(p) {
   const [x, y, w, h] = sockets(p).box,
     vw = Math.max(FIT, w + 16),
     vh = Math.max(FIT, h + 18),
     n = v => +v.toFixed(1);
-  return art(p, !owned(p.id), isWorn(p.id)).replace(
-    'viewBox="0 0 200 200"',
-    `viewBox="${n(x + w / 2 - vw / 2)} ${n(y + h + 11 - vh)} ${n(vw)} ${n(vh)}" preserveAspectRatio="xMidYMax meet"`
-  );
+  return `viewBox="${n(x + w / 2 - vw / 2)} ${n(y + h + 11 - vh)} ${n(vw)} ${n(vh)}" preserveAspectRatio="xMidYMax meet"`;
 }
+const onShelf = p =>
+  art(p, !owned(p.id), isWorn(p.id), S.owned[p.id]?.foil).replace('viewBox="0 0 200 200"', shelfBox(p));
 const size = n => (n > 41 ? " xlong" : n > 24 ? " long" : "");
 const shelf = p => {
   const y = firstYear(p),
