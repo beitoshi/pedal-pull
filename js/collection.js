@@ -37,6 +37,8 @@ $("#ft").innerHTML =
 export const famOrder = Object.fromEntries(P.families.map((f, i) => [f.id, i]));
 // phones type curly quotes, and the names use straight ones
 const plain = s => s.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+// the cards that turn in after a filter
+const dealt = [];
 // at: where the page is about to be scrolled to, when this draws the screen for a visit
 export function renderCollection(cascade, at) {
   const q = plain($("#fq").value.trim()),
@@ -72,9 +74,19 @@ export function renderCollection(cascade, at) {
   const G = $("#grid"),
     casc = cascade === true && !RM.matches;
   G.classList.remove("cascade");
+  dealt.splice(0).forEach(b => b.classList.remove("deal"));
   if (casc) void G.offsetWidth;
   placeGrid(G, list, at);
   if (casc && list.length) {
+    // only the cards on the screen turn in, and the row under them. A phone keeps a picture of everything that turns,
+    // also far below the screen: with all 195 places on the shelf turning at once that was some 500 MB, each time a
+    // family was let go, and iPhone Safari closed the page (reported 2026-12-31)
+    for (const b of G.getElementsByClassName("cardbtn")) {
+      const r = b.getBoundingClientRect();
+      if (r.top > innerHeight + r.height) break;
+      if (r.bottom > 0) dealt.push(b);
+    }
+    dealt.forEach(b => b.classList.add("deal"));
     G.classList.add("cascade");
     SFX.fan(true);
     clearTimeout(G._ct);
@@ -103,7 +115,7 @@ function gridHTML(p, i) {
     // duplicates stand as a small stack: one card behind for a second copy, two for three or more
     stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
   return (
-    `<button class="cardbtn" data-id="${p.id}" style="${gridStyle(i)}` +
+    `<button class="cardbtn far" data-id="${p.id}" style="${gridStyle(i)}` +
     `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}</button>`
   );
 }
@@ -161,6 +173,7 @@ function cardIn(b, still) {
   if (c.parentNode === b) return;
   if (still && c.classList.contains("foil")) rest(c);
   b.append(c);
+  b.classList.remove("far");
 }
 /* puts the cards near the screen into their buttons and takes the far ones out. The ones you can see go in at once; the
    ones ahead follow a few a frame, the nearest first, so scrolling never waits for more than it needs. */
@@ -201,8 +214,10 @@ function fillGrid(at) {
       b = btns[i],
       c = gridCache.get(b.dataset.id),
       has = !!c.card && c.card.parentNode === b;
-    if (has && d > far && (IN.hidden || c.card !== insp.from)) c.card.remove();
-    else if (!has && d <= NEAR.row) cardIn(b, true);
+    if (has && d > far && (IN.hidden || c.card !== insp.from)) {
+      c.card.remove();
+      b.classList.add("far");
+    } else if (!has && d <= NEAR.row) cardIn(b, true);
     else if (!has && d <= ahead) later.push([d, b]);
     if (c.card?.isConnected && c.card.classList.contains("foil"))
       if (d * pitch <= WAKE.reach) near.push(c.card);

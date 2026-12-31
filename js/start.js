@@ -4,6 +4,7 @@ import { note } from "./core.js";
 import { maybeWelcome, renderView } from "./shell.js";
 
 renderView();
+window.PP_THEME?.drawn?.();
 note("Progress is saved in this browser.");
 setTimeout(maybeWelcome, 250);
 
