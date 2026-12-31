@@ -1,7 +1,8 @@
 /* Pedal Pull: sound and touch feedback.
    The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0). The menus, the footswitch, the cable and a pedal being made are recordings made for the game, all in
-   sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string is made in js/gear.js, where the roles are too. */
+   (all CC0). The menus, claims, right and wrong answers, the footswitch, the cable and a pedal being made are recordings made
+   for the game, all in sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string of a
+   lost round is made in js/gear.js, where the roles are too. */
 import { S } from "./core.js";
 import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
@@ -277,9 +278,15 @@ export const SFX = {
     const v = this.play(role, { gain: 0.55, delay: lead });
     return v && { ...v, at: this.ctx.currentTime + 0.005 + lead };
   },
-  // a wrong answer: a palm on the low string
+  // a reward claimed, and an answer in the quiz, Crate Dig or Mystery Pedal
+  claim() {
+    this.play("claim", { gain: 0.55 });
+  },
+  right() {
+    this.play("right", { gain: 0.55 });
+  },
   wrong() {
-    this.play("mute", { gain: 0.6, vary: 0.02 });
+    this.play("wrong", { gain: 0.55 });
   },
   // the big moments: a legendary switched on, and three stars
   chord() {
@@ -330,11 +337,13 @@ export const SFX = {
   deal() {
     this.play("deal", { gain: 0.75, vary: DRIFT });
   },
-  // tail: the shelf dealing itself again behind a press, softer, and one at a time
-  fan(tail) {
-    if (!tail) return this.play("fan", { gain: 0.55, vary: DRIFT });
-    this.cut(this.fanNow);
-    this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04, vary: DRIFT });
+  fan() {
+    this.play("fan", { gain: 0.55, vary: DRIFT });
+  },
+  // the shelf dealing itself again behind a press, softer, and one at a time
+  shelf() {
+    this.cut(this.shelfNow);
+    this.shelfNow = this.play("shelf", { gain: 0.55, delay: 0.04 });
   },
   next() {
     this.play("next", { gain: 0.5, vary: 0.05 });

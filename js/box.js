@@ -2153,7 +2153,7 @@ function claimDaily() {
     (n > 1 ? `${n} daily boxes added` : "Daily box added") +
     (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
   save();
-  SFX.tier(2); // a box earned sounds the same here as on Challenges
+  SFX.claim(); // a box earned sounds the same here as on Challenges
   toast(msg);
   renderPacks();
 }

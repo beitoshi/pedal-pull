@@ -100,7 +100,7 @@ export function renderCollection(cascade, at) {
     }
     dealt.forEach(b => b.classList.add("deal"));
     G.classList.add("cascade");
-    SFX.fan(true);
+    SFX.shelf();
     clearTimeout(G._ct);
     G._ct = setTimeout(() => G.classList.remove("cascade"), 24 * 30 + 900);
   }
@@ -381,7 +381,7 @@ function inspect(id, fromEl) {
   // differently under the view, so closing it showed a jumbled page and flew the card to the wrong place. The view
   // stops scrolling itself.
   IN.hidden = false;
-  SFX.play("takeout", { gain: 0.25 });
+  SFX.ui("open");
   buzz(5);
   const r0 = fromEl && fromEl.getBoundingClientRect(),
     r1 = ISTAGE.getBoundingClientRect();
@@ -678,7 +678,7 @@ function closeInspect(toEntry) {
     };
   // the card goes back on the shelf; from is empty when the whole screen is left, which is no press of Close
   if (toEntry) SFX.ui("open");
-  else if (from) SFX.next();
+  else if (from) SFX.ui("close");
   if (toEntry || RM.matches || !from || !from.isConnected || !ISTAGE.animate) {
     done();
     return;

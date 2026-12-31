@@ -360,7 +360,7 @@ let busy = false,
 function onArena(e) {
   if (e.target.closest("#cdPractice")) {
     newRun(true);
-    SFX.deal();
+    SFX.stomp();
     return drawRun();
   }
   const w = e.target.closest("[data-wish]");
@@ -396,7 +396,7 @@ function shelve(slot, slotEl) {
   const res = place(slot);
   if (!res) return;
   placedAt = performance.now();
-  SFX.deal();
+  SFX.ui("press");
   if (!res.ok) buzz(15);
   if (R.over) {
     busy = true;
@@ -411,7 +411,7 @@ function shelve(slot, slotEl) {
   });
   const el = A.querySelector(`.cdrow[data-id="${res.id}"]`);
   const settle = () => {
-    if (res.ok) SFX.pop();
+    if (res.ok) SFX.right();
     else SFX.wrong();
   };
   if (RM.matches || !el || !from) {
@@ -469,11 +469,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("#cdGo")) {
     const D = cdDay();
     if (!D.run || D.run.over) newRun(D.done);
-    SFX.deal();
+    SFX.stomp();
     drawRun();
   } else if (e.target.closest("#cdPractice")) {
     newRun(true);
-    SFX.deal();
+    SFX.stomp();
     drawRun();
   } else if (e.target.closest("#cdSee")) {
     SFX.ui("press");

@@ -224,7 +224,9 @@ function playTicks(fresh) {
   const sl = setList();
   sl.seen = [...new Set([...sl.seen, ...fresh])];
   save();
-  fresh.forEach((id, i) => setTimeout(() => SFX.pop(), quiet() ? 0 : 480 + i * 220));
+  fresh.forEach((id, i) =>
+    setTimeout(() => SFX.play("detent", { gain: 0.8, rate: 1 + i * 0.06 }), quiet() ? 0 : 480 + i * 220)
+  );
   // the stagger is in CSS (--i); this only sets each fresh tick's place in the line
   document.querySelectorAll("#rot .sllist li.new").forEach((li, i) => li.style.setProperty("--i", String(i)));
 }
@@ -234,7 +236,7 @@ function claimSet() {
   S.parts += SET_PARTS;
   save();
   stats();
-  SFX.tier(2);
+  SFX.claim();
   toast(`${SET_PARTS} parts added. That's tonight's set list done.`);
   rotDot();
 }
@@ -350,7 +352,7 @@ export function claimChallenge(id) {
   S.claimed[c.id] = 1;
   S.packs += c.r;
   save();
-  SFX.tier(2);
+  SFX.claim();
   toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
   rotDot();
   return true;
@@ -553,14 +555,14 @@ function claimRot(which) {
     S.parts += DAY_PARTS;
     const pk = earnPick("day"); // today's challenge also gives a pick
     save();
-    SFX.tier(2);
+    SFX.claim();
     toast(`${DAY_PARTS} parts added. ${pickSay(pk)} It's in your Pick case.`);
   } else {
     if (!weekReady()) return;
     S.wc.got = 1;
     S.packs += WEEK_BOXES;
     save();
-    SFX.tier(3);
+    SFX.claim();
     toast(`${WEEK_BOXES} box added.`);
   }
   rotDot();
@@ -772,7 +774,7 @@ $("#quiz").addEventListener("click", e => {
   }
   save();
   stats();
-  if (right) SFX.tier(2);
+  if (right) SFX.right();
   else SFX.wrong();
   renderChallenges();
 });
