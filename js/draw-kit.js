@@ -138,7 +138,7 @@ export function sheet(id, dim) {
     c: "#888",
     body: "",
     floor: [100, 50, 177],
-    jacks: [], // where the sockets are, for the Board's patch cables: [side, x, y]
+    jacks: [], // where the sockets are, for the Board's patch cables: [side, x, y, "in" or "out" where it needs saying]
     get defs() {
       return Object.values(defs).join("");
     },
@@ -500,7 +500,7 @@ export function sheet(id, dim) {
         t: [v, y + (o.in || 0), 0],
         b: [v, y + h - (o.in || 0), 180]
       }[side];
-    k.jacks.push([side, cx, cy]);
+    k.jacks.push([side, cx, cy, o.io]);
     k.u(
       at(
         cx,
@@ -584,7 +584,8 @@ export function sheet(id, dim) {
     );
   };
   // a socket seen from the front, on a panel
-  k.sock = (x, y, r = 5, o = {}) =>
+  k.sock = (x, y, r = 5, o = {}) => {
+    if (o.io) k.jacks.push(["f", x, y, o.io]);
     k.h(
       dim
         ? C(x, y, r, grey(0.34))
@@ -593,6 +594,9 @@ export function sheet(id, dim) {
             C(x, y, r * 0.68, o.c || "#232427", 'stroke="#fff" stroke-opacity=".35" stroke-width=".5"') +
             C(x, y, r * 0.36, "#000")
     );
+  };
+  // a socket that the drawing doesn't show, or shows in another way: only the patch cables need it
+  k.plug = (side, x, y, io) => k.jacks.push([side, x, y, io]);
   // a light in its ring
   k.led = (x, y, r = 3, c = "#ff3126", o = {}) => {
     // only the red ones carry the names the style sheets light and dim: those rules paint them red

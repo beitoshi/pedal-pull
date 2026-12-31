@@ -9,7 +9,9 @@ import { famOrder } from "./collection.js";
 import { openEntry } from "./pedal-page.js";
 
 /* ---------- Pedalboard builder ----------
-   Put up to five of your own pedals in a signal chain, guitar to amp, and read what each order does.
+   Put up to five of your own pedals in a signal chain, guitar to amp, and read what each order does. The Board is drawn
+   the way players lay theirs out, guitar in on the right and amp on the left, so spot 1 is the one on the right. In the
+   page the spots stay in signal order, which is the order the keyboard and a screen reader follow.
    Notes are written at the family level first (what a wah, a fuzz or a delay does where it sits), because most
    players know what a wah is before they know which wah. Every cable between two pedals can be tapped for its note.
    One board is kept in the save (S.board). Nothing here scores or pays; it's for learning and trying orders.
@@ -747,8 +749,8 @@ export function boardUI() {
       return {
         h: "Build a board",
         t:
-          "Tap your pedals below to put them on the board, guitar first. Then tap a cable " +
-          "between two pedals to read what that order does."
+          "Tap your pedals below to put them on the board. The guitar plugs in on the right, so the first one goes there. " +
+          "Then tap a cable to read what that order does."
       };
     if (ps.length === 1)
       return {
@@ -848,7 +850,7 @@ export function boardUI() {
       const l = s.k === "l" ? links[s.i] : ex[s.i];
       const names =
         s.k === "l"
-          ? `${esc(shortName(ps[s.i]))} <span aria-hidden="true">&rarr;</span> ${esc(shortName(ps[s.i + 1]))}`
+          ? `${esc(shortName(ps[s.i]))} <span class="pbinto">into</span> ${esc(shortName(ps[s.i + 1]))}`
           : esc(l.h);
       info =
         `<div class="pbih"><b>${names}</b><span class="pbtag ${l.v}">${VERDICT[l.v]}</span>` +
@@ -890,12 +892,12 @@ export function boardUI() {
       `</div><div class="row"><button class="btn ghost small" id="pbSort" ${ps.length > 1 ? "" : "disabled"}` +
       `>Usual order</button><button class="btn ghost small" id="pbClear" ${ps.length ? "" : "disabled"}` +
       `>Clear</button></div></div>` +
-      `<div class="pbboard"><span class="pbend">Guitar` +
+      `<div class="pbboard"><span class="pbend">` +
       (startNote
-        ? ` <button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}` +
-          `">${PLUG_IN}</button>`
+        ? `<button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}` +
+          `">${PLUG_IN}</button> `
         : "") +
-      `</span><span class="pbend r">Amp</span><div class="pbslots">${slots}</div></div>` +
+      `Guitar</span><span class="pbend amp">Amp</span><div class="pbslots">${slots}</div></div>` +
       `<div class="pbinfo" id="pbInfo" aria-live="polite"><div class="pbib">${info}</div>` +
       `<button class="pbmore" id="pbMore" hidden>Read full note</button></div>` +
       `<div class="pbtray">` +
@@ -1012,7 +1014,10 @@ export function boardUI() {
       if (long) b.style.maxHeight = wholeLines(b) + "px";
       ib.classList.toggle("clip", long);
     }
-    runCables(BV, chainNow().map(id => byId[id]));
+    runCables(
+      BV,
+      chainNow().map(id => byId[id])
+    );
     const on = BV.querySelector(".pbfams [aria-pressed=true]"),
       st = on && on.parentNode;
     if (st && st.scrollWidth > st.clientWidth)

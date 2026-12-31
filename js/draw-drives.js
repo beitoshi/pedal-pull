@@ -510,10 +510,8 @@ export const DRIVES = {
     const g = GOLD;
     k.case(36, 46, 128, 102, 5, "#4b2147");
     k.skin("flake", { op: 0.35 });
-    k.jack("t", 78);
-    k.jack("t", 122);
-    k.jack("l", 74);
-    k.jack("r", 74);
+    k.jack("t", 55);
+    k.jack("t", 145);
     [
       ["V", 52, -30],
       ["D", 82, 16],
@@ -1003,8 +1001,8 @@ export const DRIVES = {
   "rat-fat": k => {
     k.case(43, 33, 114, 136, 3, "#1b1c1f");
     k.skin("speck", { op: 0.5 });
-    k.jack("l", 60);
-    k.jack("r", 60);
+    k.jack("t", 70);
+    k.jack("t", 130);
     for (const x of [43, 151])
       k.p(
         R(x, 33, 6, 136, 2.4, "#2a2b2f"),
@@ -1161,8 +1159,8 @@ export const DRIVES = {
   ktr: k => {
     k.case(29, 54, 142, 116, 6, "#a3141f");
     k.skin("speck", { op: 0.3 });
-    k.jack("r", 84);
-    k.jack("r", 142);
+    k.jack("r", 84, { io: "out" });
+    k.jack("r", 142, { io: "in" });
     k.p(
       ...["Kindly remember:", "the ridiculous hype", "that offends so many", "is not of my making."].map((t, i) =>
         T(43, 113 + i * 9.4, t, 5.4, "#f4f1ea", { f: "l", al: "s", w: 72 })
