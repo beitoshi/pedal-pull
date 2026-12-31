@@ -1,4 +1,4 @@
-/* Pedal Pull styles, 5 of 6. Collection, Family trees, the Pick case, the Pedalboard and Challenges. */
+/* Pedal Pull styles, 5 of 7. Collection, Family trees, the Pick case, the Pedalboard and Challenges. */
 
 /* ======== Collection: the shelves ======== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}

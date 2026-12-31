@@ -1,6 +1,5 @@
-/* Pedal Pull: a pedal's own page.
-   What extra copies unlock, the story sheet, what the pedal does in the games, and prices
-   (switched off by SHOW_PRICES until there's an allowed source for them). */
+/* Pedal Pull: a pedal's own page: how it opens and closes, what its buttons do, what extra copies unlock, and prices
+   (switched off by SHOW_PRICES until there's an allowed source for them). js/shop-page.js draws it. */
 import {
   $,
   byId,
@@ -21,20 +20,17 @@ import {
   S,
   SALES_KEY,
   save,
-  seasonOf,
   stats,
-  TIERS,
   toast,
   today,
-  UNLOCKS,
   ymd
 } from "./core.js";
 import { SFX } from "./sound.js";
-import { card, setNo } from "./pedal-art.js";
 import { burst, celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING } from "./box.js";
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
+import { openAt, pageHTML, runKnob, turnTo } from "./shop-page.js";
 
 let SALES = [];
 try {
@@ -136,82 +132,10 @@ function dupFile(p) {
   );
   return out;
 }
-function trail(p) {
-  const chain = [];
-  let x = p;
-  const seen = {};
-  while (x && !seen[x.id]) {
-    seen[x.id] = 1;
-    chain.unshift(x);
-    x = x.p ? byId[x.p] : null;
-  }
-  return chain;
-}
-function unlockSections(p) {
-  const n = S.owned[p.id]?.n || 0,
-    note = NOTES[p.id];
-  const next = UNLOCKS.find(u => u.n > n);
-  const dots = [1, 2, 3, 4, 5]
-    .map(i => `<i class="${i <= n ? "on" : ""}${UNLOCKS.some(u => u.n === i) || i === 1 ? " mark" : ""}"></i>`)
-    .join("");
-  let h =
-    `<div class="copies"><div class="crow"><h3 style="margin:0">Copies</h3><span class="cdots" aria-hidden="true">${dots}` +
-    `</span><span class="small muted">${Math.min(n, 5)} of 5</span></div>` +
-    `<p class="small muted" style="margin:6px 0 0">` +
-    (next
-      ? `Pull a ${ordinal(next.n)} copy to unlock ${esc(unlockName(p, next).toLowerCase())}.`
-      : "Every unlock for this pedal is open.") +
-    `</p></div>`;
-  const lock = u =>
-    `<div class="ulock"><b>${esc(unlockName(p, u))}</b><span class="small muted">Opens at copy ${u.n}</span></div>`;
-  const [uf, ut, uw] = UNLOCKS;
-  if (n >= uf.n) {
-    if (note?.sound) h += `<div><h3>How it sounds</h3><p style="margin:0">${esc(note.sound)}</p></div>`;
-    h += `<div><h3>Collector's file</h3><ul>${dupFile(p)
-      .map(x => `<li>${esc(x)}</li>`)
-      .join("")}</ul></div>`;
-  }
-  if (n >= ut.n) {
-    if (note?.heard) h += `<div><h3>Where you've heard it</h3><p style="margin:0">${esc(note.heard)}</p></div>`;
-    const c = trail(p);
-    h +=
-      `<div><h3>Lineage trail</h3><p class="small muted" style="margin:0 0 8px">Generation ${c.length}` +
-      ` of the ${esc(famById[p.f].n)} tree.</p><ol class="trail">` +
-      c
-        .map(
-          (x, i) =>
-            `<li>` +
-            (x.id === p.id ? `<b>${esc(x.n)}</b>` : `<button data-go="${x.id}">${esc(x.n)}</button>`) +
-            (i && x.r ? `<span class="small muted">${esc(x.r)}</span>` : "") +
-            `</li>`
-        )
-        .join("") +
-      `</ol></div>`;
-    if (note?.src?.length)
-      h +=
-        `<div><h3>Sources for these notes</h3><ul>` +
-        note.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("") +
-        `</ul></div>`;
-  } else if (n >= uf.n && note?.src?.length && note.sound) {
-    h +=
-      `<div><h3>Sources for this note</h3><ul>` +
-      note.src.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("") +
-      `</ul></div>`;
-  }
-  if (n >= uw.n)
-    h +=
-      `<div class="ulock open"><b>Road-worn art</b><button class="btn ghost small" id="wornBtn">` +
-      (S.clean?.[p.id] ? "Show road-worn art" : "Show clean art") +
-      `</button></div>`;
-  const locked = UNLOCKS.filter(u => n < u.n);
-  if (locked.length) h += `<div class="ulocks">${locked.map(lock).join("")}</div>`;
-  return h;
-}
-
 /* ---------- pedal entry ---------- */
 export const dlg = $("#entry");
-/* Closing: the reverse of growEntry. When the card the page grew from is still on screen, the page shrinks back onto
-   it and fades as it lands; otherwise closeAnimated plays the usual short fade (css/3-shell.css). The page behind
+/* Closing: the reverse of growEntry. When the card the page grew from is still on screen, the page shrinks until its
+   pedal lies on the card's own and fades as it lands; otherwise closeAnimated plays the usual short fade (css/3-shell.css). The page behind
    never moves. */
 let entrySrc = null,
   shrinkAnim = null;
@@ -227,13 +151,13 @@ function unshrink() {
 const onScreen = r => r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
 dlg.playExit = () => {
   const src = entrySrc,
-    c = dlg.querySelector(".ehead .card");
+    c = dlg.querySelector(".ppped .lip");
   if (!src || !src.isConnected || !c || !dlg.animate) return 0;
-  const a = src.getBoundingClientRect(),
+  const a = drawingOn(src).getBoundingClientRect(),
     b = c.getBoundingClientRect(),
     d = dlg.getBoundingClientRect();
-  // the source card must be in view, and so must the page's own card (not scrolled away), or it just fades
-  if (!onScreen(a) || !b.width || !d.width || b.bottom <= d.top + 40 || b.top >= d.bottom) return 0;
+  // the source card must be in view, or it just fades
+  if (!onScreen(a) || !b.width || !d.width) return 0;
   const s = a.width / b.width,
     tx = a.left - d.left - s * (b.left - d.left),
     ty = a.top - d.top - s * (b.top - d.top);
@@ -252,71 +176,17 @@ dlg.playExit = () => {
   );
   return TIMING.entryClose;
 };
-/* sheet bar: a hairline once the story scrolls, and the pedal's name once the big title is under the bar */
-function entryBar() {
-  const en = dlg.querySelector(".entry");
-  if (!en) return;
-  const bar = en.querySelector(".ebar"),
-    h2 = en.querySelector(".ehead h2");
-  en.classList.toggle("scrolled", dlg.scrollTop > 4);
-  en.classList.toggle(
-    "titled",
-    !!(h2 && bar && h2.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom)
-  );
-}
-/* Where a page opens, and how it stays there. Read the story comes from the card itself, big on the screen, so its page
-   opens at the text, right under the bar, with the card just above it. Every other page opens at the top.
-   iPhone Safari scrolls a page of its own accord a moment after it opens, to show what has the focus. It measures that
-   while the page is still growing into place (.entry.in), lands about 100 px down, and the bar cut the card in half
-   (seen on a real iPhone, 2026-12-27). So until the page has settled, or a finger, wheel or key moves it, any other
-   scroll is put back. */
-const SETTLE_MS = 900, // the page grows in for --dur-4 (.6 s, css/1-tokens.css), and a busy phone starts late
-  TEXT_GAP = 14; // between the bar and the family's line
-const start = { at: 0, until: 0 };
-function textTop() {
-  const [pic, text] = dlg.querySelector(".ehead").children;
-  if (text.offsetTop <= pic.offsetTop) return 0; // a wide screen: the text is beside the card
-  // offsets, not places on the screen: they don't change while the page grows in
-  let y = 0;
-  for (let el = text; el && el !== dlg; el = el.offsetParent) y += el.offsetTop;
-  y = Math.round(y - dlg.querySelector(".ebar").offsetHeight - TEXT_GAP);
-  return y <= dlg.scrollHeight - dlg.clientHeight ? y : 0; // a page too short to get there shows the whole card
-}
-function toStart() {
-  if (performance.now() < start.until && Math.abs(dlg.scrollTop - start.at) > 1) dlg.scrollTop = start.at;
-}
-for (const type of ["touchstart", "pointerdown", "wheel", "keydown"])
-  dlg.addEventListener(type, () => (start.until = 0), { passive: true });
-dlg.addEventListener(
-  "scroll",
-  () => {
-    toStart();
-    entryBar();
-  },
-  { passive: true }
-);
+/* The page fits the screen and only what lies on the counter scrolls (.ppread), so the page itself must never move. For
+   a moment after it opens, iPhone Safari scrolls it of its own accord to show what has the focus (seen on a real iPhone,
+   2026-12-27), so any scroll of the page is put back. */
+dlg.addEventListener("scroll", () => dlg.scrollTop && (dlg.scrollTop = 0), { passive: true });
+runKnob(dlg);
 let entryId = null,
   sampleOn = false,
   chartObs = null;
-/* In play: what the pedal does in the games, so the encyclopedia, Battle, Gig Night and the Board read as one */
-const BYPASS_WORDS = {
-  buffered: "Buffered",
-  true: "True bypass",
-  selectable: "Buffered or true, your choice",
-  hardwire: "Hardwire bypass"
-};
-function inPlay(p) {
-  const g = window.ppPlay && window.ppPlay(p); // js/games.js, a moment after the app opens
-  if (!g) return "";
-  const bp = window.ppBypass ? window.ppBypass(p) : "";
-  return (
-    `<div class="inplay"><p class="eyebrow">In play</p><div class="facts">` +
-    `<div><small>Battle</small>${g.row} row, power ${g.power}</div>` +
-    `<div><small>Ability</small><span><b>${esc(g.ability.n)}</b>: ${esc(g.ability.t)}</span></div>` +
-    `<div><small>Gig Night</small>Counts as ${g.gig}</div>` +
-    `<div><small>Bypass</small>${bp ? esc(BYPASS_WORDS[bp] || bp) : "Not confirmed yet"}</div></div></div>`
-  );
-}
+// the case of the pedal a card shows (js/pedal-art.js), or the thing itself where there is none, as on a card you don't own
+export const drawingOn = el => el.querySelector(".lip") || el;
+// atText: from Read the story, so a screen reader starts at the story too
 export function openEntry(id, fromEl, atText) {
   const p = byId[id];
   if (!p) return;
@@ -336,112 +206,16 @@ export function openEntry(id, fromEl, atText) {
     bump("read", 1, id);
     save();
   }
-  const parent = p.p ? byId[p.p] : null,
-    ch = (kids[id] || []).map(k => byId[k]);
-  const lin =
-    `<div><h3>Lineage</h3>` +
-    (parent
-      ? `<p style="margin:0 0 8px">Comes from:</p><div class="lineage"><button data-go="${parent.id}` +
-        `">${esc(parent.n)}</button></div><p class="small muted" style="margin:6px 0 0">${esc(p.r[0].toUpperCase() + p.r.slice(1))}</p>`
-      : `<p style="margin:0 0 8px">The root of the ${esc(f.n)} tree.</p>`) +
-    (ch.length
-      ? `<p style="margin:12px 0 8px">Leads to:</p><div class="lineage">` +
-        ch.map(c => `<button data-go="${c.id}">${esc(c.n)}</button>`).join("") +
-        `</div>`
-      : "") +
-    `</div>`;
-  const src = p.s.length
-    ? `<div><h3>Sources</h3><ul>` +
-      p.s
-        .map(
-          s => `<li><a href="${P.sources[s][1]}" target="_blank" rel="noopener">${esc(P.sources[s][0])}` + `</a></li>`
-        )
-        .join("") +
-      `</ul></div>`
-    : `<div><h3>Sources</h3><p style="margin:0" class="muted">Not yet checked against a source.</p></div>`;
-  // how the drawing was made is a note, not an open question
-  const open = p.fl.filter(x => !/^The drawing follows/.test(x)),
-    drawn = p.fl.find(x => /^The drawing follows/.test(x));
-  const fl = open.length
-    ? `<div class="flag"><b>Not confirmed yet:</b><ul style="margin:6px 0 0">${open.map(x => `<li>${esc(x)}</li>`).join("")}` +
-      `</ul></div>`
-    : "";
-  const head =
-    `<div class="ehead"><div>${card(p, { foil: S.owned[id]?.foil })}</div><div><p class="folio"><span>${esc(f.n)}` +
-    ` family</span><span>No. ${setNo(p)}</span></p><h2>${esc(p.n)}</h2>` +
-    `<p style="margin:0">` +
-    (own ? esc(p.lore) : "Pull this pedal from a box, or make it from parts, to unlock its story.") +
-    `</p>` +
-    `<div class="facts"><div><small>Maker</small>${esc(p.m)}</div><div><small>Years</small>${esc(p.yr)}` +
-    `</div><div><small>Country</small>${esc(p.c || "Not confirmed")}</div>` +
-    `<div><small>Tier, ${esc(seasonOf(p))}</small><span style="color:var(--t${p.t});font-weight:800">${TIERS[p.t]}` +
-    `</span></div>` +
-    (SHOW_PRICES ? `<div><small>Logged value</small><span id="pHead">${esc(priceLine(id))}</span></div>` : "") +
-    (own ? `<div><small>Copies</small>${S.owned[id].n}${S.owned[id].foil ? ", one foil" : ""}</div>` : "") +
-    `</div>` +
-    inPlay(p) +
-    (own
-      ? `<div class="row" style="margin-top:14px"><button class="btn ghost small" id="showBtn">` +
-        (shown().includes(id) ? "Remove from showcase" : "Add to showcase") +
-        `</button>` +
-        (S.owned[id].foil
-          ? ""
-          : `<button class="btn ghost small" id="foilBtn" ${S.parts >= FOIL_MAKE[p.t] ? "" : "disabled"}` +
-            `>Make it foil for ${FOIL_MAKE[p.t].toLocaleString()} parts</button>`) +
-        `</div>` +
-        (S.owned[id].foil
-          ? ""
-          : `<p class="small muted" style="margin:8px 0 0">You have ${S.parts.toLocaleString()} parts. ${esc(f.n)}` +
-            ` foil set: ${famFoil(f.id).got} of ${famFoil(f.id).all}.</p>`)
-      : "") +
-    `</div></div>`;
-  let body;
-  if (own) {
-    body =
-      `<div><h3>History</h3><p style="margin:0">${esc(p.h)}</p></div>` +
-      (p.v?.length
-        ? `<div><h3>Versions</h3><ul>${[]
-            .concat(p.v)
-            .map(v => `<li>${esc(v)}</li>`)
-            .join("")}</ul></div>`
-        : "") +
-      (p.u ? `<div><h3>Who made it famous</h3><p style="margin:0">${esc(p.u)}</p></div>` : "") +
-      (p.tip
-        ? `<div><h3>When buying</h3><p style="margin:0">${esc(p.tip)}</p>` +
-          `<p class="small muted" style="margin:4px 0 0">General collector advice, not checked against a source.</p></div>`
-        : "") +
-      lin +
-      unlockSections(p) +
-      fl +
-      priceSection() +
-      src +
-      (drawn ? `<p class="small muted" style="margin:0">${esc(drawn)}</p>` : "");
-  } else {
-    const cost = CRAFT_COST[p.t];
-    body =
-      `<div class="locked"><h3>Locked</h3><p style="margin:0 0 12px">You have ${S.parts}` +
-      ` parts. Making this ${TIERS[p.t].toLowerCase()} card costs ${cost}.</p>` +
-      `<div class="row"><button class="btn" id="craft" ${S.parts >= cost ? "" : "disabled"}>Make it for ${cost}` +
-      ` parts</button>` +
-      `<button class="btn ghost" id="wishBtn">` +
-      (S.wish === id ? "Unpin from wishlist" : "Pin to wishlist") +
-      `</button></div>` +
-      `<p class="small muted" style="margin:10px 0 0">` +
-      (S.wish === id
-        ? "This is your wishlist pedal. The Boxes screen shows your parts against its cost."
-        : "Pin it to watch your parts add up toward it on the Boxes screen.") +
-      `</p></div>` +
-      lin +
-      priceSection();
-  }
   const opening = !dlg.open;
   const grow = opening && fromEl && fromEl.isConnected && !RM.matches && !!dlg.animate;
-  dlg.innerHTML =
-    `<div class="entry" style="--fc:${esc(f.c)}"><div class="ebar"><span class="ebt" aria-hidden="true">${esc(p.n)}` +
-    `</span><button class="ex" id="closeEntry" aria-label="Close">` +
-    `<svg viewBox="0 0 16 16" aria-hidden="true">` +
-    `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>` +
-    `</svg></button></div>${head}<div class="ebody">${body}</div></div>`;
+  const foils = famFoil(p.f);
+  dlg.innerHTML = pageHTML(p, {
+    file: dupFile(p),
+    market: priceSection(),
+    shown: shown().includes(id),
+    foilSet: `${esc(f.n)} foil set: ${foils.got} of ${foils.all}.`,
+    unlockName
+  });
   if (opening && !RM.matches && !grow) dlg.querySelector(".entry").classList.add("in");
   if (!dlg.open) {
     try {
@@ -450,33 +224,27 @@ export function openEntry(id, fromEl, atText) {
       dlg.setAttribute("open", "");
     }
   }
-  start.at = atText ? textTop() : 0;
-  start.until = performance.now() + SETTLE_MS;
-  dlg.scrollTop = start.at;
-  entryBar();
+  dlg.scrollTop = 0;
+  // a button on the page draws it again and stays where it was; another pedal, or a new visit, starts at the story
+  turnTo(dlg, !opening && prevId === id ? openAt() : "story");
   // the page closes back into the card it grew from; a page opened another way, or moved to another pedal, fades
   if (opening) entrySrc = grow ? fromEl : null;
   else if (prevId !== id) entrySrc = null;
   if (grow) growEntry(fromEl);
   // the focus goes where the reading starts
-  const at = dlg.querySelector(start.at ? ".ehead h2" : ".entry");
-  at.tabIndex = -1;
+  const at = dlg.querySelector(atText ? "#ppp-story" : ".entry");
+  at.tabIndex = atText ? 0 : -1;
   try {
     at.focus({ preventScroll: true });
   } catch (e) {}
-  requestAnimationFrame(() => {
-    toStart();
-    entryBar();
-  });
   refreshPrices();
 }
 function priceSection() {
   if (!SHOW_PRICES) {
     const p = byId[entryId];
     return (
-      `<div class="price"><h3>On the market</h3><p style="margin:0 0 10px">See what this pedal sells for on Reverb today.</p>` +
-      `<a class="btn ghost small" href="${esc(reverbUrl(p))}" target="_blank" rel="noopener">Search Reverb for the ${esc(p.n)}` +
-      `</a></div>`
+      `<a class="ppmarket" href="${esc(reverbUrl(p))}" target="_blank" rel="noopener" ` +
+      `aria-label="Search Reverb for the ${esc(p.n)}">Search Reverb</a>`
     );
   }
   const form = `<form class="saleform" id="saleForm">
