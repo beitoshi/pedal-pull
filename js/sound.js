@@ -31,6 +31,12 @@ function leadIn(b) {
   return Math.max(0, at / b.sampleRate - LEAD.lip);
 }
 
+// TEST COPY ONLY: the picks made on try.html
+const PICK = JSON.parse(localStorage.getItem("pp.test.picks") || "null"), CUT = {"press": {"A": [[0.0, 0.09], [0.09399, 0.09]], "B": [[0.18798, 0.08], [0.27197, 0.08]], "C": [[0.35596, 0.09499], [0.45494, 0.09499]]}, "tab": {"A": [[0.55392, 0.08499], [0.6429, 0.08499]], "B": [[0.73188, 0.08499], [0.82086, 0.08]], "C": [[0.90485, 0.06], [0.96884, 0.06], [1.03283, 0.06]]}, "detent": {"A": [[1.09683, 0.02], [1.12082, 0.02], [1.14481, 0.02], [1.1688, 0.02]], "B": [[1.19279, 0.03399], [1.23077, 0.03399], [1.26875, 0.03399], [1.30673, 0.03399]], "C": [[1.34472, 0.04], [1.38871, 0.04], [1.4327, 0.04]]}, "open": {"A": [[1.47669, 0.12]], "B": [[1.60068, 0.12]], "C": [[1.72467, 0.11]]}, "close": {"A": [[1.83866, 0.13]], "B": [[1.97265, 0.11]], "C": [[2.08664, 0.12]]}, "on": {"A": [[2.21063, 0.07499]], "B": [[2.28961, 0.06]], "C": [[2.35361, 0.07499]]}, "off": {"A": [[2.43259, 0.07499]], "B": [[2.51156, 0.08]], "C": [[2.59556, 0.08499]]}, "no": {"A": [[2.68454, 0.21]], "B": [[2.89853, 0.25]], "C": [[3.15252, 0.21]]}, "stomp": {"A": [[3.36651, 0.15]], "B": [[3.5205, 0.14]], "C": [[3.66449, 0.15]], "D": [[3.81848, 0.14]], "E": [[3.96247, 0.13]]}, "in": {"A": [[4.09646, 0.3]], "B": [[4.40045, 0.27]], "C": [[4.67444, 0.26]]}, "out": {"A": [[4.93844, 0.15]], "B": [[5.09243, 0.15]], "C": [[5.24642, 0.15]]}};
+let cuts = null, cutTurn = 0;
+if (PICK) fetch("sfx/cuts.wav").then(r => r.arrayBuffer()).then(b => new Promise((y, n) => SFX.decoder().decodeAudioData(b, y, n))).then(b => (cuts = b));
+const cutOf = role => { if (!cuts || !PICK) return null; const w = PICK.swap || {}, o = { open: "close", close: "open", in: "out", out: "in" }, k = (w.latch && /open|close/.test(role)) || (w.cable && /^(in|out)$/.test(role)) ? o[role] : role, all = CUT[k][PICK[role]]; return all[cutTurn++ % all.length]; };
+
 export const SFX = {
   ctx: null,
   out: null,
@@ -159,6 +165,12 @@ export const SFX = {
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
+    const cut = n === "stomp" ? cutOf("stomp") : n === "jack" ? cutOf(gain < 0.5 ? "out" : "in") : null;
+    if (cut) {
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = cuts; g.gain.value = gain; s.connect(g).connect(this.low); s.start(c.currentTime + 0.005 + delay, ...cut);
+      return { s, g };
+    }
     const b = this.rec[n];
     if (!b) {
       this.wait[n] = { t: performance.now(), o };
@@ -244,9 +256,10 @@ export const SFX = {
       this.cut(this.uiNow);
       const s = c.createBufferSource(),
         g = c.createGain();
-      s.buffer = b;
+      const cut = cutOf(role);
+      s.buffer = cut ? cuts : b;
       s.connect(g).connect(this.menu);
-      s.start(0);
+      cut ? s.start(0, ...cut) : s.start(0);
       this.uiNow = { s, g };
     };
     // the very first press is made as the audio wakes, so it is queued at once; later, a sleeping audio may take long
