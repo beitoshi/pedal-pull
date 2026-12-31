@@ -128,7 +128,7 @@ module.exports.presses = async ({ load, tick, snap, fail, mod }) => {
       for (const id of t.$$("#tree [data-id]").map(b => b.dataset.id)) {
         const b = t.$(`#tree [data-id="${id}"]`), name = b.querySelector("b").textContent;
         await t.click(b.querySelector("svg *") || b, 200);
-        const title = openPage()?.querySelector(".ehead h2")?.textContent;
+        const title = openPage()?.querySelector(".pptag h2")?.textContent;
         if (title !== name) fail(`${who}: pressing ${id} in Family trees opened ${title || "nothing"}`);
         await t.click("#closeEntry", 700);
         if (openPage()) fail(`${who}: the page of ${id} didn't close`);
@@ -198,20 +198,17 @@ module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   if (!open() || t.$("#inspect").classList.contains("leaving")) fail("a quick tap on the next card, just after Close, is lost");
   await tick(900); await t.click("#iClose", 1500);
   snap(w, "snags");
-  // Read the story opens the page at its text, and a scroll the phone makes by itself is put back. There is no layout
-  // here, so the text is given a place: 400 px down, under the card
-  const page = t.$("#entry"), HP = w.HTMLElement.prototype, was = Object.getOwnPropertyDescriptor(HP, "offsetTop");
-  Object.defineProperty(HP, "offsetTop", { configurable: true, get() { return this.matches("#entry .ehead > :last-child") ? 400 : 0; } });
-  Object.defineProperties(page, { scrollHeight: { configurable: true, value: 2000 }, clientHeight: { configurable: true, value: 800 } });
-  const moved = y => { page.scrollTop = y; page.dispatchEvent(new w.Event("scroll")); return page.scrollTop; };
+  // Read the story opens the page at its story, whichever part was read last, and a scroll the phone makes by itself is
+  // put back: only the papers under the knob scroll, never the page
+  const page = t.$("#entry"), part = () => t.$("#entry [data-pane]:not([hidden])")?.dataset.pane;
   await t.click('#grid [data-id="ts808"]', 900); await t.click("#iRead", 100);
-  if (page.scrollTop !== 386) fail(`Read the story opens the page at ${page.scrollTop}, not at its text`);
-  if (moved(100) !== 386) fail("a scroll the phone makes as the page opens cuts the card in half");
-  page.dispatchEvent(new w.Event("wheel")); if (moved(100) !== 100) fail("a page moved by hand as it opens jumps back");
-  await t.click("#entry [data-go]", 100); if (page.scrollTop !== 0) fail("another pedal's page doesn't open at the top");
+  if (part() !== "story") fail(`Read the story opens the page at ${part()}`);
+  page.scrollTop = 100; page.dispatchEvent(new w.Event("scroll"));
+  if (page.scrollTop !== 0) fail("a scroll the phone makes as the page opens moves the whole page");
+  for (const k of ["sound", "details", "family", "play"]) { await t.click(`#ppt-${k}`, 40); if (part() !== k) fail(`the knob's ${k} opens ${part()}`); }
+  await t.click("#entry [data-go]", 100); if (part() !== "story") fail("another pedal's page doesn't open at its story");
   await t.click("#closeEntry", 900);
-  Object.defineProperty(HP, "offsetTop", was); delete page.scrollHeight; delete page.clientHeight;
-  rec("read the story", "opens at its text, and stays there");
+  rec("read the story", "opens at the story, and the page stays put");
 };
 
 // Battle's borrowed cards. This player owns all but 8 commons and has taken every pedal but 7 out of the deck at some

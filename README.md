@@ -137,7 +137,8 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
 - `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/2-parts.css` styles them).
 - `js/challenges.js`: challenges and the daily quiz.
-- `js/pedal-page.js`: a pedal's page, its unlocks and prices (switched off for now).
+- `js/pedal-page.js`: opens a pedal's page and runs its buttons, its unlocks and prices (switched off for now).
+- `js/shop-page.js`: draws that page as a shop counter: the pedal on its shelf with a hang tag, and the knob that picks which papers lie on the counter (`css/7-pedal-page.css` styles it).
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
 - `js/start.js`: starts the game, and fetches the games once the first screen is up. `js/games.js`: the list of what it fetches then.
 - `js/battle.js`, `js/gig-night.js`, `js/crate.js`, `js/mystery.js`, `js/board.js`: the four games and the Board.
@@ -145,13 +146,14 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
 - `scripts/og-card.html`: draws `assets/link-picture-2026-12-30.png`, the picture a shared link shows.
-- `css/`: the styles, in six files that load in number order:
+- `css/`: the styles, in seven files that load in number order:
   - `1-tokens.css`: colours, type, light and dark, and the plain page.
   - `2-parts.css`: the parts every screen is built from: keys, slots, lamps, meters, tape and the family plates.
   - `3-shell.css`: the top bar, the tab bar, the sheets, and the Boxes screen with its tins.
-  - `4-cards.css`: the printed cards, opening a box, the big card view, the share picture and a pedal's page.
+  - `4-cards.css`: the printed cards, opening a box, the big card view and the share picture.
   - `5-board.css`: Collection, Family trees, the Pick case, the Pedalboard and Challenges.
   - `6-games.css`: the Play posters, Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal.
+  - `7-pedal-page.css`: a pedal's page.
 - `tests/`: the checks (`check.cjs` runs them, `scenario.cjs` holds the scripted sessions, `expected.json` the recorded results).
 - `docs/save-format.md`: what the save holds and how to change it without wiping players' collections.
 - `CONTRIBUTING.md`: how to add a pedal or family, and the house rules for card art, sources and sounds.

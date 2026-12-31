@@ -1,4 +1,4 @@
-/* Pedal Pull styles, 2 of 6. The parts every screen shares. If you press it, it is a solid part with a side; if it holds things, it is a slot; a lamp says ready or done. */
+/* Pedal Pull styles, 2 of 7. The parts every screen shares. If you press it, it is a solid part with a side; if it holds things, it is a slot; a lamp says ready or done. */
 
 /* ======== Keys: every button you press ======== */
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}

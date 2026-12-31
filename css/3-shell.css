@@ -1,4 +1,4 @@
-/* Pedal Pull styles, 3 of 6. The frame round every screen, the sheets, and the Boxes screen with its tin. */
+/* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its tin. */
 
 /* ======== Top bar, tab bar and footer ======== */
 header{
@@ -484,10 +484,6 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   cursor:pointer;
 }
 .wthumb svg{width:100%;height:auto;display:block}
-.cdots{display:inline-flex;gap:5px}
-.cdots i{width:12px;height:12px;border-radius:50%;background:var(--surf2);box-shadow:inset 0 0 0 1.5px var(--edge)}
-.cdots i.mark{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t4) 70%,var(--edge))}
-.cdots i.on{background:var(--t4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 8px -1px color-mix(in srgb,var(--t4) 70%,transparent)}
 #packText,#packEyebrow{display:none}
 .vh,#packTitle{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 #seasonLabel{display:none}
