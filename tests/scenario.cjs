@@ -533,6 +533,14 @@ module.exports.sounds = async ({ load, tick, rec, fail, mod }) => {
   tiers.length = 0; await t.click("#nextPack", 2600); await t.click("#revealAll", 2500);
   if (tiers.length !== 1) fail(`Reveal all on a new box plays ${tiers.length} rarity sounds`);
   await t.click("#doneBtn", 2500); SFX.tier = tier;
+  // the recordings: every take in js/gear.js is a whole sound in sfx/menu.wav, with silence on both sides of it
+  const { MENU, MENU_RATE } = await mod("gear.js"), wav = require("fs").readFileSync(__dirname + "/../sfx/menu.wav");
+  const at = i => Math.abs(wav.readInt16LE(44 + i * 2)) / 32768, total = (wav.length - 44) / 2;
+  if (wav.readUInt16LE(22) !== 1 || wav.readUInt32LE(24) !== MENU_RATE || wav.readUInt16LE(34) !== 16) fail("sfx/menu.wav isn't one channel of 16 bits at the rate js/gear.js names");
+  for (const role in MENU) for (const [from, long] of MENU[role]) {
+    let top = 0; for (let i = from; i < from + long && i < total; i++) top = Math.max(top, at(i));
+    if (from < 1 || from + long >= total || at(from - 1) || at(from + long) || top < 0.3) fail(`the take of "${role}" at ${from} isn't a whole sound in sfx/menu.wav`);
+  }
   rec("menu sounds", (await require("./menu-sounds.cjs")({ ...t, tick, SFX, S, fail })).join("\n"));
 };
 

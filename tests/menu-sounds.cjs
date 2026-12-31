@@ -77,8 +77,8 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   S().board = []; await go("#board", 400);
   for (const f of $$("#v-board [data-fam]")) { if ($$(".pbtile:not(.used)").length > 5) break; await click(`#v-board [data-fam="${f.dataset.fam}"]`, 60); }
   await want("a family plate here", on("#v-board [data-fam][aria-pressed=true]"), "#stomp");
-  await want("a pedal onto the board", on(".pbtile:not(.used)"), "#jack");
-  await want("a second pedal", on(".pbtile:not(.used)"), "#jack");
+  await want("a pedal onto the board", on(".pbtile:not(.used)"), "#plug");
+  await want("a second pedal", on(".pbtile:not(.used)"), "#plug");
   await want("picking one", on('.pbslot[data-slot="0"]'), "detent");
   await want("swapping it", on('.pbslot[data-slot="1"]'), "press");
   for (let n = -1; $(".pbtile:not(.used)") && S().board.length !== n; ) { n = S().board.length; await click(".pbtile:not(.used)", 60); }
@@ -88,7 +88,7 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   await go("#play", 300);
   await want("a poster", link('.poster[href="#gigs"]', "#gigs"), "press");
   await want("a gig", on("[data-gig]"), "open");
-  if ($(".gtile:not(.used)")) { await want("a pedal for the gig", on(".gtile:not(.used)"), "#jack"); await want("taking it off", on(".gtile.used"), "#jack"); }
+  if ($(".gtile:not(.used)")) { await want("a pedal for the gig", on(".gtile:not(.used)"), "#plug"); await want("taking it off", on(".gtile.used"), "#unplug"); }
   await want("the rules", on("#gHelp"), "open");
   await want("closing them", on("#gHelpX"), "close");
   await want("back to the gigs", on("#gBack"), "close");

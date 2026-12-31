@@ -18,7 +18,7 @@ const caches = {
   async keys() { return [...stores.keys()]; },
   async delete(n) { return stores.delete(n); }
 };
-const types = { html: "text/html", css: "text/css", js: "text/javascript", png: "image/png", webmanifest: "application/json", mp3: "audio/mpeg" };
+const types = { html: "text/html", css: "text/css", js: "text/javascript", png: "image/png", webmanifest: "application/json", mp3: "audio/mpeg", wav: "audio/wav" };
 async function fetchFile(r) {
   if (!online) throw new TypeError("no connection");
   const u = new URL(r.url || r);

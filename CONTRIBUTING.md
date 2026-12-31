@@ -65,14 +65,14 @@ The sessions are in `tests/scenario.cjs`. If you add a screen or a game, add ste
 
 ## Every change: bump the version dates
 
-Each file and link in `index.html` ends in `?v=` and a date, including the import map that lists every file in `js/`. Change that value on all of them whenever you change any file, so phones don't mix new files with old ones they kept. Use the day's date, and add a letter (`2026-12-21b`) for a second change on the same day.
+Each file and link in `index.html` ends in `?v=` and a date, including the import map that lists every file in `js/`. Change that value on all of them (except `sfx/menu.wav`, see Sounds below) whenever you change any file, so phones don't mix new files with old ones they kept. Use the day's date, and add a letter (`2026-12-21b`) for a second change on the same day.
 
 ### The offline cache
 
 `sw.js` keeps a copy of the game on players' devices. It needs nothing from you on a normal change, as long as you bump the `?v=` dates above:
 
 - Every file with `?v=` is kept by its full address and never checked again, so a file you change but whose `?v=` you don't bump stays old on phones that have it. A new `?v=` is a new address, so it is fetched fresh, and copies with a `?v=` the new `index.html` no longer uses are deleted.
-- `index.html` is always fetched from the network first (the kept copy is used only offline, or after 3 seconds on a slow connection). Files without `?v=` (`sfx/`, `assets/`, the manifest) are served from the copy and refreshed in the background, so they update one launch later.
+- `index.html` is always fetched from the network first (the kept copy is used only offline, or after 3 seconds on a slow connection). Files without `?v=` (the other sounds in `sfx/`, `assets/`, the manifest) are served from the copy and refreshed in the background, so they update one launch later.
 - A new file in `js/` goes in the import map with a `?v=` like the others. A new file that is only loaded from code, like a sound, is kept the first time it loads.
 - Change `CACHE_VERSION` at the top of `sw.js` only when you change the caching rules in that file. That deletes every copy on the next launch. Changing `sw.js` at all makes browsers install the new worker on their next visit.
 - To take the cache away from everyone, replace `sw.js` with one that unregisters itself and deletes its caches. One player can turn it off with `?sw=0`.
@@ -140,7 +140,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 ### Sounds
 
 - Only add sounds whose licence lets anyone publish them, such as CC0.
-- Use recorded sounds for boxes, cards, rarity and the power chord. The three pedal sounds (footswitch, jack plug and muted string) and the menu sounds are made in code in `js/gear.js`; keep them short and quieter than the recordings.
+- Use recorded sounds. The menus, the footswitch and the cable are recordings of real gear, all in `sfx/menu.wav`, and `MENU` in `js/gear.js` says where each one is. Keep them short and quieter than the box and card sounds. When you change that file, change the table with it and raise the number after `sfx/menu.wav?v=` in `index.html`; it stays as it is on every other change, so players don't fetch the file again. Only the muted string is made in code.
 - A menu press plays one sound: `SFX.ui()` with a role from `MENU` in `js/gear.js`. Decide whether the press worked before you play it (`no` when it can't be done), and leave it out when a bigger sound answers the press. `tests/menu-sounds.cjs` checks this.
 - Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.
 

@@ -129,7 +129,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: the sounds it makes in code, the three pedal sounds (the footswitch, the jack plug and the muted string) and the eight menu sounds.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: where each menu, footswitch and cable sound is in `sfx/menu.wav`, and the muted string, which is made in code.
 - `js/draw-drives.js`, `draw-fuzzes.js`, `draw-echoes.js` and `draw-waves.js`: a drawing for every pedal, made from the shared parts in `js/draw-kit.js` and the letter outlines in `js/lettering.js`.
 - `js/pedal-art.js`: the cards and what is behind each pedal. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
@@ -165,7 +165,7 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sounds keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Big Shoulders Display, Libre Franklin) loads first, and the lettering on the tins and pedals loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
+The code is released under the [MIT License](LICENSE). The sounds from elsewhere keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Big Shoulders Display, Libre Franklin) loads first, and the lettering on the tins and pedals loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
 
 ## Credits
 
@@ -181,6 +181,10 @@ The power chord is a real guitar, also from Freesound and released under CC0:
 
 - `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
 
-The footswitch, jack plug, muted string and menu sounds aren't recordings: the game makes them itself in `js/gear.js`, under the same MIT License as the rest of the code.
+The menu, footswitch and cable sounds were recorded for Pedal Pull by beitoshi, who makes it, with a guitar, a rotary switch, a pedal case and a few pedals, under the same MIT License as the code:
+
+- `menu.wav`: all eleven of them in one file
+
+The muted string isn't a recording: the game makes it itself in `js/gear.js`.
 
 See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.

@@ -1,6 +1,6 @@
 Pedal Pull sound credits
 
-All recorded sounds in this folder come from "Casino Audio" by Kenney (www.kenney.nl),
+Unless another source is named below, the sounds in this folder come from "Casino Audio" by Kenney (www.kenney.nl),
 released under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
 Trimmed and converted to MP3 for Pedal Pull.
 
@@ -36,9 +36,19 @@ chord.mp3      "g-powerchord.WAV" by stomachache
                https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
                                                                       - legendary switched on, three stars
 
-Some short sounds aren't files here. The game makes them itself in js/gear.js, with no recording behind them:
-a footswitch stomp, a jack plug going in or out, a muted string for a wrong answer, and the eight small switches
-of the menus. They are part of the code, under its MIT License.
+The menus, the footswitch and the cable were recorded for Pedal Pull by beitoshi, who makes it, on 2026-12-31,
+and are under the same MIT License as the code. Cut from one phone recording to mono, lows cut, highs softened, faded
+and levelled:
+menu.wav       fingertips on a guitar's body                          - buttons; two quick taps when something can't be done
+               a guitar's pickup selector                             - tabs, and things switched on and off
+               a rotary switch, slowed down to 30%                    - choosing one of a row or a list
+               the latch of a pedal case                              - sheets and pages opening and closing
+               a pedal's footswitch, slowed down to 85%               - family plates
+               a jack plug going in and coming out                    - a pedal onto the board and off it
+js/gear.js says where in the file each one is. They replace sounds the game made in code from 2026-12-27.
+
+One short sound isn't a file here: the muted string for a wrong answer, which the game makes itself in js/gear.js, with
+no recording behind it. It is part of the code, under its MIT License.
 
 Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
 pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - tin lid pops free
