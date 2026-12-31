@@ -123,13 +123,13 @@ const mark = (from, to, w, c) => `<path d="M${KX} ${KY - from}V${KY - to}" strok
 const KNOB =
   `<svg class="ppknob" viewBox="0 0 340 108" aria-hidden="true"><defs>` +
   `<radialGradient id="ppShade"><stop offset=".55" stop-opacity=".85"/><stop offset=".78" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>` +
-  `<radialGradient id="ppSheen"><stop offset=".45" stop-color="#ffe9c4" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient>` +
+  `<radialGradient id="ppSheen"><stop offset=".45" stop-color="var(--knobSheen)" stop-opacity=".3"/><stop offset="1" stop-color="var(--knobSheen)" stop-opacity="0"/></radialGradient>` +
   grad("ppSkirt", [[0, "#8d857b"], [0.3, "#4a443e"], [0.65, "#25211e"], [1, "#12100e"]]) +
   grad("ppRim", [[0, "#f3ece0"], [0.4, "#8f877c"], [1, "#3a3530"]]) +
   grad("ppCap", [[0, "#ffffff"], [0.24, "#d3d6da"], [0.46, "#8c9197"], [0.6, "#c9cdd1"], [0.8, "#f4f5f6"], [1, "#83888e"]]) +
   `</defs>` +
   // the scale, with a longer mark at each name
-  `<path d="${Array.from({ length: 27 }, (_, i) => ray(i * 6 - 78, 38.5, STOPS.some(s => s.a === i * 6 - 78) ? 43 : 41)).join("")}" stroke="#f1e4c8" stroke-width="1.5" stroke-linecap="round"/>` +
+  `<path d="${Array.from({ length: 27 }, (_, i) => ray(i * 6 - 78, 38.5, STOPS.some(s => s.a === i * 6 - 78) ? 43 : 41)).join("")}" stroke="var(--scale)" stroke-width="1.5" stroke-linecap="round"/>` +
   `<ellipse cx="${KX - 5}" cy="${KY - 5}" rx="50" ry="46" fill="url(#ppSheen)"/>` +
   `<ellipse cx="${KX + 6}" cy="${KY + 9}" rx="46" ry="42" fill="url(#ppShade)"/>` +
   ring(33, "#050403", 'stroke="#6f675d" stroke-width=".8"', 5) +
