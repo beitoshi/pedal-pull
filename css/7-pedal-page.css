@@ -151,7 +151,7 @@ dialog#entry[open]{animation:none}
   border:0;
   background:none;
   color:inherit;
-  font:800 19px/21px var(--display);
+  font:800 18px/25px var(--display);
   letter-spacing:.02em;
   white-space:nowrap;
   cursor:pointer;
@@ -364,4 +364,37 @@ dialog#entry[open]{animation:none}
   .pptag{top:24px;height:104px}
   .ppstring{top:-11px}
   .ppped{height:calc(100% - 142px)}
+}
+
+/* ======== Words in a small box, on every screen: centred by their capitals ========
+   A line of text keeps room for tails (g, y) under it and is rounded to whole pixels, so capitals in a small box sit up to a
+   pixel and a half off, and not the same in every browser. Here the box measures the letters themselves, from the foot to the
+   top of a capital, and shares out what is left of its height (--h, inside any border). A browser without text-box keeps the
+   padding each label has in its own rule. line-height is normal because the room shared above and below a line is rounded too */
+@supports (text-box:trim-both cap alphabetic) and (padding:1cap) {
+  .btn,.quiz .opts button,.ppfoot .ppask{text-box:trim-both cap alphabetic}
+  a.btn,span.btn{display:inline-block;align-content:center}
+  :is(.tag,.foiltag,.ftag,.mtape,.sno,.jfam,.gwk,.pdone,.cdyr,.cdslot span,.mpstamp,.pptier,.ppno,.ppstamp,#bbArena .bbrt,.fkey small,.home .cta .left,.ppplate [role=tab] span){
+    line-height:normal!important;
+    align-content:center;
+    text-box:trim-both cap alphabetic;
+    padding-block:calc((var(--h) - 1cap) / 2)!important;
+  }
+  .tag{--h:calc(1.2em + 6px)}
+  .foiltag,.ftag,.card .tag{--h:calc(1em + 6px)}
+  .card.full .art > .foiltag{--h:calc(1em + 5px)}
+  .mtape,.ppstamp{--h:calc(1em + 7px)}
+  .sno{--h:calc(1em + 2px)}
+  .jfam{--h:27px}
+  .gwk{--h:calc(1.2em + 8px)}
+  .pdone,.mpstamp{--h:calc(1em + 5px)}
+  .cdyr,.cdslot span{--h:calc(1em + 4px)}
+  .pptier{--h:18px}
+  .ppno{--h:15px}
+  .fkey small{--h:14px}
+  .home .cta .left{--h:23px}
+  .bbrt{--h:calc(1.1em + 6px)}
+  .ppplate [role=tab] span{--h:25px}
+  /* the numbers and words that fill a box of a set height */
+  .bbv,.bbhp,#bbArena .bbft,.gagrid .gtn,.mpdots i,.bbband .btn{display:block!important;align-content:center;line-height:normal;text-align:center;text-box:trim-both cap alphabetic}
 }
