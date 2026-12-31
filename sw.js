@@ -107,11 +107,11 @@ async function keepShell() {
   const html = await res.clone().text();
   const app = await caches.open(APP),
     fonts = await caches.open(FONTS);
-  // images that only the stylesheets use, so the first card and tin drawn offline still have their paper and paint (the tin's brushed metal is inside css/3-shell.css)
+  // images that only the stylesheets use, so the first card and guitar case drawn offline still have their paper and paint
   const art = [
     "assets/paper-grain.png",
     "assets/paper-grain-flat.png",
-    "assets/tin-flake.png",
+    ...[0, 1, 2, 3].map(n => `assets/case-${n}.webp`),
     "assets/burst.webp",
     "assets/tweed.webp",
     "assets/maple.webp",

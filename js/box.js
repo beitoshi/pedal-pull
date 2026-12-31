@@ -112,15 +112,16 @@ const famList = n =>
     .map(f => f.n)
     .join(", ");
 const tinName = () => (S.season ? "Season " + S.season : "All seasons");
-/* Each season has its own tin, modelled on its legendary pedals (drawn in css/3-shell.css, picked by data-tin
-   on the tin button), and its knobs carry the names of the lid's legendary: drive and tone in Season 1, gain and treble
-   in Season 2, gain and tone in Season 3. Luck stays on every tin. */
-const TIN_KNOBS = [
-  ["Tone", "Drive", "Luck"],
-  ["Drive", "Tone", "Luck"],
-  ["Gain", "Treble", "Luck"],
-  ["Gain", "Tone", "Luck"]
-];
+/* Each season has its own guitar case, in the looks of its legendary pedal (drawn by scripts/cases.js, one picture per
+   case, and stood up in 3D by css/3-shell.css, which goes by data-case on the case's button). The other cases' pictures
+   are fetched once the page has settled, so each is there by the time you turn to it. */
+const casePics = [];
+const casePic = n => (casePics[n] ||= Object.assign(new Image(), { src: `assets/case-${n}.webp` }));
+// done when the picture can be drawn at once; a picture that can't be had never holds a slide up
+const caseReady = n => Promise.resolve(casePic(n).decode?.()).catch(() => {});
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
+  for (let n = 0; n <= SEASONS; n++) casePic(n);
+});
 export function renderSeason() {
   const el = $("#seasons");
   if (!el) return;
@@ -158,18 +159,9 @@ export function renderSeason() {
   const eb = $("#packEyebrow");
   if (eb) eb.textContent = tinName() + " · Box opening";
 }
-// the tin's own look: which season's tin it is (data-tin), its knob names and the season name on the lid
+// which season's case it is
 function applyTin(n) {
-  const tin = $("#boxbtn");
-  if (tin) tin.dataset.tin = n;
-  const names = TIN_KNOBS[n] || TIN_KNOBS[0];
-  document
-    .querySelectorAll(".lid .ctl span")
-    .forEach((x, i) => x.textContent === names[i] || (x.textContent = names[i]));
-  document.querySelectorAll(".lid .pname small").forEach(x => {
-    const t = n ? "Season " + n : "All seasons";
-    if (x.textContent !== t) x.textContent = t; // writing the same words would draw the lid again on every visit
-  });
+  if (boxbtn.dataset.case !== String(n)) boxbtn.dataset.case = n;
 }
 /* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
    it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
@@ -177,7 +169,7 @@ function applyTin(n) {
    out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays
    3D, and nothing else on the tin changes for a slide (switching a mask on for it made the page shake on iPhone).
    Opening the tin, or switching again, ends a slide at once. Reduced motion swaps the tin with no slide. */
-const SLIDE = { out: 230, in: 430, turn: 18 };
+const SLIDE = { out: 230, in: 430, turn: 18, wait: 700 };
 let slide = null;
 function endSlide() {
   if (!slide) return;
@@ -202,7 +194,10 @@ function slideTin(dir) {
       me.anims.push(a);
       return a;
     });
-  go([0, 0], [-dir * d, -dir * SLIDE.turn], SLIDE.out, "cubic-bezier(.55,0,.8,.3)")[0].finished.then(
+  // the next case waits out of view until its picture is ready to draw, though not for long
+  const pic = Promise.race([caseReady(S.season || 0), new Promise(r => setTimeout(r, SLIDE.wait))]);
+  const gone = go([0, 0], [-dir * d, -dir * SLIDE.turn], SLIDE.out, "cubic-bezier(.55,0,.8,.3)")[0].finished;
+  Promise.all([gone, pic]).then(
     () => {
       if (slide !== me) return;
       me.anims.forEach(a => a.cancel());
