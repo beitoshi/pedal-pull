@@ -83,14 +83,26 @@
    plate beside each other whatever the phone's width */
 .mcard .card.full .meta > .tier{display:grid;gap:5px;justify-items:start;overflow:visible;letter-spacing:.01em}
 .mcard .card.full .meta > .tier::after{margin-left:0}
+/* the foil tag stays small enough to show the rarity above it, with the pips beside it (in here Safari draws type of
+   9 px and up larger than it is set, so what must stay small is under 9) */
+.mcard .card.full .art > .foiltag{font-size:8.4px;padding:2.5px 5px 2px;bottom:6px}
+.mcard .card.full.foil .meta > .tier{gap:6px}
+.mcard .card.full.foil .meta > .tier::after{margin-left:36px}
 .mcard .card.full .cyr{font-size:12px}
 .mcard .card.full.t4 .cyr{font-size:10.5px}
 /* sizes in px here: Safari won't draw a size in em below 9 px */
 .mcard .cyr small{font-size:8.4px}
+@media (max-width:399px) {
+  /* the two longest words close up a little, so the set number stays inside the edge */
+  .mcard .card.full:is(.t1,.t4) .meta{gap:3px}
+  .mcard .card.full:is(.t1,.t4) .meta > .tier{font-size:10px;letter-spacing:0}
+  .mcard .card.full:is(.t1,.t4) .meta .sno{letter-spacing:0;padding-left:2px;padding-right:2px}
+}
+@media (max-width:374px) {
+  .mcard .card.full:is(.t1,.t4) .meta > .tier{font-size:8.8px}
+}
 @media (max-width:350px) {
   .mcard{zoom:.52}
-  .mcard .card.full .meta:has(.cyr){padding-left:3px;padding-right:3px}
-  .mcard .cyr{letter-spacing:-.04em}
 }
 @media (max-width:520px) {
   /* on a phone's Collection grid the plate keeps the set number and leaves out the family name, which the glow already shows */
