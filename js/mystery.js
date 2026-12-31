@@ -487,7 +487,7 @@ let busy = false;
 function onArena(e) {
   if (e.target.closest("#mpPractice")) {
     newRun(true);
-    SFX.deal();
+    SFX.stomp();
     return drawRun();
   }
   const w = e.target.closest("[data-wish]");
@@ -511,14 +511,14 @@ function onArena(e) {
     const at = R.rev[R.i];
     if (!reveal(R)) return;
     save();
-    SFX.flip();
+    SFX.ui("on");
     return drawRun({ fresh: at });
   }
   if (e.target.closest("#mpNext")) {
     if (R.i < MP_SIZE - 1) {
       R.i++;
       save();
-      SFX.next();
+      SFX.ui("press");
       return drawRun();
     }
     finish(R);
@@ -530,7 +530,7 @@ function onArena(e) {
       res = guess(g.dataset.guess);
     if (!res) return;
     if (res.ok) {
-      SFX.pop();
+      SFX.right();
       buzz(12);
     } else {
       SFX.wrong();
@@ -562,11 +562,11 @@ document.addEventListener("click", e => {
   if (e.target.closest("#mpGo")) {
     const D = mpDay();
     if (!D.run || D.run.over) newRun(D.done);
-    SFX.deal();
+    SFX.stomp();
     drawRun();
   } else if (e.target.closest("#mpPractice")) {
     newRun(true);
-    SFX.deal();
+    SFX.stomp();
     drawRun();
   } else if (e.target.closest("#mpSee")) {
     SFX.ui("press");

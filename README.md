@@ -129,7 +129,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 
 - `data.js`: every pedal and family. `board-notes.js`: the Board's sourced notes for each pedal.
 - `js/core.js`: the game's rules (odds, costs, bonuses) and the player's save.
-- `js/sound.js`: sounds and vibration. `js/gear.js`: where each menu, footswitch, cable and pedal-making sound is in `sfx/menu.wav`, and the muted string, which is made in code.
+- `js/sound.js`: sounds and vibration. `js/gear.js`: where each menu, claim, answer, footswitch, cable and pedal-making sound is in `sfx/menu.wav`, and the muted string, which is made in code.
 - `js/draw-drives.js`, `draw-fuzzes.js`, `draw-echoes.js` and `draw-waves.js`: a drawing for every pedal, made from the shared parts in `js/draw-kit.js` and the letter outlines in `js/lettering.js`.
 - `js/pedal-art.js`: the cards and what is behind each pedal. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
@@ -184,9 +184,9 @@ The power chord is a real guitar, also from Freesound and released under CC0:
 
 - `chord.mp3`: "g-powerchord.WAV" by stomachache (https://freesound.org/s/49280/)
 
-The menu, footswitch, cable and pedal-making sounds were recorded for Pedal Pull by beitoshi, who makes it, with a guitar, a rotary switch, a pedal case and a few pedals, under the same MIT License as the code:
+The menu, claim, answer, footswitch, cable and pedal-making sounds were recorded for Pedal Pull by beitoshi, who makes it, with a guitar, a rotary switch, a pedal case and a few pedals, under the same MIT License as the code:
 
-- `menu.wav`: all thirteen of them in one file
+- `menu.wav`: all seventeen of them in one file
 
 The muted string isn't a recording: the game makes it itself in `js/gear.js`.
 

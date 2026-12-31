@@ -141,7 +141,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 ### Sounds
 
 - Only add sounds whose licence lets anyone publish them, such as CC0.
-- Use recorded sounds. The menus, the footswitch and the cable are recordings of real gear, all in `sfx/menu.wav`, and `MENU` in `js/gear.js` says where each one is. Keep them short and quieter than the box and card sounds. When you change that file, change the table with it and raise the number after `sfx/menu.wav?v=` in `index.html`; it stays as it is on every other change, so players don't fetch the file again. Only the muted string is made in code.
+- Use recorded sounds. The menus, claims, answers, the footswitch and the cable are recordings of real gear, all in `sfx/menu.wav`, and `MENU` in `js/gear.js` says where each one is. Keep them short and quieter than the box and card sounds. When you change that file, change the table with it and raise the number after `sfx/menu.wav?v=` in `index.html`; it stays as it is on every other change, so players don't fetch the file again. Only the muted string is made in code.
 - A pedal being made moves in time with its recording: `MAKE` and `FOIL` in `js/make.js` hold the moments of `make` and `foil` in `sfx/menu.wav`, so change them together. Move things there by `transform` and `opacity` only.
 - A menu press plays one sound: `SFX.ui()` with a role from `MENU` in `js/gear.js`. Decide whether the press worked before you play it (`no` when it can't be done), and leave it out when a bigger sound answers the press. `tests/menu-sounds.cjs` checks this.
 - Credit each one in `sfx/CREDITS.txt` and the README's credits, with where it came from and how it was trimmed.

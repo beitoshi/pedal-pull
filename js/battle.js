@@ -1085,7 +1085,7 @@ export function battleUI() {
     } else {
       b.deck.push(id);
       if (b.out) b.out = b.out.filter(x => x !== id);
-      SFX.play("deal", { gain: 0.5, vary: 0.05 });
+      SFX.ui("on");
     }
     save();
     renderDeck();
@@ -1814,8 +1814,8 @@ export function battleUI() {
     keep(first);
     B.busy = true;
     B.sel = -1;
-    SFX.deal();
-    later(() => B.intro && SFX.clank(0.7), 260);
+    SFX.stomp();
+    later(() => B.intro && SFX.play("press", { gain: 0.8 }), 260); // the sign with the round on it lands
     buzz([12, 40, 12]);
     render();
     later(endIntro, RM.matches ? 1200 : 1900);
@@ -1936,7 +1936,7 @@ export function battleUI() {
     B.dealt = [...B.m.hand.me];
     B.wake = false;
     keep();
-    SFX.deal();
+    SFX.stomp();
     render();
   }
 
@@ -2076,7 +2076,6 @@ export function battleUI() {
       m.hand.me.splice(k, 0, m.deck.me.shift());
       m.swaps--;
       B.sel = -1;
-      SFX.flip();
       if (!m.swaps) {
         m.phase = "play";
         m.turn = "me";
@@ -2084,6 +2083,7 @@ export function battleUI() {
         return;
       }
       B.dealt = [m.hand.me[k]];
+      SFX.ui("press"); // the last swap starts the round, which has its own
       keep();
       render();
       return;
@@ -2240,7 +2240,7 @@ export function battleUI() {
       B.big = el.dataset.id;
       B.pressBig = true;
       buzz(8);
-      SFX.flip();
+      SFX.ui("open");
       render();
     }, 450);
   });

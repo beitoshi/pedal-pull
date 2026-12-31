@@ -1,7 +1,8 @@
 /* Pedal Pull: sound and touch feedback.
    The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0). The menus, the footswitch, the cable and a pedal being made are recordings made for the game, all in
-   sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string is made in js/gear.js, where the roles are too. */
+   (all CC0). The menus, claims, right and wrong answers, the footswitch, the cable and a pedal being made are recordings made
+   for the game, all in sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string of a
+   lost round is made in js/gear.js, where the roles are too. */
 import { S } from "./core.js";
 import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
@@ -33,7 +34,11 @@ function leadIn(b) {
 
 /* the gear's recordings are one file, at the address index.html links to it by */
 const fileOf = n =>
-  n === "menu" ? document.querySelector('link[href^="sfx/menu.wav"]')?.getAttribute("href") : `sfx/${n}.mp3`;
+  n === "menu" ? document.querySelector('link[href^="sfx/menu.wav"]')?.getAttribute("href") : n === "own" ? "sfx/own.wav" : `sfx/${n}.mp3`;
+
+// TEST COPY ONLY: the picks made on try.html
+const PICK = { claim: "A", right: "A", wrong: "A", ...JSON.parse(localStorage.getItem("pp.test.own") || "{}") }, OWN = {"claim": {"A": [[441, 28576]], "B": [[29458, 22491]], "C": [[52390, 26680]]}, "right": {"A": [[79511, 12348]], "B": [[92300, 9702]], "C": [[102443, 13230]]}, "wrong": {"A": [[116114, 12348]], "B": [[128903, 9702]], "C": [[139046, 7497]]}, "shelf": {"A": [[146984, 15655]]}};
+delete OWN.shelf;
 
 export const SFX = {
   ctx: null,
@@ -42,6 +47,7 @@ export const SFX = {
   lead: {}, // seconds of run-up to skip, by name
   raw: {},
   names: [
+    "own",
     "menu",
     "shake",
     "pop",
@@ -61,7 +67,7 @@ export const SFX = {
   // the menus and the sounds of opening a box load first and are decoded straight away, before any tap, so they are ready the
   // moment the app is;
   // the bigger rarity sounds and the power chord follow once those are in
-  core: ["menu", "tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
+  core: ["own", "menu", "tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
   wait: {},
   load() {
     const get = (n, hi) =>
@@ -171,7 +177,7 @@ export const SFX = {
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
-    const file = MENU[n] ? "menu" : n,
+    const file = OWN[n] ? "own" : MENU[n] ? "menu" : n,
       b = this.rec[file];
     if (!b) {
       this.wait[file] = { t: performance.now(), n, o };
@@ -186,7 +192,8 @@ export const SFX = {
     if (big) this.settle();
     s.connect(g).connect(big ? this.out : this.low);
     const at = c.currentTime + 0.005 + delay;
-    if (MENU[n]) s.start(...this.take(n, at));
+    if (OWN[n]) s.start(at, OWN[n][PICK[n]][0][0] / 44100, OWN[n][PICK[n]][0][1] / 44100);
+    else if (MENU[n]) s.start(...this.take(n, at));
     else s.start(at, from);
     if (big) this.duck(big, b.duration);
     if (n === "legendary") this.ring = { s, g };
@@ -277,9 +284,15 @@ export const SFX = {
     const v = this.play(role, { gain: 0.55, delay: lead });
     return v && { ...v, at: this.ctx.currentTime + 0.005 + lead };
   },
-  // a wrong answer: a palm on the low string
+  // a reward claimed, and an answer in the quiz, Crate Dig or Mystery Pedal
+  claim() {
+    this.play("claim", { gain: 0.55 });
+  },
+  right() {
+    this.play("right", { gain: 0.55 });
+  },
   wrong() {
-    this.play("mute", { gain: 0.6, vary: 0.02 });
+    this.play("wrong", { gain: 0.55 });
   },
   // the big moments: a legendary switched on, and three stars
   chord() {
@@ -330,11 +343,13 @@ export const SFX = {
   deal() {
     this.play("deal", { gain: 0.75, vary: DRIFT });
   },
-  // tail: the shelf dealing itself again behind a press, softer, and one at a time
-  fan(tail) {
-    if (!tail) return this.play("fan", { gain: 0.55, vary: DRIFT });
-    this.cut(this.fanNow);
-    this.fanNow = this.play("fan", { gain: 0.26, delay: 0.04, vary: DRIFT });
+  fan() {
+    this.play("fan", { gain: 0.55, vary: DRIFT });
+  },
+  // the shelf dealing itself again behind a press, softer, and one at a time
+  shelf() {
+    this.cut(this.shelfNow);
+    this.shelfNow = this.play("shelf", { gain: 0.55, delay: 0.04 });
   },
   next() {
     this.play("next", { gain: 0.5, vary: 0.05 });

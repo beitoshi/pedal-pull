@@ -116,5 +116,13 @@ export const MENU = {
   make: [[79862, 39690]],
   /* and turned to foil: a knock on the guitar, the plug going in, nine quick clicks, and the case's latch. js/make.js moves to
      both, so its times change with them */
-  foil: [[119993, 33471]]
+  foil: [[119993, 33471]],
+  /* parts or boxes claimed: the footswitch, seven clicks of the rotary switch that speed up, and the case's latch */
+  claim: [[153905, 28576]],
+  /* a right answer: three taps on the guitar's body, each higher than the last */
+  right: [[182922, 12348]],
+  /* a wrong one: two dull taps, the second lower */
+  wrong: [[195711, 12348]],
+  /* the shelf in Collection dealing itself again: nine soft clicks of the rotary switch */
+  shelf: [[208500, 15655]]
 };

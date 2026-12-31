@@ -23,16 +23,16 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   await want("Family trees", link('#v-collection .colseg a[href="#families"]', "#families"), "tab");
   await want("the browser's Back", () => go("#collection", 300), "");
   // Collection
-  await want("a family plate", on("#sets [data-set]", 600), "#stomp #fan+");
-  await want("the same plate again", on("#sets [data-set]", 600), "#stomp #fan+");
-  await want("a drop-down", async () => { $("#fs").value = "name"; event($("#fs"), "input", { bubbles: true }); await tick(600); }, "detent #fan+");
+  await want("a family plate", on("#sets [data-set]", 600), "#stomp #shelf+");
+  await want("the same plate again", on("#sets [data-set]", 600), "#stomp #shelf+");
+  await want("a drop-down", async () => { $("#fs").value = "name"; event($("#fs"), "input", { bubbles: true }); await tick(600); }, "detent #shelf+");
   const own = $$("#grid [data-id]").find(b => S().owned[b.dataset.id]), miss = $$("#grid [data-id]").find(b => !S().owned[b.dataset.id]);
-  await want("a card you own", on(own, 900), "#takeout");
+  await want("a card you own", on(own, 900), "open");
   // where the picture can't be drawn (jsdom has no canvas) the share view shuts itself, with "no" after "open"
   const drawn = async () => { const ok = await click("#iShare", 1500); if ($("#share").hidden && heard[1] === "no") heard.pop(); return ok; };
   await want("Share", drawn, "open");
   if (!$("#share").hidden) await want("closing Share", on("#shClose"), "close");
-  await want("closing the card", on("#iClose", 900), "#next");
+  await want("closing the card", on("#iClose", 900), "close");
   await click(own, 900);
   await want("Read the story", on("#iRead", 900), "open");
   await want("Add to showcase", on("#showBtn"), "on");
@@ -101,9 +101,33 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   await want("its next page", on("#bbGuideNext"), "detent");
   await want("closing it", on("#bbGuideX"), "close");
   if ($("[data-band]")) {
-    await want("starting a match", on("[data-band]", 60), "#deal");
-    await want("ending the swaps", on("#bbStart", 100), "#deal");
+    await want("starting a match", on("[data-band]", 60), "#stomp");
+    await want("ending the swaps", on("#bbStart", 100), "#stomp");
   }
+  // claims, and the answers in the quiz and the two games like it: right or wrong is up to the draw, so either will do
+  const answer = async (what, press, before = "") => {
+    heard.length = 0;
+    if ((await press()) === false) return fail(`${what}: nothing to press`);
+    const got = heard.join(" "), all = ["#right", "#wrong"].map(x => (before + " " + x).trim());
+    seen.push(`${what}: answered`);
+    if (!all.some(x => got === x)) fail(`${what} plays "${got || "nothing"}", not "${all.join('" or "')}"`);
+  };
+  const E = $("body").ownerDocument.defaultView.Element.prototype, still = !E.animate;
+  if (still) E.animate = () => ({ finished: Promise.resolve(), cancel() {} }); // jsdom can't animate
+  S().lastDaily = "2020-01-01"; await go("#play", 200); await go("#packs", 400);
+  await want("the daily box", $("#ctaClaim") ? on("#ctaClaim") : async () => { await click('[data-dial="goals"]', 300); return click("#claimDaily"); }, "#claim");
+  S().claimed = {}; await go("#challenges", 400);
+  if ($("[data-claim]:not([disabled])")) await want("a challenge claimed", on("[data-claim]:not([disabled])", 1500), "#claim");
+  await answer("the quiz", on("#quiz [data-o]"));
+  await want("its next question", on("#nextQ"), "press");
+  await go("#crate", 400);
+  await want("starting Crate Dig", on("#cdGo"), "#stomp");
+  await answer("a pedal shelved", on(".cdslot", 900), "press");
+  await go("#mystery", 400);
+  await want("starting Mystery Pedal", on("#mpGo"), "#stomp");
+  await want("another clue", on("#mpClue"), "on");
+  await answer("a guess", on("[data-guess]:not([disabled])"));
+  if (still) delete E.animate;
   SFX.ui = ui; SFX.play = play;
   return seen;
 };

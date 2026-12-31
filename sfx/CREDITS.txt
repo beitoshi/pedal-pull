@@ -18,7 +18,7 @@ each released under Creative Commons Zero (CC0 1.0). Taken from Freesound's high
 tuned to E flat, layered, given echo and room, and levelled for Pedal Pull.
 
 uncommon.mp3   one harmonic, with a short echo                         - uncommon reveal, one star
-rare.mp3       four harmonics raked together                           - rare reveal, challenge claim, right quiz answer, round win, two stars
+rare.mp3       four harmonics raked together                           - rare reveal, round win, two stars
 epic.mp3       six harmonics over a deep clean chord                   - epic reveal, family complete, match win
 legendary.mp3  a slide up the neck into two layered amp chords, left to ring - legendary reveal, match win that moves you up
 
@@ -36,7 +36,7 @@ chord.mp3      "g-powerchord.WAV" by stomachache
                https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
                                                                       - legendary switched on, three stars
 
-The menus, the footswitch and the cable were recorded for Pedal Pull by beitoshi, who makes it, on 2026-12-31,
+The menus, claims, answers, the footswitch and the cable were recorded for Pedal Pull by beitoshi, who makes it, on 2026-12-31,
 and are under the same MIT License as the code. Cut from one phone recording to mono, lows cut, highs softened, faded
 and levelled:
 menu.wav       fingertips on a guitar's body                          - buttons; two quick taps when something can't be done
@@ -48,9 +48,13 @@ menu.wav       fingertips on a guitar's body                          - buttons;
                the selector, the rotary switch and the footswitch     - a pedal made from parts
                a knock on the guitar, the plug, a run of clicks from
                the rotary switch and the case's latch                 - a pedal turned to foil
+               the footswitch, a run of clicks and the latch         - parts or boxes claimed
+               three fingertip taps, each higher                      - a right answer
+               two dull ones, the second lower                        - a wrong answer
+               a run of soft clicks from the rotary switch            - the shelf in Collection dealing itself again
 js/gear.js says where in the file each one is. They replace sounds the game made in code from 2026-12-27.
 
-One short sound isn't a file here: the muted string for a wrong answer, which the game makes itself in js/gear.js, with
+One short sound isn't a file here: the muted string for a lost round or a drop in the Crowd, which the game makes itself in js/gear.js, with
 no recording behind it. It is part of the code, under its MIT License.
 
 Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
