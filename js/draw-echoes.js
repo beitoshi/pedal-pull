@@ -456,6 +456,10 @@ export const ECHOES = {
   // The face on the plate's picture is left off
   "wah-clyde-pic": k => {
     clyde(k, "translate(67 100) scale(.86) translate(-100 -100)");
+    // the wah stands to the left, so its sockets do too
+    const [bx, , bw] = k.box,
+      sx = x => 67 + (x - 100) * 0.86;
+    k.jacks.push(["l", sx(bx), 88], ["r", sx(bx + bw), 88]);
     k.floor = [98, 72, 171];
     const f = (x, y) =>
         C(x, y, 6.4, k.g("#0b0b0b", 0.4)) +

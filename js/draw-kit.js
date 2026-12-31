@@ -138,6 +138,7 @@ export function sheet(id, dim) {
     c: "#888",
     body: "",
     floor: [100, 50, 177],
+    jacks: [], // where the sockets are, for the Board's patch cables: [side, x, y]
     get defs() {
       return Object.values(defs).join("");
     },
@@ -499,6 +500,7 @@ export function sheet(id, dim) {
         t: [v, y + (o.in || 0), 0],
         b: [v, y + h - (o.in || 0), 180]
       }[side];
+    k.jacks.push([side, cx, cy]);
     k.u(
       at(
         cx,

@@ -4,6 +4,7 @@ import { keyHTML } from "./family-plates.js";
 import { $, byId, esc, famById, keepFocus, P, S, save, toast, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
 import { art } from "./pedal-art.js";
+import { PLUG_IN, runCables } from "./patch-cables.js";
 import { famOrder } from "./collection.js";
 import { openEntry } from "./pedal-page.js";
 
@@ -823,7 +824,7 @@ export function boardUI() {
         k < PB_MAX - 1
           ? l
             ? `<button class="pbcab ${l.v}${selL ? " sel" : ""}${k || S.tips.cable ? "" : " tip"}" data-link="${k}" aria-label="${esc(l.h)}` +
-              `: ${VERDICT[l.v]}"><i></i></button>`
+              `: ${VERDICT[l.v]}"></button>`
             : `<span class="pbcab none" aria-hidden="true"><i></i></span>`
           : "";
       return slot + cable;
@@ -892,7 +893,7 @@ export function boardUI() {
       `<div class="pbboard"><span class="pbend">Guitar` +
       (startNote
         ? ` <button class="pbdot ${startNote.v}" data-x="${ex.indexOf(startNote)}" aria-label="${esc(startNote.h)}` +
-          `"></button>`
+          `">${PLUG_IN}</button>`
         : "") +
       `</span><span class="pbend r">Amp</span><div class="pbslots">${slots}</div></div>` +
       `<div class="pbinfo" id="pbInfo" aria-live="polite"><div class="pbib">${info}</div>` +
@@ -1011,6 +1012,7 @@ export function boardUI() {
       if (long) b.style.maxHeight = wholeLines(b) + "px";
       ib.classList.toggle("clip", long);
     }
+    runCables(BV, chainNow().map(id => byId[id]));
     const on = BV.querySelector(".pbfams [aria-pressed=true]"),
       st = on && on.parentNode;
     if (st && st.scrollWidth > st.clientWidth)

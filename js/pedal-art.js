@@ -17,6 +17,16 @@ export function art(p, dim, worn) {
   DRAW[p.id]?.(k);
   return framed(id, k, dim, worn && !dim ? roadWorn(p, id, k.body) : "");
 }
+// where a drawing's sockets are: its case, and [side, x, y] for each, in the drawing's own box of 200 by 200
+const SOCKETS = {};
+export const sockets = p => {
+  if (!SOCKETS[p.id]) {
+    const k = sheet("s", true);
+    DRAW[p.id]?.(k);
+    SOCKETS[p.id] = { box: k.box, list: k.jacks };
+  }
+  return SOCKETS[p.id];
+};
 /* a finished drawing: the shadow on the floor, what stands under the case, the case with its lower side, the print with
    the light over it, and the parts that stand on top */
 const framed = (id, k, dim, worn) =>
