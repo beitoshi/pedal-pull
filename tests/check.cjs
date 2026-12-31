@@ -12,12 +12,12 @@
 // "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree
 // opens), "snags" (things that once broke: leaving part way, midnight, odd saves), "loans" (which pedals Battle
 // lends a deck with empty places), "resume" (a battle is still there after the game is closed), "tilt" (tilt turns itself off when a phone can't keep up), "zoom" (the phone's own page zoom stays out of the games), "backup" (Export and Import save)
-// "spoken" (taps in a box, and a first box played with a screen reader) and "sounds" (one sound for each menu press, by tests/menu-sounds.cjs). The clock and the dice are fixed, so a run only changes when the game does.
+// "spoken" (taps in a box, and a first box played with a screen reader) "sounds" (one sound for each menu press, by tests/menu-sounds.cjs) and "cables" (every plug on the Board on its jack). The clock and the dice are fixed, so a run only changes when the game does.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs"), path = require("path");
 
-const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "resume", "tilt", "zoom", "backup", "spoken", "sounds"];
+const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "resume", "tilt", "zoom", "backup", "spoken", "sounds", "cables"];
 const here = __dirname, outDir = path.join(here, "out"), expectedFile = path.join(here, "expected.json");
 const mode = process.argv[2] || "";
 if (!["", "--update", "--base"].includes(mode)) { console.log("usage: node tests/check.cjs [--update|--base]"); process.exit(2); }

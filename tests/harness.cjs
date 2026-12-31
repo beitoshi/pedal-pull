@@ -1,7 +1,7 @@
 // Plays one scripted session of Pedal Pull in jsdom (a browser page without a screen), with a fake clock
 // and seeded dice so every run is the same, and records the page and the save after every step.
 // You normally run it through check.cjs (npm test), which runs every session and compares the results.
-// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|resume|tilt|zoom|backup> <out.json>
+// usage: node tests/harness.cjs <scenario: main|returning|art|presses|snags|loans|resume|tilt|zoom|backup|spoken|sounds|cables> <out.json>
 const { JSDOM, VirtualConsole } = require("jsdom");
 const crypto = require("crypto"), fs = require("fs"), path = require("path"), { pathToFileURL } = require("url");
 const [scen = "main", outFile = "out.json"] = process.argv.slice(2);
