@@ -68,6 +68,8 @@ dialog#entry[open]{animation:none}
 .ppwhen{display:flex;align-items:center;gap:7px}
 .ppwhen strong{flex:none;font:900 34px/.84 var(--display)}
 .ppwhen strong.word{font-size:24px}
+/* "about" over the year, "or 1978" under it: a year the sources aren't sure of never stands alone */
+.ppwhen small{display:block;font:800 13px/1 var(--display);letter-spacing:.01em}
 .ppwhen span{overflow-wrap:anywhere;font:600 11.5px/1.2 var(--sans)}
 .ppwhen span.long{font-size:10.5px}
 .ppwhen i{font-style:normal}
@@ -79,39 +81,64 @@ dialog#entry[open]{animation:none}
 .pptier.foil{color:#15110d;background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be);box-shadow:inset 0 0 0 1px rgba(60,40,70,.3)}
 .ppno{margin-left:auto;padding:1px 4px 0;font:800 11px/1.3 var(--display);letter-spacing:.04em;color:var(--stampInk);border:1.5px solid;border-radius:2px;transform:rotate(-2deg)}
 
-/* ======== The plate: the front of the counter, in the family's paint, with the knob ======== */
-.ppplate{
-  position:relative;
-  z-index:2;
-  color:#15110d;
-  background:linear-gradient(105deg,rgba(255,255,255,.36),rgba(255,255,255,.16) 50%,rgba(255,255,255,.12)),var(--fc);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.35),0 4px 0 var(--side),0 9px 12px -5px rgba(0,0,0,.6);
-}
+/* ======== The plate: the front of the counter, with the knob. It stands out from the shelf: its top edge covers the
+   lower half of the board, and it throws a shadow on the papers ======== */
+.ppplate{position:relative;z-index:2;margin-top:-6px;color:#15110d}
 .ppplate > *,.ppplate [role=tablist]{position:absolute}
 .ppplate [role=tablist],.ppknob{left:50%;top:0;width:340px;height:100%;margin-left:-170px}
-.ppknob{z-index:1;pointer-events:none}
+.ppknob{z-index:1;pointer-events:none;overflow:visible}
 .ppgrip{pointer-events:auto;touch-action:none;cursor:grab}
-.pppoint{transform-origin:170px 70px;transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.pppoint{transform-origin:170px 74px;transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.pplamp .on{opacity:0;transition:opacity .16s}
+.pplamp.lit .on{opacity:1}
 .ppplate [role=tab]{
   position:absolute;
   z-index:1;
-  height:30px;
-  padding:0 7px;
+  padding:0;
   transform:translate(-50%,-50%);
   border:0;
   background:none;
   color:inherit;
-  font:800 19px/30px var(--display);
-  letter-spacing:.015em;
+  font:800 19.5px/22px var(--display);
+  letter-spacing:.02em;
   white-space:nowrap;
   cursor:pointer;
 }
-/* the tap area is bigger than the word */
-.ppplate [role=tab]::before{content:"";position:absolute;inset:-8px -9px}
-.ppplate [role=tab][aria-selected=true]::after{content:"";position:absolute;inset:auto 7px 1px;height:3px;border-radius:2px;background:currentColor}
-.ppplate [role=tab]:focus-visible{outline:2px solid #15110d;outline-offset:0;border-radius:4px}
-.ppscrew{width:10px;height:10px;top:8px;left:8px;border-radius:50%;background:linear-gradient(38deg,transparent 43%,#3a3631 43% 57%,transparent 57%),radial-gradient(circle at 35% 30%,#fff,#9a9ea3 60%,#5e6266)}
-.ppscrew + .ppscrew{left:auto;right:8px}
+.ppplate [role=tab] span{display:block;padding:0 8px;line-height:22px;border-radius:5px}
+.ppplate [role=tab]::before{content:"";position:absolute;inset:-9px -7px}
+.ppplate [role=tab]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+.ppscrew{width:12px;height:12px;top:12px;left:13px;border-radius:50%;background:linear-gradient(38deg,transparent 42%,#2b2824 42% 58%,transparent 58%),radial-gradient(circle at 35% 28%,#fff,#a4a8ad 58%,#53575b);box-shadow:0 1px 2px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.3)}
+.ppscrew + .ppscrew{left:auto;right:13px;transform:rotate(64deg)}
+/* a: the pedal's own lid. The case's side shows all round, the lid stands on it with a bright upper edge */
+.look-a{background:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,0) 5px),var(--side);box-shadow:0 5px 10px -2px rgba(0,0,0,.6)}
+.look-a::before{
+  content:"";
+  position:absolute;
+  inset:4px 5px 8px;
+  border-radius:11px;
+  background:linear-gradient(112deg,rgba(255,255,255,.4),rgba(255,255,255,.16) 30%,rgba(255,255,255,.12) 70%,rgba(255,255,255,.2)),url(../assets/tin-flake.png) 0 0/128px,linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,0) 60%,rgba(0,0,0,.08)),var(--fc);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.62),inset 2px 0 0 rgba(255,255,255,.26),inset -2px 0 0 rgba(0,0,0,.16),inset 0 -3px 0 rgba(0,0,0,.24),0 2px 3px rgba(0,0,0,.55);
+}
+.look-a [aria-selected=true] span{color:#fff6e2;background:#15110d;box-shadow:0 1px 0 rgba(255,255,255,.4)}
+/* b: black crackle paint in a frame of the family's colour, names in small windows */
+.look-b{color:#f4e8cf;background:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,0) 4px),linear-gradient(transparent calc(100% - 4px),rgba(0,0,0,.4)),var(--fc);box-shadow:0 5px 10px -2px rgba(0,0,0,.6)}
+.look-b::before{
+  content:"";
+  position:absolute;
+  inset:5px 5px 7px;
+  border-radius:7px;
+  background:radial-gradient(rgba(255,255,255,.09) .6px,transparent 1.1px) 0 0/4px 4px,radial-gradient(rgba(0,0,0,.5) .8px,transparent 1.3px) 2px 2px/4px 4px,linear-gradient(#3a3531,#211e1b 55%,#181513);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.4);
+}
+.look-b [role=tab] span{padding:0 9px;background:linear-gradient(#0c0a08,#241f1a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.9),inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.2)}
+.look-b [aria-selected=true] span{color:#1d1006;background:radial-gradient(ellipse 80% 120% at 50% 45%,#fff0bf,#ffc25a 58%,#e98a26);box-shadow:inset 0 0 0 1px #6b3208,0 0 10px 1px rgba(255,166,64,.6)}
+/* c: brushed metal with cut letters */
+.look-c{
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.17) 0 .6px,rgba(0,0,0,.045) .6px 1.7px,transparent 1.7px 2.9px),linear-gradient(98deg,#b9bcbf,#eceded 22%,#c3c6c9 44%,#f2f2f1 66%,#bfc2c5 86%,#dcdedf);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(0,0,0,.3),0 5px 0 #6c7075,0 10px 12px -4px rgba(0,0,0,.65);
+}
+.look-c [role=tab]{text-shadow:0 1px 0 rgba(255,255,255,.85)}
+.look-c [aria-selected=true] span{color:#15110d;background:linear-gradient(rgba(255,255,255,.32),rgba(255,255,255,.14)),var(--fc);text-shadow:none;box-shadow:inset 0 1.5px 3px rgba(0,0,0,.55),0 1px 0 #fff}
 
 /* ======== The counter: the papers ======== */
 .ppread{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 11px 9px}
@@ -250,6 +277,7 @@ dialog#entry[open]{animation:none}
   .pptag h2.xlong{font-size:13px}
   .ppwhen strong{font-size:27px}
   .ppwhen strong.word{font-size:19px}
+  .ppwhen small{font-size:11px;line-height:.9}
   .ppwhen span{font-size:11px;line-height:1.15}
   .ppwhen i,.ppwhen i::before{display:none}
   .shop > .ex{top:4px;right:7px}

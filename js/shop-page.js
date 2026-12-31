@@ -4,7 +4,7 @@
    file only draws it. Nothing here changes the save. */
 import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, shortName, TIERS, UNLOCKS } from "./core.js";
 import { SFX } from "./sound.js";
-import { art, cardArt, isWorn, plateYear, setNo, sockets } from "./pedal-art.js";
+import { art, cardArt, isWorn, setNo, sockets } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
 
 const BYPASS_WORDS = {
@@ -56,6 +56,16 @@ function facts(p) {
 // the tag has room for the plain name of the maker; Details has the rest, and says when a country isn't confirmed
 const maker = p => p.m.replace(/\s*\(.*|, .*| with .*/, "");
 const country = p => (!p.c ? "Country not confirmed" : p.fl.some(x => /countr/i.test(x)) ? p.c + ", not confirmed" : p.c);
+/* the first year as the tag may print it: big, with the word or the other year that keeps it honest. p.y is only for
+   sorting and names one year even where the sources don't, so the words come from p.yr: "About 1978", "1977 or 1978",
+   "late 1960s to 1975". No year in there at all: Undated */
+export function firstYear(p) {
+  const m = /^(.*?)\b(\d{4}s?)(?: or (\d{4}))?/.exec(p.yr),
+    word = m && /\b(about|around|c\.|by|after|early to mid|early-mid|early|mid|late)(?=[ \d-]|$)/i.exec(m[1])?.[1].toLowerCase();
+  if (!m || /\bto $/.test(m[1])) return { big: "Undated" };
+  return { big: m[2], pre: /^(around|c\.)$/.test(word) ? "about" : word?.replace("early-mid", "early to mid"), or: m[3] };
+}
+const yearLine = y => [y.pre, y.big, y.or && `or ${y.or}`].filter(Boolean).join(" ");
 /* the drawing cut close to the pedal's own case, so a small box and a big one both fill the shelf, standing on its floor.
    A mini still looks smaller than the rest: the cut never gets closer than FIT */
 const FIT = 124;
@@ -69,62 +79,137 @@ function onShelf(p) {
     `viewBox="${n(x + w / 2 - vw / 2)} ${n(y + h + 11 - vh)} ${n(vw)} ${n(vh)}" preserveAspectRatio="xMidYMax meet"`
   );
 }
-const size = n => (n > 42 ? " xlong" : n > 24 ? " long" : "");
-const shelf = p =>
-  `<div class="ppstage"><div class="ppped">${onShelf(p)}</div>` +
+const size = n => (n > 41 ? " xlong" : n > 24 ? " long" : "");
+const shelf = p => {
+  const y = firstYear(p),
+    // the year it ended, or the words that stand in for a year; Details has the years in full
+    run = y.big === "Undated" ? p.yr.length < 13 && p.yr : /^\d{4}(?: to |-)(\d{4})$/.exec(p.yr)?.[1];
+  return `<div class="ppstage"><div class="ppped">${onShelf(p)}</div>` +
   `<svg class="ppstring" aria-hidden="true"><path d="M26 4C12 16 8 40 13 64M26 4C24 22 20 42 13 64"/><circle cx="26" cy="4" r="3.2"/></svg>` +
-  `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(plateYear(p)) ? "" : "word"}">` +
-  `${esc(plateYear(p))}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
-  [esc(maker(p)), country(p) === p.c && esc(p.c.replace(/ \(.*/, "")), p.yr !== plateYear(p) && p.yr.length < 13 && maker(p).length < 24 && `<i>${esc(p.yr)}</i>`]
+  `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
+  `${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.or ? ` <small>or ${y.or}</small>` : ""}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
+  [esc(maker(p)), country(p) === p.c && esc(p.c.replace(/ \(.*/, "")), run && `<i>${/^\d/.test(run) ? "to " : ""}${esc(run)}</i>`]
     .filter(Boolean)
     .join("<br>") +
   `</span></div>` +
   `<div class="ppmarks"><span class="pptier t${p.t}">${TIERS[p.t]}</span>${S.owned[p.id]?.foil ? `<span class="pptier foil">Foil</span>` : ""}` +
   `<span class="ppno">${setNo(p)}</span></div></div></div>`;
+};
 
-/* the five things to read: the name on the plate, where it stands there (in the plate's own box of 340 by 104) and how
+/* the five things to read: the name on the plate, where it stands there (in the plate's own box of 340 by 108) and how
    far the knob turns to point at it */
 const STOPS = [
-  { k: "story", t: "Story", x: 34, y: 78, a: -78 },
-  { k: "sound", t: "Sound", x: 86, y: 40, a: -42 },
-  { k: "details", t: "Details", x: 170, y: 17, a: 0 },
-  { k: "family", t: "Family", x: 254, y: 40, a: 42 },
-  { k: "play", t: "Play", x: 306, y: 78, a: 78 }
+  { k: "story", t: "Story", x: 44, y: 82, a: -78 },
+  { k: "sound", t: "Sound", x: 82, y: 40, a: -42 },
+  { k: "details", t: "Details", x: 170, y: 16, a: 0 },
+  { k: "family", t: "Family", x: 258, y: 40, a: 42 },
+  { k: "play", t: "Play", x: 296, y: 82, a: 78 }
 ];
 const KX = 170,
-  KY = 70;
-const ray = (deg, from, to) => {
-  const a = ((deg - 90) * Math.PI) / 180,
-    at = r => `${(KX + r * Math.cos(a)).toFixed(1)} ${(KY + r * Math.sin(a)).toFixed(1)}`;
-  return `M${at(from)}L${at(to)}`;
+  KY = 74;
+const spot = (deg, r) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [KX + r * Math.cos(a), KY + r * Math.sin(a)].map(v => v.toFixed(1));
 };
-const KNOB =
-  `<svg class="ppknob" viewBox="0 0 340 104" aria-hidden="true">` +
-  `<path d="${STOPS.map(s => ray(s.a, 35, s.a ? 41 : 38.5)).join("")}" stroke="#15110d" stroke-width="2" stroke-linecap="round"/>` +
-  `<ellipse cx="${KX + 4}" cy="${KY + 8}" rx="31" ry="26" opacity=".35"/><circle cx="${KX}" cy="${KY + 4}" r="30" fill="#060505"/>` +
-  `<circle cx="${KX}" cy="${KY}" r="30" fill="#1d1a18"/>` +
-  `<path d="${Array.from({ length: 28 }, (_, i) => ray((i * 360) / 28, 26, 30)).join("")}" stroke="#000" stroke-width="2" opacity=".8"/>` +
-  `<circle cx="${KX}" cy="${KY - 1}" r="21.5" fill="#34302c"/>` +
-  `<path d="M${KX - 18} ${KY - 10}A21 21 0 0 1 ${KX + 12} ${KY - 18}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/>` +
-  `<g class="pppoint"><path d="M${KX} ${KY - 9}V${KY - 28}" stroke="#f7efdf" stroke-width="4.2" stroke-linecap="round"/></g>` +
-  `<circle class="ppgrip" cx="${KX}" cy="${KY}" r="34" fill="transparent"/></svg>`;
-const plate = () =>
-  `<div class="ppplate"><i class="ppscrew"></i><i class="ppscrew"></i>${KNOB}<div role="tablist" aria-label="About this pedal">` +
-  STOPS.map(
-    s =>
-      `<button role="tab" id="ppt-${s.k}" data-stop="${s.k}" aria-controls="ppp-${s.k}" ` +
-      `style="left:${((s.x / 340) * 100).toFixed(2)}%;top:${((s.y / 104) * 100).toFixed(2)}%">${s.t}</button>`
-  ).join("") +
-  `</div></div>`;
+const ray = (deg, from, to) => `M${spot(deg, from).join(" ")}L${spot(deg, to).join(" ")}`;
+const ring = (r, f, m = "", dy = 0) => `<circle cx="${KX}" cy="${KY + dy}" r="${r}" fill="${f}" ${m}/>`;
+const teeth = (r, w, n, c) => {
+  const p = (Math.PI * 2 * r) / n;
+  return ring(r, "none", `stroke="${c}" stroke-width="${w}" stroke-dasharray="${(p * 0.46).toFixed(3)} ${(p * 0.54).toFixed(3)}"`);
+};
+const grad = (id, stops, m = 'x1="0" y1="0" x2="1" y2="1"') =>
+  `<linearGradient id="${id}" ${m}>${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+const DEFS =
+  "<defs>" +
+  `<radialGradient id="kShade"><stop offset=".55" stop-opacity=".62"/><stop offset=".78" stop-opacity=".3"/><stop offset="1" stop-opacity="0"/></radialGradient>` +
+  grad("kBlack", [[0, "#6a645d"], [0.32, "#2c2825"], [1, "#0b0a09"]]) +
+  grad("kWell", [[0, "#0b0a09"], [0.6, "#26221f"], [1, "#4b453f"]]) +
+  grad("kSilver", [[0, "#ffffff"], [0.24, "#d3d6da"], [0.46, "#8c9197"], [0.6, "#c9cdd1"], [0.8, "#f4f5f6"], [1, "#83888e"]]) +
+  grad("kCream", [[0, "#fffdf4"], [0.45, "#efe2c6"], [1, "#b79f78"]]) +
+  `<radialGradient id="kDome" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-opacity=".36"/></radialGradient>` +
+  `<radialGradient id="kLit" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff3df"/><stop offset=".3" stop-color="#ff9a62"/><stop offset="1" stop-color="#e0301a"/></radialGradient>` +
+  `<radialGradient id="kGlow"><stop offset="0" stop-color="#ff5a32" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a32" stop-opacity="0"/></radialGradient>` +
+  "</defs>";
+const shadow = r => `<ellipse cx="${KX + 6}" cy="${KY + 9}" rx="${r * 1.36}" ry="${r * 1.24}" fill="url(#kShade)"/>`;
+const lamps = (r, size) =>
+  STOPS.map(s => {
+    const [x, y] = spot(s.a, r);
+    return (
+      `<g class="pplamp" data-lamp="${s.k}"><circle cx="${x}" cy="${y}" r="${size + 1.5}" fill="#15110d"/><circle cx="${x}" cy="${y}" r="${size}" fill="#571b12"/>` +
+      `<g class="on"><circle cx="${x}" cy="${y}" r="${size * 2.7}" fill="url(#kGlow)"/><circle cx="${x}" cy="${y}" r="${size}" fill="url(#kLit)"/></g></g>`
+    );
+  }).join("");
+// what turns: only this small group, so the light on the knob stays where the light is
+const turning = body => `<g class="pppoint">${body}</g>`;
+const pointer = (from, to, w, c) => `<path d="M${KX} ${KY - from}V${KY - to}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const KNOBS = {
+  // the lid of the pedal itself: its paint, print and lamps, with a ridged black knob under a silver cap
+  a:
+    // printed lines run from the scale to the names
+    `<path d="M${spot(-78, 43.5).join(" ")}A43.5 43.5 0 0 1 ${spot(78, 43.5).join(" ")}M${spot(-78, 43.5).join(" ")}L117 82H84M${spot(78, 43.5).join(" ")}L223 82H256` +
+    `M${spot(-42, 43.5).join(" ")}L136 40H115M${spot(42, 43.5).join(" ")}L204 40H225" fill="none" stroke="#15110d" stroke-width="1.8" stroke-linejoin="round"/>` +
+    lamps(43.5, 3.5) +
+    shadow(34) +
+    ring(34, "#040303", "", 5) +
+    ring(34, "url(#kBlack)", 'stroke="#fff" stroke-opacity=".22" stroke-width=".8"') +
+    turning(teeth(30.8, 5.8, 44, "rgba(0,0,0,.72)") + pointer(25, 32.5, 4.4, "#fff6e2")) +
+    ring(24, "#000", 'opacity=".55"', 3) +
+    ring(23, "url(#kSilver)", 'stroke="#3b3d41" stroke-width=".8"') +
+    [18, 13, 8].map(r => ring(r, "none", 'stroke="#fff" stroke-opacity=".42" stroke-width=".7"')).join("") +
+    turning(pointer(9, 20, 3.6, "#1b1917")),
+  // the front of an old echo: black crackle paint, names in windows with a lamp behind the chosen one
+  b:
+    `<path d="${Array.from({ length: 27 }, (_, i) => ray(-78 + i * 6, 39.5, i % 6 ? 42.5 : 44.5)).join("")}" stroke="#f1e4c8" stroke-width="1.5" stroke-linecap="round"/>` +
+    shadow(35) +
+    ring(35, "#000", "", 5) +
+    ring(35, "url(#kBlack)", 'stroke="#fff" stroke-opacity=".25" stroke-width=".8"') +
+    turning(teeth(32, 5.4, 30, "rgba(0,0,0,.8)")) +
+    ring(27, "var(--fc)", 'stroke="#000" stroke-opacity=".7" stroke-width="1.4"') +
+    ring(27, "url(#kDome)") +
+    turning(pointer(10, 34, 5, "#fff6e2")) +
+    ring(7, "url(#kBlack)", 'stroke="#000" stroke-width=".8"'),
+  // an amplifier's metal faceplate: cut letters, a dish in the family's paint and a cream chicken-head knob
+  c:
+    ring(41, "#fff", 'opacity=".75"', 1.4) +
+    ring(41, "url(#kWell)") +
+    ring(38.5, "var(--fc)") +
+    ring(38.5, "url(#kDome)") +
+    `<path d="${STOPS.map(s => ray(s.a, 31.5, 36)).join("")}" stroke="#15110d" stroke-width="3" stroke-linecap="round"/>` +
+    `<ellipse cx="${KX + 5}" cy="${KY + 8}" rx="33" ry="31" fill="url(#kShade)"/>` +
+    ring(22, "#4d3d28", "", 4) +
+    ring(22, "url(#kCream)") +
+    turning(
+      `<path transform="translate(3 5)" opacity=".35" d="M${KX} ${KY - 36}C${KX + 5} ${KY - 25} ${KX + 12} ${KY - 12} ${KX + 12.5} ${KY + 2}V${KY + 24}Q${KX} ${KY + 31} ${KX - 12.5} ${KY + 24}V${KY + 2}C${KX - 12} ${KY - 12} ${KX - 5} ${KY - 25} ${KX} ${KY - 36}Z"/>` +
+        `<path d="M${KX} ${KY - 36}C${KX + 5} ${KY - 25} ${KX + 12} ${KY - 12} ${KX + 12.5} ${KY + 2}V${KY + 24}Q${KX} ${KY + 31} ${KX - 12.5} ${KY + 24}V${KY + 2}C${KX - 12} ${KY - 12} ${KX - 5} ${KY - 25} ${KX} ${KY - 36}Z" fill="#f3e8cf" stroke="#7d6643" stroke-width="1"/>` +
+        `<path d="M${KX - 5.5} ${KY + 22}V${KY}L${KX} ${KY - 27}L${KX + 5.5} ${KY}V${KY + 22}" fill="#fffaf0"/><path d="M${KX} ${KY - 27}L${KX + 5.5} ${KY}V${KY + 22}" fill="none" stroke="#b89f74" stroke-width="1.2"/><path d="M${KX} ${KY - 27}L${KX - 5.5} ${KY}V${KY + 22}" fill="none" stroke="#d9c7a2" stroke-width="1"/>` +
+        pointer(16, 31, 2.6, "#c22d1a")
+    )
+};
+export const LOOK = () => document.documentElement.dataset.strip || "a";
+export const plate = () => {
+  const look = LOOK();
+  return (
+    `<div class="ppplate look-${look}"><i class="ppscrew"></i><i class="ppscrew"></i>` +
+    `<svg class="ppknob" viewBox="0 0 340 108" aria-hidden="true">${DEFS}${KNOBS[look]}<circle class="ppgrip" cx="${KX}" cy="${KY}" r="38" fill="transparent"/></svg>` +
+    `<div role="tablist" aria-label="About this pedal">` +
+    STOPS.map(
+      s =>
+        `<button role="tab" id="ppt-${s.k}" data-stop="${s.k}" aria-controls="ppp-${s.k}" ` +
+        `style="left:${((s.x / 340) * 100).toFixed(2)}%;top:${((s.y / 108) * 100).toFixed(2)}%"><span>${s.t}</span></button>`
+    ).join("") +
+    `</div></div>`
+  );
+};
 
 /* ---------- what lies on the counter ---------- */
 const paper = (cls, body) => `<section class="pppaper ${cls}">${body}</section>`;
 // a relative on the shelf: its drawing, its name on tape, its year and what it is to this pedal
 const relative = (x, what) => {
-  const extra = /\(([^)]*)\)\s*$/.exec(x.n)?.[1];
+  const extra = /\(([^)]*)\)\s*$/.exec(x.n)?.[1],
+    y = firstYear(x);
   return (
     `<button class="pprel" data-go="${x.id}"><span class="pppic">${pic(x)}</span><b>${esc(shortName(x))}${extra ? ` (${esc(extra)})` : ""}</b>` +
-    `<span>${x.y ? `<em>${x.y}</em> ` : ""}${esc(what)}</span></button>`
+    `<span>${y.big === "Undated" ? "" : `<em>${yearLine(y)}</em> `}${esc(what)}</span></button>`
   );
 };
 const soundNote = b => `<div><h4>${esc(b.h)}</h4>${para(b.t, b.n)}</div>`;
@@ -172,7 +257,7 @@ function details(d, more) {
         ? `<h4>Versions</h4><ul>${d.versions.map(v => `<li>${esc(v)}</li>`).join("")}</ul>`
         : "") +
         (d.versions.length && maker(p) === p.m ? "" : row("Maker", esc(p.m))) +
-        (p.yr === plateYear(p) && d.versions.length ? "" : row("Years", esc(p.yr))) +
+        (p.yr === firstYear(p).big && d.versions.length ? "" : row("Years", esc(p.yr))) +
         (d.versions.length && country(p) === p.c ? "" : row("Made in", esc(country(p)))) +
         row("Bypass", esc(d.bypass)) + (more.market.startsWith("<a") ? row("On the market", more.market) : "")
     ) +
@@ -294,7 +379,8 @@ export function turnTo(root, k) {
     b.tabIndex = b.dataset.stop === at ? 0 : -1;
   });
   root.querySelectorAll(".ppfoot button").forEach(b => b.setAttribute("aria-expanded", String(k === "sources")));
-  root.querySelector(".pppoint").style.transform = `rotate(${STOPS.find(x => x.k === at).a}deg)`;
+  root.querySelectorAll(".pppoint").forEach(x => (x.style.transform = `rotate(${STOPS.find(s => s.k === at).a}deg)`));
+  root.querySelectorAll(".pplamp").forEach(x => x.classList.toggle("lit", x.dataset.lamp === at));
   const read = root.querySelector(".ppread");
   read.scrollTop = 0;
   more(read);
