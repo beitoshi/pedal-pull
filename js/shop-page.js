@@ -4,7 +4,7 @@
    file only draws it. Nothing here changes the save. */
 import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, shortName, TIERS, UNLOCKS } from "./core.js";
 import { SFX } from "./sound.js";
-import { art, cardArt, isWorn, setNo, sockets } from "./pedal-art.js";
+import { art, cardArt, firstYear, isWorn, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
 
 const BYPASS_WORDS = {
@@ -17,7 +17,8 @@ const owned = id => !!S.owned[id];
 const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : "");
 // a pedal you don't own yet stays a dark shape, as on its card
 const pic = p => (owned(p.id) ? cardArt(p) : art(p, true));
-const para = (t, n = []) => `<p>${esc(t)}${n.length ? `<sup>${[...new Set(n)].sort((a, b) => a - b).join(" ")}</sup>` : ""}</p>`;
+const para = (t, n = []) =>
+  `<p>${esc(t)}${n.length ? `<sup>${[...new Set(n)].sort((a, b) => a - b).join(" ")}</sup>` : ""}</p>`;
 
 /* everything the page says about a pedal, with one numbered list of sources for all of it */
 function facts(p) {
@@ -55,17 +56,8 @@ function facts(p) {
 /* ---------- the shelf, the tag and the knob ---------- */
 // the tag has room for the plain name of the maker; Details has the rest, and says when a country isn't confirmed
 const maker = p => p.m.replace(/\s*\(.*|, .*| with .*/, "");
-const country = p => (!p.c ? "Country not confirmed" : p.fl.some(x => /countr/i.test(x)) ? p.c + ", not confirmed" : p.c);
-/* the first year as the tag may print it: big, with the word or the other year that keeps it honest. p.y is only for
-   sorting and names one year even where the sources don't, so the words come from p.yr: "About 1978", "1977 or 1978",
-   "late 1960s to 1975". No year in there at all: Undated */
-export function firstYear(p) {
-  const m = /^(.*?)\b(\d{4}s?)(?: or (\d{4}))?/.exec(p.yr),
-    word = m && /\b(about|around|c\.|by|after|early to mid|early-mid|early|mid|late)(?=[ \d-]|$)/i.exec(m[1])?.[1].toLowerCase();
-  if (!m || /\bto $/.test(m[1])) return { big: "Undated" };
-  return { big: m[2], pre: /^(around|c\.)$/.test(word) ? "about" : word?.replace("early-mid", "early to mid"), or: m[3] };
-}
-const yearLine = y => [y.pre, y.big, y.or && `or ${y.or}`].filter(Boolean).join(" ");
+const country = p =>
+  !p.c ? "Country not confirmed" : p.fl.some(x => /countr/i.test(x)) ? p.c + ", not confirmed" : p.c;
 /* the drawing cut close to the pedal's own case, so a small box and a big one both fill the shelf, standing on its floor.
    A mini still looks smaller than the rest: the cut never gets closer than FIT */
 const FIT = 124;
@@ -84,16 +76,22 @@ const shelf = p => {
   const y = firstYear(p),
     // the year it ended, or the words that stand in for a year; Details has the years in full
     run = y.big === "Undated" ? p.yr.length < 13 && p.yr : /^\d{4}(?: to |-)(\d{4})$/.exec(p.yr)?.[1];
-  return `<div class="ppstage"><div class="ppped">${onShelf(p)}</div>` +
-  `<svg class="ppstring" aria-hidden="true"><path d="M26 4C12 16 8 40 13 64M26 4C24 22 20 42 13 64"/><circle cx="26" cy="4" r="3.2"/></svg>` +
-  `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
-  `${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.or ? ` <small>or ${y.or}</small>` : ""}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
-  [esc(maker(p)), country(p) === p.c && esc(p.c.replace(/ \(.*/, "")), run && `<i>${/^\d/.test(run) ? "to " : ""}${esc(run)}</i>`]
-    .filter(Boolean)
-    .join("<br>") +
-  `</span></div>` +
-  `<div class="ppmarks"><span class="pptier t${p.t}">${TIERS[p.t]}</span>${S.owned[p.id]?.foil ? `<span class="pptier foil">Foil</span>` : ""}` +
-  `<span class="ppno">${setNo(p)}</span></div></div></div>`;
+  return (
+    `<div class="ppstage"><div class="ppped">${onShelf(p)}</div>` +
+    `<svg class="ppstring" aria-hidden="true"><path d="M26 4C12 16 8 40 13 64M26 4C24 22 20 42 13 64"/><circle cx="26" cy="4" r="3.2"/></svg>` +
+    `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
+    `${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.or ? ` <small>or ${y.or}</small>` : ""}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
+    [
+      esc(maker(p)),
+      country(p) === p.c && esc(p.c.replace(/ \(.*/, "")),
+      run && `<i>${/^\d/.test(run) ? "to " : ""}${esc(run)}</i>`
+    ]
+      .filter(Boolean)
+      .join("<br>") +
+    `</span></div>` +
+    `<div class="ppmarks"><span class="pptier t${p.t}">${TIERS[p.t]}</span>${S.owned[p.id]?.foil ? `<span class="pptier foil">Foil</span>` : ""}` +
+    `<span class="ppno">${setNo(p)}</span></div></div></div>`
+  );
 };
 
 /* the five things to read: the name on the plate, where its window stands there (in the plate's own box of 340 by 108)
@@ -117,16 +115,33 @@ const grad = (id, stops) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 // what turns is only this small group, so the light on the knob stays where the light is
 const turning = body => `<g class="pppoint">${body}</g>`;
-const mark = (from, to, w, c) => `<path d="M${KX} ${KY - from}V${KY - to}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const mark = (from, to, w, c) =>
+  `<path d="M${KX} ${KY - from}V${KY - to}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
 /* the knob: a ridged black skirt under a silver cap. Black on a black plate, so it stands on a bright washer, its rim
    catches the light from the upper left, and the plate glows a little where that light falls */
 const KNOB =
   `<svg class="ppknob" viewBox="0 0 340 108" aria-hidden="true"><defs>` +
   `<radialGradient id="ppShade"><stop offset=".55" stop-opacity=".85"/><stop offset=".78" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>` +
   `<radialGradient id="ppSheen"><stop offset=".45" stop-color="var(--knobSheen)" stop-opacity=".3"/><stop offset="1" stop-color="var(--knobSheen)" stop-opacity="0"/></radialGradient>` +
-  grad("ppSkirt", [[0, "#8d857b"], [0.3, "#4a443e"], [0.65, "#25211e"], [1, "#12100e"]]) +
-  grad("ppRim", [[0, "#f3ece0"], [0.4, "#8f877c"], [1, "#3a3530"]]) +
-  grad("ppCap", [[0, "#ffffff"], [0.24, "#d3d6da"], [0.46, "#8c9197"], [0.6, "#c9cdd1"], [0.8, "#f4f5f6"], [1, "#83888e"]]) +
+  grad("ppSkirt", [
+    [0, "#8d857b"],
+    [0.3, "#4a443e"],
+    [0.65, "#25211e"],
+    [1, "#12100e"]
+  ]) +
+  grad("ppRim", [
+    [0, "#f3ece0"],
+    [0.4, "#8f877c"],
+    [1, "#3a3530"]
+  ]) +
+  grad("ppCap", [
+    [0, "#ffffff"],
+    [0.24, "#d3d6da"],
+    [0.46, "#8c9197"],
+    [0.6, "#c9cdd1"],
+    [0.8, "#f4f5f6"],
+    [1, "#83888e"]
+  ]) +
   `</defs>` +
   // the scale, with a longer mark at each name
   `<path d="${Array.from({ length: 27 }, (_, i) => ray(i * 6 - 78, 38.5, STOPS.some(s => s.a === i * 6 - 78) ? 43 : 41)).join("")}" stroke="var(--scale)" stroke-width="1.5" stroke-linecap="round"/>` +
@@ -170,10 +185,7 @@ function story(d) {
   const { p } = d,
     par = byId[p.p];
   return (
-    paper(
-      "ppticket",
-      `<p class="pplead">${esc(p.lore)}</p>${para(p.h, d.history)}`
-    ) +
+    paper("ppticket", `<p class="pplead">${esc(p.lore)}</p>${para(p.h, d.history)}`) +
     (p.u ? `<section class="pppass"><i></i><h3>Who made it famous</h3>${para(p.u)}</section>` : "") +
     // a pedal with little written about it: where it comes from, and its first note, so the counter isn't left bare
     (!p.u && par && p.h.length < 200
@@ -205,13 +217,12 @@ function details(d, more) {
   return (
     paper(
       "ppspec",
-      (d.versions.length
-        ? `<h4>Versions</h4><ul>${d.versions.map(v => `<li>${esc(v)}</li>`).join("")}</ul>`
-        : "") +
+      (d.versions.length ? `<h4>Versions</h4><ul>${d.versions.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : "") +
         (d.versions.length && maker(p) === p.m ? "" : row("Maker", esc(p.m))) +
         (p.yr === firstYear(p).big && d.versions.length ? "" : row("Years", esc(p.yr))) +
         (d.versions.length && country(p) === p.c ? "" : row("Made in", esc(country(p)))) +
-        row("Bypass", esc(d.bypass)) + (more.market.startsWith("<a") ? row("On the market", more.market) : "")
+        row("Bypass", esc(d.bypass)) +
+        (more.market.startsWith("<a") ? row("On the market", more.market) : "")
     ) +
     (p.tip
       ? `<section class="ppnote"><h3>When buying</h3>${para(p.tip)}<small>General advice, not checked against a source.</small></section>`
@@ -221,7 +232,10 @@ function details(d, more) {
 }
 function family(d, more) {
   const { p } = d,
-    all = [...d.line.map(x => relative(x, x.id === p.p ? "before it" : "earlier")), ...d.next.map(x => relative(x, x.r))],
+    all = [
+      ...d.line.map(x => relative(x, x.id === p.p ? "before it" : "earlier")),
+      ...d.next.map(x => relative(x, x.r))
+    ],
     fam = famById[p.f];
   return (
     `<div class="ppshelves"><p>${nameHTML(p.f, esc(fam.n) + " family")}<span>` +
@@ -268,7 +282,9 @@ const receipt = d =>
       (d.sources.length
         ? `<ol>${d.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ol>`
         : `<p>Not yet checked against a source.</p>`) +
-      (d.open.length ? `<h4 class="ppstamp">Not confirmed yet</h4><ul>${d.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "") +
+      (d.open.length
+        ? `<h4 class="ppstamp">Not confirmed yet</h4><ul>${d.open.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+        : "") +
       (d.drawn.length ? `<small>${d.drawn.map(esc).join(" ")}</small>` : "")
   );
 function locked(d) {
@@ -360,14 +376,22 @@ export function runKnob(dlg) {
     // straight to what isn't confirmed, when that is what was pressed
     if (ask) {
       const read = dlg.querySelector(".ppread");
-      read.scrollTop += dlg.querySelector(".ppstamp").getBoundingClientRect().top - read.getBoundingClientRect().top - 14;
+      read.scrollTop +=
+        dlg.querySelector(".ppstamp").getBoundingClientRect().top - read.getBoundingClientRect().top - 14;
     }
   });
   dlg.addEventListener("keydown", e => {
     const b = e.target.closest("[role=tab]"),
       i = b && STOPS.findIndex(s => s.k === b.dataset.stop);
     if (!b) return;
-    const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: STOPS.length - 1 }[e.key];
+    const to = {
+      ArrowRight: i + 1,
+      ArrowDown: i + 1,
+      ArrowLeft: i - 1,
+      ArrowUp: i - 1,
+      Home: 0,
+      End: STOPS.length - 1
+    }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     const k = STOPS[(to + STOPS.length) % STOPS.length].k;
@@ -402,5 +426,8 @@ export function runKnob(dlg) {
     if (tap) go(STOPS[(STOPS.findIndex(s => s.k === at) + 1) % STOPS.length].k);
   });
   dlg.addEventListener("pointercancel", () => (turn = null));
-  dlg.addEventListener("scroll", e => e.target.classList?.contains("ppread") && more(e.target), { capture: true, passive: true });
+  dlg.addEventListener("scroll", e => e.target.classList?.contains("ppread") && more(e.target), {
+    capture: true,
+    passive: true
+  });
 }

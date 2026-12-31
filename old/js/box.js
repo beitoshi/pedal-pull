@@ -58,7 +58,7 @@ import {
   weekChal,
   weekReady
 } from "./challenges.js";
-import { dlg, openEntry, unlockName } from "./pedal-page.js";
+import { dlg, drawingOn, openEntry, unlockName } from "./pedal-page.js";
 
 /* ---------- packs ---------- */
 function pickTier(w) {
@@ -1077,8 +1077,8 @@ function flyHome(i) {
 /* Opening a pedal: the sheet starts shrunk so its card sits exactly over the tapped card,
    then grows into place in one move, so the small card seems to become the page */
 export function growEntry(fromEl) {
-  const c = dlg.querySelector(".ehead .card"),
-    a = fromEl.getBoundingClientRect(),
+  const c = dlg.querySelector(".ppped .lip"),
+    a = drawingOn(fromEl).getBoundingClientRect(),
     d = dlg.getBoundingClientRect();
   const b = c && c.getBoundingClientRect();
   if (!b || !b.width || !a.width || !d.width) return;

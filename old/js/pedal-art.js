@@ -64,7 +64,7 @@ const floorShadow = ([x, r, y]) => {
 
 /* road-worn art: copy 5 of a pedal scuffs its paint, the way a pedal looks after years on a gigging board.
    The marks are seeded by the pedal's id, so the same pedal always wears the same way. */
-const isWorn = id => (S.owned[id]?.n || 0) >= 5 && !(S.clean && S.clean[id]);
+export const isWorn = id => (S.owned[id]?.n || 0) >= 5 && !(S.clean && S.clean[id]);
 function roadWorn(p, id, body) {
   const r = rng(seedOf(p.id + ":worn")),
     f = n => n.toFixed(1);
@@ -533,8 +533,8 @@ export const mapleCut = p => {
   const sd = seedOf(p.id);
   return [((sd >>> 7) % 5) / 4, ((sd >>> 11) % 3) / 2];
 };
-// the pedal as a full card draws it (centred and sized as on the card), for the share picture
-export const cardArt = p => centred(art(p, false), p.id);
+// the pedal as a full card draws it (centred and sized as on the card), for the share picture and its own page
+export const cardArt = (p, worn) => centred(art(p, false, worn), p.id);
 export const famColour = p => famCol(p.f),
   famLabel = p => famName(p.f);
 // a model number like OD-855 stays in one piece when a name runs to two lines (an invisible joiner on each side of

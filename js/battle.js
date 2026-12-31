@@ -34,7 +34,7 @@ import {
   shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, rng, seedOf } from "./pedal-art.js";
+import { art, rng, seedOf, yearSay } from "./pedal-art.js";
 import { burst, RM } from "./box.js";
 import { bump } from "./challenges.js";
 import { battlePick, pickArt, pickById, earnPick, pickGot } from "./picks.js";
@@ -1402,7 +1402,7 @@ export function battleUI() {
     return (
       `<div class="bbbig" id="bbBig"><div class="bbbc t${p.t}"><span class="gart">${art(p)}` +
       `</span><b>${esc(p.n)}</b>` +
-      `<span>${TIERS[p.t]} · ${esc(famName(p.f))}${p.y ? ` · ${p.y}` : ""}</span><span class="bbbp">Power ${bbPow(p)}` +
+      `<span>${TIERS[p.t]} · ${esc(famName(p.f))}${yearSay(p) && ` · ${yearSay(p)}`}</span><span class="bbbp">Power ${bbPow(p)}` +
       ` · ${BB_ROWS[BB_ROW[p.f]]} row</span>` +
       `<small><b>${esc(bbAbOf(p).n)}:</b> ${esc(bbAbOf(p).t)}</small>` +
       `<span class="small muted">Tap anywhere to close</span></div></div>`

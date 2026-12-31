@@ -21,7 +21,19 @@ import {
   shortName
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card, cardArt, edgeColour, famColour, mapleCut, plateYear, scene, setNo, WIDE } from "./pedal-art.js";
+import {
+  art,
+  card,
+  cardArt,
+  edgeColour,
+  famColour,
+  mapleCut,
+  plateYear,
+  scene,
+  setNo,
+  WIDE,
+  yearSay
+} from "./pedal-art.js";
 import { headHTML, keyHTML, PLATE_SIDE, plateArt } from "./family-plates.js";
 import { allFoils, burst, current, famFoil, RM, TIMING } from "./box.js";
 import { bump } from "./challenges.js";
@@ -361,7 +373,7 @@ function inspect(id, fromEl) {
   foilsStay();
   clearTimeout(insp.rest);
   insp.rest = setTimeout(() => IN.hidden || foilsRest(), 700);
-  $("#iName").textContent = [shortName(p), TIERS[p.t], p.y].filter(Boolean).join(" · ");
+  $("#iName").textContent = [shortName(p), TIERS[p.t], yearSay(p)].filter(Boolean).join(" · ");
   $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);
   $("#iHint").textContent =
     p.t >= 4 ? "Drag to turn it. Press and hold to switch it on" : "Drag the card to turn it in the light";
@@ -1172,8 +1184,20 @@ async function drawShare(p, best) {
   spacing("0px");
   for (let i = 0; i <= t; i++) x.fillRect(cx + side + tw + 5 * K + i * 6 * K, base - 6.4 * K, 4 * K, 4 * K);
   x.textAlign = "right";
-  x.font = `800 ${Math.round(15 * K)}px ${disp}`;
-  x.fillText(plateYear(p), cx + cw - side, py + 19 * K - up);
+  // what keeps an unsure year honest ("c.", "/78") is set small beside it, as on the card
+  const yr = plateYear(p),
+    yb = py + 19 * K - up;
+  let yx = cx + cw - side;
+  for (const [s, size] of [
+    [yr.post, 10.5],
+    [yr.big, 15],
+    [yr.pre && yr.pre + " ", 10.5]
+  ])
+    if (s) {
+      x.font = `800 ${Math.round(size * K)}px ${disp}`;
+      x.fillText(s, yx, yb);
+      yx -= x.measureText(s).width;
+    }
   // the set number in a crooked stamp. The family's name stays off: beside the longer rarities there is no room for it
   const sno = setNo(p);
   x.save();
