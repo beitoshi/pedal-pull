@@ -253,7 +253,7 @@ export let current = [],
 let pendingPulls = null,
   wishFound = "";
 function nextPulls() {
-  if (!pendingPulls) pendingPulls = rollPack();
+  if (!pendingPulls) pendingPulls = ['dly-cc','ph-p90block','ts808hw','dly-re201','rat-bud'].map(id => ({ id, foil: false })); // test copy: one of each rarity
   return pendingPulls;
 }
 function openPack() {

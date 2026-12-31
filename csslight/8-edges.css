@@ -1,0 +1,21 @@
+/* Mockup only: slim edges on commons and uncommons. [data-edge] picks the version */
+[data-edge] .card.full.t0:not(.miss),[data-edge] .card.full.t1:not(.miss){
+  border-color:var(--ec);background:var(--ec);
+  box-shadow:0 0 0 1px var(--er),0 1px 0 rgba(0,0,0,.25),0 8px 18px -10px rgba(0,0,0,.55)!important}
+[data-edge] .card.full.t0:not(.miss)::before,[data-edge] .card.full.t1:not(.miss)::before{z-index:4;border-radius:var(--rin);box-shadow:inset 0 0 0 1.6px var(--ec)!important}
+/* A: a cream printed margin; the family's own colour */
+[data-edge=a] .card.full.t0{--ec:var(--paper);--er:#3a2a1b}
+[data-edge=a] .card.full.t1{--ec:color-mix(in srgb,var(--fc) 88%,#1a100a);--er:color-mix(in srgb,var(--fc) 30%,#0c0806)}
+/* B: only the thin dark outline the rarer cards have */
+[data-edge=b] .card.full.t0{--ec:#3a2a1b;--er:#3a2a1b}
+[data-edge=b] .card.full.t1{--ec:color-mix(in srgb,var(--fc) 38%,#0c0806);--er:color-mix(in srgb,var(--fc) 38%,#0c0806)}
+[data-edge=b] .card.full.t0:not(.miss)::before,[data-edge=b] .card.full.t1:not(.miss)::before{box-shadow:none!important}
+/* C: bare maple, like the unstained binding on a guitar; the family's own colour */
+[data-edge=c] .card.full.t0{--ec:#c9a26a;--er:#3a2a1b}
+[data-edge=c] .card.full.t1{--ec:color-mix(in srgb,var(--fc) 88%,#1a100a);--er:color-mix(in srgb,var(--fc) 30%,#0c0806)}
+/* the print keeps clear of the edge, as on a rare */
+:is([data-edge=a],[data-edge=c]) .card.full:is(.t0,.t1) .nm{padding:9px 11px 7px!important}
+:is([data-edge=a],[data-edge=c]) .card.full:is(.t0,.t1) .meta{padding:7px 10px 9px!important}
+:is([data-edge=a],[data-edge=c]) .card.full:is(.t0,.t1) .art > .cnt{right:7px}
+/* a foil's pearl edge covers it */
+[data-edge] .card.full.foil:is(.t0,.t1):not(.miss){border-color:#4a4453}
