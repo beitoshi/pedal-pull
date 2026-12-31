@@ -23,13 +23,13 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
 <p align="center">
   <img src="docs/screenshots/collection.jpg" alt="The collection: printed cards on wooden shelves: sunburst commons, tweed uncommons, flame maple rares with a slim painted edge, smoked steel epics and black and gold legendaries, each with its rarity, year and stamped set number" width="30%">
   &nbsp;
-  <img src="docs/screenshots/board.jpg" alt="The Board: a wah, a TS9 Tube Screamer, a Fuzz Face and a Deluxe Memory Man in a chain, with notes on what's unusual about the order" width="30%">
+  <img src="docs/screenshots/board.jpg" alt="The Board, guitar on the right and amp on the left: patch cables run from a wah to a TS9 Tube Screamer, a Fuzz Face and a Deluxe Memory Man, with notes on what's unusual about the order" width="30%">
   &nbsp;
   <img src="docs/screenshots/battle.jpg" alt="Battle of the Bands: a round under way, with the picked card's row lit and the hand at the bottom" width="30%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/gig.jpg" alt="Gig Night: three pedals on the board for a band that wants a wah and a fuzz" width="30%">
+  <img src="docs/screenshots/gig.jpg" alt="Gig Night: three pedals on the board for a band that wants a chorus and a fuzz" width="30%">
   &nbsp;
   <img src="docs/screenshots/crate.jpg" alt="Crate Dig: six pedals shelved in order of the year they first came out, and the next one to place" width="30%">
   &nbsp;
