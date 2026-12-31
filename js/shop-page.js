@@ -96,110 +96,62 @@ const shelf = p => {
   `<span class="ppno">${setNo(p)}</span></div></div></div>`;
 };
 
-/* the five things to read: the name on the plate, where it stands there (in the plate's own box of 340 by 108) and how
-   far the knob turns to point at it */
+/* the five things to read: the name on the plate, where its window stands there (in the plate's own box of 340 by 108)
+   and how far the knob turns to point at it */
 const STOPS = [
-  { k: "story", t: "Story", x: 44, y: 82, a: -78 },
-  { k: "sound", t: "Sound", x: 82, y: 40, a: -42 },
-  { k: "details", t: "Details", x: 170, y: 16, a: 0 },
-  { k: "family", t: "Family", x: 258, y: 40, a: 42 },
-  { k: "play", t: "Play", x: 296, y: 82, a: 78 }
+  { k: "story", t: "Story", x: 44, y: 84, a: -78 },
+  { k: "sound", t: "Sound", x: 82, y: 43, a: -42 },
+  { k: "details", t: "Details", x: 170, y: 21, a: 0 },
+  { k: "family", t: "Family", x: 258, y: 43, a: 42 },
+  { k: "play", t: "Play", x: 296, y: 84, a: 78 }
 ];
 const KX = 170,
-  KY = 74;
+  KY = 77;
 const spot = (deg, r) => {
   const a = ((deg - 90) * Math.PI) / 180;
-  return [KX + r * Math.cos(a), KY + r * Math.sin(a)].map(v => v.toFixed(1));
+  return [KX + r * Math.cos(a), KY + r * Math.sin(a)].map(v => v.toFixed(1)).join(" ");
 };
-const ray = (deg, from, to) => `M${spot(deg, from).join(" ")}L${spot(deg, to).join(" ")}`;
+const ray = (deg, from, to) => `M${spot(deg, from)}L${spot(deg, to)}`;
 const ring = (r, f, m = "", dy = 0) => `<circle cx="${KX}" cy="${KY + dy}" r="${r}" fill="${f}" ${m}/>`;
-const teeth = (r, w, n, c) => {
-  const p = (Math.PI * 2 * r) / n;
-  return ring(r, "none", `stroke="${c}" stroke-width="${w}" stroke-dasharray="${(p * 0.46).toFixed(3)} ${(p * 0.54).toFixed(3)}"`);
-};
-const grad = (id, stops, m = 'x1="0" y1="0" x2="1" y2="1"') =>
-  `<linearGradient id="${id}" ${m}>${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
-const DEFS =
-  "<defs>" +
-  `<radialGradient id="kShade"><stop offset=".55" stop-opacity=".62"/><stop offset=".78" stop-opacity=".3"/><stop offset="1" stop-opacity="0"/></radialGradient>` +
-  grad("kBlack", [[0, "#6a645d"], [0.32, "#2c2825"], [1, "#0b0a09"]]) +
-  grad("kWell", [[0, "#0b0a09"], [0.6, "#26221f"], [1, "#4b453f"]]) +
-  grad("kSilver", [[0, "#ffffff"], [0.24, "#d3d6da"], [0.46, "#8c9197"], [0.6, "#c9cdd1"], [0.8, "#f4f5f6"], [1, "#83888e"]]) +
-  grad("kCream", [[0, "#fffdf4"], [0.45, "#efe2c6"], [1, "#b79f78"]]) +
-  `<radialGradient id="kDome" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-opacity=".36"/></radialGradient>` +
-  `<radialGradient id="kLit" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff3df"/><stop offset=".3" stop-color="#ff9a62"/><stop offset="1" stop-color="#e0301a"/></radialGradient>` +
-  `<radialGradient id="kGlow"><stop offset="0" stop-color="#ff5a32" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a32" stop-opacity="0"/></radialGradient>` +
-  "</defs>";
-const shadow = r => `<ellipse cx="${KX + 6}" cy="${KY + 9}" rx="${r * 1.36}" ry="${r * 1.24}" fill="url(#kShade)"/>`;
-const lamps = (r, size) =>
-  STOPS.map(s => {
-    const [x, y] = spot(s.a, r);
-    return (
-      `<g class="pplamp" data-lamp="${s.k}"><circle cx="${x}" cy="${y}" r="${size + 1.5}" fill="#15110d"/><circle cx="${x}" cy="${y}" r="${size}" fill="#571b12"/>` +
-      `<g class="on"><circle cx="${x}" cy="${y}" r="${size * 2.7}" fill="url(#kGlow)"/><circle cx="${x}" cy="${y}" r="${size}" fill="url(#kLit)"/></g></g>`
-    );
-  }).join("");
-// what turns: only this small group, so the light on the knob stays where the light is
+const grad = (id, stops) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+// what turns is only this small group, so the light on the knob stays where the light is
 const turning = body => `<g class="pppoint">${body}</g>`;
-const pointer = (from, to, w, c) => `<path d="M${KX} ${KY - from}V${KY - to}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
-const KNOBS = {
-  // the lid of the pedal itself: its paint, print and lamps, with a ridged black knob under a silver cap
-  a:
-    // printed lines run from the scale to the names
-    `<path d="M${spot(-78, 43.5).join(" ")}A43.5 43.5 0 0 1 ${spot(78, 43.5).join(" ")}M${spot(-78, 43.5).join(" ")}L117 82H84M${spot(78, 43.5).join(" ")}L223 82H256` +
-    `M${spot(-42, 43.5).join(" ")}L136 40H115M${spot(42, 43.5).join(" ")}L204 40H225" fill="none" stroke="#15110d" stroke-width="1.8" stroke-linejoin="round"/>` +
-    lamps(43.5, 3.5) +
-    shadow(34) +
-    ring(34, "#040303", "", 5) +
-    ring(34, "url(#kBlack)", 'stroke="#fff" stroke-opacity=".22" stroke-width=".8"') +
-    turning(teeth(30.8, 5.8, 44, "rgba(0,0,0,.72)") + pointer(25, 32.5, 4.4, "#fff6e2")) +
-    ring(24, "#000", 'opacity=".55"', 3) +
-    ring(23, "url(#kSilver)", 'stroke="#3b3d41" stroke-width=".8"') +
-    [18, 13, 8].map(r => ring(r, "none", 'stroke="#fff" stroke-opacity=".42" stroke-width=".7"')).join("") +
-    turning(pointer(9, 20, 3.6, "#1b1917")),
-  // the front of an old echo: black crackle paint, names in windows with a lamp behind the chosen one
-  b:
-    `<path d="${Array.from({ length: 27 }, (_, i) => ray(-78 + i * 6, 39.5, i % 6 ? 42.5 : 44.5)).join("")}" stroke="#f1e4c8" stroke-width="1.5" stroke-linecap="round"/>` +
-    shadow(35) +
-    ring(35, "#000", "", 5) +
-    ring(35, "url(#kBlack)", 'stroke="#fff" stroke-opacity=".25" stroke-width=".8"') +
-    turning(teeth(32, 5.4, 30, "rgba(0,0,0,.8)")) +
-    ring(27, "var(--fc)", 'stroke="#000" stroke-opacity=".7" stroke-width="1.4"') +
-    ring(27, "url(#kDome)") +
-    turning(pointer(10, 34, 5, "#fff6e2")) +
-    ring(7, "url(#kBlack)", 'stroke="#000" stroke-width=".8"'),
-  // an amplifier's metal faceplate: cut letters, a dish in the family's paint and a cream chicken-head knob
-  c:
-    ring(41, "#fff", 'opacity=".75"', 1.4) +
-    ring(41, "url(#kWell)") +
-    ring(38.5, "var(--fc)") +
-    ring(38.5, "url(#kDome)") +
-    `<path d="${STOPS.map(s => ray(s.a, 31.5, 36)).join("")}" stroke="#15110d" stroke-width="3" stroke-linecap="round"/>` +
-    `<ellipse cx="${KX + 5}" cy="${KY + 8}" rx="33" ry="31" fill="url(#kShade)"/>` +
-    ring(22, "#4d3d28", "", 4) +
-    ring(22, "url(#kCream)") +
-    turning(
-      `<path transform="translate(3 5)" opacity=".35" d="M${KX} ${KY - 36}C${KX + 5} ${KY - 25} ${KX + 12} ${KY - 12} ${KX + 12.5} ${KY + 2}V${KY + 24}Q${KX} ${KY + 31} ${KX - 12.5} ${KY + 24}V${KY + 2}C${KX - 12} ${KY - 12} ${KX - 5} ${KY - 25} ${KX} ${KY - 36}Z"/>` +
-        `<path d="M${KX} ${KY - 36}C${KX + 5} ${KY - 25} ${KX + 12} ${KY - 12} ${KX + 12.5} ${KY + 2}V${KY + 24}Q${KX} ${KY + 31} ${KX - 12.5} ${KY + 24}V${KY + 2}C${KX - 12} ${KY - 12} ${KX - 5} ${KY - 25} ${KX} ${KY - 36}Z" fill="#f3e8cf" stroke="#7d6643" stroke-width="1"/>` +
-        `<path d="M${KX - 5.5} ${KY + 22}V${KY}L${KX} ${KY - 27}L${KX + 5.5} ${KY}V${KY + 22}" fill="#fffaf0"/><path d="M${KX} ${KY - 27}L${KX + 5.5} ${KY}V${KY + 22}" fill="none" stroke="#b89f74" stroke-width="1.2"/><path d="M${KX} ${KY - 27}L${KX - 5.5} ${KY}V${KY + 22}" fill="none" stroke="#d9c7a2" stroke-width="1"/>` +
-        pointer(16, 31, 2.6, "#c22d1a")
-    )
-};
-export const LOOK = () => document.documentElement.dataset.strip || "a";
-export const plate = () => {
-  const look = LOOK();
-  return (
-    `<div class="ppplate look-${look}"><i class="ppscrew"></i><i class="ppscrew"></i>` +
-    `<svg class="ppknob" viewBox="0 0 340 108" aria-hidden="true">${DEFS}${KNOBS[look]}<circle class="ppgrip" cx="${KX}" cy="${KY}" r="38" fill="transparent"/></svg>` +
-    `<div role="tablist" aria-label="About this pedal">` +
-    STOPS.map(
-      s =>
-        `<button role="tab" id="ppt-${s.k}" data-stop="${s.k}" aria-controls="ppp-${s.k}" ` +
-        `style="left:${((s.x / 340) * 100).toFixed(2)}%;top:${((s.y / 108) * 100).toFixed(2)}%"><span>${s.t}</span></button>`
-    ).join("") +
-    `</div></div>`
-  );
-};
+const mark = (from, to, w, c) => `<path d="M${KX} ${KY - from}V${KY - to}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+/* the knob: a ridged black skirt under a silver cap. Black on a black plate, so it stands on a bright washer, its rim
+   catches the light from the upper left, and the plate glows a little where that light falls */
+const KNOB =
+  `<svg class="ppknob" viewBox="0 0 340 108" aria-hidden="true"><defs>` +
+  `<radialGradient id="ppShade"><stop offset=".55" stop-opacity=".85"/><stop offset=".78" stop-opacity=".45"/><stop offset="1" stop-opacity="0"/></radialGradient>` +
+  `<radialGradient id="ppSheen"><stop offset=".45" stop-color="#ffe9c4" stop-opacity=".3"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient>` +
+  grad("ppSkirt", [[0, "#8d857b"], [0.3, "#4a443e"], [0.65, "#25211e"], [1, "#12100e"]]) +
+  grad("ppRim", [[0, "#f3ece0"], [0.4, "#8f877c"], [1, "#3a3530"]]) +
+  grad("ppCap", [[0, "#ffffff"], [0.24, "#d3d6da"], [0.46, "#8c9197"], [0.6, "#c9cdd1"], [0.8, "#f4f5f6"], [1, "#83888e"]]) +
+  `</defs>` +
+  // the scale, with a longer mark at each name
+  `<path d="${Array.from({ length: 27 }, (_, i) => ray(i * 6 - 78, 38.5, STOPS.some(s => s.a === i * 6 - 78) ? 43 : 41)).join("")}" stroke="#f1e4c8" stroke-width="1.5" stroke-linecap="round"/>` +
+  `<ellipse cx="${KX - 5}" cy="${KY - 5}" rx="50" ry="46" fill="url(#ppSheen)"/>` +
+  `<ellipse cx="${KX + 6}" cy="${KY + 9}" rx="46" ry="42" fill="url(#ppShade)"/>` +
+  ring(33, "#050403", 'stroke="#6f675d" stroke-width=".8"', 5) +
+  ring(33, "url(#ppSkirt)", 'stroke="url(#ppRim)" stroke-width="1.5"') +
+  turning(
+    `<path d="${Array.from({ length: 40 }, (_, i) => ray(i * 9 + 4.5, 26.5, 32)).join("")}" stroke="#0b0908" stroke-width="2.1"/>` +
+      mark(25.5, 31.5, 7.4, "#0b0908") +
+      mark(25.5, 31.5, 5, "#fff6e2")
+  ) +
+  ring(23.5, "#000", 'opacity=".6"', 3) +
+  ring(22.5, "url(#ppCap)", 'stroke="#3b3d41" stroke-width=".8"') +
+  [17.5, 12.5, 7.5].map(r => ring(r, "none", 'stroke="#fff" stroke-opacity=".42" stroke-width=".7"')).join("") +
+  turning(mark(8, 19, 4, "#1b1917")) +
+  `<circle class="ppgrip" cx="${KX}" cy="${KY}" r="37" fill="transparent"/></svg>`;
+const plate = () =>
+  `<div class="ppplate"><i class="ppscrew"></i><i class="ppscrew"></i>${KNOB}<div role="tablist" aria-label="About this pedal">` +
+  STOPS.map(
+    s =>
+      `<button role="tab" id="ppt-${s.k}" data-stop="${s.k}" aria-controls="ppp-${s.k}" ` +
+      `style="left:${((s.x / 340) * 100).toFixed(2)}%;top:${((s.y / 108) * 100).toFixed(2)}%"><span>${s.t}</span></button>`
+  ).join("") +
+  `</div></div>`;
 
 /* ---------- what lies on the counter ---------- */
 const paper = (cls, body) => `<section class="pppaper ${cls}">${body}</section>`;
@@ -380,7 +332,6 @@ export function turnTo(root, k) {
   });
   root.querySelectorAll(".ppfoot button").forEach(b => b.setAttribute("aria-expanded", String(k === "sources")));
   root.querySelectorAll(".pppoint").forEach(x => (x.style.transform = `rotate(${STOPS.find(s => s.k === at).a}deg)`));
-  root.querySelectorAll(".pplamp").forEach(x => x.classList.toggle("lit", x.dataset.lamp === at));
   const read = root.querySelector(".ppread");
   read.scrollTop = 0;
   more(read);
