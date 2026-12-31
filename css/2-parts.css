@@ -374,6 +374,8 @@ input{font:inherit;color:inherit}
   transition:transform .12s var(--ease),box-shadow .12s var(--ease),filter .2s var(--ease);
   -webkit-tap-highlight-color:transparent;
 }
+/* each button is a layer of its own all the time. Otherwise iPhone Safari gives the ones after a pressed button a layer only while it moves, and draws that layer up to a pixel off, so they hop (seen in a recording from a real iPhone, 2026-12-31) */
+.plate,.fkey{will-change:transform}
 .plate svg{display:block;width:100%;height:100%;border-radius:inherit;overflow:hidden}
 /* the light on the case: a bright top edge, a dark foot, brighter towards the top left */
 .plate::before{
