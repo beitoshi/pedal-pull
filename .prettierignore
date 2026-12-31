@@ -1,0 +1,7 @@
+# Only js/ is formatted with Prettier. The data files, the styles and index.html keep their own hand layout.
+css/
+data.js
+board-notes.js
+index.html
+tests/
+*.md

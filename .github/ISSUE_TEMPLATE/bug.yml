@@ -1,0 +1,36 @@
+name: Something's broken
+description: A screen, card, game or sound doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open the Battle tab
+        2. Tap a card, then the Fuzz row
+        3. ...
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and browser
+      placeholder: iPhone 15, Safari, added to home screen
+    validations:
+      required: true
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Light or dark mode
+      options: [Light, Dark, Follows the phone, Not sure]
+  - type: textarea
+    id: shots
+    attributes:
+      label: Screenshots
+      description: Drag pictures in here if you have them.

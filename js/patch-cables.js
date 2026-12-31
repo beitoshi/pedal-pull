@@ -51,8 +51,8 @@ export function runCables(root, ps) {
         [other, ox, oy] = so[io === "in" ? "out" : "in"],
         both = ps[k - 1] && ps[k + 1], // a pedal in the middle of the chain has a plug in each socket
         a = art[k],
-        z = a.height / 200,
-        at = (x, y) => [a.left + a.width / 2 + (x - 100) * z - r.left, a.top + y * z - r.top],
+        z = Math.min(a.width, a.height) / 200, // a narrow spot squeezes the drawing to its width, in the middle of its box
+        at = (x, y) => [a.left + a.width / 2 + (x - 100) * z - r.left, a.top + a.height / 2 + (y - 100) * z - r.top],
         [x, y] = at(sx, sy),
         [bx, by, bw, bh] = so.box;
       return {

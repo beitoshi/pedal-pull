@@ -455,7 +455,7 @@
 .pbcab .pd{fill:#0b0a09}
 .pbcab .pm{fill:url(#plugm)}
 .pbcab .ph{fill:#fff;opacity:.55}
-.pbcab .pk{fill:#1a1714}
+.pbcab .pk{fill:#4b453e}
 /* until a cable has been tapped once, the first one lights up now and then */
 .pbcab.tip .cg{stroke:var(--pbc);animation:pbtip 1.9s ease-in-out infinite}
 @keyframes pbtip {

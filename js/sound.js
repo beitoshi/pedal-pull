@@ -1,9 +1,9 @@
 /* Pedal Pull: sound and touch feedback.
    The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0); see sfx/CREDITS.txt. The gear itself (footswitch, jack plug, muted string) and the menu's
-   small switches are made in js/gear.js; a menu press plays one with SFX.ui(role). */
+   (all CC0). The menus, the footswitch and the cable are recordings made for the game, all in sfx/menu.wav; a menu press
+   plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string is made in js/gear.js, where the roles are too. */
 import { S } from "./core.js";
-import { GEAR, MENU, RATE } from "./gear.js";
+import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
 /* A menu press makes one sound, by its role in js/gear.js: tab, press, detent, open, close, on, off or no. Decide first
    whether the press worked, then call ui(), and leave it out when a bigger sound (a claim, a deal, the tin) answers the
@@ -31,11 +31,9 @@ function leadIn(b) {
   return Math.max(0, at / b.sampleRate - LEAD.lip);
 }
 
-// TEST COPY ONLY: the picks made on try.html
-const PICK = JSON.parse(localStorage.getItem("pp.test.picks") || "null"), CUT = {"press": {"A": [[0.0, 0.09], [0.09399, 0.09]], "B": [[0.18798, 0.08], [0.27197, 0.08]], "C": [[0.35596, 0.09499], [0.45494, 0.09499]]}, "tab": {"A": [[0.55392, 0.08499], [0.6429, 0.08499]], "B": [[0.73188, 0.08499], [0.82086, 0.08]], "C": [[0.90485, 0.06], [0.96884, 0.06], [1.03283, 0.06]]}, "detent": {"A": [[1.09683, 0.02], [1.12082, 0.02], [1.14481, 0.02], [1.1688, 0.02]], "B": [[1.19279, 0.03399], [1.23077, 0.03399], [1.26875, 0.03399], [1.30673, 0.03399]], "C": [[1.34472, 0.04], [1.38871, 0.04], [1.4327, 0.04]]}, "open": {"A": [[1.47669, 0.12]], "B": [[1.60068, 0.12]], "C": [[1.72467, 0.11]]}, "close": {"A": [[1.83866, 0.13]], "B": [[1.97265, 0.11]], "C": [[2.08664, 0.12]]}, "on": {"A": [[2.21063, 0.07499]], "B": [[2.28961, 0.06]], "C": [[2.35361, 0.07499]]}, "off": {"A": [[2.43259, 0.07499]], "B": [[2.51156, 0.08]], "C": [[2.59556, 0.08499]]}, "no": {"A": [[2.68454, 0.21]], "B": [[2.89853, 0.25]], "C": [[3.15252, 0.21]]}, "stomp": {"A": [[3.36651, 0.15]], "B": [[3.5205, 0.14]], "C": [[3.66449, 0.15]], "D": [[3.81848, 0.14]], "E": [[3.96247, 0.13]]}, "in": {"A": [[4.09646, 0.3]], "B": [[4.40045, 0.27]], "C": [[4.67444, 0.26]]}, "out": {"A": [[4.93844, 0.15]], "B": [[5.09243, 0.15]], "C": [[5.24642, 0.15]]}};
-let cuts = null, cutTurn = 0;
-if (PICK) fetch("sfx/cuts.wav").then(r => r.arrayBuffer()).then(b => new Promise((y, n) => SFX.decoder().decodeAudioData(b, y, n))).then(b => (cuts = b));
-const cutOf = role => { if (!cuts || !PICK) return null; const w = PICK.swap || {}, o = { open: "close", close: "open", in: "out", out: "in" }, k = (w.latch && /open|close/.test(role)) || (w.cable && /^(in|out)$/.test(role)) ? o[role] : role, all = CUT[k][PICK[role]]; return all[cutTurn++ % all.length]; };
+/* the gear's recordings are one file, at the address index.html links to it by */
+const fileOf = n =>
+  n === "menu" ? document.querySelector('link[href^="sfx/menu.wav"]')?.getAttribute("href") : `sfx/${n}.mp3`;
 
 export const SFX = {
   ctx: null,
@@ -44,6 +42,7 @@ export const SFX = {
   lead: {}, // seconds of run-up to skip, by name
   raw: {},
   names: [
+    "menu",
     "shake",
     "pop",
     "clank",
@@ -59,14 +58,14 @@ export const SFX = {
     "legendary",
     "chord"
   ],
-  // the sounds of opening a box load first and are decoded straight away, before any tap, so they are ready the
+  // the menus and the sounds of opening a box load first and are decoded straight away, before any tap, so they are ready the
   // moment the app is;
   // the bigger rarity sounds and the power chord follow once those are in
-  core: ["tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
+  core: ["menu", "tick", "shake", "pop", "clank", "takeout", "flip", "deal", "next", "fan"],
   wait: {},
   load() {
     const get = (n, hi) =>
-      fetch(`sfx/${n}.mp3`, hi ? { priority: "high" } : {})
+      fetch(fileOf(n), hi ? { priority: "high" } : {})
         .then(r => (r.ok ? r.arrayBuffer() : null))
         .then(b => {
           if (b) {
@@ -103,7 +102,7 @@ export const SFX = {
       // a sound asked for a moment before it was ready still plays, as long as it is only a beat late
       const w = this.wait[n];
       delete this.wait[n];
-      if (w && performance.now() - w.t < 450) this.play(n, w.o);
+      if (w && performance.now() - w.t < 450) this.play(w.n, w.o);
     };
     // if the offline decode fails, keep the file so the real audio context decodes it instead
     const fail = () => {
@@ -145,8 +144,8 @@ export const SFX = {
       this.menu.gain.value = UI.GAIN;
       this.menu.connect(c.destination);
       Object.keys(this.raw).forEach(n => this.decode(n));
-      // the gear sounds are worked out once, a moment after the first tap, one at a time so no frame waits for all three
-      Object.keys(GEAR).forEach((n, i) => setTimeout(() => this.gear(n), 60 + i * 60));
+      // the muted string is worked out once, a moment after the first tap
+      Object.keys(GEAR).forEach(n => setTimeout(() => this.gear(n), 60));
     }
     // "suspended", or on an iPhone "interrupted" after a call or a locked screen
     if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
@@ -159,21 +158,23 @@ export const SFX = {
     b.getChannelData(0).set(d);
     this.rec[n] = b;
   },
+  // the next take of a sound in sfx/menu.wav, as start() wants it: when, from where, for how long
+  turn: {},
+  take(role, when = 0) {
+    const all = MENU[role],
+      k = (this.turn[role] = ((this.turn[role] ?? -1) + 1) % all.length);
+    return [when, all[k][0] / MENU_RATE, all[k][1] / MENU_RATE];
+  },
   // play a recording; stays silent if it hasn't loaded yet
   play(n, o = {}) {
     const { gain = 0.8, delay = 0, vary = 0, rate = 1, from = this.lead[n] || 0 } = o;
     const c = this.a();
     if (!c) return;
     if (GEAR[n]) this.gear(n);
-    const cut = n === "stomp" ? cutOf("stomp") : n === "jack" ? cutOf(gain < 0.5 ? "out" : "in") : null;
-    if (cut) {
-      const s = c.createBufferSource(), g = c.createGain();
-      s.buffer = cuts; g.gain.value = gain; s.connect(g).connect(this.low); s.start(c.currentTime + 0.005 + delay, ...cut);
-      return { s, g };
-    }
-    const b = this.rec[n];
+    const file = MENU[n] ? "menu" : n,
+      b = this.rec[file];
     if (!b) {
-      this.wait[n] = { t: performance.now(), o };
+      this.wait[file] = { t: performance.now(), n, o };
       return;
     }
     const s = c.createBufferSource(),
@@ -184,7 +185,9 @@ export const SFX = {
     const big = DUCK.by[n];
     if (big) this.settle();
     s.connect(g).connect(big ? this.out : this.low);
-    s.start(c.currentTime + 0.005 + delay, from);
+    const at = c.currentTime + 0.005 + delay;
+    if (MENU[n]) s.start(...this.take(n, at));
+    else s.start(at, from);
     if (big) this.duck(big, b.duration);
     if (n === "legendary") this.ring = { s, g };
     return { s, g };
@@ -231,35 +234,24 @@ export const SFX = {
       v.s.stop(t + UI.FADE * 2);
     } catch (e) {}
   },
-  // a menu press: role is one of the names in js/gear.js's MENU
+  // a menu press: role is one of the names in js/gear.js's MENU; silent until the file is in
   uiAt: -1e4,
-  uis: {},
   awake: false,
-  // work out one menu sound and keep it: done for all of them soon after the page loads, before any press
-  switch(role) {
-    const c = this.decoder();
-    if (this.uis[role] || !c) return this.uis[role];
-    const d = MENU[role](),
-      b = c.createBuffer(1, d.length, RATE);
-    b.getChannelData(0).set(d);
-    return (this.uis[role] = b);
-  },
   ui(role) {
     const at = performance.now();
     if (at - this.uiAt < UI.ONCE) return;
     const c = this.a();
     if (!c) return;
     this.uiAt = at;
-    const b = this.switch(role);
     const go = () => {
-      if (performance.now() - at > UI.LATE) return;
+      const b = this.rec.menu;
+      if (!b || performance.now() - at > UI.LATE) return;
       this.cut(this.uiNow);
       const s = c.createBufferSource(),
         g = c.createGain();
-      const cut = cutOf(role);
-      s.buffer = cut ? cuts : b;
+      s.buffer = b;
       s.connect(g).connect(this.menu);
-      cut ? s.start(0, ...cut) : s.start(0);
+      s.start(...this.take(role));
       this.uiNow = { s, g };
     };
     // the very first press is made as the audio wakes, so it is queued at once; later, a sleeping audio may take long
@@ -273,11 +265,11 @@ export const SFX = {
   },
   // a key on a pedal's faceplate: a footswitch pressed and latched
   stomp() {
-    this.play("stomp", { gain: 0.5, vary: 0.03 });
+    this.play("stomp", { gain: 0.5 });
   },
   // a pedal plugged into a board, or pulled out of it
   jack(out) {
-    this.play("jack", { gain: out ? 0.38 : 0.55, vary: 0.04 });
+    this.play(out ? "unplug" : "plug", { gain: out ? 0.38 : 0.55 });
   },
   // a wrong answer: a palm on the low string
   wrong() {
@@ -354,8 +346,6 @@ export const SFX = {
   }
 };
 SFX.load();
-// one at a time, so no frame waits for all eight
-Object.keys(MENU).forEach((role, i) => setTimeout(() => SFX.switch(role), 300 + i * 40));
 // iPhone only lets sound start from a real tap, so every touch, click or key wakes the audio until it is running,
 // with a silent blip that unlocks it for good
 const audioWake = () => {

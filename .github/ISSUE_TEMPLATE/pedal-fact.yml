@@ -1,0 +1,24 @@
+name: A pedal fact or drawing is wrong
+description: A date, maker, lineage, rarity, Board note or drawing that doesn't match the real pedal.
+labels: [pedal facts]
+body:
+  - type: input
+    id: pedal
+    attributes:
+      label: Which pedal
+      placeholder: Ibanez TS-808 Tube Screamer
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong, and what it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A link to where this is stated, such as the maker's page, a magazine or a well-known reference site. Every fact in the game needs a source.
+    validations:
+      required: true
