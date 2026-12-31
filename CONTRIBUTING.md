@@ -30,7 +30,7 @@ npm install
 npm test
 ```
 
-`npm test` plays twelve scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
+`npm test` plays thirteen scripted sessions in a browser page without a screen, with a fixed clock and fixed dice, and compares every screen and every save with `tests/expected.json`:
 
 - **main:** a new player opens boxes, visits every tab, reads pedal pages, answers the quiz, plays Gig Night, builds a Board and plays a whole Battle of the Bands, and does it again with every pedal owned.
 - **returning:** a player comes back with an older save (`tests/oldsave.json`), to prove old saves still load.
@@ -42,6 +42,7 @@ npm test
 - **tilt:** the open card follows the phone, and tilt turns itself off when a phone can't keep up.
 - **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
 - **backup:** Export and Import save: a backup comes back whole, the player is asked first, and a file that isn't one, or was made to do harm, changes nothing.
+- **cables:** every plug on the Board starts at its jack, for all 195 pedals, in the drawing sizes that narrow, tall and wide phones give.
 
 It then checks the offline cache (`tests/offline.cjs`): after a first visit, the page and every file it needs have to open with no connection.
 
