@@ -17,6 +17,20 @@ export function art(p, dim, worn) {
   DRAW[p.id]?.(k);
   return framed(id, k, dim, worn && !dim ? roadWorn(p, id, k.body) : "");
 }
+/* which socket the guitar's side goes into and which one leads on to the amp, as [side, x, y] in the drawing's own box
+   of 200 by 200: side l r t b is the edge it is on, f the face. Seen from above nearly every pedal takes the guitar in on
+   its right and sends it out on its left, so only the ones that don't say so in their drawing (io) */
+const SOCKETS = {};
+export const sockets = p => {
+  if (!SOCKETS[p.id]) {
+    const k = sheet("s", true);
+    DRAW[p.id]?.(k);
+    const by = k.jacks.filter(j => !j[3]).sort((a, b) => a[1] - b[1]),
+      one = io => k.jacks.find(j => j[3] === io);
+    SOCKETS[p.id] = { box: k.box, in: one("in") || by[by.length - 1], out: one("out") || by[0] };
+  }
+  return SOCKETS[p.id];
+};
 /* a finished drawing: the shadow on the floor, what stands under the case, the case with its lower side, the print with
    the light over it, and the parts that stand on top */
 const framed = (id, k, dim, worn) =>

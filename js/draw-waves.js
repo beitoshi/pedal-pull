@@ -69,8 +69,8 @@ export const WAVES = {
       T1 = (x, y, t, h = 2.5, col = d) => T(x, y, t, h, col, { f: "r" });
     k.case(18, 40, 164, 122, 13, c, { floor: [100, 86, 167] });
     k.skin("speck");
-    k.jack("t", 34, { r: 4.6 });
-    k.jack("t", 50, { r: 4.6 });
+    k.jack("t", 34, { r: 4.6, io: "in" });
+    k.jack("t", 50, { r: 4.6, io: "out" });
     k.jack("t", 66, { r: 4.6 });
     k.p(
       // the panel's hollow, then the lower half that rolls forward
@@ -286,6 +286,9 @@ export const WAVES = {
       [21, 48, 158, 117],
       { floor: [100, 84, 170], hi: "M23 158L28.4 52.4Q28.6 49.6 31.4 49.6H168" }
     );
+    // under their names, on the edge that faces the player
+    k.plug("b", 54, 169, "in");
+    k.plug("b", 146, 169, "out");
     k.skin("speck", { op: 0.8 });
     k.p(
       S("M33 54H167L172 155H28Z", w, 1.5, 'stroke-linejoin="round"'),
@@ -340,8 +343,8 @@ export const WAVES = {
       { floor: [100, 86, 157], hi: "M23.6 98L27 55Q27.4 51.6 31 51.6H168" }
     );
     k.skin("speck");
-    k.jack("t", 44, { r: 5 });
-    k.jack("t", 60, { r: 5 });
+    k.jack("t", 44, { r: 5, io: "in" });
+    k.jack("t", 60, { r: 5, io: "out" });
     k.p(
       // where the slope with the panel ends and the foot begins
       D("M22 98H178L181 106H19Z", "#000", 'opacity=".22"'),
@@ -386,9 +389,8 @@ export const WAVES = {
     const g = "#e6c06e";
     k.case(24, 50, 152, 110, 5, "#2b2c30");
     k.skin("speck");
-    k.jack("l", 70);
-    k.jack("r", 70);
-    k.jack("r", 90);
+    // all along the back: input, two outputs, footswitch
+    for (const x of [68, 88, 108, 130]) k.jack("t", x, { r: 4.8, io: { 68: "in", 88: "out" }[x] });
     [
       ["INPUT", 41, -30],
       ["MANUAL", 64, 10],
@@ -900,8 +902,9 @@ export const WAVES = {
       d = "#151618";
     k.case(20, 44, 160, 122, 4, "#1b1c1e");
     k.skin("speck", { op: 0.5 });
-    k.jack("l", 88);
-    k.jack("r", 88);
+    // one above the other at the left end of the back
+    k.jack("t", 29, { r: 5, io: "in" });
+    k.jack("t", 43, { r: 5, io: "out" });
     k.p(
       R(25, 49, 150, 112, 1.6, k.metal()),
       R(28, 52, 98, 76, 0.8, d),
