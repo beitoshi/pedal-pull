@@ -822,7 +822,10 @@ function setStack(focus = true) {
   hint(rIdx === n - 1 ? "last" : rIdx === 0 ? "first" : "more");
   $("#flipBtn").textContent = "Flip card";
   $("#rLore").classList.remove("on");
-  $("#rRead").hidden = true;
+  // with a mouse Read the story is there from the start, switched off until the card turns, so the row of buttons is
+  // centred and stays still under the pointer. On a phone it comes with the card's face
+  $("#rRead").hidden = !(MOUSE.matches && rIdx < n);
+  $("#rRead").disabled = true;
   if (focus && rIdx < n) slots()[rIdx].querySelector(".flip").focus({ preventScroll: true });
 }
 /* the line under the card: swiping is the way on a phone, and with a mouse it is a click. CSS shows the Flip card button on
@@ -915,7 +918,7 @@ function flipTop(dir = 0, ms = 0) {
         say(sayCard(x));
         $("#rLore").textContent = p.lore;
         $("#rLore").classList.add("on");
-        $("#rRead").hidden = false;
+        $("#rRead").hidden = $("#rRead").disabled = false;
         $("#rRead").dataset.read = p.id;
         hintOn();
       },

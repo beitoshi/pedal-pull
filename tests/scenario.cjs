@@ -545,7 +545,10 @@ module.exports.mouse = async ({ load, tick, rec, fail }) => {
   await t.click("#openBtn", 2600);
   if (btn.hidden || t.$("#revealAll").hidden) fail("a first box with a mouse has no Flip card or Reveal all");
   seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1");
+  const read = t.$("#rRead"), row = () => t.$$("#revealWrap .ractions .btn").filter(b => !b.hidden).map(b => b.id).join(" "), down = row();
+  if (down !== "rRead flipBtn revealAll" || !read.disabled) fail(`the buttons under a face-down card are ${down}, Read the story ${read.disabled ? "off" : "on"}`);
   await press(60, 2000); if (!up()) fail("a click doesn't flip the card");
+  if (row() !== down || read.disabled) fail("the row of buttons changes when the card turns, or Read the story stays off");
   if (!found(cur()).replace(/\W/g, "").includes(cur().querySelector(".nm").textContent.replace(/\W/g, ""))) fail("a card that is face up is still hidden from a screen reader");
   seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1, face up");
   await press(900, 500); if (nth() !== 1) fail("a slow click doesn't go on to the next card");

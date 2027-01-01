@@ -623,12 +623,16 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 #flipBtn{display:none;min-width:136px}
 @media (hover:hover) and (pointer:fine) {
   #flipBtn{display:inline-block}
+  /* the two either side of it are as wide as each other, so Flip card is in the middle under the card */
+  #revealWrap:not(.summary) :is(#rRead,#revealAll){min-width:158px}
   #revealWrap.finale:not(.landed) .ractions{opacity:1}
-  #revealWrap.finale:not(.landed) #revealAll{opacity:.3}
+  #revealWrap.finale:not(.landed) :is(#rRead,#revealAll){opacity:.3}
   /* a narrow window: the three buttons still share one row */
   @media (max-width:470px) {
     #revealWrap:not(.summary) .ractions{flex-wrap:nowrap;gap:6px}
-    #revealWrap:not(.summary) .ractions .btn{min-width:0;padding-inline:12px;font-size:15px;white-space:nowrap}
+    #revealWrap:not(.summary) .ractions .btn{min-width:0;padding-inline:10px;font-size:15px;white-space:nowrap}
+    #revealWrap:not(.summary) .ractions #flipBtn{min-width:106px}
+    #revealWrap:not(.summary) .ractions :is(#rRead,#revealAll){min-width:120px}
   }
 }
 #revealWrap .thumb{background:var(--surf2)}
