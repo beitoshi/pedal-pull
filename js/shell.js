@@ -249,37 +249,13 @@ const NAV_OF = {
   crate: "play",
   mystery: "play"
 }; // views that live under another tab
-const seg = $(".seg"),
-  lens = $(".lens");
-function moveLens() {
-  const a = seg.querySelector("[aria-current=page]");
-  if (!a) return;
-  const moved = lens.style.width && lens.dataset.at !== a.getAttribute("href");
-  lens.dataset.at = a.getAttribute("href");
-  if (moved) {
-    lens.classList.add("moving");
-    clearTimeout(moveLens.t);
-    moveLens.t = setTimeout(() => lens.classList.remove("moving"), 360);
-  }
-  lens.style.width = a.offsetWidth + "px";
-  lens.style.transform = `translateX(${a.offsetLeft}px)`;
-  if (lens.classList.contains("instant"))
-    requestAnimationFrame(() => requestAnimationFrame(() => lens.classList.remove("instant")));
-  const nav = seg.parentElement;
-  if (nav.scrollWidth > nav.clientWidth)
+// where the tab bar is wider than its room, the open screen's key is brought into view
+function showTab() {
+  const a = $(".seg [aria-current=page]"),
+    nav = $("header nav");
+  if (a && nav.scrollWidth > nav.clientWidth)
     nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
 }
-// the lettering arrives after the first drawing and changes the words' widths
-const refitLens = () => {
-  lens.classList.add("instant");
-  moveLens();
-};
-if (document.fonts) {
-  document.fonts.ready.then(refitLens);
-  document.fonts.addEventListener?.("loadingdone", refitLens);
-}
-// the bar's own width also changes when the window does, or when a long page brings in a scroll bar
-new ResizeObserver(refitLens).observe(seg);
 /* each screen opens at its top, so a tab never lands part way down the page (or on an anchor with the same name as
    the screen); Collection alone comes back to where you left it, as a shelf you browse. */
 let lastView,
@@ -307,7 +283,7 @@ export function renderView() {
     if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  moveLens();
+  showTab();
   if (v === "packs" && $("#revealWrap").hidden) renderPacks();
   if ($("#welcome").open && (S.welcomed || S.opened)) $("#welcome").close();
   if (tab === "collection") visited();

@@ -74,55 +74,68 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 /* ======== Slots, selectors and menus ======== */
 select{font:inherit}
 input{font:inherit;color:inherit}
-/* the tab bar: a faceplate like the one on a pedal's page (css/7-pedal-page.css), with every screen's name in a small window
-   and a lamp behind the open one. A red jewel in the corner of a window says there is something new or something to claim */
+/* the tab bar: five raised keys on a wooden rail, each with a lamp. The open screen's key is pressed in with its lamp on;
+   a red lamp says there is something new or something to claim */
 .seg{
   position:relative;
   display:inline-flex;
-  gap:6px;
-  padding:4px 7px;
-  border-radius:9px;
+  gap:5px;
+  padding:5px 6px 8px;
+  border-radius:10px;
   isolation:isolate;
   width:max-content;
-  color:var(--winInk);
-  background:radial-gradient(var(--panelDot) .8px,transparent 1.3px) 2px 2px/4px 4px,var(--panel);
-  box-shadow:var(--panelIn);
+  background:var(--rail);
+  box-shadow:var(--railIn),0 1px 0 var(--hi);
 }
 .seg .short{display:none}
 .seg a{
   position:relative;
   z-index:1;
   flex:none;
-  padding:0 13px;
-  text-decoration:none;
-  color:inherit;
-  font:800 19px/1 var(--display);
-  letter-spacing:.02em;
-  min-height:40px;
   display:flex;
   align-items:center;
   justify-content:center;
+  min-height:40px;
+  padding:0 15px 3px 30px;
+  text-decoration:none;
   white-space:nowrap;
+  color:var(--tabInk);
+  font:800 18px/1 var(--display);
+  letter-spacing:.02em;
   -webkit-tap-highlight-color:transparent;
 }
-/* the window, and over it the same window with its lamp on */
-.seg a::before,.seg a::after{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:5px;background:var(--win);box-shadow:var(--winIn)}
-.seg a::after{background:var(--lit);box-shadow:var(--litGlow);opacity:0;transition:opacity .14s linear}
-.seg a[aria-current=page]{color:#1d1006}
-.seg a[aria-current=page]::after{opacity:1}
-.seg a:focus-visible{outline:2px solid currentColor;outline-offset:-1px;border-radius:7px}
-.seg .tl,.lens{display:none}
-.seg a.dotted .tl{
-  display:block;
+/* the key itself, so that only it moves and the name over it stays sharp */
+.seg a::before{
+  content:"";
   position:absolute;
-  top:1px;
-  right:-3px;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318);
-  box-shadow:0 0 0 1.5px rgba(21,17,13,.8);
+  z-index:-1;
+  inset:0 0 3px;
+  border-radius:7px;
+  background:var(--tabUp);
+  box-shadow:var(--tabUpIn),0 5px 5px rgba(0,0,0,.5);
+  transition:transform .12s var(--ease),box-shadow .12s var(--ease);
 }
+.seg a[aria-current=page]{color:var(--tabLit)}
+.seg a:active::before,.seg a[aria-current=page]::before{transform:translateY(3px);box-shadow:var(--tabDownIn)}
+.seg a[aria-current=page]::before{background:var(--tabDown)}
+/* beside its lamp the name goes down with the key; on a phone the lamp is over it and has the room */
+@media (min-width:601px) {
+  .seg a[aria-current=page]{padding-top:6px}
+}
+.seg a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.seg .tl{
+  position:absolute;
+  left:17px;
+  top:15px;
+  width:8px;
+  height:8px;
+  margin-left:-4px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);
+  box-shadow:0 0 0 1.5px rgba(21,17,13,.75);
+}
+.seg a.dotted .tl{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318)}
+.seg a[aria-current=page] .tl{background:radial-gradient(circle at 36% 30%,#fff3d6 0 18%,#ffb02e 48%,#d9740f);box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 10px 3px rgba(255,160,40,.85);transform:translateY(3px)}
 .tab{
   position:absolute;
   left:50%;
@@ -226,7 +239,7 @@ input{font:inherit;color:inherit}
   82%{filter:none}
 }
 /* five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
-.colseg{display:inline-flex;gap:5px;margin:0 0 14px;padding:5px;border-radius:9px;color:var(--winInk);background:radial-gradient(var(--panelDot) .8px,transparent 1.3px) 2px 2px/4px 4px,var(--panel);box-shadow:var(--panelIn)}
+.colseg{display:inline-flex;gap:4px;margin:0 0 14px;padding:4px 5px 7px;border-radius:9px;color:var(--tabInk);background:var(--rail);box-shadow:var(--railIn)}
 .colseg a{
   padding:0 13px;
   text-decoration:none;
@@ -237,16 +250,21 @@ input{font:inherit;color:inherit}
   display:inline-flex;
   align-items:center;
   position:relative;
-  border-radius:5px;
-  background:var(--win);
-  box-shadow:var(--winIn);
+  border-radius:6px;
+  background:var(--tabUp);
+  box-shadow:var(--tabUpIn);
 }
-.colseg a[aria-current=page]{color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+.colseg a[aria-current=page]{color:var(--tabLit);background:var(--tabDown);box-shadow:var(--tabDownIn);transform:translateY(3px)}
 .colseg a::after{content:"";position:absolute;inset:-6px -3px}
+/* the long names still fit side by side on a small tablet */
+@media (min-width:601px) and (max-width:680px) {
+  .seg a{padding:0 9px 3px 23px;font-size:17px}
+  .seg .tl{left:13px}
+}
 @media (max-width:600px) {
   .seg .full{display:none}
   .seg .short{display:inline}
-  .seg{display:flex;width:100%;max-width:520px;margin:0 auto;gap:5px;padding:4px 7px}
+  .seg{display:flex;width:100%;max-width:520px;margin:0 auto;gap:5px}
   .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
   .filters input{grid-column:1/-1}
   .filters #ff{display:none}
@@ -255,9 +273,8 @@ input{font:inherit;color:inherit}
   dialog > .toast{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:600px) {
-  .seg a{flex:1 1 auto;min-height:48px;padding:0 4px;font-size:clamp(13.5px,4.3vw,19px)}
-  .seg a::before,.seg a::after{inset:7px 0}
-  .seg a.dotted .tl{top:3px}
+  .seg a{flex:1 1 auto;align-items:flex-end;min-height:48px;padding:0 5px 9px;font-size:clamp(14px,4.1vw,17.5px)}
+  .seg .tl{left:50%;top:6px}
 }
 @media (prefers-color-scheme:dark) {
   .tab{background:linear-gradient(180deg,#bcae90,#a39477);border-color:rgba(20,16,10,.7)}

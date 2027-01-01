@@ -147,8 +147,17 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --groove:rgba(60,38,16,.17);
   --grooveIn:inset 0 1.5px 2px rgba(40,22,6,.36),0 1px 0 rgba(255,255,255,.5);
   --tapeBg:#f6efdf;
-  /* a faceplate with its names in small windows, and the lamp behind a lit one: the pedal page's knob plate, the tab bar
-     and the messages */
+  /* the tab bar, and the Cards / Family trees / Picks switch: raised keys on a wooden rail, the open one pressed in */
+  --rail:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 5px),var(--wood);
+  --railIn:inset 0 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);
+  --tabUp:linear-gradient(#fbf3e2,#e6d9be);
+  --tabUpIn:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #8d7a59;
+  --tabDown:#d8cbad;
+  --tabDownIn:inset 0 2px 4px rgba(0,0,0,.45);
+  --tabInk:#2a1d10;
+  --tabLit:#8f3205;
+  /* a faceplate with its names in small windows, and the lamp behind a lit one: the pedal page's knob plate and the
+     messages */
   --panel:linear-gradient(#f8f0de,#ece0c6 60%,#e2d3b4);
   --panelDot:rgba(110,78,40,.13);
   --panelIn:inset 0 2px 3px rgba(80,50,15,.4),inset 0 0 0 1px rgba(80,50,15,.25),0 1px 0 rgba(255,255,255,.5);
@@ -228,6 +237,13 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
     --slotIn:inset 0 2px 3px #000,inset 0 0 0 1px rgba(255,226,182,.1),0 1px 0 rgba(255,226,182,.08);
     --groove:#0c0907;
     --grooveIn:inset 0 1.5px 2px #000,0 1px 0 rgba(255,226,182,.08);
+    --rail:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.22) 6px),var(--wood);
+    --tabUp:linear-gradient(#453a30,#2b231c);
+    --tabUpIn:inset 0 1px 0 rgba(255,235,205,.22),0 3px 0 #0c0907;
+    --tabDown:linear-gradient(#332a22,#241d17);
+    --tabDownIn:inset 0 2px 4px rgba(0,0,0,.6);
+    --tabInk:#f0e4cf;
+    --tabLit:#ffc45e;
     --panel:radial-gradient(rgba(255,255,255,.09) .6px,transparent 1.1px) 0 0/4px 4px,linear-gradient(#3a3531,#211e1b 55%,#181513);
     --panelDot:rgba(0,0,0,.5);
     --panelIn:inset 0 2px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.4);
