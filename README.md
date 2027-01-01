@@ -177,8 +177,7 @@ Box and card sounds are from Kenney's Casino Audio, released under CC0 (https://
 
 The rarity reveal sounds are from Freesound (https://freesound.org), all released under CC0:
 
-- `uncommon.mp3` and `rare.mp3`: "guitar12fretharmonics.wav" by guitarguy1985 (https://freesound.org/s/52047/)
-- `epic.mp3`: the same harmonics over "Guitar chord 2.wav" by uzerx (https://freesound.org/s/60138/)
+- `uncommon-chord.mp3`, `rare-chord.mp3` and `epic-chord.mp3`: "Guitar G1 Chord" by deleted_user_5959249 (https://freesound.org/s/336252/), with "g.wav" (https://freesound.org/s/52390/) or "a.wav" (https://freesound.org/s/52384/) by guitarguy1985
 - `legendary.mp3`: "slide.wav", "a.wav" and "d.wav" by guitarguy1985 (https://freesound.org/s/52391/, https://freesound.org/s/52384/, https://freesound.org/s/52387/)
 
 The power chord is a real guitar, also from Freesound and released under CC0:

@@ -45,14 +45,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-01h">
-<link rel="stylesheet" href="css/2-parts.css?v=2027-01-01h">
-<link rel="stylesheet" href="css/3-shell.css?v=2027-01-01h">
+<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-01i">
+<link rel="stylesheet" href="css/2-parts.css?v=2027-01-01i">
+<link rel="stylesheet" href="css/3-shell.css?v=2027-01-01i">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2027-01-01h" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2027-01-01h" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2027-01-01h" media="print" class="later">
-<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-01h" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2027-01-01i" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2027-01-01i" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2027-01-01i" media="print" class="later">
+<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-01i" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -314,7 +314,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
   <div class="wrap">
     <p>Pedal Pull is a fan-made collector's database. It is not affiliated with or endorsed by Ibanez, Maxon, Boss, Electro-Harmonix, Sovtek, Dunlop, Arbiter, Klon or any other maker named here. Names are used only to describe the pedals, and the card art is our own drawing with no logos.</p>
     <p>Facts were written from the sources listed on each entry. Anything marked "not confirmed" is still being checked. Pedal Pull shows no prices; each pedal page links to a Reverb search instead.</p>
-    <p class="small">Box and card sounds: Casino Audio by Kenney (kenney.nl), released under CC0. Rarity reveal sounds are made from guitar recordings on Freesound (freesound.org), released under CC0: guitar12fretharmonics, slide, a and d by guitarguy1985, and Guitar chord 2 by uzerx. The power chord is a real guitar, g-powerchord by stomachache, also from Freesound and released under CC0. The menu, case latch, claim, answer, footswitch, cable and pedal-making sounds are recordings of a guitar, pedals and a pedal case by beitoshi, who makes Pedal Pull. The muted string is made by the game itself.</p>
+    <p class="small">Box and card sounds: Casino Audio by Kenney (kenney.nl), released under CC0. Rarity reveal sounds are made from guitar recordings on Freesound (freesound.org), released under CC0: Guitar G1 Chord by deleted_user_5959249, and slide, a, d and g by guitarguy1985. The power chord is a real guitar, g-powerchord by stomachache, also from Freesound and released under CC0. The menu, case latch, claim, answer, footswitch, cable and pedal-making sounds are recordings of a guitar, pedals and a pedal case by beitoshi, who makes Pedal Pull. The muted string is made by the game itself.</p>
     <p id="saveNote" class="small"></p>
   </div>
 </footer>
@@ -400,44 +400,44 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2027-01-01h" defer></script>
+<script src="data.js?v=2027-01-01i" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2027-01-01h",
-  "./js/core.js": "./js/core.js?v=2027-01-01h",
-  "./js/sound.js": "./js/sound.js?v=2027-01-01h",
-  "./js/gear.js": "./js/gear.js?v=2027-01-01h",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-01h",
-  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-01h",
-  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-01h",
-  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-01h",
-  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-01h",
-  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-01h",
-  "./js/lettering.js": "./js/lettering.js?v=2027-01-01h",
-  "./js/pins.js": "./js/pins.js?v=2027-01-01h",
-  "./js/picks.js": "./js/picks.js?v=2027-01-01h",
-  "./js/box.js": "./js/box.js?v=2027-01-01h",
-  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-01h",
-  "./js/collection.js": "./js/collection.js?v=2027-01-01h",
-  "./js/challenges.js": "./js/challenges.js?v=2027-01-01h",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-01h",
-  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-01h",
-  "./js/make.js": "./js/make.js?v=2027-01-01h",
-  "./js/shell.js": "./js/shell.js?v=2027-01-01h",
-  "./js/start.js": "./js/start.js?v=2027-01-01h",
-  "./js/games.js": "./js/games.js?v=2027-01-01h",
-  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-01h",
-  "./js/crate.js": "./js/crate.js?v=2027-01-01h",
-  "./js/mystery.js": "./js/mystery.js?v=2027-01-01h",
-  "./js/battle.js": "./js/battle.js?v=2027-01-01h",
-  "./js/board.js": "./js/board.js?v=2027-01-01h",
-  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-01h",
-  "./js/backup.js": "./js/backup.js?v=2027-01-01h",
-  "./js/offline.js": "./js/offline.js?v=2027-01-01h",
-  "./js/tilt.js": "./js/tilt.js?v=2027-01-01h",
-  "./js/zoom.js": "./js/zoom.js?v=2027-01-01h"
+  "./board-notes.js": "./board-notes.js?v=2027-01-01i",
+  "./js/core.js": "./js/core.js?v=2027-01-01i",
+  "./js/sound.js": "./js/sound.js?v=2027-01-01i",
+  "./js/gear.js": "./js/gear.js?v=2027-01-01i",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-01i",
+  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-01i",
+  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-01i",
+  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-01i",
+  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-01i",
+  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-01i",
+  "./js/lettering.js": "./js/lettering.js?v=2027-01-01i",
+  "./js/pins.js": "./js/pins.js?v=2027-01-01i",
+  "./js/picks.js": "./js/picks.js?v=2027-01-01i",
+  "./js/box.js": "./js/box.js?v=2027-01-01i",
+  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-01i",
+  "./js/collection.js": "./js/collection.js?v=2027-01-01i",
+  "./js/challenges.js": "./js/challenges.js?v=2027-01-01i",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-01i",
+  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-01i",
+  "./js/make.js": "./js/make.js?v=2027-01-01i",
+  "./js/shell.js": "./js/shell.js?v=2027-01-01i",
+  "./js/start.js": "./js/start.js?v=2027-01-01i",
+  "./js/games.js": "./js/games.js?v=2027-01-01i",
+  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-01i",
+  "./js/crate.js": "./js/crate.js?v=2027-01-01i",
+  "./js/mystery.js": "./js/mystery.js?v=2027-01-01i",
+  "./js/battle.js": "./js/battle.js?v=2027-01-01i",
+  "./js/board.js": "./js/board.js?v=2027-01-01i",
+  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-01i",
+  "./js/backup.js": "./js/backup.js?v=2027-01-01i",
+  "./js/offline.js": "./js/offline.js?v=2027-01-01i",
+  "./js/tilt.js": "./js/tilt.js?v=2027-01-01i",
+  "./js/zoom.js": "./js/zoom.js?v=2027-01-01i"
 } }
 </script>
-<script type="module" src="js/main.js?v=2027-01-01h"></script>
+<script type="module" src="js/main.js?v=2027-01-01i"></script>
 </body>
 </html>
