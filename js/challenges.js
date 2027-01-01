@@ -578,7 +578,8 @@ export const countrySure = p => COUNTRIES.includes(p.c) && !p.fl.some(x => /coun
 function makeQuestion(seen) {
   const own = ownedList();
   const kinds = [];
-  const parentPool = own.filter(p => p.p);
+  // a rival or a cousin hangs under a pedal in the tree without coming from it, so it is never asked about
+  const parentPool = own.filter(p => p.p && !/\b(rival|cousin|name only|sound-alike|parallel)\b/i.test(p.r));
   if (parentPool.length) kinds.push("parent");
   const dated = own.filter(yearSure);
   if (dated.length >= 2 && dated.some(a => dated.some(b => Math.abs(a.y - b.y) >= 2))) kinds.push("first");

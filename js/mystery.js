@@ -42,6 +42,8 @@ const TREE_SAY = {
   "name only": "Shares only its name with the",
   "parallel Japanese design": "Parallel Japanese design to the",
   renamed: "A new name for the",
+  // the maker's name would give the answer away
+  "rival (derived from Boss OD-1)": "Rival to the",
   "revived by a new maker": "A new maker's revival of the",
   "reworked from": "Reworked from the",
   "same design, maker's own name": "The maker's own name on the design of the",
