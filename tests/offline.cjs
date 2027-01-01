@@ -51,6 +51,11 @@ const get = (url, mode = "cors") => fire("fetch", { request: { url, mode, method
   for (const f of [...need].filter(f => /^css\//.test(f)))
     for (const m of fs.readFileSync(path.join(root, f.split("?")[0]), "utf8").matchAll(/url\(["']?\.\.\/([^"')]+)["']?\)/g)) need.add(m[1]);
   need.delete("");
+  // a picture named through a variable is asked for again at every change of style in Safari, and is empty until the offline copy answers
+  for (const f of fs.readdirSync(path.join(root, "css"))) {
+    const m = /(--[\w-]+)\s*:\s*[^;{}]*url\(["']?(?!["']?(?:data:|#))/.exec(fs.readFileSync(path.join(root, "css", f), "utf8"));
+    if (m) { console.log(`offline: css/${f} names a picture in ${m[1]}; name it in the rule that draws it instead`); process.exit(1); }
+  }
   const missing = [];
   const page = await get(scope, "navigate");
   if (!page || !page.ok) missing.push("the page itself");

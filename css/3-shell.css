@@ -817,7 +817,10 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .boxbtn.open .scene,.boxbtn.rise .scene{translate:0 var(--sink);scale:var(--zoom)}
 .boxbtn.rise .boxshadow{translate:0 calc(var(--sink) - 95px * (1 - var(--zoom)));scale:var(--zoom)}
 .boxbtn.rise .boxglow{translate:-50% calc(-50% + var(--sink) + 44px * (1 - var(--zoom)))}
-/* the thumb's lift: the case follows the lid's angle (--lp, 0 shut to 1 open) with no lag */
+/* the thumb's lift: the case follows the lid's angle (--lp, 0 shut to 1 open) with no lag. js/box.js sets both on the four
+   parts that move, and they are not handed down, so the faces inside keep their style untouched from frame to frame */
+@property --lid{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --lp{syntax:"<number>";inherits:false;initial-value:0}
 .boxbtn.lifting .scene{
   transition:transform .7s var(--spring);
   translate:0 calc(var(--lp,0) * var(--sink));
@@ -874,14 +877,14 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   --T:6px;
 }
 
-/* the case: flat faces standing in 3D, each a part of one picture per case (--case), drawn by scripts/cases.js. --x and
+/* the case: flat faces standing in 3D, each a part of one picture per case, drawn by scripts/cases.js. --x and
    --y are where the face is on that picture, --w and --h its size, all in points and the same as FACES there. The front
    corners are cut at a slant (.corner), and the lid is a tray turned over the box, a hair wider than it. The left and
    back walls are only ever seen from inside, so they have no outside. */
-.boxbtn{--case:url(../assets/case-0.webp);--in1:#d4622a;--in2:#5c2408;--trim1:#4b3f36;--trim2:#1b1512;--ledrim:#7a5312}
-.boxbtn[data-case="1"]{--case:url(../assets/case-1.webp);--in1:#23844a;--in2:#0c3319;--trim1:#8d5432;--trim2:#3a1c0e}
-.boxbtn[data-case="2"]{--case:url(../assets/case-2.webp);--in1:#c8962f;--in2:#5b3d0c;--trim1:#e6c274;--trim2:#8a6424}
-.boxbtn[data-case="3"]{--case:url(../assets/case-3.webp);--in1:#2467a8;--in2:#0b2743;--trim1:#474a52;--trim2:#101114;--ledrim:#5d636b}
+.boxbtn{--in1:#d4622a;--in2:#5c2408;--trim1:#4b3f36;--trim2:#1b1512;--ledrim:#7a5312}
+.boxbtn[data-case="1"]{--in1:#23844a;--in2:#0c3319;--trim1:#8d5432;--trim2:#3a1c0e}
+.boxbtn[data-case="2"]{--in1:#c8962f;--in2:#5b3d0c;--trim1:#e6c274;--trim2:#8a6424}
+.boxbtn[data-case="3"]{--in1:#2467a8;--in2:#0b2743;--trim1:#474a52;--trim2:#101114;--ledrim:#5d636b}
 .cf{
   position:absolute;
   display:block;
@@ -889,10 +892,18 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   height:calc(var(--h) * 1px);
   left:calc(var(--w) * -.5px);
   top:calc(var(--h) * -.5px);
-  background:var(--case) calc(var(--x) * -1px) calc(var(--y) * -1px)/332px 354px no-repeat;
+  background-image:url(../assets/case-0.webp);
+  background-position:calc(var(--x) * -1px) calc(var(--y) * -1px);
+  background-size:332px 354px;
+  background-repeat:no-repeat;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
 }
+/* each picture is named here, never through a variable: Safari asks for a picture named by var() again at every change of
+   style, and while the offline copy (sw.js) answers, the face is empty. The case vanished like that as its lid moved */
+:where(.boxbtn[data-case="1"]) .cf{background-image:url(../assets/case-1.webp)}
+:where(.boxbtn[data-case="2"]) .cf{background-image:url(../assets/case-2.webp)}
+:where(.boxbtn[data-case="3"]) .cf{background-image:url(../assets/case-3.webp)}
 .case-front{--x:197;--y:204;--w:128.5;--h:62;transform:translateZ(100px)}
 .case-right{--x:0;--y:204;--w:194.25;--h:62;transform:translate3d(70px,0,-3px) rotateY(90deg)}
 .case-near{--x:287;--y:0;--w:9;--h:62;transform:translate3d(67px,0,97px) rotateY(45deg)}

@@ -567,6 +567,14 @@ $("#openBtn").addEventListener("click", () => {
    Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the case. */
 const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
 const lift = { on: false };
+// the parts that follow the thumb: only these are told the lid's angle, never the whole case (css/3-shell.css)
+const LIFTS = [".hinge", ".scene", ".boxglow", ".boxshadow"].map(s => boxbtn.querySelector(s));
+const liftTo = ang =>
+  LIFTS.forEach(({ style }) => {
+    if (ang === null) return (style.removeProperty("--lid"), style.removeProperty("--lp"));
+    style.setProperty("--lid", ang.toFixed(1) + "deg");
+    style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  });
 boxbtn.addEventListener("pointerdown", e => {
   if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
   endSlide();
@@ -617,8 +625,7 @@ boxbtn.addEventListener("pointermove", e => {
     ? (Math.max(0, up) / LIFT.stiff) * LIFT.pop * 0.5
     : LIFT.pop + (LIFT.open - LIFT.pop) * Math.pow(Math.min(1, Math.max(0, up - LIFT.stiff) / LIFT.travel), 1.15);
   lift.ang = ang;
-  boxbtn.style.setProperty("--lid", ang.toFixed(1) + "deg");
-  boxbtn.style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  liftTo(ang);
   const past = lift.popped && ang > LIFT.open * LIFT.line;
   if (past !== lift.past) {
     lift.past = past;
@@ -653,8 +660,7 @@ function liftEnd(e) {
       }, 230);
     setTimeout(() => boxbtn.classList.remove("dropping", "lchint"), 320);
   }
-  boxbtn.style.removeProperty("--lid");
-  boxbtn.style.removeProperty("--lp");
+  liftTo(null);
 }
 // belt and braces for iPhone: while a lift is under way, the page must not scroll
 boxbtn.addEventListener(
