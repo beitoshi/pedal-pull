@@ -618,6 +618,19 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 #revealWrap #rRead{transition:opacity .25s var(--ease),transform var(--dur-3) var(--spring)}
 #revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important;visibility:hidden;opacity:0}
 #revealWrap:not(.summary) .ractions{min-height:48px}
+/* Flip card (then Next card) is for a mouse or a keyboard; on a phone the card itself is the button. It stays lit while the
+   other buttons dim for the best pull */
+#flipBtn{display:none;min-width:136px}
+@media (hover:hover) and (pointer:fine) {
+  #flipBtn{display:inline-block}
+  #revealWrap.finale:not(.landed) .ractions{opacity:1}
+  #revealWrap.finale:not(.landed) #revealAll{opacity:.3}
+  /* a narrow window: the three buttons still share one row */
+  @media (max-width:470px) {
+    #revealWrap:not(.summary) .ractions{flex-wrap:nowrap;gap:6px}
+    #revealWrap:not(.summary) .ractions .btn{min-width:0;padding-inline:12px;font-size:15px;white-space:nowrap}
+  }
+}
 #revealWrap .thumb{background:var(--surf2)}
 #revealWrap .face.front .card{
   --ink:var(--pageInk);

@@ -51,7 +51,7 @@ function prepare(w) {
   w.Math.random = rand;
   w.performance.now = () => now - T0;
   w.innerWidth = 390; w.innerHeight = 844;
-  w.matchMedia = qq => ({ matches: false, media: qq, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+  w.matchMedia = qq => ({ matches: !!media && media.test(qq), media: qq, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   w.AudioContext = w.webkitAudioContext = undefined;
   w.HTMLMediaElement.prototype.play = () => Promise.resolve(); w.HTMLMediaElement.prototype.pause = () => {}; w.HTMLMediaElement.prototype.load = () => {};
   w.HTMLCanvasElement.prototype.getContext = () => null;
@@ -87,6 +87,7 @@ async function load(url) {
   vc.on("error", e => errors.push("console.error " + e));
   const dom = new JSDOM(pageHtml(), { url, runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc, beforeParse(w) { prepare(w); if (store) for (const k in store) w.localStorage.setItem(k, store[k]); } });
   const w = dom.window;
+  if (before) await before(w);
   {
     // module code reads browser globals as bare names: point node's globals at the page's window
     const skip = new Set(Object.getOwnPropertyNames(globalThis).filter(k => /^[A-Z]/.test(k) && !/^(HTML|SVG|Event|MouseEvent|KeyboardEvent|PointerEvent|CustomEvent|DOM|Node|Element|Text|Document|CSS|Touch|Storage|Navigator|Location|History|Screen|Window|Device|Media|Intersection|Resize|Mutation|Dialog|File|Blob|URL|Image|Audio)/.test(k)));
@@ -109,7 +110,7 @@ async function load(url) {
   return w;
 }
 
-let store = null;
+let store = null, media = null, before = null; // a session can answer some media queries with yes, and act before the game's code is here
 const snaps = [];
 function norm(html) {
   let n = 0; const map = {};
@@ -136,7 +137,7 @@ function snap(w, label) {
   // one of the game's own files, for a session that needs something it exports
   const mod = f => import(pathToFileURL(path.join(jsDir, f)).href);
   const rec = (label, data) => snaps.push({ label, hash: "", html: norm(data), root: "", ls: {}, errors: errors.splice(0) });
-  await scenario({ load: async (url, s) => { store = s || null; return (W = await load(url)); }, tick, snap, fn, mod, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
+  await scenario({ load: async (url, s, o = {}) => { store = s || null; media = o.media || null; before = o.before || null; return (W = await load(url)); }, tick, snap, fn, mod, rec, fail: m => errors.push(m), setNow: t => { now = t; } });
   fs.writeFileSync(outFile, JSON.stringify(snaps));
   console.log(scen, snaps.length, "snapshots; errors:", snaps.reduce((a, s) => a + s.errors.length, 0));
   process.exit(0);

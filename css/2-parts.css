@@ -214,15 +214,21 @@ input{font:inherit;color:inherit}
 .toast .lamp{flex:none;width:13px;height:13px;box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 9px 2px rgba(255,170,60,.55)}
 .toast .lamp:not(.on){box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
 .toast .lamp.no{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318);box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 9px 2px rgba(240,85,63,.6)}
-/* its lamp comes on as it stops */
+/* its lamp comes on as it stops. A window with words in it is lit from the start and only flares, since dark words on a
+   window that isn't lit can't be read */
 @media (prefers-reduced-motion:no-preference) {
-  .toast.on:not(.kept) > :first-child{animation:tlit .42s steps(1,end)}
+  .toast.on:not(.kept) > .lamp:first-child{animation:tlit .42s steps(1,end)}
+  .toast.on:not(.kept) > .twin{animation:tflare .42s ease-out}
 }
 @keyframes tlit {
   0%{filter:brightness(.32) saturate(.6)}
   55%{filter:none}
   70%{filter:brightness(.55)}
   82%{filter:none}
+}
+@keyframes tflare {
+  55%{filter:brightness(1)}
+  70%{filter:brightness(1.22)}
 }
 /* five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
 .colseg{display:inline-flex;gap:4px;margin:0 0 14px;padding:4px 5px 7px;border-radius:9px;color:var(--tabInk);background:var(--rail);box-shadow:var(--railIn)}
