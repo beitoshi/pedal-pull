@@ -111,7 +111,7 @@ async function keepShell() {
   const art = [
     "assets/paper-grain.png",
     "assets/paper-grain-flat.png",
-    ...[0, 1, 2, 3].map(n => `assets/case-${n}.webp`),
+    ...[0, 1, 2, 3].flatMap(n => [`assets/case-${n}.webp`, `assets/prize-${n}.webp`]),
     "assets/burst.webp",
     "assets/tweed.webp",
     "assets/maple.webp",

@@ -673,184 +673,377 @@ html.pbon main{padding-bottom:0}
   .pbfams .fkey svg{height:26px}
 }
 
-/* ======== Challenges ======== */
-.quiz .opts button:active{transform:scale(.95);transition-duration:var(--dur-press)}
-.quiz{
-  margin-top:26px;
-  padding:20px;
-  background:var(--sheen),var(--surf);
-  border:1px solid var(--edge);
-  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
-  border-radius:6px;
-  box-shadow:inset 0 0 0 1px var(--prule);
+.pbnote i{width:9px;height:9px;border-radius:50%;background:var(--pbc)}
+
+/* ======== Challenges: the wall backstage ========
+   Every kind of challenge is its own thing on a brick wall (js/challenges.js): a set list on taped paper, today's pass, this
+   week's ticket, an index card for the quiz, pins on denim and records in a frame. Paper stays paper by night, a little dimmer */
+.bwtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.bwtop h2{font-size:36px}
+.bwnew{white-space:nowrap;font-size:13px;color:var(--mute)}
+.bwready,.bwwin,.bwkey{font:800 17px/1 var(--display);letter-spacing:.01em;white-space:nowrap}
+.bwready{padding:7px 11px;border-radius:5px;color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+/* a reward in its window; once it can be claimed the window is lit and stands up as a key */
+.bwwin{display:inline-block;padding:8px 10px;border-radius:5px;color:var(--winInk);background:var(--win);box-shadow:var(--winIn)}
+.bwkey{
+  --up:3px;
+  position:relative;
+  min-height:38px;
+  padding:9px 12px 10px;
+  border:0;
+  border-radius:7px;
+  font-size:18px;
+  color:#1d1006;
+  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 35%),var(--lit);
+  box-shadow:inset 0 0 0 1.5px #7a3204,0 var(--up) 0 #7a3204,0 calc(var(--up) + 1px) 0 rgba(0,0,0,.5),0 2px 14px 3px rgba(255,140,20,.5);
 }
-.quiz .opts{display:grid;gap:8px;margin-top:12px}
-.quiz .opts button{
-  min-height:46px;
-  text-align:left;
-  padding:10px 16px;
-  transition:transform var(--dur-3) var(--spring),box-shadow var(--dur-2);
-  border:1px solid var(--edge);
-  background:var(--surf2);
-  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
-  border-radius:6px;
+.bwkey::after{content:"";position:absolute;inset:-5px -3px -7px}
+.bwkey:active{--up:1px;transform:translateY(2px)}
+.bwkey small{margin-right:2px;font:inherit;opacity:.8}
+.bwstamp{
+  --st:#a02a16;
+  display:inline-block;
+  padding:5px 8px 4px;
+  font:800 15px/1 var(--display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--st);
+  border:2px solid;
+  border-radius:3px;
+  transform:rotate(-3deg);
+  -webkit-user-select:none;
+  user-select:none;
 }
-.quiz .opts button.ok{box-shadow:inset 0 0 0 2px var(--ok),0 8px 22px -10px var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surf2))}
-.quiz .opts button.no{box-shadow:inset 0 0 0 2px var(--red);animation:shake var(--dur-3);background:color-mix(in srgb,var(--red) 14%,var(--surf2))}
-.chals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:18px}
-.chals.rot{margin-top:18px}
-.chal{
-  padding:18px;
+.bwstamp.stamped{animation:stamped .3s var(--spring)}
+@keyframes stamped {
+  from{opacity:0;transform:scale(1.8) rotate(-12deg)}
+}
+.bwl{display:inline-flex;gap:7px;padding:2px}
+.bwl .lamp{width:11px;height:11px}
+.bwl .lamp.on{box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 7px 1px rgba(255,165,50,.6)}
+.bwl .lamp.no{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318)}
+.nb{white-space:nowrap}
+.bwall{
+  --papA:#faf2e0;
+  --papB:#f1e4c9;
+  --papInk:#2a1d10;
+  --papMute:#66513a;
+  --papLip:rgba(90,60,25,.35);
+  --red:#a02a16;
+  --keyA1:#fffaf0;
+  --keyB1:#e9dcc1;
+  --keyS1:#8d7a59;
+  --keyI1:#2a1d10;
+  --keyH1:.8;
+  /* what hangs on the wall throws its shadow on it */
+  --hang:0 10px 16px -8px rgba(0,0,0,.65);
+  display:grid;
+  gap:18px;
+  margin:0 calc(max(16px,4vw)*-1);
+  padding:18px max(16px,4vw) 20px;
+  background:linear-gradient(90deg,rgba(80,50,20,.12),transparent 16% 84%,rgba(80,50,20,.14)),
+    radial-gradient(ellipse 90% 340px at 50% 120px,rgba(255,250,234,.75),transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='48'%3E%3Cg fill='%23e4d7bf' stroke='%23cbbb9e' stroke-width='2.4'%3E%3Cpath d='M0 0H44V24H0ZM44 0H88V24H44ZM-22 24H22V48H-22ZM22 24H66V48H22ZM66 24H110V48H66Z'/%3E%3C/g%3E%3Cg stroke='%23f3ead8' stroke-width='1'%3E%3Cpath d='M2 2.200H42M46 2.200H86M0 26.200H20M24 26.200H64M68 26.200H88'/%3E%3C/g%3E%3C/svg%3E") 0 0/66px 36px;
+  box-shadow:inset 0 9px 12px -9px rgba(0,0,0,.5);
+}
+.bwall :is(h3,p,ul,ol){margin:0;padding:0;list-style:none}
+.bwall h3{text-transform:uppercase;font-weight:900;line-height:1}
+#rot,#chals{display:contents}
+
+/* the set list and today's pass, side by side */
+.bwpair{display:grid;grid-template-columns:1.14fr 1fr;gap:14px}
+.bwpaper{
+  position:relative;
   display:flex;
   flex-direction:column;
-  gap:10px;
-  transition:transform var(--dur-3) var(--spring);
-  background:var(--sheen),var(--surf);
-  border:1px solid var(--edge);
-  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
-  border-radius:6px;
-  box-shadow:inset 0 0 0 1px var(--prule);
-}
-.chal:hover{transform:translateY(-3px)}
-.chal h3{font-size:var(--fs-heading);letter-spacing:-.03em}
-/* Pedal Pull: the reward loop. Tonight's set list and the collection milestones on Challenges, and the "Done for tonight" line on the Play posters (js/challenges.js). */
-.chal.setl{
-  gap:12px;
-  padding:14px 16px 16px;
-  --keyA:#46382c;
-  --keyB:#261c14;
-  --keySide:#0a0705;
-  --keyInk:#f8efdf;
-  --keyHi:rgba(255,255,255,.3);
-  --keyOff:rgba(110,85,55,.38);
-  --ink:#2a1d10;
-  --mute:#6b563c;
+  padding:14px 13px 11px 14px;
   color:#2a1d10;
-  border:0;
-  border-radius:3px;
-  background:repeating-linear-gradient(180deg,transparent 0 23px,rgba(70,100,140,.15) 23px 24px),
-    linear-gradient(180deg,#fbf3e0,#efe2c6);
-  box-shadow:0 2px 0 rgba(90,60,25,.4),0 14px 18px -12px rgba(30,16,5,.6);
+  background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,100,140,.24) 31px 32px) 0 6px,linear-gradient(#fdf7e8,#efe3c8);
+  transform:rotate(-1deg);
+  box-shadow:var(--hang),0 1px 0 rgba(90,60,25,.4);
 }
-/* ready to claim: the card's top rule turns green; once paid, the ticks fade back a little */
-.chal.setl.ready{box-shadow:0 2px 0 rgba(90,60,25,.4),0 14px 18px -12px rgba(30,16,5,.6)}
-.chal.setl.paid .sllist{opacity:.7}
-.chal.once{flex-direction:row;align-items:center;gap:14px;padding:12px 14px 13px}
-.chal.once .etext{flex:1;min-width:0}
-.chal.once h3{font-size:19px;letter-spacing:0;line-height:1.1}
-.chal.once p{margin:2px 0 0;font-size:15px;line-height:1.35}
-.chal.once .progress{height:6px;margin:8px 0 6px}
-.chal.once .etext .small{display:block;font-size:13px}
-.chal.once .btn,.chal.once .tag{flex:none}
-.chal.once.got .progress{display:none}
-/* a claim stamps its row before the row leaves (js/challenges.js) */
-.chal .stamproom{flex:none;display:grid;place-items:center;-webkit-user-select:none;user-select:none}
-.chal .tag.stamped{animation:stamped .28s var(--spring)}
-@keyframes stamped {
-  from{opacity:0;transform:scale(1.7) rotate(-9deg)}
+.bwpaper::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:-8px;
+  width:52px;
+  height:15px;
+  margin-left:-28px;
+  transform:rotate(-3deg);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 2px,transparent 2px 5px),rgba(205,176,120,.9);
+  box-shadow:0 1px 2px rgba(0,0,0,.3);
 }
-.chsec{margin:30px 0 0;font-size:var(--fs-heading);letter-spacing:-.03em}
-.wlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.wlist li{display:flex;align-items:flex-start;gap:10px}
-.wlist .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.wlist .etext b{font-size:var(--fs-body-s)}
-.wlist .progress{display:block;margin-top:6px;height:6px}
-.wlist li.ok .wtick{
-  background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
-  box-shadow:none;
+.bwpaper h3{margin-top:-6px;font-size:27px;line-height:32px;color:#a02a16}
+.bwpaper ol{counter-reset:song;flex:1}
+.bwpaper li{counter-increment:song;font:900 clamp(17px,5.64vw,22px)/32px var(--display);text-transform:uppercase;letter-spacing:.005em;white-space:nowrap}
+.bwpaper li a{display:inline-block;position:relative;color:inherit;text-decoration:none}
+.bwpaper li a::before{content:counter(song) ". ";opacity:.5}
+.bwpaper li a:active{transform:translateY(1px)}
+/* a red line through each one that is done; one just done is struck out as you watch */
+.bwpaper li.ok a::after{content:"";position:absolute;left:-3px;right:-6px;top:46%;height:5px;border-radius:4px;background:#c8321a;opacity:.9;transform:rotate(-2deg);transform-origin:0 50%}
+.bwpaper li.new a::after{animation:struck .26s ease-out both;animation-delay:calc(var(--i,0)*220ms + 440ms)}
+@keyframes struck {
+  from{transform:rotate(-2deg) scaleX(0)}
 }
-.wlist li.ok .wtick.lamp{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
-.wlist li.ok .wtick.lamp::after{content:none}
-.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.qdots{display:inline-flex;gap:5px}
-.qdots i{width:10px;height:10px;border-radius:50%;background:var(--surf2);box-shadow:inset 0 0 0 1.5px var(--edge)}
-.pbnote i{width:9px;height:9px;border-radius:50%;background:var(--pbc)}
-.qdots i.ok{background:var(--ok);box-shadow:none}
-.qdots i.no{background:color-mix(in srgb,var(--red) 70%,var(--surf2));box-shadow:none}
-.setl .slhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.setl .slsub{margin:3px 0 0;line-height:1.35}
-.setl .slhead .btn{flex:none}
-.setl h3{font-size:22px;letter-spacing:0;line-height:1}
-.sllist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding-top:3px}
-.sllist li{min-width:0}
-.sllist a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;text-align:center;color:inherit;text-decoration:none}
-.sllist a:active .sltick{transform:translateY(1px)}
-.sllist li.ok .sltick{
-  width:24px;
-  height:24px;
-  border-radius:50%;
-  box-shadow:0 0 0 2px #2a2118,0 0 0 3.5px rgba(150,128,96,.7);
-  background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a);
-}
-.sllist li.ok .sltick path{stroke-dashoffset:0}
-/* a tick earned since the list was last seen: the square presses in, then the check is drawn */
-.sllist li.new .sltick{animation:slpop .5s ease-out both;animation-delay:calc(var(--i,0) * 220ms + 260ms)}
-.sllist li.new .sltick path{animation:sldraw .32s ease-out both;animation-delay:calc(var(--i,0) * 220ms + 520ms)}
-.sllist li.ok .slname{color:#6b563c;text-decoration:line-through 2px #a8321e}
-.sltick{
-  display:grid;
-  place-items:center;
-  width:24px;
-  height:24px;
-  border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);
-  box-shadow:0 0 0 2px #2a2118,0 0 0 3.5px rgba(150,128,96,.7);
-}
-.sltick svg{overflow:visible;width:16px;height:16px}
-.sltick path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;stroke:#3a1f05;stroke-width:3.2}
-.slname{font-size:11.5px;line-height:1.2;font-weight:600;color:#2a1d10}
-.msstrip{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.msstrip li{
+.bwpf{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:40px;margin-top:8px;font-size:12.5px;line-height:1.25;color:#66513a}
+.bwpf > :only-child{margin:auto}
+:is(.bwpaper,.bwtick) .bwwin{color:#2a1d10;background:linear-gradient(#cdbc98,#e3d5b6);box-shadow:inset 0 0 0 1px rgba(80,50,15,.4),inset 0 2px 3px rgba(60,35,10,.45)}
+.bwpass{position:relative;padding-top:24px}
+.bwlan{position:absolute;z-index:1;left:50%;top:-18px;width:126px;margin-left:-63px;pointer-events:none}
+.bwpass > div{
+  position:relative;
+  height:100%;
   display:flex;
   flex-direction:column;
   align-items:center;
-  padding:6px 0 5px;
-  border-radius:8px;
-  box-shadow:inset 0 0 0 1px var(--hair);
-  color:var(--mute);
-  position:relative;
-  padding-top:20px;
+  gap:5px;
+  padding:16px 10px 12px;
+  text-align:center;
+  color:#fff3da;
+  border-radius:12px;
+  background:linear-gradient(118deg,rgba(255,255,255,.42),rgba(255,255,255,0) 26% 60%,rgba(255,255,255,.14) 61%,rgba(255,255,255,0) 78%),linear-gradient(#a93520,#7c1e0f);
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.25),var(--hang);
 }
-.msstrip b{font:800 18px/1 var(--display);font-stretch:110%;color:var(--mute)}
-.msstrip .small{font-size:10.5px;margin-top:3px}
-.msstrip li.next b{opacity:1}
-.msstrip li.ready{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
-.msstrip li.ready b{opacity:1;color:var(--ink)}
-.msstrip li.got{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
-.msstrip li.got b{opacity:1;color:var(--ink)}
-.msstrip li::before{
+.bwpass h3{font-size:27px;letter-spacing:.03em}
+.bwpass b{font:800 20px/1.02 var(--display)}
+.bwpass p{font-size:13px;line-height:1.25}
+.bwpass .bwl{margin-top:auto}
+.bwpass .bwwin,.bwpass .bwkey{font-size:clamp(14px,4.1vw,16px)}
+.bwpass .bwwin{padding-inline:8px}
+.bwpass .bwkey{padding:6px 10px 7px}
+.bwpass .bwkey small{display:block;margin:0 0 2px;font-size:13px}
+.bwpass .bwstamp{--st:#ffd9c9}
+.bwpick{width:50px;height:59px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.bwpass.used .bwpick{opacity:.4}
+
+/* this week's ticket: three parts to tear off, and the case at its end */
+.bwtick{--end:clamp(84px,25.6vw,100px);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--end);grid-template-rows:auto 1fr;color:#2a1d10;filter:drop-shadow(0 7px 6px rgba(0,0,0,.4))}
+.bwtick::before{
+  --cut:radial-gradient(circle at calc(100% - var(--end)) 0,#0000 8px,#000 8.5px) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--end)) 100%,#0000 8px,#000 8.5px) bottom/100% 51% no-repeat;
   content:"";
   position:absolute;
-  top:7px;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);
-  box-shadow:0 0 0 1.5px rgba(21,17,13,.75);
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,#2d5580 0 6px,transparent 6px),repeating-linear-gradient(0deg,rgba(110,78,40,.06) 0 1px,transparent 1px 4px),linear-gradient(#f8ebcd,#ead6aa);
+  -webkit-mask:var(--cut);
+  mask:var(--cut);
 }
-.msstrip li.ready::before,.msstrip li.got::before{background:radial-gradient(circle at 36% 30%,#fff0c9 0 13%,#f3b040 42%,#c9771a)}
-.msstrip li.next{box-shadow:inset 0 0 0 1.5px var(--brass)}
-#chals{gap:8px}
-#chals .mscard{grid-column:1/-1}
-/* tablets: the set list spans both columns, its words over its five ticks */
-@media (min-width:700px) and (max-width:899px) {
-  .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chals.rot > .chal.setl{grid-column:1 / -1}
+.bwth{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:11px 12px 0 18px;font-size:12.5px;color:#66513a}
+.bwth h3{font-size:23px;white-space:nowrap;color:#2d5580}
+.bwtick ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 4px 13px 9px}
+.bwtick li{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:2px clamp(4px,2vw,8px);border-left:1.5px dashed rgba(42,29,16,.3)}
+.bwtick li:first-child{border:0}
+.bwtick li p{font:600 12.5px/1.2 var(--sans)}
+.bwtick li b{font:900 24px/1 var(--display)}
+.bwtick .ok p{opacity:.72}
+.bwtick .ok b{align-self:flex-start;padding:2px 5px 1px;font-size:16px;text-transform:uppercase;color:#a02a16;border:2px solid;border-radius:3px;transform:rotate(-5deg)}
+.bwend{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:8px 6px;border-left:2px dashed rgba(42,29,16,.45)}
+.bwend > small{font-size:12px;line-height:1;color:#66513a}
+.bwend .bwkey{padding-inline:8px;font-size:15.5px}
+.bwend .bwstamp{font-size:14px;padding-inline:6px}
+/* each picture is named in its own rule, so the offline copy keeps all four (sw.js) */
+.bwcase{display:block;width:80px;max-width:100%;aspect-ratio:300/263;background:url(../assets/prize-0.webp) center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.bwcase[data-case="1"]{background-image:url(../assets/prize-1.webp)}
+.bwcase[data-case="2"]{background-image:url(../assets/prize-2.webp)}
+.bwcase[data-case="3"]{background-image:url(../assets/prize-3.webp)}
+
+/* the quiz: an index card with a photo clipped to it */
+#quiz{
+  --cr:rgba(190,50,30,.55);
+  --cb:rgba(70,100,150,.14);
+  position:relative;
+  padding:14px 14px 16px;
+  color:var(--papInk);
+  border-radius:8px;
+  background:linear-gradient(var(--cr),var(--cr)) 0 38px/100% 1.5px no-repeat,repeating-linear-gradient(transparent 0 23px,var(--cb) 23px 24px) 0 39px no-repeat,linear-gradient(var(--papA),var(--papB));
+  box-shadow:0 2px 0 var(--papLip),var(--hang);
 }
-@media (min-width:900px) {
-  /* wide screens: the set list takes its own full-width strip above Today and This week, words left, ticks right */
-  .chals.rot:has(> .setl){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chals.rot > .chal.setl{grid-column:1 / -1;flex-direction:row;align-items:center;gap:28px;padding:16px 22px}
-  .chal.setl .slhead{flex:1;justify-content:flex-start;gap:20px}
-  .chal.setl .sllist{flex:0 1 520px}
-  .chal.setl:hover{transform:none}
+.bwfh{display:flex;align-items:center;gap:10px;height:24px;margin:-5px 0 19px;font-size:12.5px;line-height:1.1;color:var(--papMute)}
+.bwfh > :is(h3,.bwl){flex:none}
+.bwfh h3{font-size:21px;white-space:nowrap;color:var(--red)}
+.bwfh > span:last-child{margin-left:auto;text-align:right}
+.bwq{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px}
+.bwq p{font:800 20px/1.12 var(--display);text-wrap:pretty}
+.bwq p b{font-weight:900}
+.bwphoto{display:flex;gap:4px;height:118px;padding:7px 7px 16px;background:#fffdf6;transform:rotate(-3deg);box-shadow:0 4px 7px rgba(0,0,0,.4)}
+.bwphoto span{flex:1;padding:3px 3px 0;background:linear-gradient(#cfe0dd,#9db8b5)}
+.bwphoto svg{display:block;width:100%;height:100%;overflow:visible}
+.bwopts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.bwopts.long{grid-auto-flow:row}
+.bwopts button{
+  min-height:44px;
+  padding:8px 8px 9px;
+  border:0;
+  border-radius:8px;
+  font:800 19px/1.05 var(--display);
+  text-wrap:balance;
+  color:var(--keyI1);
+  background:linear-gradient(var(--keyA1),var(--keyB1));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,var(--keyH1)),0 var(--up,3px) 0 var(--keyS1),0 5px 6px -1px rgba(0,0,0,.45);
 }
-@media (prefers-reduced-motion:reduce) {
-  .sllist li.new .sltick,.sllist li.new .sltick path{animation:none}
+.bwopts.two button{font-size:17px}
+.bwopts button:active:not(:disabled){--up:1px;transform:translateY(2px)}
+.bwopts button.ok{--keyI1:#fff;--keyA1:#3a9a6c;--keyB1:#1f6b46;--keyS1:#0e3b25;--keyH1:.4}
+.bwopts button.no{--keyI1:#fff;--keyA1:#cf5340;--keyB1:#9c2d1d;--keyS1:#57150b;--keyH1:.35;animation:shake var(--dur-3)}
+.bwopts button:disabled:not(.ok,.no){opacity:.6}
+.bwwhy{display:grid;gap:10px;justify-items:start;margin-top:14px;font-size:15px;line-height:1.4}
+
+/* the pins on a denim jacket. A pin is pewter until its challenge starts to fill up. One to claim is still on its paper card,
+   hung crooked with a flag across it; only a claimed one is pinned to the cloth */
+.bwjack{
+  padding:16px 10px 12px;
+  border-radius:6px;
+  color:#f4ead6;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),linear-gradient(#33445e,#243249);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),var(--hang);
+  outline:1.5px dashed #d9a04e;
+  outline-offset:-6px;
 }
-@keyframes slpop {
-  0%,20%{transform:none;background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721)}
-  45%{transform:translateY(2px)}
+.bwpins{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:0 2px}
+.bwpin{position:relative;display:grid;align-content:start;justify-items:center;gap:4px;padding:2px 0 6px;border:0;background:none;color:#b9c3d3;font:800 14px/1.02 var(--display)}
+.bwpa{position:relative;display:block;width:100%;max-width:66px}
+.bwpin .pin{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2.5px rgba(0,0,0,.5))}
+.bwpa > .pin{width:94%;margin-inline:auto}
+.bwcard{
+  position:relative;
+  display:block;
+  width:92%;
+  margin:-6px auto 0;
+  aspect-ratio:66/74;
+  border-radius:5px;
+  background:radial-gradient(circle at 50% 6px,#2b3c56 0 2.4px,transparent 2.9px),linear-gradient(#fff6e0,#e9d7b0);
+  box-shadow:0 4px 7px rgba(0,0,0,.55);
+  transform:rotate(-4deg);
+  transform-origin:50% 6px;
+  animation:bwsway 5s ease-in-out infinite;
+}
+@keyframes bwsway {
+  0%,62%,100%{transform:rotate(-4deg)}
+  70%{transform:rotate(3deg)}
+  78%{transform:rotate(-6deg)}
+  86%{transform:rotate(-2deg)}
+}
+.bwcard .pin{position:absolute;left:19%;top:12%;width:62%}
+.bwrdy{display:block;padding:4px 6px 3px;font:800 14px/1 var(--display);color:#1d1006;background:linear-gradient(#ffc95c,#f59a23);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bwcard .bwrdy{position:absolute;left:-2px;right:-2px;bottom:2px;text-align:center}
+.bwpin:is(.got,.ready){color:#fff6e2}
+.bwpn{max-width:62px}
+.bwpin:active .bwpa{transform:translateY(1px) scale(.97)}
+.bwpin:focus-visible,.bwkey:focus-visible{outline:2px solid #ffd27a;outline-offset:2px;border-radius:6px}
+/* the line under a row: a strip of cloth with its corner at the one it is about */
+.bwline{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 10px 8px 12px;font-size:13.5px;line-height:1.3}
+.bwline p{flex:1}
+.bwline > :last-child:not(p){flex:none}
+.bwjack .bwline{margin:2px 2px 0;border-radius:4px;background:rgba(8,14,26,.42);box-shadow:inset 0 1.5px 3px rgba(0,0,0,.5)}
+.bwjack .bwline::before{content:"";position:absolute;left:calc((var(--at) + .5)*20%);top:-6px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:rgba(8,14,26,.42)}
+.bwjack .bwwin{color:#f4e8cf;background:linear-gradient(#111722,#2a3850);box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),inset 0 2px 4px #000}
+:is(.bwjack,.bwdiscs) .bwstamp{--st:#ffcf9a}
+/* claimed: it is pushed into the cloth */
+.bwpin.now .pin{animation:pinned .5s var(--ease)}
+@keyframes pinned {
+  0%{transform:translateY(-10px) scale(1.28) rotate(-7deg)}
+  55%{transform:scale(.93)}
   100%{transform:none}
 }
-@keyframes sldraw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* the records: black vinyl, and gold creeping round the one you are on */
+.bwdiscs{padding:14px 12px 8px;border-radius:4px;color:#f6e8cf;background:linear-gradient(#5b3a20,#3b2312);box-shadow:inset 0 0 0 5px #8a5a31,inset 0 0 0 6.5px rgba(0,0,0,.5),inset 0 9px 9px -3px rgba(0,0,0,.55),var(--hang)}
+.bwdiscs ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bwdiscs li{position:relative;display:grid;justify-items:center;align-content:start;gap:6px}
+.bwdiscs li small{padding:3px 6px 2px;font:800 12.5px/1 var(--display);letter-spacing:.02em;white-space:nowrap;color:#2c1a06;border-radius:2px;background:linear-gradient(100deg,#b58534,#f3d995 40%,#c99a45 75%,#94671f);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(60,35,5,.5)}
+/* one to claim is still in its paper sleeve, and one you have wears a check in place of its price */
+.bwdiscs .ready::before{content:"";position:absolute;left:50%;top:0;width:min(100% - 4px,60px);aspect-ratio:1;border-radius:2px;background:linear-gradient(135deg,#fff6e0,#dfca9e);box-shadow:0 4px 7px rgba(0,0,0,.6);transform:translateX(-50%) rotate(-5deg)}
+.bwdiscs .ready .bwdisc{transform:scale(.84);box-shadow:0 0 0 2px rgba(60,40,15,.35)}
+.bwdiscs .bwrdy{position:relative;margin-top:-1px;padding:3px 6px 2px}
+.bwdiscs .bwhave{width:28px;height:17px;padding:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 17'%3E%3Cpath d='M9 9L12.5 12.500L19 5' fill='none' stroke='%232c1a06' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/28px 17px no-repeat,linear-gradient(100deg,#b58534,#f3d995 40%,#c99a45 75%,#94671f)}
+.bwdiscs .bwline{min-height:52px;padding-inline:8px 4px}
+.bwdiscs .bwwin{color:#f4e8cf;background:linear-gradient(#0c0a08,#241f1a);box-shadow:inset 0 0 0 1px #000,inset 0 2px 4px #000}
+.bwdisc{position:relative;display:grid;place-items:center;width:100%;max-width:60px;aspect-ratio:1;border-radius:50%;box-shadow:0 4px 6px rgba(0,0,0,.6);isolation:isolate}
+.bwdisc::before,.bwdisc::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%}
+.bwdisc::before{z-index:-2;background:conic-gradient(from 30deg,rgba(255,255,255,.3),transparent 12% 38%,rgba(255,255,255,.22) 50%,transparent 62% 88%,rgba(255,255,255,.3)),repeating-radial-gradient(circle,#141210 0 1.4px,#2b2723 1.5px 2.4px)}
+.bwdisc::after{
+  background:conic-gradient(from 30deg,rgba(255,255,255,.8),transparent 12% 38%,rgba(255,255,255,.6) 50%,transparent 62% 88%,rgba(255,255,255,.8)),repeating-radial-gradient(circle,#b27d1e 0 1.4px,#e9c061 1.5px 2.4px);
+  -webkit-mask:conic-gradient(#000 calc(var(--g)*360deg),#0000 0);
+  mask:conic-gradient(#000 calc(var(--g)*360deg),#0000 0);
+}
+.bwdisc b{display:grid;place-items:center;width:52%;aspect-ratio:1;border-radius:50%;font:900 15px/1 var(--display);color:#2a1d10;background:radial-gradient(circle,#2a1d10 0 1.2px,transparent 1.5px) 50% 84%/4px 4px no-repeat,#d9c69d;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
+.bwdiscs :is(.next,.ready) b{background:var(--lit);color:#1d1006}
+.bwdiscs .got b{color:#fff3da;background:linear-gradient(#b23a22,#7f2010)}
+.bwdiscs .now .bwdisc{animation:spun .9s var(--ease)}
+@keyframes spun {
+  from{transform:rotate(-400deg) scale(1.12)}
+}
+
+/* small phones */
+@media (max-width:359px) {
+  .bwpair{gap:10px}
+  .bwpaper{padding-inline:10px 9px}
+  .bwpf{flex-direction:column;gap:4px}
+  .bwtop h2{font-size:32px}
+  .bwdiscs li small{padding-inline:4px;font-size:11.5px}
+  .bwtick{--end:78px}
+  .bwtick ul{padding-inline:8px 2px}
+  .bwtick li{padding-inline:4px 2px}
+  .bwtick li p{font-size:11.5px}
+  .bwq{grid-template-columns:92px minmax(0,1fr);gap:12px}
+  .bwq p{font-size:18px}
+  .bwphoto{height:106px}
+  .bwpin{font-size:13px}
+  .bwjack{padding-inline:7px}
+  .bwline{gap:8px}
+}
+/* wide screens: two columns on the wall */
+@media (min-width:700px) {
+  .bwall{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:24px;padding-block:26px 28px;border-radius:4px}
+  .bwpaper li{font-size:22px}
+  #quiz{grid-column:2;grid-row:1}
+  .bwjack{grid-column:2;grid-row:2/4}
+  .bwpair,.bwtick,.bwdiscs{grid-column:1}
+  .bwtick li p{font-size:12px}
+  .bwpass .bwwin,.bwpass .bwkey{font-size:16px}
+  .bwtick{--end:92px}
+  .bwtick li{padding-inline:6px 3px}
+}
+@media (min-width:1000px) {
+  .bwall{gap:32px;padding-inline:max(32px,5vw)}
+  .bwq{grid-template-columns:150px minmax(0,1fr);gap:24px}
+  .bwq p{font-size:25px}
+  .bwphoto{height:170px}
+  .bwpaper li{line-height:32px}
+  .bwtick{--end:120px}
+  .bwtick li p{font-size:13.5px}
+  .bwcase{width:100px}
+  .bwpin{font-size:16px}
+  .bwpn{max-width:80px}
+  .bwpa{max-width:84px}
+  .bwdisc{max-width:82px}
+  .bwdiscs .ready::before{width:min(100% - 4px,82px)}
+  .bwdisc b{font-size:19px}
+  .bwline{font-size:15px}
+}
+@media (hover:hover) {
+  .bwkey:hover,.bwopts button:hover:not(:disabled){filter:brightness(1.05)}
+  .bwpin:hover .bwpa{transform:translateY(-1px)}
+}
+@media (prefers-color-scheme:dark) {
+  .bwall{
+    --papA:#3d3329;
+    --papB:#332a21;
+    --papInk:#f3e9d8;
+    --papMute:#c3b297;
+    --papLip:rgba(0,0,0,.55);
+    --red:#ff9a80;
+    --keyA1:#4a3f34;
+    --keyB1:#2c241d;
+    --keyS1:#0c0907;
+    --keyI1:#f6ead4;
+    --keyH1:.18;
+    background:linear-gradient(90deg,rgba(0,0,0,.4),transparent 18% 82%,rgba(0,0,0,.4)),
+      radial-gradient(ellipse 90% 380px at 50% 120px,rgba(255,180,90,.2),transparent),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='48'%3E%3Cg fill='%232c231b' stroke='%2317110c' stroke-width='2.4'%3E%3Cpath d='M0 0H44V24H0ZM44 0H88V24H44ZM-22 24H22V48H-22ZM22 24H66V48H22ZM66 24H110V48H66Z'/%3E%3C/g%3E%3Cg stroke='%233a2f25' stroke-width='1'%3E%3Cpath d='M2 2.200H42M46 2.200H86M0 26.200H20M24 26.200H64M68 26.200H88'/%3E%3C/g%3E%3C/svg%3E") 0 0/66px 36px;
+  }
+  .bwpaper{background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,100,140,.28) 31px 32px) 0 6px,linear-gradient(#e6d8b8,#cfbd95)}
+  .bwtick::before{filter:brightness(.88)}
+  #quiz{--cr:rgba(255,120,90,.5);--cb:rgba(150,180,230,.1)}
+}

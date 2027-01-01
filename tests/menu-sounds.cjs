@@ -118,6 +118,7 @@ module.exports = async ({ $, $$, click, go, tick, SFX, S, fail }) => {
   await want("the daily box", $("#ctaClaim") ? on("#ctaClaim") : async () => { await click('[data-dial="goals"]', 300); return click("#claimDaily"); }, "#claim");
   S().claimed = {}; await go("#challenges", 400);
   if ($("[data-claim]:not([disabled])")) await want("a challenge claimed", on("[data-claim]:not([disabled])", 1500), "#claim");
+  await want("a pin pressed", on("[data-pin]"), "detent");
   await answer("the quiz", on("#quiz [data-o]"));
   await want("its next question", on("#nextQ"), "press");
   await go("#crate", 400);

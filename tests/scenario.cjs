@@ -52,6 +52,7 @@ module.exports.main = async ({ load, tick, snap, mod }) => {
   await t.go("#challenges", 300);
   for (let i = 0; i < 4; i++) { const o = t.$("#quiz [data-o]"); if (o) await t.click(o, 600); snap(w, "quiz " + i); await t.click("#nextQ", 300); }
   snap(w, "quiz answered");
+  for (const b of t.$$("[data-pin]").map(b => b.dataset.pin)) { await t.click(`[data-pin="${b}"]`, 50); snap(w, "pin " + b); }
   const claim = t.$$("[data-claim], [data-rot]"); for (const c of claim) await t.click(c, 300); snap(w, "claims");
   // Gig Night
   await t.go("#gigs", 300); await t.click('[data-gig="0"]', 200); snap(w, "gig open");
@@ -608,7 +609,7 @@ module.exports.making = async ({ load, tick, rec, fail, mod }) => {
   who = c.id + " make"; openEntry(c.id); await t.click("#craft", 300); await t.click("#entry .ppstage", 20);
   if (on || t.$("#entry .pprig") || !S.owned[c.id]) fail("a tap on the shelf doesn't skip to the end");
   // a tap on a pedal you have shows it again and changes nothing; a foil one gets its foil too, and a second tap ends it
-  const [d, e] = P.pedals.slice(3), kept = () => JSON.stringify(S); S.owned[d.id].foil = false; delete S.owned[e.id];
+  const [d, e] = P.pedals.slice(3), kept = () => JSON.stringify(S); S.owned[d.id].foil = false; S.owned[a.id].foil = true; delete S.owned[e.id];
   for (const [p, ms] of [[d, 1500], [a, 2900]]) {
     who = p.id + " again"; openEntry(p.id); const was = kept(), look = shelf(), said = t.$("#toast").textContent;
     await t.click("#entry .ppped", 200); if (!t.$("#entry .pprig")) fail(`${who}: nothing moves`);

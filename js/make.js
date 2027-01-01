@@ -144,7 +144,7 @@ function start(root, was, p, role, T, rig) {
     while (v.marks.length && t >= LEAD + v.marks[0][0]) v.marks.shift()[1]();
     if (t >= LEAD + T.end) {
       endMake();
-      rig.next?.();
+      if (rig.next) rig.next();
     }
   };
   v.raf = requestAnimationFrame(step);

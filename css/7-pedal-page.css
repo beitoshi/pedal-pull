@@ -365,9 +365,9 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
    top of a capital, and shares out what is left of its height (--h, inside any border). A browser without text-box keeps the
    padding each label has in its own rule. line-height is normal because the room shared above and below a line is rounded too */
 @supports (text-box:trim-both cap alphabetic) and (padding:1cap) {
-  .btn,.quiz .opts button,.ppfoot .ppask,.toast > span{text-box:trim-both cap alphabetic}
+  .btn,.ppfoot .ppask,.toast > span{text-box:trim-both cap alphabetic}
   a.btn,span.btn{display:inline-block;align-content:center}
-  :is(.tag,.foiltag,.ftag,.mtape,.sno,.jfam,.gwk,.pdone,.cdyr,.cdslot span,.mpstamp,.pptier,.ppno,.ppstamp,#bbArena .bbrt,.fkey small,.home .cta .left,.ppplate [role=tab] span,.twin,.colseg a){
+  :is(.tag,.foiltag,.ftag,.mtape,.sno,.jfam,.gwk,.pdone,.cdyr,.cdslot span,.mpstamp,.pptier,.ppno,.ppstamp,#bbArena .bbrt,.fkey small,.home .cta .left,.ppplate [role=tab] span,.twin,.colseg a,.bwready,.bwrdy,.bwwin,.bwstamp,.bwpass .bwkey small,.bwdiscs li small){
     line-height:normal!important;
     align-content:center;
     text-box:trim-both cap alphabetic;
@@ -389,6 +389,13 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .bbrt{--h:calc(1.1em + 6px)}
   .ppplate [role=tab] span{--h:25px}
   .twin{--h:30px}
+  .bwready{--h:31px}
+  .bwrdy{--h:19px}
+  .bwwin{--h:33px}
+  .bwstamp{--h:22px}
+  .bwpass .bwkey small{--h:15px}
+  .bwdiscs li small{--h:17px}
+  .bwkey,.bwopts button{text-box:trim-both cap alphabetic}
   .colseg a{--h:32px;display:inline-block}
   /* the numbers and words that fill a box of a set height */
   .bbv,.bbhp,#bbArena .bbft,.gagrid .gtn,.mpdots i,.bbband .btn{display:block!important;align-content:center;line-height:normal;text-align:center;text-box:trim-both cap alphabetic}

@@ -40,7 +40,7 @@ Push the guitar case's lid up with your thumb, or tap it, to open a box of five 
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
-The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal) and Challenges. Tonight's set list on Challenges links to one small thing to do in each part of the game, and any four of its five pay 25 parts. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
+The app has five tabs: Boxes, Collection (your cards and the family trees), Board, Play (Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal) and Challenges. Tonight's set list on Challenges links to one small thing to do in each part of the game, and any four of its five pay 25 parts. Beside it on the backstage wall hang today's pass, this week's ticket, the daily quiz, five enamel pins that fill with colour as you go, and five records that turn gold as your collection grows. Each pedal's page has an In play strip with its Battle row, power and ability, the kind of pedal it counts as in Gig Night, and its bypass type where a source confirms it.
 
 ## Pick case
 
@@ -137,6 +137,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
 - `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/2-parts.css` styles them).
 - `js/challenges.js`: challenges and the daily quiz.
+- `js/pins.js`: the five enamel pins on Challenges. `assets/prize-0.webp` to `prize-3.webp` are small pictures of the guitar cases, for this week's ticket.
 - `js/pedal-page.js`: opens a pedal's page and runs its buttons, its unlocks and prices (switched off for now).
 - `js/shop-page.js`: draws that page as a shop counter: the pedal on its shelf with a hang tag, and the knob that picks which papers lie on the counter (`css/7-pedal-page.css` styles it).
 - `js/make.js`: a pedal put together from parts, or turned to foil, on that page's shelf. Every movement lands on a moment of its sound.
