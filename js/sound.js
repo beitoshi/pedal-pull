@@ -21,6 +21,8 @@ const DUCK = { by: { rare: 3, epic: 4.5, legendary: 6, chord: 6 }, IN: 0.012, OU
 const DRIFT = 0.05;
 /* A card's reveal rings on into the next card; the next reveal or power chord lets it go, so two chords never clash */
 const REVEALS = ["uncommon", "rare", "epic", "legendary"];
+/* sounds whose file has another name than they do. A new recording gets a new file name, so that no phone plays an old copy */
+const FILES = { uncommon: "uncommon-chord", rare: "rare-chord", epic: "epic-chord" };
 
 /* These recordings open with 70 to 170 ms of near silence, which made every one of them late. Each is played from its
    first real sound: the first sample over LEAD.over of its loudest, less LEAD.lip seconds so that it never starts with a
@@ -36,7 +38,9 @@ function leadIn(b) {
 
 /* the gear's recordings are one file, at the address index.html links to it by */
 const fileOf = n =>
-  n === "menu" ? document.querySelector('link[href^="sfx/menu.wav"]')?.getAttribute("href") : `sfx/${n}.mp3`;
+  n === "menu"
+    ? document.querySelector('link[href^="sfx/menu.wav"]')?.getAttribute("href")
+    : `sfx/${FILES[n] || n}.mp3`;
 
 export const SFX = {
   ctx: null,
