@@ -7,7 +7,7 @@ import { S } from "./core.js";
 import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
 /* A menu press makes one sound, by its role in js/gear.js: tab, press, detent, open, close, on, off or no. Decide first
-   whether the press worked, then call ui(), and leave it out when a bigger sound (a claim, a deal, the tin) answers the
+   whether the press worked, then call ui(), and leave it out when a bigger sound (a claim, a deal, the case) answers the
    same press. */
 // GAIN sets the whole menu against the game; a second sound within ONCE ms belongs to the same press; one that could
 // only start LATE ms after its press (the audio was asleep) is dropped
@@ -297,9 +297,6 @@ export const SFX = {
     if (n >= 3) this.chord();
     else this.tier(n);
   },
-  thud() {
-    this.play("shake", { gain: 0.75, vary: DRIFT });
-  },
   pop() {
     this.play("pop", { gain: 0.7, vary: 0.03 });
   },
@@ -323,10 +320,16 @@ export const SFX = {
   boo() {
     this.play("mute", { gain: 0.45, rate: 1.15, vary: 0.02 });
   },
-  // a tapped tin: the lid pops free, swings over and knocks as it reaches the end of its swing
+  // a tapped case: the lid pops free, swings over and knocks as it reaches the end of its swing
   lid() {
     this.pop();
     this.play("clank", { gain: 0.3, delay: 0.52, vary: DRIFT });
+  },
+  // the case's two latches falling open, or catching again once the lid is down, the second just after the first
+  latches(shut) {
+    [0, 0.075].forEach((d, i) =>
+      this.play(shut ? "close" : "open", { gain: 1 - i * 0.2, delay: d + (shut ? 0.06 : 0), rate: 1 + i * 0.05 })
+    );
   },
   shimmer() {
     this.play("takeout", { gain: 0.5, vary: DRIFT });

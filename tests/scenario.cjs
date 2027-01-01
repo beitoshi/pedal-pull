@@ -331,10 +331,10 @@ module.exports.zoom = async ({ load, tick, snap, fail }) => {
   const want = (ok, what) => { if (!ok) fail(what); };
   await tick(2000);
   want(!held() && !pinch(w.document.body), "the Boxes screen can't be zoomed with two fingers");
-  // the tin: a tap opens it, and only a second quick one is dropped
-  want(!touch(t.$("#boxbtn"), "touchend", 0), "the first tap on the tin is dropped"); await tick(150);
-  want(touch(t.$("#boxbtn"), "touchend", 0), "a double tap on the tin reaches the phone"); await tick(1000);
-  want(!touch(t.$("#boxbtn"), "touchend", 0), "a later tap on the tin is dropped");
+  // the case: a tap opens it, and only a second quick one is dropped
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "the first tap on the case is dropped"); await tick(150);
+  want(touch(t.$("#boxbtn"), "touchend", 0), "a double tap on the case reaches the phone"); await tick(1000);
+  want(!touch(t.$("#boxbtn"), "touchend", 0), "a later tap on the case is dropped");
   await t.click("#boxbtn", 2600);
   want(held(), "the page isn't held during a reveal");
   const face = () => t.$("#reveal .slot.cur .flip *");

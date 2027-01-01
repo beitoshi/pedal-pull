@@ -1587,7 +1587,7 @@ P.pedals.push(
 
 /* ---------- Mixed seasons (2026-12-19) ----------
    Every season now holds at least one family for each Battle of the Bands row (Drive, Fuzz, Effects),
-   so a one-season tin still gives a playable deck and a real pedalboard. This replaces the season numbers above.
+   so a one-season case still gives a playable deck and a real pedalboard. This replaces the season numbers above.
    Season 1: Tube Screamer, Fuzz Face, Wah, Delay. Season 2: Klon, RAT, Big Muff, Reverb.
    Season 3 (2026-12-22): Blues Breaker, Octave Fuzz, Chorus, Phaser.
    Rule for every new season: at least one family for each Battle row.

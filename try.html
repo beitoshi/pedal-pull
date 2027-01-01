@@ -1,8 +1,15 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: guitar cases, test copy</title>
-<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:14px 0;min-height:58px;border:0;border-radius:9px;font:700 17px/1.25 system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button small{display:block;font-weight:400;font-size:14px}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}</style></head>
-<body><h1>Guitar cases, test copy</h1><p>Every button opens the game with a test save that has 40 boxes. Your real save isn't touched. For the sounds, turn silent mode off.</p>
-<button data-to="index.html" data-latch="0">Guitar cases<small>with the box sounds the game has now</small></button>
-<button data-to="index.html" data-latch="1">Guitar cases<small>with your case latch recording as the latches open</small></button>
-<button class="old" data-to="old/index.html" data-latch="0">The tins, as the game is now</button>
-<ol><li>Use the arrows to see all four cases.</li><li>Tap one to open it, then open another by pushing the lid up slowly with your thumb.</li><li>Let go early and the lid drops shut and the latches catch.</li><li>Try light and dark in Settings.</li></ol>
-<script>document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{const s=await(await fetch("test.json")).text();for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","0");localStorage.setItem("pp.test.latch",b.dataset.latch);localStorage.setItem("pedalpull.v1",s);location.href=b.dataset.to+"?sw=0#packs"})</script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: the case fix, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:14px 0;min-height:58px;border:0;border-radius:9px;font:700 17px/1.25 system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button small{display:block;font-weight:400;font-size:14px}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}button:disabled{opacity:.45}</style></head>
+<body><h1>The case fix, test copy</h1><p>Both buttons open the game with a test save that has 40 boxes. Your real save isn't touched.</p>
+<p id="st">Getting ready…</p>
+<button data-to="" disabled>The fixed cases</button>
+<button class="old" data-to="live/" disabled>The cases as they are live now<small>these should still vanish, to compare</small></button>
+<ol><li>Push the lid up slowly with your thumb, hold it, then let it down again.</li><li>Use the arrows and do the same with all four cases.</li><li>Tap one to open it, then choose Open another.</li></ol>
+<script>
+// the live game keeps an offline copy of itself, and the fault only shows with that on, so it is on here too
+const st=document.querySelector("#st"),B=[...document.querySelectorAll("button")];
+const on=async d=>{const r=await navigator.serviceWorker.register(d+"sw.js");const w=r.installing||r.waiting;if(w)await new Promise(ok=>{const f=()=>/activated|redundant/.test(w.state)&&ok();w.onstatechange=f;f()})};
+(async()=>{let ok=true;try{await Promise.race([Promise.all([on("./"),on("live/")]),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),20000))])}catch(e){ok=false}
+st.textContent=ok?"Ready.":"Your browser didn't turn on the game's offline copy here, so this test may not show the fault.";document.documentElement.dataset.ok=ok;B.forEach(b=>b.disabled=false)})();
+B.forEach(b=>b.onclick=async()=>{const s=await(await fetch("test.json")).text();for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull")||k.startsWith("pp.test"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","1");localStorage.setItem("pedalpull.v1",s);location.href=b.dataset.to+"index.html?sw=1#packs"});
+</script></body></html>

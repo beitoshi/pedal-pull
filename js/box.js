@@ -1,4 +1,4 @@
-/* Pedal Pull: the tin and the card reveal.
+/* Pedal Pull: the case and the card reveal.
    Rolling a box, lifting the lid, flipping and throwing cards, the end-of-box summary, family complete,
    daily boxes, goals and the odds sheet. */
 import {
@@ -69,13 +69,13 @@ function pickTier(w) {
   }
   return 0;
 }
-/* Season tins: 0 opens every season, a number opens only that season's pedals. The odds stay the same.
-   Mixed seasons: each season has a family for every Battle row, so any tin gives a playable deck. */
+/* Season cases: 0 opens every season, a number opens only that season's pedals. The odds stay the same.
+   Mixed seasons: each season has a family for every Battle row, so any case gives a playable deck. */
 const seasonNum = p => famById[p.f]?.season || 1;
 const inTin = p => !S.season || seasonNum(p) === S.season;
 /* Missing first: half the time, card 5 picks from the pedals of its rarity you don't own yet.
-   Cards 1 to 4 stay fully random. If you own every pedal of that rarity in the tin, it picks from all of them. */
-/* Missing foils: once you own every pedal of that rarity in the tin, a foil card 5 looks among the ones you don't
+   Cards 1 to 4 stay fully random. If you own every pedal of that rarity in the case, it picks from all of them. */
+/* Missing foils: once you own every pedal of that rarity in the case, a foil card 5 looks among the ones you don't
    have in foil yet, the same half of the time. */
 function pickPedal(t, missingFirst, foil) {
   let pool = P.pedals.filter(p => p.t === t && inTin(p));
@@ -102,7 +102,7 @@ function rollPack() {
     .sort((a, b) => byId[a.id].t - byId[b.id].t);
 }
 const SEASONS = Math.max(...P.families.map(f => f.season || 1)); // two mixed seasons
-// a tin saved as a season that no longer exists opens every season (saved with the next save)
+// a case saved as a season that no longer exists opens every season (saved with the next save)
 if ((S.season || 0) > SEASONS) S.season = 0;
 const seasonCounts = {};
 for (let n = 1; n <= SEASONS; n++) seasonCounts[n] = P.pedals.filter(p => seasonNum(p) === n).length;
@@ -137,11 +137,11 @@ export function renderSeason() {
     all = n ? seasonCounts[n] : P.pedals.length;
   $("#seasonNote").textContent =
     `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
-  // while the tin slides to the next season, the new tin's look waits until the old one is out of view
-  if (!slide) applyTin(n);
+  // while the case slides to the next season, the new case's look waits until the old one is out of view
+  if (!slide) applyCase(n);
   const sl = $("#seasonLabel");
   if (sl) sl.textContent = tinName();
-  // the name and count under the tin, and the arrows either side of it, which name the tin they go to
+  // the name and count under the case, and the arrows either side of it, which name the case they go to
   const sn = $("#sName"),
     sc = $("#sCount");
   if (sn) sn.textContent = tinName();
@@ -154,34 +154,34 @@ export function renderSeason() {
     const b = $(id);
     if (!b) return;
     b.disabled = tearing;
-    b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} tin: ${nm((n + k + SEASONS + 1) % (SEASONS + 1))}`);
+    b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} case: ${nm((n + k + SEASONS + 1) % (SEASONS + 1))}`);
   });
   const eb = $("#packEyebrow");
   if (eb) eb.textContent = tinName() + " · Box opening";
 }
 // which season's case it is
-function applyTin(n) {
+function applyCase(n) {
   if (boxbtn.dataset.case !== String(n)) boxbtn.dataset.case = n;
 }
-/* Switching season slides the tin off to one side and the next season's tin in from the other, turning a little as
-   it goes, like tins along a shelf: a later season comes in from the right, an earlier one from the left. The tin
-   changes while it is out of view, and the tin's area clips it at its sides (css/3-shell.css), so it slides
-   out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the tin stays
-   3D, and nothing else on the tin changes for a slide (switching a mask on for it made the page shake on iPhone).
-   Opening the tin, or switching again, ends a slide at once. Reduced motion swaps the tin with no slide. */
+/* Switching season slides the case off to one side and the next season's case in from the other, turning a little as
+   it goes, like cases along a shelf: a later season comes in from the right, an earlier one from the left. The case
+   changes while it is out of view, and the case's area clips it at its sides (css/3-shell.css), so it slides
+   out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the case stays
+   3D, and nothing else on the case changes for a slide (switching a mask on for it made the page shake on iPhone).
+   Opening the case, or switching again, ends a slide at once. Reduced motion swaps the case with no slide. */
 const SLIDE = { out: 230, in: 430, turn: 18, wait: 700 };
 let slide = null;
 function endSlide() {
   if (!slide) return;
   slide.anims.forEach(a => a.cancel());
   slide = null;
-  applyTin(S.season || 0);
+  applyCase(S.season || 0);
 }
 function slideTin(dir) {
   endSlide();
   const scene = boxbtn.querySelector(".scene"),
     shadow = boxbtn.querySelector(".boxshadow");
-  if (RM.matches || !scene || !scene.animate) return applyTin(S.season || 0);
+  if (RM.matches || !scene || !scene.animate) return applyCase(S.season || 0);
   const d = Math.round(boxbtn.clientWidth / 2 + 150),
     me = (slide = { anims: [] });
   const go = (from, to, ms, easing) =>
@@ -202,7 +202,7 @@ function slideTin(dir) {
       if (slide !== me) return;
       me.anims.forEach(a => a.cancel());
       me.anims = [];
-      applyTin(S.season || 0);
+      applyCase(S.season || 0);
       go([dir * d, dir * SLIDE.turn], [0, 0], SLIDE.in, "cubic-bezier(.2,.85,.3,1.08)")[0].finished.then(
         () => {
           if (slide === me) endSlide();
@@ -217,7 +217,7 @@ function slideTin(dir) {
 function setSeason(n, dir) {
   if (tearing || (S.season || 0) === n) return;
   dir = dir || (n > (S.season || 0) ? 1 : -1);
-  endSlide(); // a slide still running finishes first, so the tin that slides out is the one you were looking at
+  endSlide(); // a slide still running finishes first, so the case that slides out is the one you were looking at
   S.season = n;
   pendingPulls = null;
   save();
@@ -229,7 +229,7 @@ $("#seasons").addEventListener("click", e => {
   const b = e.target.closest("[data-season]");
   if (b) setSeason(+b.dataset.season);
 });
-/* the arrows either side of the tin go round the tins in order: All, Season 1, 2, 3 and back to All */
+/* the arrows either side of the case go round the cases in order: All, Season 1, 2, 3 and back to All */
 const stepSeason = k => setSeason(((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1), k);
 $("#sPrev").addEventListener("click", () => stepSeason(-1));
 $("#sNext").addEventListener("click", () => stepSeason(1));
@@ -243,7 +243,7 @@ $("#seasons").addEventListener("keydown", e => {
 });
 export let current = [],
   before = null;
-/* the next box is rolled a moment early, as the lid starts to lift, so the tin's light can hint at the best card
+/* the next box is rolled a moment early, as the lid starts to lift, so the case's light can hint at the best card
    inside */
 let pendingPulls = null,
   wishFound = "";
@@ -452,8 +452,8 @@ export const TIMING = {
     lifted: [0, 0, 620, 1480],
     again: [0, 0, 380, 1000],
     reduced: [0, 0, 0, 250],
-    fadeBefore: 180, // the tin starts fading this long before the reveal fades in over it, so the two overlap
-    reset: 380 // the tin goes back to shut once the reveal covers it
+    fadeBefore: 180, // the case starts fading this long before the reveal fades in over it, so the two overlap
+    reset: 380 // the case goes back to shut once the reveal covers it
   },
   hush: 90, // lights out before an epic or legendary best pull lands
   leave: EXIT_MS, // the reveal fades out on Done or Open another, as fast as a sheet closes
@@ -471,12 +471,12 @@ export const TIMING = {
   entryOpen: 480, // the pedal page grows out of the tapped card (growEntry)
   entryClose: 240 // and shrinks back into it when it closes (js/pedal-page.js)
 };
-/* Tin hint: the light flickers in the colour of the best card's rarity as the lid comes up */
-function tinHint() {
+/* Case hint: the light flickers in the colour of the best card's rarity as the lid comes up */
+function caseHint() {
   if (S.packs < 1) return;
   const best = nextPulls().reduce((m, x) => Math.max(m, byId[x.id].t), 0);
   boxbtn.style.setProperty("--lc", `var(--t${best})`);
-  // not "hint": .boxstage .hint is the line of text under the tin, and the tin took its absolute position
+  // not "hint": .boxstage .hint is the line of text under the case, and the case took its absolute position
   boxbtn.classList.add("lchint");
 }
 function tear(lifted) {
@@ -487,7 +487,7 @@ function tear(lifted) {
     toast("No boxes left. Claim your daily box or finish a challenge.");
     return;
   }
-  tinHint();
+  caseHint();
   tearing = true;
   SFX.settle(0.6); // the last box's legendary may still be ringing
   boxbtn.disabled = true;
@@ -504,12 +504,11 @@ function tear(lifted) {
         ? TIMING.box.again
         : TIMING.box.tap;
   const at = (ms, fn) => setTimeout(fn, ms);
-  if (again) boxbtn.classList.add("again"); // the cards rise faster too, so they fan out before the tin fades
+  if (again) boxbtn.classList.add("again"); // the cards rise faster too, so they fan out before the case fades
   if (!lifted && !again)
     at(steps[0], () => {
       boxbtn.classList.add("shake");
-      if (LATCH) latches("open");
-      else SFX.thud();
+      SFX.latches();
       buzz(15);
     });
   at(steps[1], () => {
@@ -529,7 +528,7 @@ function tear(lifted) {
   });
   at(steps[3], () => {
     tearing = false;
-    // the reveal fades in over the fading tin; the tin shuts again only once it is covered
+    // the reveal fades in over the fading case; the case shuts again only once it is covered
     const shut = () => {
       if (!tearing) boxbtn.className = "boxbtn";
     };
@@ -558,19 +557,24 @@ boxbtn.addEventListener("click", () => {
   if (Date.now() < liftNoClick) return;
   tear();
 });
-/* the one big button under the tin: opens a box when the tin has one, claims the daily box when the tin is empty and
+/* the one big button under the case: opens a box when the case has one, claims the daily box when the case is empty and
    today's box is waiting, and shows the time to the next box otherwise */
 $("#openBtn").addEventListener("click", () => {
   if (S.packs >= 1) tear();
   else if (dailyWaiting()) claimDaily();
 });
 /* push the lid up with your thumb: stiff for the first LIFT.stiff px, then it pops free and follows.
-   Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the tin. */
+   Past the line (or flicked up), it swings open; short of it, it drops shut. A tap still opens the case. */
 const LIFT = { stiff: 18, pop: 7, travel: 150, open: 118, line: 0.45, flick: 0.7 };
 const lift = { on: false };
-// TEST COPY ONLY: the owner's case latch recording, once for each latch
-const LATCH = localStorage.getItem("pp.test.latch") === "1",
-  latches = n => LATCH && [0, 0.075].forEach((d, i) => SFX.play(n, { gain: 1 - i * 0.2, delay: d, rate: 1 + i * 0.05 }));
+// the parts that follow the thumb: only these are told the lid's angle, never the whole case (css/3-shell.css)
+const LIFTS = [".hinge", ".scene", ".boxglow", ".boxshadow"].map(s => boxbtn.querySelector(s));
+const liftTo = ang =>
+  LIFTS.forEach(({ style }) => {
+    if (ang === null) return (style.removeProperty("--lid"), style.removeProperty("--lp"));
+    style.setProperty("--lid", ang.toFixed(1) + "deg");
+    style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  });
 boxbtn.addEventListener("pointerdown", e => {
   if (tearing || !FD.hidden || S.packs < 1 || e.button > 0 || !e.target.closest(".cube, .liftzone")) return;
   endSlide();
@@ -605,9 +609,9 @@ boxbtn.addEventListener("pointermove", e => {
     lift.moved = true;
     boxbtn.classList.remove("dropping", "lchint");
     void boxbtn.offsetWidth;
-    tinHint();
+    caseHint();
     boxbtn.classList.add("lifting");
-    latches("open");
+    SFX.latches();
     try {
       boxbtn.setPointerCapture(e.pointerId);
     } catch (err) {}
@@ -621,8 +625,7 @@ boxbtn.addEventListener("pointermove", e => {
     ? (Math.max(0, up) / LIFT.stiff) * LIFT.pop * 0.5
     : LIFT.pop + (LIFT.open - LIFT.pop) * Math.pow(Math.min(1, Math.max(0, up - LIFT.stiff) / LIFT.travel), 1.15);
   lift.ang = ang;
-  boxbtn.style.setProperty("--lid", ang.toFixed(1) + "deg");
-  boxbtn.style.setProperty("--lp", (ang / LIFT.open).toFixed(3));
+  liftTo(ang);
   const past = lift.popped && ang > LIFT.open * LIFT.line;
   if (past !== lift.past) {
     lift.past = past;
@@ -652,13 +655,12 @@ function liftEnd(e) {
     if (lift.ang > 2)
       setTimeout(() => {
         SFX.clank(Math.min(1, 0.45 + lift.ang / 80));
+        SFX.latches(true);
         buzz(15);
-        setTimeout(() => latches("close"), 60);
       }, 230);
     setTimeout(() => boxbtn.classList.remove("dropping", "lchint"), 320);
   }
-  boxbtn.style.removeProperty("--lid");
-  boxbtn.style.removeProperty("--lp");
+  liftTo(null);
 }
 // belt and braces for iPhone: while a lift is under way, the page must not scroll
 boxbtn.addEventListener(
@@ -706,7 +708,7 @@ function showReveal() {
   coach();
   SFX.deal();
   clearTimeout(leaveT);
-  // where the cards left the tin, so the stack is dealt up out of it rather than from below the screen
+  // where the cards left the case, so the stack is dealt up out of it rather than from below the screen
   const src = boxbtn.querySelector(".pc:nth-child(3)") || boxbtn.querySelector(".scene"),
     sr = src && !$("#stage").hidden ? src.getBoundingClientRect() : null;
   RW.classList.remove("summary", "leaving", "hush", "swept");
@@ -1642,7 +1644,7 @@ export function burst(color) {
   setTimeout(() => b.remove(), 1300);
 }
 
-/* Out of boxes: the empty tin dims, the hint counts down to the next daily box,
+/* Out of boxes: the empty case dims, the hint counts down to the next daily box,
    and the panel offers the challenges closest to earning a box now. */
 const PACK_TEXT = $("#packText").textContent;
 let wasEmpty = null;
@@ -1696,12 +1698,12 @@ export function renderPacks() {
     }
     wasEmpty = empty;
   }
-  // the tap hint is for a first box only: after that the tin speaks for itself
-  $("#packHint").textContent = !empty && !S.opened ? "Push the lid up with your thumb, or tap the tin" : "";
+  // the tap hint is for a first box only: after that the case speaks for itself
+  $("#packHint").textContent = !empty && !S.opened ? "Push the lid up with your thumb, or tap the case" : "";
   // one short line under the big button: today's free box, or when the next bonus box comes
   $("#ctaSub").textContent = ready
     ? !empty
-      ? "Free daily tin ready"
+      ? "Free daily case ready"
       : toBonus() <= waiting
         ? "This one brings a bonus box"
         : `Free box every day · bonus in ${toBonus() - waiting} day${toBonus() - waiting === 1 ? "" : "s"}`
@@ -1717,7 +1719,7 @@ export function renderPacks() {
       : "Your first box is waiting";
   $("#packText").textContent = empty
     ? ready
-      ? "Your tin is empty, but today's free box hasn't been claimed yet."
+      ? "Your case is empty, but today's free box hasn't been claimed yet."
       : "A new box arrives at midnight. You can also earn one now by finishing a challenge."
     : PACK_TEXT;
   const streak =
@@ -1770,7 +1772,7 @@ export function renderPacks() {
     $("#ctaSub").innerHTML = `Or <a class="linkbtn" href="#challenges">earn one now</a> from a challenge`;
   if (ready && !empty)
     $("#ctaSub").innerHTML =
-      `Free daily tin ready · <button class="linkbtn" type="button" id="ctaClaim">Claim +${waiting} now</button>`;
+      `Free daily case ready · <button class="linkbtn" type="button" id="ctaClaim">Claim +${waiting} now</button>`;
   $("#daily").innerHTML = h;
   $("#daily").classList.toggle("out", empty && !ready);
   renderGoals();
@@ -2034,7 +2036,7 @@ function openOdds() {
     `<p class="eyebrow" style="margin:0 0 4px">Odds and guarantees</p><h2 id="oTitle" style="margin:0 0 8px">What's in a box</h2>` +
     `<p style="margin:0">Every box holds five cards. ` +
     `Cards 1 to 4 roll on the main odds, and card 5 is always rare or better. ` +
-    `Within a rarity, every pedal in the tin you picked is equally likely, apart from the card 5 rule below.</p></div>` +
+    `Within a rarity, every pedal in the case you picked is equally likely, apart from the card 5 rule below.</p></div>` +
     `<div class="otable" role="region" aria-label="Odds table" tabindex="0"><table>` +
     `<thead><tr><th scope="col">Rarity</th><th scope="col">Pedals</th>` +
     `<th scope="col">Cards 1 to 4</th><th scope="col">Card 5</th>` +
@@ -2044,7 +2046,7 @@ function openOdds() {
     `<p style="margin:0">Half the time, card 5 picks from the pedals of its rarity that you don't own yet. ` +
     `The other half it picks from all of them. Cards 1 to 4 are always fully random. ` +
     `Once you own every pedal of a rarity, a foil card 5 looks among the ones you don't have in foil yet, the same half of the time.</p></div>` +
-    `<div><h3>Choose your season</h3><p style="margin:0">The switch under the tin picks which pedals can come out: all seasons, or only one season: ${Object.keys(
+    `<div><h3>Choose your season</h3><p style="margin:0">The switch under the case picks which pedals can come out: all seasons, or only one season: ${Object.keys(
       seasonCounts
     )
       .map(n => `Season ${n} (${seasonCounts[n]} pedals: ${famList(+n)})`)

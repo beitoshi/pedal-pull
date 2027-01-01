@@ -1,4 +1,4 @@
-/* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its tin. */
+/* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its case. */
 
 /* ======== Top bar, tab bar and footer ======== */
 header{
@@ -339,7 +339,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   to{transform:translateY(100%)}
 }
 
-/* ======== Boxes: the screen round the tin ======== */
+/* ======== Boxes: the screen round the case ======== */
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;min-height:min(72vh,620px)}
 .boxstage{
   position:relative;
@@ -514,10 +514,10 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 .sarrow.next{right:max(0px,calc(50% - 230px))}
 /* the big button, its line of small print, and the three dials */
 .home{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:460px;margin-inline:auto}
-/* the panel beside the tin always has a layer of its own. Without it, iPhone Safari gives the big button and the dials theirs only while
-   a tin slides past, and draws them one point off each time it does, so they hopped up and down at every change of season */
+/* the panel beside the case always has a layer of its own. Without it, iPhone Safari gives the big button and the dials theirs only while
+   a case slides past, and draws them one point off each time it does, so they hopped up and down at every change of season */
 .side{will-change:transform}
-/* the big button wears the tin's enamel, with a pilot light that glows when a box is ready */
+/* the big button wears the enamel of the case's badge, with a pilot light that glows when a box is ready */
 .home .btn.cta:not(:disabled){
   background:linear-gradient(180deg,var(--ctaHi),var(--cta) 26%);
   color:var(--ctaInk);
@@ -554,7 +554,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 }
 .home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
 .ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--mono);color:var(--mute);min-height:1.3em}
-/* the three dials' height is kept free from the start, so the tin doesn't jump when they fill in */
+/* the three dials' height is kept free from the start, so the case doesn't jump when they fill in */
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;min-height:112px}
 .dial{
   position:relative;
@@ -617,7 +617,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 #v-packs:has(.boxbtn[data-case="1"]){--glow:92 200 110;--cta:#2f8a46;--ctaHi:#5cb868;--ctaLip:#18512a;--ctaInk:#f4fbf2}
 #v-packs:has(.boxbtn[data-case="2"]){--glow:236 196 96;--cta:#c9982d;--ctaHi:#ecd07a;--ctaLip:#7a5512;--ctaInk:#2a1a06}
 #v-packs:has(.boxbtn[data-case="3"]){--glow:70 160 230;--cta:#2d6fb3;--ctaHi:#5da3e6;--ctaLip:#17395e;--ctaInk:#f2f8ff}
-/* while a sheet or the welcome card is open, the Home tin and its lamp stop bobbing under the blurred backdrop, so the blur is not worked out again on every frame */
+/* while a sheet or the welcome card is open, the Home case and its lamp stop bobbing under the blurred backdrop, so the blur is not worked out again on every frame */
 html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,html:has(dialog[open]) #v-packs .btn.cta::before{
   animation-play-state:paused;
 }
@@ -630,8 +630,8 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 }
 @media (max-width:760px) {
   .stage{grid-template-columns:minmax(0,1fr);min-height:0;gap:6px}
-  /* phones: pull "Open a box" up toward the fold. The tin keeps its size; the space around it and the intro text get tighter */
-  /* the tin's button had about 48px of empty space under the tin's shadow, and the stage a 500px floor. On phones the button loses 24px from the bottom only (the lid's headroom at the top stays), and the floor goes, so the stage is 464px, not 500. The tap hint still sits just under the shadow. */
+  /* phones: pull "Open a box" up toward the fold. The case keeps its size; the space around it and the intro text get tighter */
+  /* the case's button had about 48px of empty space under the case's shadow, and the stage a 500px floor. On phones the button loses 24px from the bottom only (the lid's headroom at the top stays), and the floor goes, so the stage is 464px, not 500. The tap hint still sits just under the shadow. */
   .boxstage{min-height:0}
   .boxstage .hint,.boxstage .sbar{transition:opacity .25s var(--ease)}
   .scene{top:122px}
@@ -659,12 +659,12 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:min(630px,calc(100vh - 170px))}
   #v-packs .boxstage{min-height:600px}
   #v-packs .boxbtn{scale:1.32}
-  /* the bigger tin gets more room between the arrows */
+  /* the bigger case gets more room between the arrows */
   #v-packs .sarrow.prev{left:max(0px,calc(50% - 285px))}
   #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
   #v-packs .side{max-width:540px}
 }
-/* a tablet held upright has height to spare: the tin and its panel stand one above the other, like on a phone, only bigger */
+/* a tablet held upright has height to spare: the case and its panel stand one above the other, like on a phone, only bigger */
 @media (min-width:761px) and (max-width:999px) and (min-height:900px) and (orientation:portrait) {
   #v-packs .stage{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:calc(100svh - 215px)}
   #v-packs .boxstage{align-self:stretch}
@@ -689,7 +689,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   #v-packs .boxbtn{scale:var(--big);width:calc(min(86vw,380px) / var(--big));margin-block:calc((var(--big) - 1) * 128px)}
   #v-packs .side{margin-top:auto;width:100%}
 }
-/* the tin grows with the height the phone has, so the whole screen always fits above the tab bar */
+/* the case grows with the height the phone has, so the whole screen always fits above the tab bar */
 @media (max-width:760px) and (max-height:680px) {
   #v-packs{--big:.72}
 }
@@ -767,7 +767,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .boxbtn.open .boxshadow{animation-play-state:paused;translate:0 calc(var(--sink) - 95px * (1 - var(--zoom)));scale:var(--zoom)}
 .boxbtn.rise .pc{
   opacity:1;
-  transition:none; /* the slide below is the only thing that moves them: a transition would start fanning them inside the tin */
+  transition:none; /* the slide below is the only thing that moves them: a transition would start fanning them inside the case */
   animation:pcrise var(--rise-dur) linear both;
   transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85);
 }
@@ -804,7 +804,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   background:radial-gradient(circle at 40% 35%,var(--led-hi),var(--led-on) 55%);
   box-shadow:0 0 0 1px var(--ledrim),0 0 10px 3px var(--led-glow);
 }
-/* Tin hint: while the lid still faces you, the red light flickers and settles in the colour of the best card inside; once the lid has swung away, the light spilling out of the open tin carries the same colour (the flicker was too late, the lid had already turned away) */
+/* Case hint: while the lid still faces you, the red light flickers and settles in the colour of the best card inside; once the lid has swung away, the light spilling out of the open case carries the same colour (the flicker was too late, the lid had already turned away) */
 .boxbtn.lchint.shake .case-lid .led,.boxbtn.lchint.open .case-lid .led,.boxbtn.lchint.lifting .case-lid .led{
   background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);
   box-shadow:0 0 0 1px var(--ledrim),0 0 12px 5px color-mix(in srgb,var(--lc) 80%,transparent);
@@ -817,7 +817,10 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .boxbtn.open .scene,.boxbtn.rise .scene{translate:0 var(--sink);scale:var(--zoom)}
 .boxbtn.rise .boxshadow{translate:0 calc(var(--sink) - 95px * (1 - var(--zoom)));scale:var(--zoom)}
 .boxbtn.rise .boxglow{translate:-50% calc(-50% + var(--sink) + 44px * (1 - var(--zoom)))}
-/* the thumb's lift: the tin follows the lid's angle (--lp, 0 shut to 1 open) with no lag */
+/* the thumb's lift: the case follows the lid's angle (--lp, 0 shut to 1 open) with no lag. js/box.js sets both on the four
+   parts that move, and they are not handed down, so the faces inside keep their style untouched from frame to frame */
+@property --lid{syntax:"<angle>";inherits:false;initial-value:0deg}
+@property --lp{syntax:"<number>";inherits:false;initial-value:0}
 .boxbtn.lifting .scene{
   transition:transform .7s var(--spring);
   translate:0 calc(var(--lp,0) * var(--sink));
@@ -874,14 +877,14 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   --T:6px;
 }
 
-/* the case: flat faces standing in 3D, each a part of one picture per case (--case), drawn by scripts/cases.js. --x and
+/* the case: flat faces standing in 3D, each a part of one picture per case, drawn by scripts/cases.js. --x and
    --y are where the face is on that picture, --w and --h its size, all in points and the same as FACES there. The front
    corners are cut at a slant (.corner), and the lid is a tray turned over the box, a hair wider than it. The left and
    back walls are only ever seen from inside, so they have no outside. */
-.boxbtn{--case:url(../assets/case-0.webp);--in1:#d4622a;--in2:#5c2408;--trim1:#4b3f36;--trim2:#1b1512;--ledrim:#7a5312}
-.boxbtn[data-case="1"]{--case:url(../assets/case-1.webp);--in1:#23844a;--in2:#0c3319;--trim1:#8d5432;--trim2:#3a1c0e}
-.boxbtn[data-case="2"]{--case:url(../assets/case-2.webp);--in1:#c8962f;--in2:#5b3d0c;--trim1:#e6c274;--trim2:#8a6424}
-.boxbtn[data-case="3"]{--case:url(../assets/case-3.webp);--in1:#2467a8;--in2:#0b2743;--trim1:#474a52;--trim2:#101114;--ledrim:#5d636b}
+.boxbtn{--in1:#d4622a;--in2:#5c2408;--trim1:#4b3f36;--trim2:#1b1512;--ledrim:#7a5312}
+.boxbtn[data-case="1"]{--in1:#23844a;--in2:#0c3319;--trim1:#8d5432;--trim2:#3a1c0e}
+.boxbtn[data-case="2"]{--in1:#c8962f;--in2:#5b3d0c;--trim1:#e6c274;--trim2:#8a6424}
+.boxbtn[data-case="3"]{--in1:#2467a8;--in2:#0b2743;--trim1:#474a52;--trim2:#101114;--ledrim:#5d636b}
 .cf{
   position:absolute;
   display:block;
@@ -889,10 +892,18 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   height:calc(var(--h) * 1px);
   left:calc(var(--w) * -.5px);
   top:calc(var(--h) * -.5px);
-  background:var(--case) calc(var(--x) * -1px) calc(var(--y) * -1px)/332px 354px no-repeat;
+  background-image:url(../assets/case-0.webp);
+  background-position:calc(var(--x) * -1px) calc(var(--y) * -1px);
+  background-size:332px 354px;
+  background-repeat:no-repeat;
   backface-visibility:hidden;
   -webkit-backface-visibility:hidden;
 }
+/* each picture is named here, never through a variable: Safari asks for a picture named by var() again at every change of
+   style, and while the offline copy (sw.js) answers, the face is empty. The case vanished like that as its lid moved */
+:where(.boxbtn[data-case="1"]) .cf{background-image:url(../assets/case-1.webp)}
+:where(.boxbtn[data-case="2"]) .cf{background-image:url(../assets/case-2.webp)}
+:where(.boxbtn[data-case="3"]) .cf{background-image:url(../assets/case-3.webp)}
 .case-front{--x:197;--y:204;--w:128.5;--h:62;transform:translateZ(100px)}
 .case-right{--x:0;--y:204;--w:194.25;--h:62;transform:translate3d(70px,0,-3px) rotateY(90deg)}
 .case-near{--x:287;--y:0;--w:9;--h:62;transform:translate3d(67px,0,97px) rotateY(45deg)}
@@ -979,10 +990,10 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 .side p{max-width:52ch}
 .face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r)}
 
-/* iPhone Safari ignores touch-action on the tilted 3D faces, so a flat, invisible pad over the tin takes the touch instead */
+/* iPhone Safari ignores touch-action on the tilted 3D faces, so a flat, invisible pad over the case takes the touch instead */
 .liftzone{position:absolute;left:50%;width:250px;height:220px;margin:-115px 0 0 -125px;border-radius:24px;touch-action:none;z-index:2;top:232px}
 
-/* the tin's button is far bigger than the drawn tin, so a keyboard ring goes round the tin's shadow, not the whole box */
+/* the case's button is far bigger than the drawn case, so a keyboard ring goes round the case's shadow, not the whole box */
 #boxbtn:focus-visible{outline:none}
 #boxbtn:focus-visible .boxshadow{outline:2px solid var(--ink);outline-offset:6px;border-radius:50%}
 #boxbtn:focus:not(:focus-visible){outline:none}
@@ -992,7 +1003,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
 }
 
 @media (max-width:760px) {
-  /* 110px of the band goes: the button is 110px shorter and everything in it moves up by that much. The 3D view point moves up with the tin, so the tin looks exactly as before */
+  /* 110px of the band goes: the button is 110px shorter and everything in it moves up by that much. The 3D view point moves up with the case, so the case looks exactly as before */
   .boxbtn{height:256px;perspective-origin:50% 73px;--sink:86px;--zoom:.76}
 }
 
@@ -1016,7 +1027,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   70%{transform:rotateZ(-2deg)}
   100%{transform:none}
 }
-/* The five cards leave the tin as one flat stack, straight up, and only turn and fan out once they are clear of its
+/* The five cards leave the case as one flat stack, straight up, and only turn and fan out once they are clear of its
    walls. They move together, with no delays: the cards then stay parallel all the way, so none cuts through the
    next one, the walls or the lid. */
 @keyframes pcrise {
@@ -1070,7 +1081,7 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   50%{transform:translateY(-10px)}
 }
 
-/* ======== The counters in the top bar, and the cards inside the closed tin ======== */
+/* ======== The counters in the top bar, and the cards inside the closed case ======== */
 .stats{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
 @media (max-width:520px) {
   .stats .chip:not(:nth-child(2)){display:none}

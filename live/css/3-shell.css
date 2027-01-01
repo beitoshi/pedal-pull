@@ -1,0 +1,1098 @@
+/* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its case. */
+
+/* ======== Top bar, tab bar and footer ======== */
+header{
+  overflow-x:clip;
+  position:sticky;
+  top:0;
+  z-index:20;
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  backdrop-filter:blur(18px) saturate(180%);
+  border-bottom:1px solid var(--hair);
+  background:var(--navglass);
+  padding-top:env(safe-area-inset-top,0px);
+}
+footer{overflow-x:clip;border-top:1px solid var(--hair);color:var(--mute);font-size:var(--fs-meta);padding-block:22px 44px}
+footer .wrap{border-inline:1px solid var(--hair);padding-block:4px}
+html:has(#v-battle:not([hidden])) footer,html:has(#v-gigs:not([hidden])) footer,html:has(#v-play:not([hidden])) footer,
+html:has(#v-crate:not([hidden])) footer,html:has(#v-mystery:not([hidden])) footer{
+  display:none;
+}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding-block:10px;position:relative}
+.top::before{
+  content:"";
+  position:absolute;
+  bottom:-5px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  border:1px solid var(--hair);
+  background:var(--bg);
+  left:-5px;
+}
+.top::after{
+  content:"";
+  position:absolute;
+  bottom:-5px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  border:1px solid var(--hair);
+  background:var(--bg);
+  right:-5px;
+}
+.brand{display:flex;flex-direction:column;line-height:1}
+.brand h1{font-size:clamp(22px,3vw,26px);text-transform:uppercase;letter-spacing:.01em;font-stretch:125%;display:flex;align-items:center;gap:10px}
+.brand span{font:500 var(--fs-label) var(--mono);color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.brand h1::before{
+  content:"";
+  flex:none;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd9a8 0 18%,#f07a2c 45%,#a8380f 100%);
+  box-shadow:0 0 0 1.5px rgba(40,25,10,.55),0 0 9px 2px rgba(240,122,44,.55);
+}
+nav{overflow-x:auto;scrollbar-width:none;padding:2px}
+nav::-webkit-scrollbar{display:none}
+#theme .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the Look row reuses the old round button's id, so it drops that button's fixed width */
+#theme.setrow{width:100%;min-width:0;display:flex;align-items:center;justify-items:normal;padding:0 2px}
+#gear{padding:0;width:40px;min-width:40px;display:inline-grid;place-items:center;position:relative}
+#gear .ti{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#gear::after{content:"";position:absolute;inset:-2px;border-radius:inherit}
+@media (min-width:1001px) {
+  /* the badges on the right are wider than the name, so each side takes only the room it needs */
+  .top{grid-template-columns:auto minmax(0,1fr) auto}
+  .top nav{justify-self:center}
+}
+@media (max-width:1000px) {
+  .top{grid-template-columns:minmax(0,1fr) auto}
+  .top nav{grid-column:1/-1;grid-row:2;justify-self:center;max-width:100%}
+}
+@media (max-width:600px) {
+  header{
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    background:var(--bg);
+    background-color:var(--bg);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  footer{padding-bottom:calc(44px + 76px)}
+  .top nav{
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    width:auto;
+    max-width:none;
+    justify-self:stretch;
+    align-self:auto;
+    margin:0;
+    z-index:30;
+    padding:7px 10px max(7px,env(safe-area-inset-bottom));
+    background:var(--bg);
+    border-top:1px solid var(--edge);
+  }
+}
+@media (max-width:600px) and (prefers-color-scheme:dark) {
+  header{background-image:radial-gradient(var(--grid) 1px,transparent 1.6px);background-size:7px 7px}
+}
+@media (max-width:760px) {
+  html.homeon footer{display:none}
+}
+@media (min-width:761px) {
+  html.homeon footer{display:none}
+}
+
+/* ======== Sheets and dialogs ======== */
+dialog{
+  border:0;
+  padding:0;
+  background:transparent;
+  color:var(--ink);
+  max-width:min(980px,100vw - 24px);
+  width:100%;
+  overscroll-behavior:contain;
+  top:env(safe-area-inset-top,0px);
+  bottom:env(safe-area-inset-bottom,0px);
+  max-height:calc(100% - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+}
+dialog[open]{animation:pop var(--dur-4) var(--spring)}
+dialog::backdrop{
+  background:color-mix(in srgb,var(--bg) 35%,rgba(0,0,0,.25));
+  -webkit-backdrop-filter:blur(10px) saturate(140%);
+  backdrop-filter:blur(10px) saturate(140%);
+  animation:fadein var(--dur-2) ease;
+}
+dialog *{overscroll-behavior:contain}
+dialog#odds[open]{animation:pop var(--dur-4) var(--spring)}
+/* the two sheets: Your progress and Settings. They rise from the bottom on a phone and sit in the middle on a computer */
+dialog.sheet{
+  max-width:min(560px,100vw - 24px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border-radius:14px;
+}
+dialog.sheet .ebt{opacity:1;transform:none}
+dialog.sheet .ebody{padding-top:4px}
+dialog.sheet .goals,dialog.sheet .daily{margin:0}
+dialog.sheet .entry{border-radius:14px}
+.oddslink{
+  align-self:flex-start;
+  border:0;
+  background:none;
+  padding:2px 0;
+  color:var(--ink);
+  font-family:inherit;
+  font-weight:600;
+  font-size:var(--fs-body-s);
+  text-decoration:underline;
+  text-decoration-color:var(--hair);
+  text-underline-offset:3px;
+  cursor:pointer;
+}
+/* what's in a box */
+#odds{
+  max-width:min(680px,100vw - 24px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+#odds .ebody{padding-top:4px}
+#odds .ebt{opacity:1;transform:none}
+.otable{overflow-x:auto;border:1px solid var(--edge);border-radius:6px;box-shadow:inset 0 0 0 1px var(--prule)}
+.otable table{width:100%;border-collapse:collapse;font-size:var(--fs-body-s);font-variant-numeric:tabular-nums}
+.otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
+.otable th:first-child,.otable td:first-child{text-align:left}
+.otable thead th{
+  font:600 var(--fs-label) var(--mono);
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--mute);
+  background:var(--surf2);
+  white-space:normal;
+  vertical-align:bottom;
+}
+.otable tbody tr + tr th,.otable tbody tr + tr td{border-top:1px solid var(--hair)}
+.otable tbody th{font-weight:800}
+.setrow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-height:54px;
+  padding:0 2px;
+  border:0;
+  border-bottom:1px solid var(--hair);
+  background:none;
+  color:var(--ink);
+  font:600 15px var(--sans);
+  text-align:left;
+  cursor:pointer;
+}
+.setval{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute)}
+/* the Parts sheet: what parts are for, in two lines */
+.partlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.partlist li{display:grid;gap:3px}
+.partlist b{font:800 19px/1.15 var(--display)}
+.partlist span{color:var(--mute);font-size:var(--fs-body-s)}
+.setabout summary{list-style:none}
+.setabout summary::-webkit-details-marker{display:none}
+.setabout[open] summary{border-bottom:0}
+/* Export and Import save: the row opens to its buttons */
+.setbody{display:grid;gap:12px;padding:2px 2px 18px;border-bottom:1px solid var(--hair)}
+.setbody p{margin:0;max-width:none}
+.setbody .row{margin:0}
+.setbody textarea{
+  width:100%;
+  min-width:0;
+  padding:11px 12px;
+  border:0;
+  border-radius:7px;
+  resize:none;
+  color:var(--ink);
+  background:var(--slot);
+  box-shadow:var(--slotIn);
+  font:500 16px/1.4 var(--sans);
+}
+.setbody textarea::placeholder{color:var(--mute);opacity:1}
+.bkask{display:grid;gap:12px}
+.bkask p{font-weight:600;font-size:15px}
+.bkbad{font-weight:600;font-size:15px;color:var(--red)}
+#aboutText{padding:2px 2px 14px;border-bottom:1px solid var(--hair)}
+#aboutText p{margin:0 0 8px;max-width:none}
+@media (max-width:600px) {
+  dialog.sheet{margin:auto 0 0;max-width:100vw;max-height:88vh;border-radius:14px 14px 0 0}
+  dialog.sheet .entry{padding-bottom:env(safe-area-inset-bottom,0px);border-radius:14px 14px 0 0}
+}
+@keyframes pop {
+  0%{opacity:0;transform:translateY(20px) scale(.94)}
+  60%{opacity:1;transform:scale(1.012)}
+  100%{transform:none}
+}
+@keyframes fadein {
+  from{opacity:0}
+}
+
+/* ======== Welcome ======== */
+dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
+#welcome::backdrop{animation:fadein var(--dur-2) ease}
+#welcome.in[open]:not(.leaving) .wcard{animation:wrise .55s var(--spring) both}
+#welcome.leaving .wcard{animation:wdrop .26s cubic-bezier(.4,0,.8,.6) both}
+#welcome.leaving::backdrop{opacity:0;transition:opacity .26s}
+#welcome.in[open] .wsteps li{animation:wstep .4s var(--ease) backwards}
+#welcome.in[open] .wfoot{animation:wstep .4s var(--ease) backwards;animation-delay:.36s}
+#welcome.in[open] #wGo{animation:wstep .4s var(--ease) backwards;animation-delay:.44s}
+#welcome.in[open] .wsteps li:nth-child(1){animation-delay:.12s}
+#welcome.in[open] .wsteps li:nth-child(2){animation-delay:.2s}
+#welcome.in[open] .wsteps li:nth-child(3){animation-delay:.28s}
+.wcard{
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  padding:24px 22px 22px;
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.wcard h2{margin:12px 0 6px;font-size:clamp(22px,6vw,28px);line-height:1.1;letter-spacing:-.03em}
+.wtop{display:flex;align-items:center;gap:8px}
+.wtop .eyebrow{margin:0}
+.wled{
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  flex:none;
+  background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);
+  position:relative;
+  box-shadow:0 0 0 1.5px #2a2622;
+  animation:none;
+}
+.wled::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  pointer-events:none;
+  box-shadow:0 0 10px 3px rgba(255,68,51,.55);
+  animation:wledl 2.2s ease-in-out infinite;
+}
+#wCount{margin:0;font:500 var(--fs-caption) var(--mono)}
+.wsteps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.wsteps li{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-body-s);line-height:1.4}
+.wn{
+  flex:none;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font:700 13px var(--mono);
+  background:var(--surf2);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+}
+#wTitle{text-wrap:balance}
+.wfoot{margin:18px 0 14px;text-wrap:pretty}
+#wGo{width:100%}
+@media (max-width:600px) {
+  dialog#welcome{margin:auto auto 12px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  dialog:not(#welcome,#entry).leaving{animation:mdlgout .21s cubic-bezier(.4,0,1,1) forwards}
+  dialog:not(#welcome).leaving{pointer-events:none}
+  dialog:not(#welcome).leaving::backdrop{animation:mfadeout .21s ease forwards}
+}
+@media (prefers-reduced-motion:no-preference) {@media (max-width:600px) {
+  dialog.sheet:not(#welcome,#entry)[open]{animation:msheetup .38s cubic-bezier(.2,.9,.25,1)}
+}}
+@media (prefers-reduced-motion:no-preference) {@media (max-width:600px) {
+  dialog.sheet:not(#welcome,#entry).leaving{animation:msheetdown .21s cubic-bezier(.4,0,1,1) forwards}
+}}
+@keyframes wrise {
+  from{opacity:0;transform:translateY(40px) scale(.96)}
+}
+@keyframes wdrop {
+  to{opacity:0;transform:translateY(24px) scale(.97)}
+}
+@keyframes wstep {
+  from{opacity:0;transform:translateY(10px)}
+}
+@keyframes wledl {
+  50%{opacity:.5;transform:scale(.62)}
+}
+@keyframes mdlgout {
+  to{opacity:0;transform:translateY(12px) scale(.97)}
+}
+@keyframes mfadeout {
+  to{opacity:0}
+}
+@keyframes msheetup {
+  from{transform:translateY(100%)}
+}
+@keyframes msheetdown {
+  to{transform:translateY(100%)}
+}
+
+/* ======== Boxes: the screen round the case ======== */
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center;min-height:min(72vh,620px)}
+.boxstage{
+  position:relative;
+  display:grid;
+  place-items:center;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  min-height:500px;
+  overflow-x:clip;
+  padding-bottom:58px;
+  background:radial-gradient(ellipse 50% 44% at 50% 38%,rgb(var(--glow,255 196 120) / .2),rgb(var(--glow,255 196 120) / 0) 72%),
+    radial-gradient(ellipse 38% 9% at 50% 70%,rgba(60,35,15,.16),rgba(60,35,15,0) 72%);
+  transition:background .6s ease;
+}
+.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--mono);color:var(--mute);bottom:62px}
+.boxstage .snote{bottom:0;left:0;right:0;text-align:center}
+.boxstage .hint .cd,.daily .cd{font-variant-numeric:tabular-nums;color:var(--ink)}
+.boxstage .hint.lit{color:var(--ink);transition:color .4s}
+/* season switch and its caption: stacked in one column, so a caption that wraps to two lines on a phone pushes nothing onto the switch */
+.boxstage .sbar{position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;padding:0 12px;gap:4px}
+.boxstage .sbar .seasons{
+  position:static;
+  transform:none;
+  display:flex;
+  gap:0;
+  padding:0;
+  background:none;
+  border:0;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.boxstage .sbar .snote{padding:0;max-width:46ch}
+.boxstage .hint:empty{display:none}
+.boxstage .sbar .seasons button{
+  position:relative;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  font-size:0;
+  color:transparent;
+  cursor:pointer;
+  width:40px;
+  height:44px;
+  margin-block:-10px;
+}
+.boxstage .sbar .seasons button::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:8px;
+  height:8px;
+  border-radius:4px;
+  transform:translate(-50%,-50%);
+  background:var(--edge);
+  box-shadow:inset 0 0 0 1px var(--hair);
+  transition:width var(--dur-3) var(--spring),background var(--dur-2) ease;
+}
+.boxstage .sbar .seasons button[aria-checked="true"]::before{width:20px;background:var(--brass);box-shadow:none}
+.boxstage .sbar .seasons button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:8px}
+.scene{
+  position:absolute;
+  left:50%;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  transform:rotateX(-38deg) rotateY(var(--ry,-32deg));
+  top:232px;
+  transition:transform .7s var(--spring),translate .6s var(--ease),scale .6s var(--ease);
+}
+.daily{
+  padding:18px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.daily.out{display:flex;flex-direction:column;gap:16px}
+.seasons{bottom:22px;left:50%;border-radius:999px}
+.seasons button{
+  appearance:none;
+  font:600 var(--fs-meta)/1 inherit;
+  font-family:inherit;
+  border-radius:999px;
+  white-space:nowrap;
+  transition:background var(--dur-2),color var(--dur-2);
+}
+.seasons button:disabled{opacity:.6}
+.nextbox .cd.big{display:block;font:700 34px/1.05 var(--mono);letter-spacing:-.02em;margin:4px 0 0}
+.nextbox .progress,.earn .progress{margin-top:10px;height:6px}
+.nextbox .eyebrow,.earn .eyebrow{margin:0}
+.earn{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid var(--hair)}
+.erow,.goal{display:flex;align-items:center;gap:14px}
+.erow .etext,.goal .etext{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.erow .etext b{font-size:var(--fs-body-s)}
+.erow .progress{margin-top:6px}
+.erow .btn,.goal .btn{flex:none;min-width:72px;text-align:center;text-decoration:none}
+#claimDaily.glow{animation:none}
+.jtoken{
+  position:fixed;
+  z-index:60;
+  pointer-events:none;
+  font:700 10px/1 var(--mono);
+  padding:4px 6px;
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 0 2px color-mix(in srgb,var(--g) 70%,transparent);
+  transform:translate(-50%,-50%);
+  will-change:transform;
+}
+.goals{
+  padding:16px 18px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  background:var(--sheen),var(--surf);
+  border:1px solid var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule);
+}
+.goal + .goal{padding-top:14px;border-top:1px solid var(--hair)}
+.goal .eyebrow{margin:0}
+.goal .etext b{font-size:var(--fs-body-s)}
+.goal .progress{margin-top:8px;height:6px}
+.wthumb{
+  flex:none;
+  width:46px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px dashed color-mix(in srgb,var(--g) 70%,transparent);
+  display:grid;
+  place-items:center;
+  padding:4px;
+  background:var(--surf2);
+  cursor:pointer;
+}
+.wthumb svg{width:100%;height:auto;display:block}
+#packText,#packEyebrow{display:none}
+.vh,#packTitle{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#seasonLabel{display:none}
+.sname{margin:0;display:flex;gap:8px;align-items:baseline;justify-content:center;white-space:nowrap}
+.sname b{font:800 17px var(--display);letter-spacing:.01em}
+.sname span{font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.sarrow{
+  position:absolute;
+  top:calc(50% - 30px);
+  z-index:2;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  border-radius:50%;
+  color:var(--ink);
+  background:var(--surf2);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
+  cursor:pointer;
+  transition:transform var(--dur-2) var(--spring),opacity .25s var(--ease);
+}
+.sarrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sarrow:active:not(:disabled){transform:scale(.92)}
+.sarrow:disabled{opacity:.4;cursor:default}
+.sarrow.prev{left:max(0px,calc(50% - 230px))}
+.sarrow.next{right:max(0px,calc(50% - 230px))}
+/* the big button, its line of small print, and the three dials */
+.home{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:460px;margin-inline:auto}
+/* the panel beside the case always has a layer of its own. Without it, iPhone Safari gives the big button and the dials theirs only while
+   a case slides past, and draws them one point off each time it does, so they hopped up and down at every change of season */
+.side{will-change:transform}
+/* the big button wears the enamel of the case's badge, with a pilot light that glows when a box is ready */
+.home .btn.cta:not(:disabled){
+  background:linear-gradient(180deg,var(--ctaHi),var(--cta) 26%);
+  color:var(--ctaInk);
+  text-shadow:0 1px 0 rgba(0,0,0,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.18),0 4px 0 var(--ctaLip);
+}
+.home .btn.cta:not(:disabled):active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 0 var(--ctaLip)!important}
+.home .btn.cta::before{
+  content:"";
+  position:absolute;
+  left:20px;
+  top:50%;
+  width:10px;
+  height:10px;
+  margin-top:-5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3dc 0 20%,#ffb25e 50%,#d4570f 100%);
+  animation:ctalamp 2.4s ease-in-out infinite;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.28);
+  animation-name:ctalampp;
+}
+/* how many boxes are left, on the button that opens one */
+.home .cta .left{
+  display:inline-block;
+  margin-left:8px;
+  padding:4px 10px 3px;
+  border-radius:6px;
+  background:rgba(0,0,0,.3);
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.2);
+  font:800 13px/1.2 var(--sans);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  vertical-align:3px;
+}
+.home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
+.ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--mono);color:var(--mute);min-height:1.3em}
+/* the three dials' height is kept free from the start, so the case doesn't jump when they fill in */
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;min-height:112px}
+.dial{
+  position:relative;
+  min-height:112px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  padding:10px 4px;
+  border:1px solid var(--edge);
+  color:var(--ink);
+  text-decoration:none;
+  font:inherit;
+  cursor:pointer;
+  transition:transform var(--dur-2) var(--spring);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surf) 70%,#fff),var(--surf) 60%);
+  border-color:var(--edge);
+  border-radius:6px;
+  box-shadow:inset 0 0 0 1px var(--prule),0 2px 0 var(--lip);
+}
+.dial:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--prule)}
+.dial b{font-size:13px;font-weight:700;line-height:1.2;font-family:var(--display);font-stretch:108%}
+.dial > span{font-size:11px;line-height:1.25;color:var(--mute);text-align:center}
+/* every dial has a lamp in its corner. Lit: there is something to do here now */
+.dial .lamp{position:absolute;top:8px;right:8px;width:9px;height:9px}
+.dial.lit{
+  border-color:var(--brass);
+  background:linear-gradient(180deg,#fffaf0,#fdf1d6);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brass) 35%,transparent),0 2px 0 var(--lip);
+}
+.dial.lit > span,.setstrip.lit{color:color-mix(in srgb,var(--ok) 78%,var(--ink));font-weight:700}
+.dial.lit .rt{stroke:color-mix(in srgb,#f0a040 42%,transparent)}
+.dial.done .rf{stroke:var(--ok)}
+.dial.done .kp{fill:#f3e9d8}
+.dial.done.lit .kc{fill:#0f6b62}
+/* tonight's set list in one line, under the dials: a slim key to the list on Challenges */
+.setstrip{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:38px;
+  margin-top:12px;
+  padding:0 13px;
+  border-radius:7px;
+  color:var(--ink);
+  font-size:var(--fs-meta);
+  text-decoration:none;
+  white-space:nowrap;
+  background:color-mix(in srgb,var(--ok) 13%,var(--surf));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 34%,transparent),0 2px 0 var(--lip);
+  transition:transform var(--dur-2) var(--spring);
+}
+.setstrip::after{content:"";position:absolute;inset:-4px 0}
+.setstrip:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 34%,transparent)}
+.setstrip i{font-style:normal}
+#v-packs{--glow:255 170 80;--cta:#d65a1e;--ctaHi:#f0894a;--ctaLip:#8f3410;--ctaInk:#fff8ef}
+#v-packs:has(.boxbtn[data-case="1"]){--glow:92 200 110;--cta:#2f8a46;--ctaHi:#5cb868;--ctaLip:#18512a;--ctaInk:#f4fbf2}
+#v-packs:has(.boxbtn[data-case="2"]){--glow:236 196 96;--cta:#c9982d;--ctaHi:#ecd07a;--ctaLip:#7a5512;--ctaInk:#2a1a06}
+#v-packs:has(.boxbtn[data-case="3"]){--glow:70 160 230;--cta:#2d6fb3;--ctaHi:#5da3e6;--ctaLip:#17395e;--ctaInk:#f2f8ff}
+/* while a sheet or the welcome card is open, the Home case and its lamp stop bobbing under the blurred backdrop, so the blur is not worked out again on every frame */
+html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,html:has(dialog[open]) #v-packs .btn.cta::before{
+  animation-play-state:paused;
+}
+.tslot{
+  width:44px;
+  aspect-ratio:5/7;
+  border-radius:10px;
+  border:2px dashed color-mix(in srgb,var(--ink) 22%,transparent);
+  background:color-mix(in srgb,var(--ink) 4%,transparent);
+}
+@media (max-width:760px) {
+  .stage{grid-template-columns:minmax(0,1fr);min-height:0;gap:6px}
+  /* phones: pull "Open a box" up toward the fold. The case keeps its size; the space around it and the intro text get tighter */
+  /* the case's button had about 48px of empty space under the case's shadow, and the stage a 500px floor. On phones the button loses 24px from the bottom only (the lid's headroom at the top stays), and the floor goes, so the stage is 464px, not 500. The tap hint still sits just under the shadow. */
+  .boxstage{min-height:0}
+  .boxstage .hint,.boxstage .sbar{transition:opacity .25s var(--ease)}
+  .scene{top:122px}
+  #packText{-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+@media (max-width:380px) {
+  .sarrow{width:40px;height:40px}
+  .dial{min-height:96px}
+}
+@media (prefers-color-scheme:dark) {
+  .boxstage{
+    background:radial-gradient(ellipse 50% 44% at 50% 38%,rgb(var(--glow,255 196 120) / .18),rgb(var(--glow,255 196 120) / 0) 72%),
+      radial-gradient(ellipse 40% 10% at 50% 70%,rgba(0,0,0,.5),rgba(0,0,0,0) 72%);
+  }
+  .dial{background:linear-gradient(180deg,#2a221b,#1e1813)}
+  .dial.lit{background:linear-gradient(180deg,#3a2c1b,#2a2015)}
+}
+@media (min-width:1000px) {
+  .home .btn.cta{min-height:66px;font-size:24px}
+  .home .ctasub{font-size:14px}
+  .dials{gap:14px;margin-top:22px}
+  .dial{min-height:156px;gap:6px}
+  .dial b{font-size:16px}
+  .dial > span{font-size:13px}
+  #v-packs .stage{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:min(630px,calc(100vh - 170px))}
+  #v-packs .boxstage{min-height:600px}
+  #v-packs .boxbtn{scale:1.32}
+  /* the bigger case gets more room between the arrows */
+  #v-packs .sarrow.prev{left:max(0px,calc(50% - 285px))}
+  #v-packs .sarrow.next{right:max(0px,calc(50% - 285px))}
+  #v-packs .side{max-width:540px}
+}
+/* a tablet held upright has height to spare: the case and its panel stand one above the other, like on a phone, only bigger */
+@media (min-width:761px) and (max-width:999px) and (min-height:900px) and (orientation:portrait) {
+  #v-packs .stage{display:flex;flex-direction:column;justify-content:center;gap:18px;min-height:calc(100svh - 215px)}
+  #v-packs .boxstage{align-self:stretch}
+  #v-packs .boxbtn{scale:1.35;margin-block:48px 34px}
+  #v-packs .side{width:min(520px,100%)}
+}
+@media (max-width:760px) {
+  #v-packs{--big:.78}
+  #v-packs .stage{display:flex;flex-direction:column;min-height:calc(100svh - 61px - 12px - 88px)}
+  #v-packs .boxstage{
+    flex:1;
+    align-self:stretch;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding-bottom:0;
+  }
+  #v-packs .boxstage .sbar{position:static;margin-top:4px}
+  #v-packs .boxstage .hint{position:static;margin:2px 0 0;text-align:center}
+  #v-packs .boxbtn{scale:var(--big);width:calc(min(86vw,380px) / var(--big));margin-block:calc((var(--big) - 1) * 128px)}
+  #v-packs .side{margin-top:auto;width:100%}
+}
+/* the case grows with the height the phone has, so the whole screen always fits above the tab bar */
+@media (max-width:760px) and (max-height:680px) {
+  #v-packs{--big:.72}
+}
+@media (max-width:760px) and (min-height:700px) {
+  #v-packs{--big:.9}
+}
+@media (max-width:760px) and (min-height:740px) {
+  #v-packs{--big:1}
+}
+@media (max-width:760px) and (min-height:800px) {
+  #v-packs{--big:1.2}
+}
+@media (max-width:760px) and (min-height:870px) {
+  #v-packs{--big:1.3}
+}
+@media (max-width:760px) and (min-height:930px) {
+  #v-packs{--big:1.4}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #claimDaily.glow::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 15%,transparent);
+    opacity:0;
+    animation:claimglowl .9s ease-in-out infinite;
+  }
+}
+@keyframes ctalamp {
+  50%{box-shadow:0 0 0 1.5px rgba(0,0,0,.28),0 0 4px 1px rgba(255,170,80,.45)}
+}
+@keyframes ctalampp {
+  50%{opacity:.5}
+}
+@keyframes claimglowl {
+  0%{opacity:0;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.03)}
+  100%{opacity:0;transform:scale(1.06)}
+}
+
+/* ======== The guitar case (its button, and how it moves) ======== */
+.boxbtn{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(86vw,380px);
+  border:0;
+  background:none;
+  padding:0;
+  perspective:1100px;
+  border-radius:28px;
+  touch-action:pan-y;
+  -webkit-user-select:none;
+  user-select:none;
+  height:390px;
+  transition:opacity .4s var(--ease),transform .5s var(--ease),filter .5s var(--ease);
+  /* open, it steps back and sinks a little, so the lid stays clear of the top bar */
+  --sink:20px;
+  --zoom:.8;
+  --led-hi:#ffd2c8;
+  --led-on:#ff4433;
+  --led-glow:rgba(255,68,51,.65);
+  --led-off1:#d8523f;
+  --led-off2:#6a130c;
+}
+.boxbtn:disabled{cursor:default}
+.boxbtn:not(:disabled):hover{--ry:-22deg}
+.boxbtn:not(:disabled):active .cube{transform:scale(.96)}
+.boxbtn.shake .cube{animation:wobble .5s ease-in-out}
+.boxbtn.open .hinge{transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(118deg);transition-delay:.1s}
+.boxbtn.open .boxglow{opacity:1;transform:scale(1) rotate(120deg);translate:-50% calc(-50% + var(--sink) + 44px * (1 - var(--zoom)))}
+.boxbtn.open .bob{animation-play-state:paused}
+.boxbtn.open .boxshadow{animation-play-state:paused;translate:0 calc(var(--sink) - 95px * (1 - var(--zoom)));scale:var(--zoom)}
+.boxbtn.rise .pc{
+  opacity:1;
+  transition:none; /* the slide below is the only thing that moves them: a transition would start fanning them inside the case */
+  animation:pcrise var(--rise-dur) linear both;
+  transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85);
+}
+.boxbtn.again{--rise-dur:.54s}
+.boxbtn.fade{opacity:0;transform:scale(1.06);transition:opacity .35s,transform .35s,filter .35s;filter:none}
+.boxbtn.shake .case-lid .led,.boxbtn.open .case-lid .led,.boxbtn.lifting .case-lid .led{
+  background:radial-gradient(circle at 40% 35%,var(--led-hi),var(--led-on) 55%);
+  box-shadow:0 0 0 1px var(--ledrim),0 0 10px 3px var(--led-glow);
+}
+.boxbtn:not(.open) .inn,.boxbtn:not(.open) .rim,.boxbtn:not(.open) .lining,.boxbtn:not(.open) .pulls{visibility:hidden}
+.boxbtn.lifting .hinge{transition:none;transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(var(--lid,0deg))}
+.boxbtn.lifting .boxglow{
+  transition:opacity var(--dur-1),transform var(--dur-1);
+  opacity:calc(var(--lp,0) * .9);
+  transform:scale(calc(.3 + var(--lp,0) * .5)) rotate(calc(var(--lp,0) * 90deg));
+  translate:-50% calc(-50% + var(--lp,0) * (var(--sink) + 44px * (1 - var(--zoom))));
+}
+.boxbtn.lifting .inn,.boxbtn.lifting .rim,.boxbtn.lifting .lining,.boxbtn.lifting .pulls,.boxbtn.dropping .inn,.boxbtn.dropping .rim,
+.boxbtn.dropping .lining,.boxbtn.dropping .pulls{
+  visibility:visible;
+}
+.boxbtn.flung .hinge{transition:transform var(--lid-fling) var(--lid-fling-ease)}
+.boxbtn.dropping .hinge{transition:transform var(--lid-drop) var(--lid-drop-ease)}
+.boxbtn.empty{filter:saturate(.5) brightness(.92)}
+.boxbtn.empty .case-lid .led{background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310)}
+.boxbtn.empty .bob{animation-play-state:paused}
+.boxbtn.refill .cube{animation:refill .8s var(--spring)}
+.boxbtn.refill .case-lid .led{
+  background:radial-gradient(circle at 40% 35%,var(--led-hi),var(--led-on) 55%);
+  box-shadow:0 0 0 1px var(--ledrim),0 0 10px 3px var(--led-glow);
+}
+.boxbtn.nudge .cube{animation:wobble .7s ease-in-out .15s}
+.boxbtn.nudge .case-lid .led{
+  background:radial-gradient(circle at 40% 35%,var(--led-hi),var(--led-on) 55%);
+  box-shadow:0 0 0 1px var(--ledrim),0 0 10px 3px var(--led-glow);
+}
+/* Case hint: while the lid still faces you, the red light flickers and settles in the colour of the best card inside; once the lid has swung away, the light spilling out of the open case carries the same colour (the flicker was too late, the lid had already turned away) */
+.boxbtn.lchint.shake .case-lid .led,.boxbtn.lchint.open .case-lid .led,.boxbtn.lchint.lifting .case-lid .led{
+  background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);
+  box-shadow:0 0 0 1px var(--ledrim),0 0 12px 5px color-mix(in srgb,var(--lc) 80%,transparent);
+  animation:ledhint .42s linear both;
+}
+.boxbtn.lchint .boxglow{
+  background:conic-gradient(from 0deg,color-mix(in srgb,var(--lc) 90%,transparent),rgba(255,214,150,.55),color-mix(in srgb,var(--lc) 80%,transparent),rgba(255,200,120,.5),color-mix(in srgb,var(--lc) 90%,transparent));
+}
+.boxbtn.lchint .i-floor{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--lc) 75%,#fff),var(--in2) 72%)}
+.boxbtn.open .scene,.boxbtn.rise .scene{translate:0 var(--sink);scale:var(--zoom)}
+.boxbtn.rise .boxshadow{translate:0 calc(var(--sink) - 95px * (1 - var(--zoom)));scale:var(--zoom)}
+.boxbtn.rise .boxglow{translate:-50% calc(-50% + var(--sink) + 44px * (1 - var(--zoom)))}
+/* the thumb's lift: the case follows the lid's angle (--lp, 0 shut to 1 open) with no lag */
+.boxbtn.lifting .scene{
+  transition:transform .7s var(--spring);
+  translate:0 calc(var(--lp,0) * var(--sink));
+  scale:calc(1 - var(--lp,0) * (1 - var(--zoom)));
+}
+.boxbtn.lifting .boxshadow{
+  transition:none;
+  translate:0 calc(var(--lp,0) * (var(--sink) - 95px * (1 - var(--zoom))));
+  scale:calc(1 - var(--lp,0) * (1 - var(--zoom)));
+}
+
+.boxbtn.lifting ~ .sarrow,.boxbtn.open ~ .sarrow,.boxbtn.rise ~ .sarrow{opacity:0;pointer-events:none}
+.boxglow{
+  position:absolute;
+  left:50%;
+  width:min(440px,100vw);
+  height:min(440px,100vw);
+  transform-origin:50% 50%;
+  translate:-50% -50%;
+  border-radius:50%;
+  filter:blur(50px);
+  opacity:0;
+  transform:scale(.3) rotate(0deg);
+  pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(255,196,92,.8),rgba(255,140,60,.55),rgba(255,226,150,.8),rgba(255,160,80,.55),rgba(255,196,92,.8));
+  top:188px;
+  transition:opacity .7s var(--ease),transform 1.4s var(--ease),translate .6s var(--ease);
+}
+.boxshadow{
+  position:absolute;
+  left:50%;
+  width:270px;
+  height:54px;
+  margin-left:-135px;
+  border-radius:50%;
+  background:radial-gradient(rgba(24,14,4,.55),rgba(24,14,4,.22) 42%,transparent 70%);
+  animation:shadowbob 4s ease-in-out infinite;
+  top:300px;
+  transition:translate .6s var(--ease),scale .6s var(--ease);
+}
+.bob{display:block;position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:bob 4s ease-in-out infinite}
+.cube{
+  display:block;
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  --W:140px;
+  --H:62px;
+  --D:200px;
+  transition:transform .35s var(--spring);
+  --T:6px;
+}
+
+/* the case: flat faces standing in 3D, each a part of one picture per case (--case), drawn by scripts/cases.js. --x and
+   --y are where the face is on that picture, --w and --h its size, all in points and the same as FACES there. The front
+   corners are cut at a slant (.corner), and the lid is a tray turned over the box, a hair wider than it. The left and
+   back walls are only ever seen from inside, so they have no outside. */
+.boxbtn{--case:url(../assets/case-0.webp);--in1:#d4622a;--in2:#5c2408;--trim1:#4b3f36;--trim2:#1b1512;--ledrim:#7a5312}
+.boxbtn[data-case="1"]{--case:url(../assets/case-1.webp);--in1:#23844a;--in2:#0c3319;--trim1:#8d5432;--trim2:#3a1c0e}
+.boxbtn[data-case="2"]{--case:url(../assets/case-2.webp);--in1:#c8962f;--in2:#5b3d0c;--trim1:#e6c274;--trim2:#8a6424}
+.boxbtn[data-case="3"]{--case:url(../assets/case-3.webp);--in1:#2467a8;--in2:#0b2743;--trim1:#474a52;--trim2:#101114;--ledrim:#5d636b}
+.cf{
+  position:absolute;
+  display:block;
+  width:calc(var(--w) * 1px);
+  height:calc(var(--h) * 1px);
+  left:calc(var(--w) * -.5px);
+  top:calc(var(--h) * -.5px);
+  background:var(--case) calc(var(--x) * -1px) calc(var(--y) * -1px)/332px 354px no-repeat;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.case-front{--x:197;--y:204;--w:128.5;--h:62;transform:translateZ(100px)}
+.case-right{--x:0;--y:204;--w:194.25;--h:62;transform:translate3d(70px,0,-3px) rotateY(90deg)}
+.case-near{--x:287;--y:0;--w:9;--h:62;transform:translate3d(67px,0,97px) rotateY(45deg)}
+.case-far{--x:298;--y:0;--w:9;--h:62;transform:translate3d(-67px,0,97px) rotateY(-45deg)}
+/* the shadow the shut lid throws on the walls under it */
+.case-front::after,.case-right::after,.case-near::after,.case-far::after{
+  content:"";
+  position:absolute;
+  inset:23.5px 0 auto;
+  height:8px;
+  background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.24) 38%,rgba(0,0,0,0));
+}
+.boxbtn.open .cf::after,.boxbtn.lifting .cf::after{opacity:0}
+.case-lid{--x:0;--y:0;--w:143;--h:201.5;transform:translate3d(0,-1.5px,100.75px) rotateX(90deg)}
+.lining{--x:145;--y:0;--w:140;--h:200;transform:translate3d(0,1px,100px) rotateX(-90deg)}
+.lid-front{--x:198;--y:268;--w:131.5;--h:22;transform:translate3d(0,9.5px,201.5px)}
+.lid-right{--x:0;--y:268;--w:195.75;--h:22;transform:translate3d(71.5px,9.5px,97.75px) rotateY(90deg)}
+.lid-near{--x:309;--y:0;--w:9;--h:22;transform:translate3d(68.5px,9.5px,198.5px) rotateY(45deg)}
+.lid-far{--x:320;--y:0;--w:9;--h:22;transform:translate3d(-68.5px,9.5px,198.5px) rotateY(-45deg)}
+.lid-left{--x:0;--y:292;--w:195.5;--h:22;transform:translate3d(-71.5px,9.5px,97.75px) rotateY(90deg)}
+/* inside: the lined walls you look at, the floor in the light that spills out, and the edge you see with the lid up */
+.in-back{--x:202;--y:292;--w:128;--h:62;transform:translateZ(-94px)}
+.in-left{--x:0;--y:292;--w:200;--h:62;transform:translateX(-64px) rotateY(90deg)}
+.i-floor{
+  --w:130;
+  --h:190;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--in1) 35%,#ffd68c),var(--in2) 72%);
+  transform:translateY(28px) rotateX(90deg);
+}
+.rim{
+  --w:140;
+  --h:200;
+  background:linear-gradient(115deg,var(--trim2),var(--trim1) 45%,var(--trim2) 80%);
+  clip-path:polygon(evenodd,0 0,100% 0,100% 194px,134px 100%,6px 100%,0 194px,0 0,6px 6px,134px 6px,134px 194px,6px 194px,6px 6px);
+  transform:translateY(-30.7px) rotateX(90deg);
+}
+/* the two latches: hinged at the foot, hooked over the lid. They fall open, one just after the other, before the lid
+   goes up, and are caught again once it is down. Their backs show as they hang */
+.latch{
+  --x:309;
+  --y:26;
+  --w:20;
+  --h:26;
+  backface-visibility:visible;
+  -webkit-backface-visibility:visible;
+  transform-origin:50% 23px;
+  transform:translate3d(-46.25px,-10px,103.4px);
+  transition:transform var(--latch) cubic-bezier(.3,0,.6,1.5) .16s;
+}
+.latch + .latch{transform:translate3d(46.75px,-10px,103.4px);transition-delay:.22s}
+.boxbtn.shake .latch,.boxbtn.open .latch,.boxbtn.lifting .latch{transform:translate3d(-46.25px,-10px,103.4px) rotateX(-152deg);transition-delay:0s}
+.boxbtn.shake .latch + .latch,.boxbtn.open .latch + .latch,.boxbtn.lifting .latch + .latch{
+  transform:translate3d(46.75px,-10px,103.4px) rotateX(-152deg);
+  transition-delay:.07s;
+}
+/* the jewel light at the end of the badge */
+.case-lid .led{
+  position:absolute;
+  left:102.2px;
+  top:105.9px;
+  width:6.4px;
+  height:6.4px;
+  border-radius:50%;
+  transition:background var(--dur-1),box-shadow var(--dur-2);
+  box-shadow:0 0 0 1px var(--ledrim);
+  background:radial-gradient(circle at 40% 35%,var(--led-off1),var(--led-off2));
+}
+.case-lid .led::after{content:"";position:absolute;left:1.3px;top:1px;width:2.2px;height:1.5px;border-radius:50%;background:rgba(255,255,255,.75)}
+
+.pulls{display:block;position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.hinge{
+  display:block;
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  transform:translateY(calc(var(--H)/-2)) translateZ(calc(var(--D)/-2)) rotateX(0deg);
+  transition:transform var(--box-lid) var(--box-lid-ease);
+}
+
+.side h2{font-size:var(--fs-hero)}
+.side p{max-width:52ch}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r)}
+
+/* iPhone Safari ignores touch-action on the tilted 3D faces, so a flat, invisible pad over the case takes the touch instead */
+.liftzone{position:absolute;left:50%;width:250px;height:220px;margin:-115px 0 0 -125px;border-radius:24px;touch-action:none;z-index:2;top:232px}
+
+/* the case's button is far bigger than the drawn case, so a keyboard ring goes round the case's shadow, not the whole box */
+#boxbtn:focus-visible{outline:none}
+#boxbtn:focus-visible .boxshadow{outline:2px solid var(--ink);outline-offset:6px;border-radius:50%}
+#boxbtn:focus:not(:focus-visible){outline:none}
+
+@media (prefers-color-scheme:dark) {
+  .boxshadow{background:radial-gradient(rgba(0,0,0,.75),rgba(0,0,0,.3) 42%,transparent 70%)}
+}
+
+@media (max-width:760px) {
+  /* 110px of the band goes: the button is 110px shorter and everything in it moves up by that much. The 3D view point moves up with the case, so the case looks exactly as before */
+  .boxbtn{height:256px;perspective-origin:50% 73px;--sink:86px;--zoom:.76}
+}
+
+@media (max-width:760px) {
+  .boxbtn.lifting ~ .hint,.boxbtn.open ~ .hint,.boxbtn.rise ~ .hint,.boxbtn.lifting ~ .sbar,.boxbtn.open ~ .sbar,
+  .boxbtn.rise ~ .sbar{
+    opacity:0;
+    pointer-events:none;
+  }
+}
+
+@media (max-width:760px) {
+  .boxglow{top:78px}
+  .boxshadow{top:190px}
+  .side .row{margin-top:12px!important}
+  .liftzone{top:122px}
+}
+@keyframes wobble {
+  20%{transform:rotateZ(-4deg) translateY(-6px)}
+  45%{transform:rotateZ(3.5deg)}
+  70%{transform:rotateZ(-2deg)}
+  100%{transform:none}
+}
+/* The five cards leave the case as one flat stack, straight up, and only turn and fan out once they are clear of its
+   walls. They move together, with no delays: the cards then stay parallel all the way, so none cuts through the
+   next one, the walls or the lid. */
+@keyframes pcrise {
+  0%{
+    opacity:1;
+    transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
+    animation-timing-function:cubic-bezier(.25,.75,.3,1);
+  }
+  44%{
+    opacity:1;
+    transform:translateY(calc(var(--H)/-2 - 80px - var(--k) * 9px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
+    animation-timing-function:cubic-bezier(.35,.05,.25,1.1);
+  }
+  100%{
+    opacity:1;
+    transform:translateY(calc(var(--H)/-2 - 84px)) translateX(var(--x)) translateZ(var(--z)) rotateX(0deg) rotateY(32deg) rotateZ(var(--rz)) scale(.85);
+  }
+}
+@keyframes refill {
+  0%{transform:scale(.94)}
+  35%{transform:translateY(-14px) scale(1.04)}
+  65%{transform:translateY(2px) scale(.99)}
+  100%{transform:none}
+}
+@keyframes ledhint {
+  0%,8%{
+    background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);
+    box-shadow:0 0 0 1px var(--ledrim),0 0 10px 3px rgba(255,68,51,.65);
+  }
+  9%,22%,40%,62%,100%{
+    background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 30%,#fff),var(--lc) 58%);
+    box-shadow:0 0 0 1px var(--ledrim),0 0 12px 5px color-mix(in srgb,var(--lc) 80%,transparent);
+  }
+  23%,30%,52%,56%{
+    background:radial-gradient(circle at 40% 35%,#6b3a35,#2e1310);
+    box-shadow:0 0 0 1px var(--ledrim),0 0 2px 0 transparent;
+  }
+  31%,39%{
+    background:radial-gradient(circle at 40% 35%,#ffd2c8,#ff4433 55%);
+    box-shadow:0 0 0 1px var(--ledrim),0 0 8px 2px rgba(255,68,51,.5);
+  }
+  57%,61%{
+    background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--lc) 18%,#2a2622),color-mix(in srgb,var(--lc) 55%,#1a1815) 58%);
+    box-shadow:0 0 0 1px var(--ledrim),0 0 5px 1px color-mix(in srgb,var(--lc) 40%,transparent);
+  }
+}
+@keyframes shadowbob {
+  50%{transform:scale(.88);opacity:.7}
+}
+@keyframes bob {
+  50%{transform:translateY(-10px)}
+}
+
+/* ======== The counters in the top bar, and the cards inside the closed case ======== */
+.stats{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+@media (max-width:520px) {
+  .stats .chip:not(:nth-child(2)){display:none}
+}
+@media (min-width:521px) {
+  /* the box count is on the Open a box button */
+  .stats .chip:first-child{display:none}
+}
+@media (min-width:521px) and (max-width:1240px) {
+  .stats .chip:not(:nth-child(2)){display:none}
+}
+.pc{
+  position:absolute;
+  transform:translateY(calc(var(--H)/2 - 5px - var(--k) * 4px)) translateX(0px) translateZ(0px) rotateX(90deg) rotateY(0deg) rotateZ(calc(var(--rz) * .06));
+  transition:transform 1s var(--spring),opacity var(--dur-2);
+  background:repeating-linear-gradient(135deg,#2a2622 0 6px,#34302b 6px 12px);
+  border:1.5px solid rgba(233,223,204,.7);
+  box-shadow:inset 0 0 0 3px #1c1916,0 6px 18px -4px rgba(0,0,0,.35);
+  opacity:1;
+  border-radius:11px;
+  width:120px;
+  height:168px;
+  left:-60px;
+  top:-84px;
+}

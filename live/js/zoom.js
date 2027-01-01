@@ -2,7 +2,7 @@
    the middle of a reveal that left the card half off the screen with no way back (seen on a real iPhone, 2026-12-24).
    Most of it is CSS (touch-action, css/1-tokens.css): two quick taps never zoom anywhere, and two fingers still do on
    the reading screens, but not in the reveal, the big card view or a game. iPhone Safari ignores touch-action on
-   things tilted in 3D, like the card you flip and the tin, so this file stops the zoom there by hand. If a zoom gets
+   things tilted in 3D, like the card you flip and the case, so this file stops the zoom there by hand. If a zoom gets
    through all the same, it puts the page back, and if the phone won't have that, it lets two fingers pinch it back. */
 import { $ } from "./core.js";
 
@@ -91,7 +91,7 @@ byHand($("#revealWrap"), e => {
   return e.touches.length > 1 || (!summary && !!e.target.closest("#reveal .slot"));
 });
 byHand($("#inspect .istage"), () => true);
-// the tin needs its taps, so only a second quick one is dropped: the first has already opened it
+// the case needs its taps, so only a second quick one is dropped: the first has already opened it
 let tinTap = -DOUBLE_MS;
 $("#boxbtn").addEventListener(
   "touchend",

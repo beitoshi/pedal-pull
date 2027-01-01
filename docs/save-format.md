@@ -43,7 +43,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | `owned[id].nw` | 1, 2 or missing | Not looked at yet: shows the red dot on the card. While it is 1 the Collection tab's lamp is lit too; a visit to Collection turns 1 into 2 |
 | `opened` | number | Boxes opened, for challenges |
 | `dry` | number | Boxes in a row without a legendary. At `PITY` (19) the next box's last card is legendary |
-| `season` | number | Which tin is chosen: `0` all seasons, `1` or `2` |
+| `season` | number | Which case is chosen: `0` all seasons, `1` or `2` |
 | `wish` | string | The pinned wishlist pedal id, or `""` |
 | `lastDaily` | string | The day the daily box was last claimed |
 | `streak` | number | Daily boxes claimed in all. Every third brings a bonus box |

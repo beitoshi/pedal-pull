@@ -446,7 +446,7 @@ export function stats() {
   m.setAttribute("aria-pressed", String(S.mute));
 }
 
-/* with a mouse, dragging a card, the tin's lid or the big card selects nothing on the page */
+/* with a mouse, dragging a card, the case's lid or the big card selects nothing on the page */
 const DRAG_ZONES = "#reveal .slot.cur, #inspect .istage, #boxbtn";
 document.addEventListener(
   "pointerdown",

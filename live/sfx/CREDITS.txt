@@ -4,7 +4,7 @@ Unless another source is named below, the sounds in this folder come from "Casin
 released under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
 Trimmed and converted to MP3 for Pedal Pull.
 
-shake.mp3    from dice-shake-1.ogg (first 0.6 s, faded)  - box shake
+shake.mp3    from dice-shake-1.ogg (first 0.6 s, faded)  - the low knock under Battle's biggest cards
 takeout.mp3  from cards-pack-take-out-1.ogg              - cards rising out of the box
 deal.mp3     from card-slide-1.ogg                       - cards dealt into the stack
 flip.mp3     from card-place-1.ogg                       - card flip (swipe or tap)
@@ -42,7 +42,8 @@ and levelled:
 menu.wav       fingertips on a guitar's body                          - buttons; two quick taps when something can't be done
                a guitar's pickup selector                             - tabs, and things switched on and off
                a rotary switch, slowed down to 30%                    - choosing one of a row or a list
-               the latch of a pedal case                              - sheets and pages opening and closing
+               the latch of a pedal case                              - sheets and pages opening and closing, and the
+                                                                        latches of the guitar cases on Boxes
                a pedal's footswitch, slowed down to 85%               - family plates
                a jack plug going in and coming out                    - a pedal onto the board and off it
                the selector, the rotary switch and the footswitch     - a pedal made from parts
@@ -57,6 +58,6 @@ js/gear.js says where in the file each one is. They replace sounds the game made
 One short sound isn't a file here: the muted string for a lost round or a drop in the Crowd, which the game makes itself in js/gear.js, with
 no recording behind it. It is part of the code, under its MIT License.
 
-Added 2026-12-14 for the pedal tin (also from Kenney "Casino Audio", CC0):
-pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - tin lid pops free
-clank.mp3    from chips-collide-3.ogg (pitched down 28%)   - tin lid lands open or drops shut
+Added 2026-12-14 for the pedal case (also from Kenney "Casino Audio", CC0):
+pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - case lid pops free
+clank.mp3    from chips-collide-3.ogg (pitched down 28%)   - case lid lands open or drops shut

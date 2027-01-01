@@ -8,12 +8,12 @@
 
 **Play it at https://beitoshi.github.io/pedal-pull/**. On a phone, add it to your home screen and it opens full screen like an app.
 
-Pedal Pull is a web game where you open tins of guitar pedal cards and learn each pedal's history and lineage, with a link to see what it sells for on Reverb today.
+Pedal Pull is a web game where you open guitar cases full of pedal cards and learn each pedal's history and lineage, with a link to see what it sells for on Reverb today.
 
 There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face, Wah and Delay families, Season 2 has Klon, RAT, Big Muff and Reverb, and Season 3 has Blues Breaker, Octave Fuzz, Chorus and Phaser, so each season has drives, fuzzes and effects for Battle of the Bands and the Board.
 
 <p align="center">
-  <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the brushed-metal tin for all seasons, the Open a box button, three knob dials and tonight's set list" width="30%">
+  <img src="docs/screenshots/box.jpg" alt="The Boxes screen: the blonde guitar case for all seasons, the Open a box button, three knob dials and tonight's set list" width="30%">
   &nbsp;
   <img src="docs/screenshots/legendary.jpg" alt="A legendary card: the TS-808 Tube Screamer, black card with its name, frame and a sunburst in gold foil, and the pedal in a gold ring" width="30%">
   &nbsp;
@@ -36,7 +36,7 @@ There are 195 pedals in three seasons. Season 1 has the Tube Screamer, Fuzz Face
   <img src="docs/screenshots/mystery.jpg" alt="Mystery Pedal: a pedal's silhouette with its rarity, country and family clues, and four names to pick from" width="30%">
 </p>
 
-Push the tin's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the tin slide to the next season, and each season has its own tin, modelled on that season's legendary pedals: the lid follows one and the front and sides follow the others. The champagne tin opens every season. Swipe each card to flip it, then flick it away for the next (a tap does both too), and the best pull always comes last. You can tell a card's rarity by the banner behind its name, made like a guitar or an amp: a sunburst for a common, amp tweed for an uncommon and flame maple for a rare, all in the family's colour, then brushed steel for an epic. Legendary cards come in black and gold, with the pedal in a gold ring. Under the tin, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
+Push the guitar case's lid up with your thumb, or tap it, to open a box of five cards. The arrows either side of the case slide to the next season, and each season has its own guitar case: tweed for Season 1, oxblood for Season 2 and black for Season 3, with stickers of the pedal families inside. The blonde case opens every season. Swipe each card to flip it, then flick it away for the next (a tap does both too), and the best pull always comes last. You can tell a card's rarity by the banner behind its name, made like a guitar or an amp: a sunburst for a common, amp tweed for an uncommon and flame maple for a rare, all in the family's colour, then brushed steel for an epic. Legendary cards come in black and gold, with the pedal in a gold ring. Under the case, one big button opens a box or claims the daily one, and three dials show the legendary guarantee, the daily quiz and today's challenge. The gear in the top bar holds the look, sound, the odds, a backup of your collection (a file or a code, to keep safe or to move to a new phone) and the credits.
 
 Every pedal is drawn in the game's own style, with its product name, knob names and colours. Makers' names, logos and web addresses are left off the drawings.
 
@@ -52,7 +52,7 @@ The pick in your pocket gives a small boost: in Battle of the Bands it adds 2 (3
 
 Finishing a family's tree unlocks its story and pays boxes by its size: 2 for a small family like Klon, 3 for most, and 4 for Big Muff.
 
-Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge. A foil duplicate pays double parts, and once you own every pedal of a rarity in the tin, a foil card 5 looks for one you don't have in foil yet.
+Each card has a 1 in 12 chance of being foil. Foil only changes the look, but every family also has a foil set to finish. A pedal you already own can be made foil for half what it costs to make, and each family you finish in foil gives 3 more boxes and a gold foil badge. A foil duplicate pays double parts, and once you own every pedal of a rarity in the case, a foil card 5 looks for one you don't have in foil yet.
 
 ## The Board
 
@@ -133,7 +133,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/draw-drives.js`, `draw-fuzzes.js`, `draw-echoes.js` and `draw-waves.js`: a drawing for every pedal, made from the shared parts in `js/draw-kit.js` and the letter outlines in `js/lettering.js`.
 - `js/pedal-art.js`: the cards and what is behind each pedal. The banners, plates and edges are drawn in `css/4-cards.css`, with five small pictures in `assets/`: `burst.webp`, `tweed.webp`, `maple.webp`, `brushed.webp` and `engrave.webp`.
 - `js/picks.js`: the Pick case: the 32 picks, their drawings, and their boosts in Battle and Gig Night.
-- `js/box.js`: the tin, the card reveal, daily boxes and goals.
+- `js/box.js`: the case, the card reveal, daily boxes and goals.
 - `js/collection.js`: the card grid, showcase, family buttons, big card view, share picture and family trees.
 - `js/family-plates.js`: each family's faceplate, drawn four ways: the Collection's buttons, the small keys on Family trees and the Board, the wide plate over a family tree, and the nameplate on a Battle poster, plus a plate each for Gig Night's Drive, Fuzz, Wanted and All (`css/2-parts.css` styles them).
 - `js/challenges.js`: challenges and the daily quiz.
@@ -150,7 +150,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `css/`: the styles, in seven files that load in number order:
   - `1-tokens.css`: colours, type, light and dark, and the plain page.
   - `2-parts.css`: the parts every screen is built from: keys, slots, lamps, meters, tape and the family plates.
-  - `3-shell.css`: the top bar, the tab bar, the sheets, and the Boxes screen with its tins.
+  - `3-shell.css`: the top bar, the tab bar, the sheets, and the Boxes screen with its cases.
   - `4-cards.css`: the printed cards, opening a box, the big card view and the share picture.
   - `5-board.css`: Collection, Family trees, the Pick case, the Pedalboard and Challenges.
   - `6-games.css`: the Play posters, Battle of the Bands, Gig Night, Crate Dig and Mystery Pedal.
@@ -168,7 +168,7 @@ Pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first: it cov
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sounds from elsewhere keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Big Shoulders Display, Libre Franklin) loads first, and the lettering on the tins and pedals loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
+The code is released under the [MIT License](LICENSE). The sounds from elsewhere keep their own CC0 licences, listed below and in `sfx/CREDITS.txt`. The fonts load from Google Fonts under their own licences and aren't part of this repo: the app's own lettering (Big Shoulders Display, Libre Franklin) loads first, and the lettering on the cases and pedals loads after the page shows. Pedal and maker names belong to their owners, and Pedal Pull isn't affiliated with or endorsed by any maker.
 
 ## Credits
 
