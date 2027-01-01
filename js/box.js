@@ -489,7 +489,7 @@ function tear(lifted) {
   }
   caseHint();
   tearing = true;
-  SFX.settle(0.6); // the last box's legendary may still be ringing
+  SFX.settle(0.6); // the last reveal may still be ringing
   boxbtn.disabled = true;
   $("#openBtn").disabled = true;
   renderSeason();

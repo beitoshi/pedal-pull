@@ -19,6 +19,8 @@ const UI = { GAIN: 0.74, ONCE: 40, LATE: 200, FADE: 0.006 };
 const DUCK = { by: { rare: 3, epic: 4.5, legendary: 6, chord: 6 }, IN: 0.012, OUT: 0.12, TAIL: 0.7, MAX: 2 };
 /* How far a sound that comes round again and again may drift in pitch each time, so that no two are the same */
 const DRIFT = 0.05;
+/* A card's reveal rings on into the next card; the next reveal or power chord lets it go, so two chords never clash */
+const REVEALS = ["uncommon", "rare", "epic", "legendary"];
 
 /* These recordings open with 70 to 170 ms of near silence, which made every one of them late. Each is played from its
    first real sound: the first sample over LEAD.over of its loudest, less LEAD.lip seconds so that it never starts with a
@@ -184,16 +186,18 @@ export const SFX = {
     if (vary || rate !== 1) s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * vary); // rate under 1 is lower and slower
     g.gain.value = gain;
     const big = DUCK.by[n];
-    if (big) this.settle();
+    const reveal = REVEALS.includes(n);
+    if (big || reveal) this.settle();
     s.connect(g).connect(big ? this.out : this.low);
     const at = c.currentTime + 0.005 + delay;
     if (MENU[n]) s.start(...this.take(n, at));
     else s.start(at, from);
     if (big) this.duck(big, b.duration);
-    if (n === "legendary") this.ring = { s, g };
+    if (reveal) this.ring = { s, g };
     return { s, g };
   },
-  // a legendary's last chord rings on for seconds: the next big moment, the next box or Sound off lets it go, over `secs`
+  // a reveal's last chord rings on, a legendary's for seconds: the next reveal or power chord, the next box or Sound off
+  // lets it go, over `secs`
   ring: null,
   settle(secs = 0.3) {
     const v = this.ring;
