@@ -1090,7 +1090,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
   }
 }
 @media (prefers-reduced-motion:no-preference) {
-  /* the room warms in under the cards while the tin is still fading */
+  /* the room warms in under the cards while the case is still fading */
   #revealWrap{animation:rfade .28s var(--ease)}
   #revealWrap.leaving{animation:mfadeout .21s var(--ease) forwards;pointer-events:none}
   /* as a card lands, the light finds what its name strip is made of: a soft pass on tweed, a glossy one on maple, a hard glint on steel, a warm one on gold. One still band moved by transform, on the top card only. Cards turned with Reveal all get it on the shelf at the end, epics and legendaries only */
