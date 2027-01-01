@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: five changes, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}li b{color:#f2ede4}ol{padding-left:22px}li{margin:10px 0}button{display:block;width:100%;margin:14px 0;min-height:58px;border:0;border-radius:9px;font:700 17px/1.25 system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button:disabled{opacity:.45}</style></head>
+<body><h1>Pedal Pull, test copy</h1><p>It opens with a test save that has 42 boxes and plenty of parts. Your real save isn't touched.</p>
+<p id="st">Getting ready…</p>
+<button disabled>Open the test game</button>
+<ol><li><b>Bottom bar:</b> the small 1, 2 and 3 at the top right switch between three looks.</li>
+<li><b>Popups:</b> claim the daily boxes on Boxes, claim something on Challenges, and make a pedal foil.</li>
+<li><b>Knob:</b> open a pedal's page and slide your finger left and right over the knob or the names.</li>
+<li><b>Hidden replay:</b> tap the pedal at the top of its page. Try a foil one and one that isn't.</li>
+<li><b>Cases:</b> lift a lid slowly, stop halfway, and let it drop.</li></ol>
+<script>
+const st=document.querySelector("#st"),b=document.querySelector("button");
+(async()=>{let ok=true;try{await Promise.race([(async()=>{const r=await navigator.serviceWorker.register("./sw.js");const w=r.installing||r.waiting;if(w)await new Promise(ok=>{const f=()=>/activated|redundant/.test(w.state)&&ok();w.onstatechange=f;f()})})(),new Promise((_,no)=>setTimeout(()=>no(new Error("slow")),20000))])}catch(e){ok=false}
+st.textContent=ok?"Ready.":"Your browser didn't turn on the game's offline copy here. Everything else works.";b.disabled=false})();
+b.onclick=async()=>{const s=await(await fetch("test.json")).text();for(const k of Object.keys(localStorage))if(k.startsWith("pedalpull")||k.startsWith("pp.test"))localStorage.removeItem(k);localStorage.setItem("pedalpull.sw","1");localStorage.setItem("pedalpull.v1",s);location.href="index.html?sw=1#packs"};
+</script></body></html>

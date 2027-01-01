@@ -481,3 +481,38 @@ input{font:inherit;color:inherit}
 @media (min-width:700px) and (max-width:899px),(min-width:1200px) {
   .gfr{display:contents}
 }
+/* test only: the two other tab bars, on html[data-bar=b|c] */
+/* b: footswitch keys: five raised keys on a wooden rail; the open one is pressed in and its lamp is on */
+html[data-bar=b] .seg{gap:5px;padding:5px 6px 8px;border-radius:10px;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 5px),var(--wood);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 1px 0 var(--hi)}
+html[data-bar=b] .seg a{--k1:#fbf3e2;--k2:#e6d9be;--ks:#8d7a59;--ki:#2a1d10;--kl:#a33c08;color:var(--ki);padding:0 15px;min-height:40px;font-size:18px}
+html[data-bar=b] .seg a::before{inset:0 0 3px;border-radius:7px;background:linear-gradient(var(--k1),var(--k2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 var(--ks),0 5px 5px rgba(0,0,0,.5);transition:transform .12s var(--ease),box-shadow .12s var(--ease)}
+html[data-bar=b] .seg a::after{display:none}
+html[data-bar=b] .seg a .tl,html[data-bar=b] .seg a.dotted .tl{display:block;position:absolute;left:50%;right:auto;top:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#a98f6a 0 10%,#6d5436 45%,#4a3721);box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
+html[data-bar=b] .seg a.dotted .tl{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318)}
+html[data-bar=b] .seg a{align-items:flex-end;padding-bottom:10px}
+html[data-bar=b] .seg a[aria-current=page]{color:var(--kl)}
+html[data-bar=b] .seg a[aria-current=page]::before{transform:translateY(3px);filter:brightness(.9);box-shadow:inset 0 2px 4px rgba(0,0,0,.45),0 0 0 var(--ks)}
+html[data-bar=b] .seg a[aria-current=page] .tl{top:9px;background:radial-gradient(circle at 36% 30%,#fff3d6 0 18%,#ffb02e 48%,#d9740f);box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 10px 3px rgba(255,160,40,.85)}
+@media (min-width:601px){html[data-bar=b] .seg a,html[data-bar=b] .seg a.dotted{align-items:center;padding:0 15px 3px 30px}html[data-bar=b] .seg a .tl,html[data-bar=b] .seg a.dotted .tl{left:17px;top:15px}html[data-bar=b] .seg a[aria-current=page] .tl{top:18px}}
+@media (max-width:600px){html[data-bar=b] .seg a{padding:0 5px 9px;min-height:48px;font-size:clamp(14px,4.1vw,17.5px)}}
+@media (prefers-color-scheme:dark){html[data-bar=b] .seg a{--k1:#453a30;--k2:#2b231c;--ks:#0c0907;--ki:#f0e4cf;--kl:#ffc45e}html[data-bar=b] .seg a::before{box-shadow:inset 0 1px 0 rgba(255,235,205,.22),0 3px 0 var(--ks),0 5px 5px rgba(0,0,0,.6)}html[data-bar=b] .seg{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.22) 6px),var(--wood)}}
+/* c: a pickup selector: one slot with a brass tip that slides over the open screen's name; nothing else is boxed */
+html[data-bar=c] .seg{background:none;box-shadow:none;color:var(--mute)}
+html[data-bar=c] .seg::before{content:"";position:absolute;left:12px;right:12px;top:9px;height:7px;border-radius:4px;background:var(--groove);box-shadow:var(--grooveIn)}
+html[data-bar=c] .seg a::before,html[data-bar=c] .seg a::after{display:none}
+html[data-bar=c] .seg a{min-height:50px;align-items:flex-end;padding-bottom:4px;transition:color .2s linear}
+html[data-bar=c] .seg a[aria-current=page]{color:var(--ink)}
+html[data-bar=c] .lens{display:block;top:3px;bottom:auto;height:20px;border-radius:0;background:none;box-shadow:none}
+html[data-bar=c] .lens::before{content:"";position:absolute;left:50%;top:0;width:38px;height:19px;margin-left:-19px;border-radius:6px;background:linear-gradient(90deg,transparent 47%,rgba(50,25,0,.6) 47% 53%,transparent 53%),linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 35%,rgba(80,40,0,.35)),linear-gradient(90deg,#b98d3c,#f2d591 30%,#d6ab5e 62%,#8d6726);box-shadow:0 0 0 1px rgba(40,22,5,.7),0 3px 4px rgba(0,0,0,.5)}
+html[data-bar=c] .seg a.dotted .tl{top:auto;bottom:21px;right:2px;z-index:2}
+@media (max-width:600px){html[data-bar=c] .seg a{min-height:50px;padding:0 0 4px}html[data-bar=c] .seg a.dotted .tl{top:auto;bottom:20px;right:3px}}
+html[data-bar=c] .lens{position:absolute;z-index:0;left:0;width:0;will-change:transform;transition:transform var(--dur-4) var(--spring),width var(--dur-4) var(--spring)}
+html[data-bar=c] .lens.instant{transition:none}
+@media (max-width:600px){html[data-bar=b] .seg a{padding-inline:5px}html[data-bar=c] .seg a{padding-inline:0}html[data-bar=c] .seg{gap:0}}
+html[data-bar=b] .colseg{gap:4px;padding:4px 5px 7px;background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0) 5px),var(--wood);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35)}
+html[data-bar=b] .colseg a{color:#2a1d10;border-radius:6px;background:linear-gradient(#fbf3e2,#e6d9be);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #8d7a59}
+html[data-bar=b] .colseg a[aria-current=page]{color:#a33c08;background:#dccfb2;transform:translateY(2px);box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:dark){html[data-bar=b] .colseg a{color:#f0e4cf;background:linear-gradient(#453a30,#2b231c);box-shadow:inset 0 1px 0 rgba(255,235,205,.22),0 3px 0 #0c0907}html[data-bar=b] .colseg a[aria-current=page]{color:#ffc45e;background:#2a221b;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}}
+html[data-bar=c] .colseg{background:var(--slot);box-shadow:var(--slotIn);color:var(--mute);gap:2px}
+html[data-bar=c] .colseg a{background:none;box-shadow:none}
+html[data-bar=c] .colseg a[aria-current=page]{color:#24160a;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0) 40%,rgba(80,40,0,.25)),linear-gradient(90deg,#c99d49,#f2d591 35%,#dcb367 70%,#b58a3c);box-shadow:0 0 0 1px rgba(40,22,5,.55),0 2px 3px rgba(0,0,0,.4)}
