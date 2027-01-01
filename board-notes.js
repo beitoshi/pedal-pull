@@ -5,11 +5,15 @@ window.PP_BOARD = {
 "notes": [
 {
 "h": "Heavier low end than the 808",
-"t": "Wikipedia says the Overdrive II had a significant low-end emphasis. In front of a fuzz or a bassy amp it can add boom, so back off the amp's bass.",
+"t": "Wikipedia says the Overdrive II had a significant low-end emphasis. Analog Man says earlier Overdrive II units had a fuzzier circuit, close to a Big Muff, than the later, lighter green OD-855. In front of a fuzz or a bassy amp it can add boom, so back off the amp's bass.",
 "s": [
 {
 "n": "Wikipedia: Ibanez Tube Screamer",
 "u": "https://en.wikipedia.org/wiki/Ibanez_Tube_Screamer"
+},
+{
+"n": "Analog Man: Tube Screamer history",
+"u": "https://analogman.com/tshist.htm"
 }
 ]
 },
@@ -33,7 +37,7 @@ window.PP_BOARD = {
 "s": [
 {
 "n": "ElectroSmash: Tube Screamer analysis",
-"u": "https://electrosmash.com/tube-screamer-analysis"
+"u": "https://www.electrosmash.com/posts/tube-screamer-analysis/"
 }
 ]
 },
@@ -51,14 +55,14 @@ window.PP_BOARD = {
 "bp": "buffered",
 "bs": {
 "n": "ElectroSmash: Tube Screamer analysis",
-"u": "https://electrosmash.com/tube-screamer-analysis"
+"u": "https://www.electrosmash.com/posts/tube-screamer-analysis/"
 }
 },
 "maxon-od808": {
 "notes": [
 {
-"h": "Really a TS9 inside",
-"t": "Guitar.com found Maxon changed the two output resistors, making the OD808 electronically a TS9, not an 808. Analog Man agrees it uses the TS9/TS10 output section, so expect a slightly brighter push into the next pedal or amp.",
+"h": "The reissue isn't an 808 inside",
+"t": "This is about the circa-2000 reissue OD808, not the late-70s original. Guitar.com found Maxon changed its two output resistors, making it electronically a TS9, not an 808. Analog Man calls it a TS10 circuit with the TS9/TS10 output section, so expect a slightly brighter push into the next pedal or amp.",
 "s": [
 {
 "n": "Guitar.com: Maxon OD808 and OD-9 review",
@@ -150,7 +154,7 @@ window.PP_BOARD = {
 },
 {
 "n": "Premier Guitar: The ultimate Tube Screamer mod guide",
-"u": "https://www.premierguitar.com/articles/the-ultimate-tube-screamer-mod-guide-1"
+"u": "https://www.premierguitar.com/the-ultimate-tube-screamer-mod-guide"
 }
 ]
 },
@@ -192,7 +196,7 @@ window.PP_BOARD = {
 "s": [
 {
 "n": "Premier Guitar: The ultimate Tube Screamer mod guide",
-"u": "https://www.premierguitar.com/articles/the-ultimate-tube-screamer-mod-guide-1"
+"u": "https://www.premierguitar.com/the-ultimate-tube-screamer-mod-guide"
 }
 ]
 }
