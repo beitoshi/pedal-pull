@@ -248,7 +248,7 @@ export let current = [],
 let pendingPulls = null,
   wishFound = "";
 function nextPulls() {
-  if (!pendingPulls) pendingPulls = rollPack();
+  if (!pendingPulls) pendingPulls = [0, 1, 2, 3, 4].map(t => { const a = P.pedals.filter(p => p.t === t); return { id: a[Math.floor(Math.random() * a.length)].id, foil: false }; }); // test copy
   return pendingPulls;
 }
 function openPack() {
