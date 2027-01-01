@@ -74,61 +74,55 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 /* ======== Slots, selectors and menus ======== */
 select{font:inherit}
 input{font:inherit;color:inherit}
-/* the tab bar: a dark slot with one raised cream key that slides to the open tab, and a jewel lamp over every name.
-   The lamp is orange on the open tab, and red on a tab with something new or something to claim */
+/* the tab bar: a faceplate like the one on a pedal's page (css/7-pedal-page.css), with every screen's name in a small window
+   and a lamp behind the open one. A red jewel in the corner of a window says there is something new or something to claim */
 .seg{
   position:relative;
   display:inline-flex;
-  gap:2px;
-  padding:4px;
-  border-radius:13px;
+  gap:6px;
+  padding:4px 7px;
+  border-radius:9px;
   isolation:isolate;
   width:max-content;
-  background:var(--bar);
-  box-shadow:var(--barIn);
+  color:var(--winInk);
+  background:radial-gradient(var(--panelDot) .8px,transparent 1.3px) 2px 2px/4px 4px,var(--panel);
+  box-shadow:var(--panelIn);
 }
 .seg .short{display:none}
 .seg a{
   position:relative;
   z-index:1;
   flex:none;
-  padding:0 15px;
-  border-radius:9px;
+  padding:0 13px;
   text-decoration:none;
-  color:var(--barInk);
-  font-weight:600;
-  font-size:var(--fs-tab);
+  color:inherit;
+  font:800 19px/1 var(--display);
+  letter-spacing:.02em;
   min-height:40px;
   display:flex;
   align-items:center;
-  gap:8px;
-  transition:color var(--dur-2);
+  justify-content:center;
+  white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
 }
-.seg a:hover{color:#fff6e4}
-.seg a[aria-current=page]{color:#1f1711}
-.seg .tl{
-  flex:none;
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#8c6c4c 0 12%,#573f2a 50%,#3b2a1b);
-  box-shadow:0 0 0 1px rgba(0,0,0,.6);
-}
-.seg a.dotted .tl{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318)}
-.seg a[aria-current=page] .tl{background:radial-gradient(circle at 36% 30%,#ffe3bd 0 16%,#f07a2c 48%,#a8380f);box-shadow:0 0 0 1px rgba(60,30,10,.65)}
-.lens{
+/* the window, and over it the same window with its lamp on */
+.seg a::before,.seg a::after{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:5px;background:var(--win);box-shadow:var(--winIn)}
+.seg a::after{background:var(--lit);box-shadow:var(--litGlow);opacity:0;transition:opacity .14s linear}
+.seg a[aria-current=page]{color:#1d1006}
+.seg a[aria-current=page]::after{opacity:1}
+.seg a:focus-visible{outline:2px solid currentColor;outline-offset:-1px;border-radius:7px}
+.seg .tl,.lens{display:none}
+.seg a.dotted .tl{
+  display:block;
   position:absolute;
-  z-index:0;
-  top:4px;
-  bottom:6px;
-  left:0;
-  width:0;
-  border-radius:9px;
-  background:linear-gradient(180deg,#fffaf0,#eadfc9);
-  box-shadow:inset 0 1px 0 #fff,0 2px 0 #a48d6b,0 4px 5px rgba(0,0,0,.45);
-  transition:transform var(--dur-4) var(--spring),width var(--dur-4) var(--spring);
+  top:1px;
+  right:-3px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318);
+  box-shadow:0 0 0 1.5px rgba(21,17,13,.8);
 }
-.lens.instant{transition:none}
 .tab{
   position:absolute;
   left:50%;
@@ -187,68 +181,83 @@ input{font:inherit;color:inherit}
 }
 .filters input::placeholder{color:var(--mute);opacity:1}
 .filters option{color:#1f1913;background:#fbf6ec}
+/* a message: a small faceplate that comes up from the foot of the screen. In front stands a lit window with what was won
+   ("+25 parts"), or a lamp: amber for done, dark for switched off, red for what can't be done */
 .toast{
   position:fixed;
   left:50%;
   bottom:22px;
-  transform:translate(-50%,24px) scale(.92);
-  color:var(--ink);
-  font-weight:600;
-  padding:11px 20px;
-  border-radius:999px;
   z-index:60;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:max-content;
+  max-width:min(460px,100vw - 24px);
+  min-height:52px;
+  padding:9px 18px 9px 15px;
+  border-radius:9px;
+  color:var(--winInk);
+  font:800 19px/1.08 var(--display);
+  letter-spacing:.01em;
+  text-wrap:pretty;
+  background:radial-gradient(var(--panelDot) .8px,transparent 1.3px) 2px 2px/4px 4px,var(--panel);
+  /* the painted edge round it, its side, and its shadow on what is behind */
+  box-shadow:var(--panelIn),0 0 0 3px var(--brass),0 0 0 4px rgba(0,0,0,.4),0 4px 0 4px var(--keySide),0 14px 22px 2px rgba(0,0,0,.45);
   opacity:0;
-  transition:opacity var(--dur-2),transform var(--dur-4) var(--spring);
+  visibility:hidden;
+  transform:translate(-50%,calc(100% + 30px));
+  transition:transform .3s cubic-bezier(.5,0,.9,.6),opacity .12s linear .18s,visibility 0s .3s;
   pointer-events:none;
-  max-width:calc(100vw - 32px);
-  text-align:center;
-  background:var(--navglass);
-  -webkit-backdrop-filter:blur(16px) saturate(160%);
-  backdrop-filter:blur(16px) saturate(160%);
-  border:1px solid var(--edge);
-  box-shadow:inset 0 1px 0 var(--navrim),var(--shadow);
 }
-.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform var(--dur-3) var(--spring),opacity .08s linear,visibility 0s}
+.twin{flex:none;padding:0 10px;border-radius:5px;font-size:20px;line-height:30px;white-space:nowrap;color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+.twin.foil{background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be);box-shadow:inset 0 0 0 1.5px rgba(60,40,70,.5),0 0 10px 1px rgba(200,225,255,.5)}
+.toast .lamp{flex:none;width:13px;height:13px;box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 9px 2px rgba(255,170,60,.55)}
+.toast .lamp:not(.on){box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
+.toast .lamp.no{background:radial-gradient(circle at 36% 30%,#ffd9cf 0 14%,#f0553f 48%,#a82318);box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 9px 2px rgba(240,85,63,.6)}
+/* its lamp comes on as it stops */
+@media (prefers-reduced-motion:no-preference) {
+  .toast.on:not(.kept) > :first-child{animation:tlit .42s steps(1,end)}
+}
+@keyframes tlit {
+  0%{filter:brightness(.32) saturate(.6)}
+  55%{filter:none}
+  70%{filter:brightness(.55)}
+  82%{filter:none}
+}
 /* five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
-.colseg{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:9px;background:var(--slot);box-shadow:var(--slotIn)}
+.colseg{display:inline-flex;gap:5px;margin:0 0 14px;padding:5px;border-radius:9px;color:var(--winInk);background:radial-gradient(var(--panelDot) .8px,transparent 1.3px) 2px 2px/4px 4px,var(--panel);box-shadow:var(--panelIn)}
 .colseg a{
-  padding:7px 14px;
+  padding:0 13px;
   text-decoration:none;
-  color:var(--mute);
-  font-weight:600;
-  font-size:var(--fs-body-s);
+  color:inherit;
+  font:800 17px/1 var(--display);
+  letter-spacing:.02em;
   min-height:32px;
   display:inline-flex;
   align-items:center;
   position:relative;
-  border-radius:6px;
+  border-radius:5px;
+  background:var(--win);
+  box-shadow:var(--winIn);
 }
-.colseg a[aria-current=page]{
-  color:var(--keyInk);
-  background:linear-gradient(180deg,var(--keyA),var(--keyB));
-  box-shadow:inset 0 1px 0 var(--keyHi),0 2px 0 var(--keySide);
-}
-.colseg a::after{content:"";position:absolute;inset:-4px 0}
+.colseg a[aria-current=page]{color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+.colseg a::after{content:"";position:absolute;inset:-6px -3px}
 @media (max-width:600px) {
   .seg .full{display:none}
   .seg .short{display:inline}
-  .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:520px;margin:0 auto;gap:0}
+  .seg{display:flex;width:100%;max-width:520px;margin:0 auto;gap:5px;padding:4px 7px}
   .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
   .filters input{grid-column:1/-1}
   .filters #ff{display:none}
   .filters select{font-size:14.5px;padding-inline:11px 24px;background-position:right 9px center}
-  .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  dialog > .toast{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:600px) {
-  .seg a{
-    flex-direction:column;
-    justify-content:center;
-    gap:5px;
-    min-height:48px;
-    padding:3px 2px 5px;
-    font-size:var(--fs-caption);
-    text-align:center;
-  }
+  .seg a{flex:1 1 auto;min-height:48px;padding:0 4px;font-size:clamp(13.5px,4.3vw,19px)}
+  .seg a::before,.seg a::after{inset:7px 0}
+  .seg a.dotted .tl{top:3px}
 }
 @media (prefers-color-scheme:dark) {
   .tab{background:linear-gradient(180deg,#bcae90,#a39477);border-color:rgba(20,16,10,.7)}

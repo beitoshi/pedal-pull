@@ -150,6 +150,7 @@ These keep the game accurate and safe to publish. Pull requests that break them 
 
 - Screens should fit on one phone screen where possible, without scrolling or empty space. When something must scroll, scroll only the list, not the whole page.
 - The look is a solid stompbox: glass only on the header, the tab bar and sheets.
+- A message at the foot of the screen is a small faceplate: `toast(text, { win, foil, no, off })` in `js/core.js`. Put what was won in `win` ("+25 parts") and leave it out of the text, and pass `no` when something can't be done.
 - Every screen must work in light and dark mode.
 
 ### No shortcuts for players

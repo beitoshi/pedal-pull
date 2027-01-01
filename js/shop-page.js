@@ -76,7 +76,11 @@ const shelf = p => {
     // the year it ended, or the words that stand in for a year; Details has the years in full
     run = y.big === "Undated" ? p.yr.length < 13 && p.yr : /^\d{4}(?: to |-)(\d{4})$/.exec(p.yr)?.[1];
   return (
-    `<div class="ppstage"><div class="ppped">${onShelf(p)}</div>` +
+    `<div class="ppstage">` +
+    // a press on a pedal you have shows it being made again (js/make.js)
+    (owned(p.id)
+      ? `<button class="ppped" type="button" aria-label="Watch the ${esc(shortName(p))} being made again">${onShelf(p)}</button>`
+      : `<div class="ppped">${onShelf(p)}</div>`) +
     `<svg class="ppstring" aria-hidden="true"><path d="M26 4C12 16 8 40 13 64M26 4C24 22 20 42 13 64"/><circle cx="26" cy="4" r="3.2"/></svg>` +
     `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
     `${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.or ? ` <small>or ${y.or}</small>` : ""}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
@@ -356,7 +360,32 @@ const more = read => read.classList.toggle("more", read.scrollTop + read.clientH
 export const openAt = () => at;
 export const startAt = k => (at = k);
 
-/* the knob: tap a name, tap the knob for the next one, or hold it and turn. With a keyboard, the arrows go round */
+/* the knob: tap a name, tap the knob for the next one, or put a finger anywhere on the plate, names included, and slide it
+   left or right: the knob turns with the finger, sticks a little at each name and clicks as it goes over to the next. With
+   a keyboard, the arrows go round */
+const TURN = {
+  deg: 0.62, // how far it turns for each of the plate's own units (340 to its width) the finger moves: as far as its names are apart
+  slack: 6, // px a finger may slip in a tap
+  edge: 20, // px at the sides of the screen that belong to the browser's own swipe back
+  stick: 2.1, // how hard it sticks at a name: 1 is a smooth knob
+  stop: 9 // degrees it gives past the first and the last name
+};
+const LAST = STOPS[STOPS.length - 1].a;
+// where the knob stands for a finger that has turned it to `want`: near a name it hangs back, half way over it goes across
+function notched(want) {
+  const end = Math.sign(want) * Math.min(Math.abs(want), LAST),
+    over = want - end;
+  if (over) return end + TURN.stop * Math.tanh(over / 45);
+  const i = Math.max(
+      1,
+      STOPS.findIndex(s => s.a >= want)
+    ),
+    half = (STOPS[i].a - STOPS[i - 1].a) / 2,
+    mid = STOPS[i - 1].a + half,
+    near = want < mid ? STOPS[i - 1].a : STOPS[i].a,
+    off = want - near;
+  return near + Math.sign(off) * half * (Math.abs(off) / half) ** TURN.stick;
+}
 export function runKnob(dlg) {
   let turn = null;
   const go = k => {
@@ -397,34 +426,76 @@ export function runKnob(dlg) {
     go(k);
     dlg.querySelector(`#ppt-${k}`).focus();
   });
-  const angle = e => {
+  const show = () =>
+    dlg.querySelectorAll(".pppoint").forEach(x => (x.style.transform = `rotate(${notched(turn.want).toFixed(1)}deg)`));
+  // the click that follows a slide isn't a press of the name it ended on
+  let slid = 0;
+  dlg.addEventListener(
+    "click",
+    e => {
+      if (slid && performance.now() - slid < 400 && e.target.closest(".ppplate")) e.stopPropagation();
+      slid = 0;
+    },
+    true
+  );
+  dlg.addEventListener("pointerdown", e => {
+    const plate = e.target.closest(".ppplate");
+    slid = 0;
+    if (!plate || turn?.on || e.button > 0) return;
+    if (e.clientX < TURN.edge || e.clientX > innerWidth - TURN.edge) return;
     const r = dlg.querySelector(".ppknob").getBoundingClientRect(),
       z = r.width / 340;
-    return (Math.atan2(e.clientX - r.left - KX * z, r.top + KY * z - e.clientY) * 180) / Math.PI;
-  };
-  dlg.addEventListener("pointerdown", e => {
-    if (!e.target.closest(".ppgrip")) return;
-    turn = { id: e.pointerId, from: angle(e), knob: STOPS.find(s => s.k === at).a, far: 0 };
-    try {
-      e.target.setPointerCapture(e.pointerId);
-    } catch (x) {}
+    turn = {
+      id: e.pointerId,
+      plate,
+      z,
+      x: e.clientX,
+      y: e.clientY,
+      grip: !!e.target.closest(".ppgrip"),
+      // a finger on the side of the knob may also go round it: down on its right, up on its left
+      side: e.target.closest(".ppgrip") ? Math.max(-1, Math.min(1, (e.clientX - r.left - KX * z) / (37 * z))) : 0,
+      want: STOPS.find(s => s.k === at).a,
+      on: false
+    };
   });
+  const letGo = () => {
+    if (!turn) return;
+    turn.plate.classList.remove("held");
+    if (turn.on) {
+      slid = performance.now();
+      turn.want = STOPS.find(s => s.k === at).a;
+      show();
+    }
+    turn = null;
+  };
   dlg.addEventListener("pointermove", e => {
     if (!turn || e.pointerId !== turn.id) return;
-    const by = ((angle(e) - turn.from + 540) % 360) - 180;
-    turn.far = Math.max(turn.far, Math.abs(by));
-    if (turn.far < 8) return;
-    const want = turn.knob + by,
-      near = STOPS.reduce((a, b) => (Math.abs(b.a - want) < Math.abs(a.a - want) ? b : a));
-    go(near.k);
+    if (!turn.plate.isConnected) return (turn = null);
+    const dx = e.clientX - turn.x,
+      dy = e.clientY - turn.y;
+    if (!turn.on) {
+      if (Math.hypot(dx, dy) < TURN.slack) return;
+      turn.on = true;
+      turn.plate.classList.add("held");
+      try {
+        turn.plate.setPointerCapture(e.pointerId);
+      } catch (x) {}
+    }
+    turn.x = e.clientX;
+    turn.y = e.clientY;
+    // it stops a little past the last name, so that turning back is felt at once
+    const far = LAST + 20;
+    turn.want = Math.max(-far, Math.min(far, turn.want + ((dx + dy * turn.side) / turn.z) * TURN.deg));
+    go(STOPS.reduce((a, b) => (Math.abs(b.a - turn.want) < Math.abs(a.a - turn.want) ? b : a)).k);
+    show();
   });
   dlg.addEventListener("pointerup", e => {
     if (!turn || e.pointerId !== turn.id) return;
-    const tap = turn.far < 8;
-    turn = null;
+    const tap = turn.grip && !turn.on;
+    letGo();
     if (tap) go(STOPS[(STOPS.findIndex(s => s.k === at) + 1) % STOPS.length].k);
   });
-  dlg.addEventListener("pointercancel", () => (turn = null));
+  dlg.addEventListener("pointercancel", e => turn && e.pointerId === turn.id && letGo());
   dlg.addEventListener("scroll", e => e.target.classList?.contains("ppread") && more(e.target), {
     capture: true,
     passive: true

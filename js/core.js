@@ -190,7 +190,7 @@ export function save() {
     if (!saveFailed) {
       saveFailed = true;
       note("This browser isn't letting Pedal Pull save, so progress is lost when you close it.");
-      toast("Your progress can't be saved in this browser right now.");
+      toast("Your progress can't be saved in this browser right now.", { no: true });
     }
   }
   stats();
@@ -230,14 +230,35 @@ export function markSeen(id) {
 export const note = t => {
   $("#saveNote").textContent = t;
 };
+/* A message at the foot of the screen. win: what was won, for its lit window ("+25 parts"); foil: the window is foil;
+   no: it can't be done; off: something was switched off or taken away. While a sheet or a pedal's page is open the message
+   goes inside it: outside it would lie behind the sheet, and a screen reader would never say it */
+const plate = $("#toast");
 let toastT = 0;
-export function toast(t) {
-  const el = $("#toast");
-  el.textContent = t;
-  el.classList.add("on");
+export function toast(t, { win = "", foil, no, off } = {}) {
+  const open = document.querySelectorAll("dialog[open]:not(.leaving)"),
+    at = open[open.length - 1] || document.body;
+  plate.classList.remove("kept");
+  if (plate.parentNode !== at) {
+    plate.classList.remove("on");
+    at.append(plate);
+    void plate.offsetWidth;
+  }
+  plate.innerHTML =
+    (win
+      ? `<b class="twin${foil ? " foil" : ""}">${esc(win)}</b> `
+      : `<i class="lamp${no ? " on no" : off ? "" : " on"}" aria-hidden="true"></i>`) + `<span>${esc(t)}</span>`;
+  plate.classList.add("on");
   clearTimeout(toastT);
-  toastT = setTimeout(() => el.classList.remove("on"), 3200);
+  toastT = setTimeout(() => plate.classList.remove("on"), 3200);
 }
+// a sheet that closes leaves its message on the screen behind it, and its lamp doesn't come on a second time
+export function keepToast(sheet) {
+  if (!sheet.contains(plate)) return;
+  plate.classList.add("kept");
+  document.body.append(plate);
+}
+document.addEventListener("close", e => keepToast(e.target), true);
 /* The page behind stops scrolling only while something covers it: the reveal (while the Boxes screen shows), the
    family celebration or the share view. Worked out afresh each time, so leaving a screen part way never leaves the
    next one stuck. */
@@ -363,6 +384,7 @@ export function closeAnimated(d) {
   }
   if (d.classList.contains("leaving")) return;
   d.classList.add("leaving");
+  keepToast(d);
   const ms = (typeof d.playExit === "function" && d.playExit()) || EXIT_MS;
   clearTimeout(d._exitT);
   d._exitT = setTimeout(() => {

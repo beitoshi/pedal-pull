@@ -147,10 +147,16 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --groove:rgba(60,38,16,.17);
   --grooveIn:inset 0 1.5px 2px rgba(40,22,6,.36),0 1px 0 rgba(255,255,255,.5);
   --tapeBg:#f6efdf;
-  /* the tab bar's slot and key: a dark slot and a cream key in both looks */
-  --bar:#241b14;
-  --barIn:inset 0 2px 4px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.6);
-  --barInk:#c9b99f;
+  /* a faceplate with its names in small windows, and the lamp behind a lit one: the pedal page's knob plate, the tab bar
+     and the messages */
+  --panel:linear-gradient(#f8f0de,#ece0c6 60%,#e2d3b4);
+  --panelDot:rgba(110,78,40,.13);
+  --panelIn:inset 0 2px 3px rgba(80,50,15,.4),inset 0 0 0 1px rgba(80,50,15,.25),0 1px 0 rgba(255,255,255,.5);
+  --lit:radial-gradient(ellipse 80% 120% at 50% 45%,#ffe59a,#ffb02e 60%,#ef7d10);
+  --litGlow:inset 0 0 0 1.5px #7a3204,0 0 9px 2px rgba(255,140,20,.55);
+  --win:linear-gradient(#cdbc98,#e3d5b6);
+  --winInk:#2a1d10;
+  --winIn:inset 0 0 0 1px rgba(80,50,15,.4),inset 0 2px 3px rgba(60,35,10,.45),0 1px 0 rgba(255,255,255,.8);
 }
 @media (prefers-color-scheme:dark) {
   :root{
@@ -220,10 +226,16 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
     --keyOff:rgba(255,226,182,.2);
     --slot:#0f0b08;
     --slotIn:inset 0 2px 3px #000,inset 0 0 0 1px rgba(255,226,182,.1),0 1px 0 rgba(255,226,182,.08);
-    --bar:#0f0b08;
-    --barIn:var(--slotIn);
     --groove:#0c0907;
     --grooveIn:inset 0 1.5px 2px #000,0 1px 0 rgba(255,226,182,.08);
+    --panel:radial-gradient(rgba(255,255,255,.09) .6px,transparent 1.1px) 0 0/4px 4px,linear-gradient(#3a3531,#211e1b 55%,#181513);
+    --panelDot:rgba(0,0,0,.5);
+    --panelIn:inset 0 2px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.4);
+    --lit:radial-gradient(ellipse 80% 120% at 50% 45%,#fff0bf,#ffc25a 58%,#e98a26);
+    --litGlow:inset 0 0 0 1px #6b3208,0 0 10px 1px rgba(255,166,64,.6);
+    --win:linear-gradient(#0c0a08,#241f1a);
+    --winInk:#f4e8cf;
+    --winIn:inset 0 0 0 1px rgba(0,0,0,.9),inset 0 2px 4px #000,0 1px 0 rgba(255,255,255,.2);
   }
 }
 

@@ -194,7 +194,7 @@ function replace() {
   try {
     localStorage.setItem(KEY, JSON.stringify(found));
   } catch (e) {
-    toast("This browser won't keep the save, so nothing was changed.");
+    toast("This browser won't keep the save, so nothing was changed.", { no: true });
     return;
   }
   // from here on anything that saves writes the new save, and the page starts again from it, so no screen or game

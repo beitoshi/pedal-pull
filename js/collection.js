@@ -1336,7 +1336,7 @@ async function openShare(id, best) {
     if (SH.hidden || no !== shareNo) return;
     closeShare();
     SFX.ui("no");
-    toast("The picture couldn't be made just now.");
+    toast("The picture couldn't be made just now.", { no: true });
   }
 }
 const TOUCH = matchMedia("(hover:none)").matches;
@@ -1370,7 +1370,8 @@ $("#shGo").addEventListener("click", async () => {
     toast(
       TOUCH
         ? "Sharing isn't allowed in this view. Press and hold the picture to save it."
-        : "Sharing isn't allowed in this view. Save the picture instead."
+        : "Sharing isn't allowed in this view. Save the picture instead.",
+      { no: true }
     );
   }
 });
@@ -1387,11 +1388,11 @@ $("#shSave").addEventListener("click", () => {
 $("#shCopy").addEventListener("click", () => {
   const ok = () => {
       SFX.ui("on");
-      toast("Copied the text");
+      toast("Copied the text.");
     },
     no = () => {
       SFX.ui("no");
-      toast("Copying isn't allowed in this view.");
+      toast("Copying isn't allowed in this view.", { no: true });
     };
   try {
     navigator.clipboard.writeText(sh.text).then(ok, no);

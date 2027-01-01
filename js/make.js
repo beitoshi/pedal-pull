@@ -3,8 +3,10 @@
    the knobs and switches go on and are turned tight one click at a time, and a press of the footswitch brings the light
    on. "Make it foil" plugs a cable in, lays the foil across the case, and shuts the latch on it.
    Every movement lands on a moment of the recording it plays with (sfx/menu.wav). The page is already drawn and the
-   pedal saved when this starts, so it can be left, skipped with a tap on the shelf, or cut short at any point. */
+   pedal saved when this starts, so it can be left, skipped with a tap on the shelf, or cut short at any point. A tap on a
+   pedal you have shows it all again. */
 import { RM } from "./box.js";
+import { S } from "./core.js";
 import { art, foilOn, layers, sockets } from "./pedal-art.js";
 import { shelfBox } from "./shop-page.js";
 import { SFX } from "./sound.js";
@@ -35,7 +37,13 @@ const LAMP = [
   ["#ffcf4a", 1]
 ];
 
-let now = null; // what is on the shelf: { anims, done }
+let now = null; // what is on the shelf: { anims, marks, ... }
+export const making = () => !!now;
+// a tap on the shelf while it runs: straight to the end
+export function skipMake() {
+  now?.hush();
+  endMake();
+}
 /* ends it at once: the shelf goes back to the plain drawing. quiet: another page takes its place, so nothing more is said */
 export function endMake(quiet) {
   const v = now;
@@ -44,8 +52,7 @@ export function endMake(quiet) {
   cancelAnimationFrame(v.raf);
   v.anims.forEach(a => a.cancel());
   v.ped.innerHTML = v.plain;
-  v.was.remove();
-  v.stage.removeEventListener("click", v.skip);
+  v.was?.remove();
   if (!quiet) v.marks.forEach(([, say]) => say());
 }
 
@@ -65,7 +72,10 @@ export function paperOf(root) {
   return q;
 }
 
+/* was: the papers from before, or nothing when a pedal is only shown being made again. rig: its layers, how they move, and
+   what follows straight on from it, if anything does */
 function start(root, was, p, role, T, rig) {
+  endMake(true);
   const stage = root.querySelector(".ppstage"),
     ped = stage.querySelector(".ppped"),
     plain = ped.innerHTML,
@@ -78,23 +88,20 @@ function start(root, was, p, role, T, rig) {
       a.currentTime = 0;
       anims.push(a);
     };
-  endMake(true);
   now = v;
   const box = shelfBox(p),
     svg = (s, cls = "") => `<svg ${box} class="${cls}" aria-hidden="true">${s}</svg>`;
   ped.innerHTML = `<div class="pplit"></div><div class="pprig">${rig.html(svg)}</div>`;
   rig.move({ move, stage, el: s => ped.querySelector(s), all: s => [...ped.querySelectorAll(s)], v });
   // the new papers take the place of the old ones as the pedal is done
-  const pane = root.querySelector(".pppane:not([hidden])");
-  for (const q of pane.children) move(q, [{ opacity: 0 }, { opacity: 1 }], T.done, 200);
-  pane.append(was);
-  v.was = was;
-  move(was, [{ opacity: 1 }, { opacity: 0 }], T.done, 120);
-  v.skip = () => {
-    if (snd) SFX.cut(snd);
-    endMake();
-  };
-  stage.addEventListener("click", v.skip);
+  if (was) {
+    const pane = root.querySelector(".pppane:not([hidden])");
+    for (const q of pane.children) move(q, [{ opacity: 0 }, { opacity: 1 }], T.done, 200);
+    pane.append(was);
+    v.was = was;
+    move(was, [{ opacity: 1 }, { opacity: 0 }], T.done, 120);
+  }
+  v.hush = () => snd && SFX.cut(snd);
 
   let snd = SFX.build(role, LEAD / 1000);
   const t0 = performance.now(),
@@ -135,7 +142,10 @@ function start(root, was, p, role, T, rig) {
       }
     }
     while (v.marks.length && t >= LEAD + v.marks[0][0]) v.marks.shift()[1]();
-    if (t >= LEAD + T.end) endMake();
+    if (t >= LEAD + T.end) {
+      endMake();
+      rig.next?.();
+    }
   };
   v.raf = requestAnimationFrame(step);
 }
@@ -257,11 +267,12 @@ function glint(move, all, list) {
 }
 
 /* ---------- Make it ---------- */
-export function showMake(root, was, p) {
+export function showMake(root, was, p, worn, next) {
   if (still()) return plainly(root, "make");
-  const d = layers(p),
+  const d = layers(p, worn),
     rare = p.t >= 3;
   start(root, was, p, "make", MAKE, {
+    next,
     html: svg =>
       svg(d.defs + d.floor) +
       art(p, true).replace("<svg", '<svg class="mgray"').replace('viewBox="0 0 200 200"', shelfBox(p)) +
@@ -278,8 +289,9 @@ export function showMake(root, was, p) {
             )
             .join("")
       ) +
+      (d.worn ? svg(d.worn, "mworn") : "") +
       (p.t === 4 ? glintHTML(svg, 3) : ""),
-    move({ move, el, all }) {
+    move({ move, stage, el, all }) {
       const rig = el(".pprig"),
         { face, clicks, stomp } = MAKE,
         box = boxOf(el(".mcase .mbody")),
@@ -404,6 +416,12 @@ export function showMake(root, was, p) {
             { at: stomp + 280, x: bx + cw - 6, y: by + ch * 0.36 }
           ]);
       }
+
+      // shown again: its wear comes with the face, and a foil one has no sticker on its tag until the foil is on
+      const wear = el(".mworn"),
+        sticker = next && stage.querySelector(".pptier.foil");
+      if (wear) move(wear, [{ opacity: 0 }, { opacity: 1 }], face, 30);
+      if (sticker) move(sticker, [{ opacity: 0 }, { opacity: 0 }], 0, MAKE.end);
     }
   });
 }
@@ -426,7 +444,7 @@ const PLUG =
 
 export function showFoil(root, was, p, worn, say) {
   if (still()) {
-    say();
+    say?.();
     return plainly(root, "foil");
   }
   const d = layers(p, worn),
@@ -534,7 +552,16 @@ export function showFoil(root, was, p, worn, say) {
           80,
           DROP
         );
-      v.marks.push([latch, say]);
+      if (say) v.marks.push([latch, say]);
     }
   });
+}
+
+/* ---------- Made again ---------- */
+/* a tap on a pedal you have: it is put together once more, and a foil one then gets its cable and its foil too. Only the
+   picture and the sound: nothing is paid, counted, saved or said */
+export function showAgain(root, p, worn) {
+  const foil = S.owned[p.id].foil;
+  if (still()) return plainly(root, foil ? "foil" : "make");
+  showMake(root, null, p, worn, foil && (() => showFoil(root, null, p, worn)));
 }

@@ -2152,11 +2152,12 @@ function claimDaily() {
     }
   }
   S.lastDaily = today();
-  const msg =
-    (n > 1 ? `${n} daily boxes added` : "Daily box added") +
-    (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
+  const all = n + bonus,
+    msg =
+      (n > 1 ? "Daily boxes claimed" : "Daily box claimed") +
+      (bonus ? `, plus a bonus box for your ${ordinal(S.streak - (S.streak % BONUS_EVERY))} daily box.` : ".");
   save();
   SFX.claim(); // a box earned sounds the same here as on Challenges
-  toast(msg);
+  toast(msg, { win: `+${all} box${all > 1 ? "es" : ""}` });
   renderPacks();
 }

@@ -1076,7 +1076,7 @@ export function boardUI() {
     }
     if (ch.length >= PB_MAX) {
       SFX.ui("no");
-      toast(`The board holds ${PB_MAX} pedals. Tap one on the board to take it off.`);
+      toast(`The board holds ${PB_MAX} pedals. Tap one on the board to take it off.`, { no: true });
       return;
     }
     ch.push(id);
@@ -1201,7 +1201,8 @@ export function boardUI() {
       save();
       SFX.ui(S.board.join() === before ? "no" : "press");
       toast(
-        S.board.join() === before ? "These are already in the usual order." : "Moved into the order most players use."
+        S.board.join() === before ? "These are already in the usual order." : "Moved into the order most players use.",
+        { no: S.board.join() === before }
       );
       render();
       return;

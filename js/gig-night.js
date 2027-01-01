@@ -740,7 +740,8 @@ export function gigUI() {
     if (ch.length >= gigMax(v)) {
       SFX.ui("no");
       toast(
-        v.max && v.max < 4 ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off."
+        v.max && v.max < 4 ? `${v.n}: ${v.rule.toLowerCase()}` : "The board is full. Tap a pedal on it to take it off.",
+        { no: true }
       );
       return;
     }

@@ -1072,15 +1072,15 @@ export function battleUI() {
       SFX.ui("press");
     } else if (b.deck.length >= BB_DECK) {
       SFX.ui("no");
-      toast(`Your deck is full at ${BB_DECK}. Take one out first.`);
+      toast(`Your deck is full at ${BB_DECK}. Take one out first.`, { no: true });
       return;
     } else if (byId[id].t === 4 && b.deck.filter(x => byId[x].t === 4).length >= BB_LEG) {
       SFX.ui("no");
-      toast(`A deck can hold ${BB_LEG} legendaries.`);
+      toast(`A deck can hold ${BB_LEG} legendaries.`, { no: true });
       return;
     } else if (!bbFits(b.deck, id)) {
       SFX.ui("no");
-      toast(`That goes over the deck's power budget of ${BB_BUDGET}. Take out a stronger card first.`);
+      toast(`That goes over the deck's power budget of ${BB_BUDGET}. Take out a stronger card first.`, { no: true });
       return;
     } else {
       b.deck.push(id);
@@ -2111,7 +2111,7 @@ export function battleUI() {
         r = +rw.dataset.row;
       if (BB_ROW[p.f] !== r) {
         SFX.ui("no");
-        toast(`${shortName(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`);
+        toast(`${shortName(p)} goes in the ${BB_ROWS[BB_ROW[p.f]]} row.`, { no: true });
         return;
       }
       if (m.turn !== "me" || m.passed.me || B.busy) return;
@@ -2120,7 +2120,7 @@ export function battleUI() {
       if (act("me", k)) step();
       else {
         SFX.ui("no");
-        toast("That row is full at this venue.");
+        toast("That row is full at this venue.", { no: true });
         render();
       }
       return;

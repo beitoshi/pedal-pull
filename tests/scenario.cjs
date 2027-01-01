@@ -607,6 +607,17 @@ module.exports.making = async ({ load, tick, rec, fail, mod }) => {
   if (on || t.$("#entry .pprig") || !S.owned[b.id]) fail("another pedal halfway");
   who = c.id + " make"; openEntry(c.id); await t.click("#craft", 300); await t.click("#entry .ppstage", 20);
   if (on || t.$("#entry .pprig") || !S.owned[c.id]) fail("a tap on the shelf doesn't skip to the end");
+  // a tap on a pedal you have shows it again and changes nothing; a foil one gets its foil too, and a second tap ends it
+  const [d, e] = P.pedals.slice(3), kept = () => JSON.stringify(S); S.owned[d.id].foil = false; delete S.owned[e.id];
+  for (const [p, ms] of [[d, 1500], [a, 2900]]) {
+    who = p.id + " again"; openEntry(p.id); const was = kept(), look = shelf(), said = t.$("#toast").textContent;
+    await t.click("#entry .ppped", 200); if (!t.$("#entry .pprig")) fail(`${who}: nothing moves`);
+    if (p === a) { await tick(1400); if (!t.$("#entry .msheet")) fail(`${who}: no foil after the making`); await tick(1500); } else await tick(ms);
+    if (on || t.$("#entry .pprig") || shelf() !== look) fail(`${who}: the shelf isn't as it was`);
+    await t.click("#entry .ppped", 200); await t.click("#entry .ppped", 20); if (on || t.$("#entry .pprig")) fail(`${who}: a second tap doesn't end it`);
+    if (kept() !== was || t.$("#toast").textContent !== said) fail(`${who}: it changed the save or said something`);
+  }
+  who = e.id + " again"; openEntry(e.id); await t.click("#entry .ppped", 50); if (on || t.$("#entry .pprig")) fail(`${who}: a pedal you don't have was made`);
   for (const r of ["make", "foil"]) if (last[r] / 1000 < MENU[r][0][1] / MENU_RATE) fail(`${r}: the picture is over before its sound`);
   E.animate = old;
   rec("making", `${P.pedals.length} pedals made and turned to foil`);

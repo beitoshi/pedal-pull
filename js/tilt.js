@@ -97,7 +97,7 @@ const watch = { t: 0, n: 0, slow: 0, last: 0 };
 function tooMuch() {
   set(false);
   deaf();
-  toast("Tilt was slowing the game down, so it's off now.");
+  toast("Tilt was slowing the game down, so it's off now.", { off: true });
 }
 // the card view calls this once for every frame it draws while the card follows the phone
 export function tiltFrame(now) {
@@ -159,7 +159,7 @@ $("#tiltSet").addEventListener("click", async () => {
   if (ok) {
     set(true);
     toast("On. Open any card and tilt your phone.");
-  } else toast("Your phone turned motion access down, so cards keep their slow sway.");
+  } else toast("Your phone turned motion access down, so cards keep their slow sway.", { no: true });
 });
 CALM.addEventListener("change", row);
 try {
@@ -167,7 +167,7 @@ try {
     mark(false);
     if (on) {
       set(false);
-      setTimeout(toast, 1200, "The game stopped while a card followed your tilt, so tilt is off now.");
+      setTimeout(toast, 1200, "The game stopped while a card followed your tilt, so tilt is off now.", { off: true });
     }
   }
 } catch (e) {}

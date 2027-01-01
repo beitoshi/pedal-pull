@@ -237,7 +237,7 @@ function claimSet() {
   save();
   stats();
   SFX.claim();
-  toast(`${SET_PARTS} parts added. That's tonight's set list done.`);
+  toast("That's tonight's set list done.", { win: `+${SET_PARTS} parts` });
   rotDot();
 }
 // one-time challenges: the milestones (ms) show as one card, the rest one card each; claimed ones go to the end
@@ -353,7 +353,7 @@ export function claimChallenge(id) {
   S.packs += c.r;
   save();
   SFX.claim();
-  toast(`${c.r} box${c.r > 1 ? "es" : ""} added.`);
+  toast(`Challenge done: ${c.n}.`, { win: `+${c.r} box${c.r > 1 ? "es" : ""}` });
   rotDot();
   return true;
 }
@@ -556,14 +556,14 @@ function claimRot(which) {
     const pk = earnPick("day"); // today's challenge also gives a pick
     save();
     SFX.claim();
-    toast(`${DAY_PARTS} parts added. ${pickSay(pk)} It's in your Pick case.`);
+    toast(`${pickSay(pk)} It's in your Pick case.`, { win: `+${DAY_PARTS} parts` });
   } else {
     if (!weekReady()) return;
     S.wc.got = 1;
     S.packs += WEEK_BOXES;
     save();
     SFX.claim();
-    toast(`${WEEK_BOXES} box added.`);
+    toast("This week's challenges are done.", { win: `+${WEEK_BOXES} box` });
   }
   rotDot();
 }

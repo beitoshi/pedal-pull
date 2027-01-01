@@ -30,7 +30,7 @@ import { celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING 
 import { SHOW_MAX, shown } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
-import { endMake, paperOf, showFoil, showMake } from "./make.js";
+import { endMake, making, paperOf, showAgain, showFoil, showMake, skipMake } from "./make.js";
 import { isWorn } from "./pedal-art.js";
 import { openAt, pageHTML, runKnob, turnTo } from "./shop-page.js";
 
@@ -397,6 +397,13 @@ dlg.addEventListener("click", async e => {
     closeAnimated(dlg);
     return;
   }
+  // the shelf: a tap while a pedal is being made goes to the end of it, and a tap on a pedal you have makes it again
+  if (e.target.closest(".ppstage")) {
+    const p = byId[entryId];
+    if (making()) skipMake();
+    else if (p && S.owned[p.id] && e.target.closest(".ppped")) showAgain(dlg, p, isWorn(p.id));
+    return;
+  }
   const go = e.target.closest("[data-go]");
   if (go) {
     SFX.ui("press");
@@ -414,14 +421,14 @@ dlg.addEventListener("click", async e => {
       on = list.includes(id);
     if (!on && list.length >= SHOW_MAX) {
       SFX.ui("no");
-      toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`);
+      toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`, { no: true });
       return;
     }
     S.show = on ? list.filter(x => x !== id) : [...list, id];
     save();
     SFX.ui(on ? "off" : "on");
     e.target.closest("#showBtn").textContent = on ? "Add to showcase" : "Remove from showcase";
-    toast(on ? "Taken off your showcase." : "Added to your showcase.");
+    toast(on ? "Taken off your showcase." : "Added to your showcase.", { off: on });
     return;
   }
   if (e.target.closest("#wishBtn")) {
@@ -430,8 +437,8 @@ dlg.addEventListener("click", async e => {
     S.wish = on ? "" : id;
     save();
     SFX.ui(on ? "off" : "on");
-    toast(on ? "Taken off your wishlist." : "Pinned to your wishlist.");
     openEntry(id);
+    toast(on ? "Taken off your wishlist." : "Pinned to your wishlist.", { off: on });
     return;
   }
   if (e.target.closest("#wornBtn")) {
@@ -456,7 +463,7 @@ dlg.addEventListener("click", async e => {
     stats();
     const was = paperOf(dlg);
     openEntry(p.id);
-    showFoil(dlg, was, p, isWorn(p.id), () => toast(`Your ${p.n} is foil now.`));
+    showFoil(dlg, was, p, isWorn(p.id), () => toast(`Your ${p.n} is foil now.`, { win: "Foil", foil: true }));
     return;
   }
   if (e.target.closest("#craft")) {
