@@ -21,7 +21,7 @@ import { SFX } from "./sound.js";
 import { cover, runTicks, tapTick, tick } from "./tick.js";
 import { art, cardArt, era, firstYear, isWorn, sayName, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
-import { circuitHTML, circuitSources } from "./circuit-view.js";
+import { circuitHTML, circuitSources, syncCircuitShelf } from "./circuit-view.js";
 
 const BYPASS_WORDS = {
   buffered: "Buffered",
@@ -359,7 +359,7 @@ export function pageHTML(p, more) {
   const pane = (k, h, by) =>
     `<div class="pppane" role="tabpanel" id="ppp-${k}" data-pane="${k}" aria-labelledby="${by}" tabindex="0">${h}</div>`;
   return (
-    `<div class="entry shop" style="--fc:${esc(famById[p.f].c)};--side:${PLATE_SIDE[p.f] || "#4a3d2e"}">` +
+    `<div class="entry shop" data-pid="${esc(p.id)}" style="--fc:${esc(famById[p.f].c)};--side:${PLATE_SIDE[p.f] || "#4a3d2e"}">` +
     `<button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true">` +
     `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` +
     (own ? `<button class="ppshow${more.shown ? " on" : ""}" id="showBtn" type="button">${more.show}</button>` : "") +
@@ -389,6 +389,7 @@ export function turnTo(root, k) {
   const read = root.querySelector(".ppread");
   read.scrollTop = 0;
   more(read);
+  syncCircuitShelf(root, k, root.querySelector(".entry.shop")?.dataset.pid);
 }
 // a shade over the foot of the counter while there is more to scroll to
 const more = read => read.classList.toggle("more", read.scrollTop + read.clientHeight < read.scrollHeight - 4);

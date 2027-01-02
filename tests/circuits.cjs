@@ -12,15 +12,26 @@ const { pathToFileURL } = require("url");
 const root = path.join(__dirname, "..");
 
 (async () => {
-  const ctx = { window: {}, globalThis: {} };
+  const { JSDOM } = require("jsdom");
+  const dom = new JSDOM(fs.readFileSync(path.join(root, "index.html"), "utf8"), { url: "https://x.test/pedal-pull/" });
+  globalThis.window = dom.window;
+  globalThis.document = dom.window.document;
+  globalThis.localStorage = dom.window.localStorage;
+  globalThis.MutationObserver = dom.window.MutationObserver;
+  globalThis.addEventListener = dom.window.addEventListener.bind(dom.window);
+  globalThis.removeEventListener = dom.window.removeEventListener.bind(dom.window);
+  dom.window.matchMedia ||= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  globalThis.matchMedia = dom.window.matchMedia;
+  const ctx = { window: dom.window, globalThis: dom.window };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root, "data.js"), "utf8"), ctx);
-  const PP = ctx.window.PP;
+  const PP = dom.window.PP;
   const repoIds = new Set(PP.pedals.map(p => p.id));
 
   const { CIRCUITS } = await import(pathToFileURL(path.join(root, "js/circuits.js")).href);
   const { renderSchematic } = await import(pathToFileURL(path.join(root, "js/circuit-symbols.js")).href);
   const { renderScopeSVG, scopeMeta } = await import(pathToFileURL(path.join(root, "js/circuit-scope.js")).href);
+  const { backplateLayers, gutsSVG } = await import(pathToFileURL(path.join(root, "js/circuit-guts.js")).href);
 
   const errors = [];
   const archIds = Object.keys(CIRCUITS.archetypes);
@@ -47,6 +58,21 @@ const root = path.join(__dirname, "..");
     ];
     if (!urls.length) errors.push(`${p.id}: no source citations`);
     for (const u of urls) if (!/^https?:\/\//.test(u)) errors.push(`${p.id}: invalid URL '${u}'`);
+    if (arch) {
+      const hot0 = arch.schematic?.hotspots?.[0]?.id || "";
+      const bp = backplateLayers(p, c, arch);
+      if (!bp.plateSVG || !bp.screws?.length) errors.push(`${p.id}: invalid backplateLayers`);
+      if (/\bNaN\b|\bundefined\b|\bInfinity\b/.test(bp.plateSVG + bp.screwsSVG))
+        errors.push(`${p.id}: invalid SVG value in backplateLayers`);
+      const sh = gutsSVG(p, c, arch, { hotId: hot0, idPrefix: "sh" });
+      if (!sh.includes("data-chot=")) errors.push(`${p.id}: shelf gutsSVG missing data-chot hotspot`);
+      if (/\bNaN\b|\bundefined\b|\bInfinity\b/.test(sh)) errors.push(`${p.id}: invalid SVG value in shelf gutsSVG`);
+      const wb = gutsSVG(p, c, arch, { hotId: hot0, xray: true, large: true, showTray: true, idPrefix: "wb" });
+      if (!wb.includes("<svg") || !wb.includes("cg-xray"))
+        errors.push(`${p.id}: workbench X-Ray gutsSVG missing svg/xray layer`);
+      if (/\bNaN\b|\bundefined\b|\bInfinity\b/.test(wb))
+        errors.push(`${p.id}: invalid SVG value in workbench gutsSVG`);
+    }
   }
 
   for (const [id, arch] of Object.entries(CIRCUITS.archetypes)) {
@@ -83,5 +109,7 @@ const root = path.join(__dirname, "..");
     console.error("circuits check FAILED:\n" + errors.join("\n"));
     process.exit(1);
   }
-  console.log(`circuits: ${pedalIds.length}/195 pedals, ${archIds.length} archetypes, and ${scopes.length} scope models passed`);
+  console.log(
+    `circuits: ${pedalIds.length}/195 pedals (backplate + gutshot + X-Ray), ${archIds.length} archetypes, and ${scopes.length} scope models passed`
+  );
 })();

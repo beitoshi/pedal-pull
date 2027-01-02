@@ -1,37 +1,25 @@
-/* Pedal Pull: the Circuit tab inside a pedal's page (js/shop-page.js). Starts with the pedal's brushed metal
-   backplate sealed by 4 Phillips screws — tap each screw (or "Unscrew all") to lift the backplate off and reveal
-   the signal-flow blocks or simplified schematic (js/circuit-symbols.js) seated inside the cast-aluminum cavity,
-   plus a live math scope (js/circuit-scope.js) and sourced EE deltas (js/circuits.js). State lives in memory only. */
-import { RM } from "./box.js";
+/* Pedal Pull: the Circuit tab inside a pedal's page (js/shop-page.js) + Full-Screen Workbench (<dialog id="workbench">).
+   Hybrid A + C architecture:
+   - Default "Inside" view flips & unscrews the actual pedal RIGHT ON THE SHELF (showOpen in js/make.js), synced to
+     recorded real-gear sounds in sfx/menu.wav.
+   - "Expand ↗" opens the Full-Screen Workbench modal with oversized real guts, magnetic screw tray, and a live
+     X-Ray Schematic overlay (which also lifts the Klon epoxy goop).
+   - "Signal flow" and "Blueprint" remain one tap away as clean, less-visual views without needing to open the case. */
 import { byId, esc } from "./core.js";
-import { setNo } from "./pedal-art.js";
 import { SFX } from "./sound.js";
 import { tick } from "./tick.js";
 import { renderSchematic } from "./circuit-symbols.js";
 import { renderScopeSVG, scopeMeta } from "./circuit-scope.js";
+import { gutsSVG } from "./circuit-guts.js";
+import { caseOpen, closeCase, settleOpenShelf, showOpen, updateOpenShelf } from "./make.js";
 
-let mode = "flow"; // "flow" | "schem"
+let mode = "inside"; // "inside" | "flow" | "schem"
 let stageId = "";
 let hotId = "";
 let scopeVal = 0.55;
 let lastPid = "";
-const unscrewed = new Map(); // pid -> Set<0|1|2|3>
-const opened = new Set(); // pids whose backplate is currently off
-let cascadeTimers = [];
-
-function clearCascade() {
-  for (const t of cascadeTimers) clearTimeout(t);
-  cascadeTimers = [];
-}
-
-function screwSet(pid) {
-  let s = unscrewed.get(pid);
-  if (!s) {
-    s = new Set();
-    unscrewed.set(pid, s);
-  }
-  return s;
-}
+let xray = false;
+const opened = new Set(); // pids currently resting open
 
 function dataOf(p) {
   const lib = window.PP_CIRCUITS;
@@ -81,100 +69,62 @@ function ensureState(pid, arch) {
     stageId = arch.stages?.[1]?.id || arch.stages?.[0]?.id || "";
     hotId = arch.schematic?.hotspots?.[0]?.id || "";
     scopeVal = 0.55;
+    xray = false;
   } else {
     if (!arch.stages.some(s => s.id === stageId)) stageId = arch.stages[0]?.id || "";
     if (!arch.schematic?.hotspots?.some(h => h.id === hotId)) hotId = arch.schematic?.hotspots?.[0]?.id || "";
   }
 }
 
-const screwSVG =
-  `<svg viewBox="0 0 24 24" aria-hidden="true">` +
-  `<circle class="ccsh" cx="12" cy="12" r="10"/>` +
-  `<circle class="ccsr" cx="12" cy="12" r="8.2"/>` +
-  `<path class="ccsx" d="M12 6.8v10.4M6.8 12h10.4"/>` +
-  `</svg>`;
-
-function backplateHTML(p, entry, arch) {
-  const removed = screwSet(p.id);
-  const outCount = removed.size;
-  const serial = setNo(p);
-  const status =
-    outCount === 0 ? "Tap the 4 corner screws to open the pedal" : `${outCount} of 4 screws out · ${4 - outCount} left`;
-  const btnLabel = outCount > 0 ? "Finish opening" : "Unscrew all";
-
-  return (
-    `<div class="ccchassis closed" data-cstate="closed">` +
-    `<span class="ccfoot f0" aria-hidden="true"></span><span class="ccfoot f1" aria-hidden="true"></span>` +
-    `<span class="ccfoot f2" aria-hidden="true"></span><span class="ccfoot f3" aria-hidden="true"></span>` +
-    `<div class="ccback">` +
-    [0, 1, 2, 3]
-      .map(i => {
-        const out = removed.has(i);
-        return (
-          `<button type="button" class="ccscrew s${i}${out ? " out" : ""}" data-cscrew="${i}" ` +
-          `${out ? 'disabled aria-pressed="true"' : 'aria-pressed="false"'} ` +
-          `aria-label="${out ? `Screw ${i + 1} removed` : `Unscrew corner ${i + 1} of 4`}">` +
-          screwSVG +
-          `</button>`
-        );
-      })
-      .join("") +
-    `<div class="ccstamp">` +
-    `<span class="ccstamp-top">${esc(serial)} · ${esc(pwrChipLabel(entry))}</span>` +
-    `<b>${esc(p.n)}</b>` +
-    `<small>${esc(arch.name)}</small>` +
-    `</div>` +
-    `<div class="ccback-act">` +
-    `<span class="ccstatus" aria-live="polite">${esc(status)}</span>` +
-    `<button type="button" class="ccopen-btn" data-cunscrew>${btnLabel}</button>` +
-    `</div>` +
-    `</div></div>`
-  );
-}
-
-function drawerHTML(entry, arch, citeNums) {
+function activeInfo(entry, arch, useHot) {
   const hots = arch.schematic?.hotspots || [];
-  let title = "",
-    role = "",
-    plain = "",
-    ee = "",
-    parts = [];
-
-  if (mode === "schem" && hots.length) {
+  if (useHot && hots.length) {
     const h = hots.find(x => x.id === hotId) || hots[0];
     const hd = entry.hd?.[h.id] || {};
-    title = hd.title || h.title;
-    role = "Part";
-    plain = hd.plain || h.plain;
-    ee = hd.ee || h.ee || "";
-    parts = hd.parts || h.parts || [];
-  } else {
-    const raw = arch.stages.find(s => s.id === stageId) || arch.stages[0];
-    const st = mergedStage(raw, entry);
-    title = st.label.replace(/\n/g, " ");
-    role = st.role;
-    plain = st.plain;
-    ee = st.ee;
-    parts = st.parts || [];
+    return {
+      title: hd.title || h.title,
+      role: "Part",
+      plain: hd.plain || h.plain,
+      ee: hd.ee || h.ee || "",
+      parts: hd.parts || h.parts || [],
+      hots,
+      idx: Math.max(
+        0,
+        hots.findIndex(x => x.id === hotId)
+      )
+    };
   }
+  const raw = arch.stages.find(s => s.id === stageId) || arch.stages[0];
+  const st = mergedStage(raw, entry);
+  return {
+    title: st.label.replace(/\n/g, " "),
+    role: st.role,
+    plain: st.plain,
+    ee: st.ee,
+    parts: st.parts || [],
+    hots,
+    idx: -1
+  };
+}
 
+function drawerHTML(entry, arch, citeNums, useHot) {
+  const cur = activeInfo(entry, arch, useHot);
   const sups = citeNums.length ? `<sup>${[...new Set(citeNums)].sort((a, b) => a - b).join(" ")}</sup>` : "";
   const cmp = entry.cmp && byId[entry.cmp.with];
   const scope = entry.sc || arch.defaultScope;
   const meta = scopeMeta(scope);
-  const idx = hots.findIndex(x => x.id === hotId);
 
   return (
     `<div class="ccdraw" aria-live="polite">` +
-    `<div class="ccdraw-hd"><h4>${esc(title)}${sups}</h4><span class="ccrole">${esc(role)}</span></div>` +
-    `<p>${esc(plain)}</p>` +
-    (ee ? `<p class="ccee">${esc(ee)}</p>` : "") +
-    (parts.length
-      ? `<div class="ccchips">${parts.map(pt => `<span class="ccchip">${esc(pt)}</span>`).join("")}</div>`
+    `<div class="ccdraw-hd"><h4>${esc(cur.title)}${sups}</h4><span class="ccrole">${esc(cur.role)}</span></div>` +
+    `<p>${esc(cur.plain)}</p>` +
+    (cur.ee ? `<p class="ccee">${esc(cur.ee)}</p>` : "") +
+    (cur.parts.length
+      ? `<div class="ccchips">${cur.parts.map(pt => `<span class="ccchip">${esc(pt)}</span>`).join("")}</div>`
       : "") +
-    (mode === "schem" && hots.length > 1
+    (useHot && cur.hots.length > 1
       ? `<div class="ccstep"><button type="button" class="ccstep-btn" data-cstep="-1" aria-label="Previous component">← Prev</button>` +
-        `<span class="ccstep-n">${idx + 1} / ${hots.length}</span>` +
+        `<span class="ccstep-n">${cur.idx + 1} / ${cur.hots.length}</span>` +
         `<button type="button" class="ccstep-btn" data-cstep="1" aria-label="Next component">Next →</button></div>`
       : "") +
     `</div>` +
@@ -219,22 +169,42 @@ export function circuitHTML(d) {
   const head =
     `<div class="cctop">` +
     `<div class="cctitle"><h3>${esc(arch.name)}</h3><div class="ccpwr">${esc(entry.pwr || "Power not confirmed")} ${powerBadge(entry)}</div></div>` +
-    (isOpen
-      ? `<div class="ccctrl">` +
-        `<div class="cctog" role="tablist" aria-label="Circuit view">` +
-        `<button type="button" role="tab" data-cmode="flow" aria-selected="${mode === "flow"}">Signal flow</button>` +
-        `<button type="button" role="tab" data-cmode="schem" aria-selected="${mode === "schem"}">Schematic</button>` +
-        `</div>` +
-        `<button type="button" class="ccreseal" data-creseal aria-label="Put backplate back on">Close plate</button>` +
-        `</div>`
-      : "") +
+    `<div class="ccctrl">` +
+    `<div class="cctog" role="tablist" aria-label="Circuit view">` +
+    `<button type="button" role="tab" data-cmode="inside" aria-selected="${mode === "inside"}">Inside</button>` +
+    `<button type="button" role="tab" data-cmode="flow" aria-selected="${mode === "flow"}">Flow</button>` +
+    `<button type="button" role="tab" data-cmode="schem" aria-selected="${mode === "schem"}">Blueprint</button>` +
+    `</div>` +
+    `</div>` +
     `</div>`;
 
-  if (!isOpen) {
+  if (mode === "inside") {
+    const body = isOpen
+      ? `<div class="ccopen-banner">` +
+        `<div><b>Case open on the shelf</b><small>Tap any glowing part above, step through below, or open full-screen.</small></div>` +
+        `<button type="button" class="ccopen-btn sm" data-cexpand>Expand &#8599;</button>` +
+        `</div>` +
+        drawerHTML(entry, arch, citeNums, true)
+      : `<div class="ccopen-card">` +
+        `<div class="ccopen-copy">` +
+        `<b>Look inside the ${esc(p.n)}</b>` +
+        `<p>Flips the pedal right on the shelf, spins out its real fasteners, and reveals the internal PCB &amp; flying wires.</p>` +
+        `</div>` +
+        `<div class="ccopen-btns">` +
+        `<button type="button" class="ccopen-btn" data-copen>&#9654; Open it up</button>` +
+        `<button type="button" class="ccreseal" data-cexpand>Workbench &#8599;</button>` +
+        `</div>` +
+        `</div>` +
+        `<div class="ccmeta">` +
+        `<p class="ccsum">${esc(entry.sum)}</p>` +
+        (entry.parts?.length
+          ? `<div class="ccchips">${entry.parts.map(pt => `<span class="ccchip key">${esc(pt)}</span>`).join("")}</div>`
+          : "") +
+        `</div>`;
     return (
       `<section class="pppaper ppcircuit" data-cpid="${esc(p.id)}" data-crefs="${esc(citeNums.join(" "))}">` +
       head +
-      backplateHTML(p, entry, arch) +
+      body +
       `</section>`
     );
   }
@@ -279,7 +249,7 @@ export function circuitHTML(d) {
     `<section class="pppaper ppcircuit" data-cpid="${esc(p.id)}" data-crefs="${esc(citeNums.join(" "))}">` +
     head +
     cavity +
-    drawerHTML(entry, arch, citeNums) +
+    drawerHTML(entry, arch, citeNums, mode === "schem") +
     `</section>`
   );
 }
@@ -295,14 +265,201 @@ function redraw(dlg, pid) {
   pane.innerHTML = circuitHTML({ p, history: refs, circuitRefs: [] });
 }
 
-function liftAndOpen(dlg, pid) {
-  opened.add(pid);
+/* ---------- Full-Screen Workbench (<dialog id="workbench">) ---------- */
+function wbEl() {
+  return document.getElementById("workbench");
+}
+
+function renderWorkbench(pid) {
+  const wb = wbEl();
+  const p = byId[pid];
+  const info = p && dataOf(p);
+  if (!wb || !p || !info) return;
+  const { entry, arch } = info;
+  ensureState(p.id, arch);
+  const cur = activeInfo(entry, arch, true);
+  wb.dataset.wbpid = p.id;
+  wb.innerHTML =
+    `<div class="wbwrap">` +
+    `<header class="wbtop">` +
+    `<div class="wbtitle"><h3>${esc(p.n)}</h3><small>${esc(arch.name)} · ${esc(pwrChipLabel(entry))}</small></div>` +
+    `<div class="wbacts">` +
+    `<button type="button" class="wbxray${xray ? " on" : ""}" data-wbxray aria-pressed="${xray}">X-Ray: Schematic</button>` +
+    `<button type="button" class="wbclose" data-wbclose aria-label="Close workbench">&#10005; Close</button>` +
+    `</div>` +
+    `</header>` +
+    `<div class="wbmat">` +
+    gutsSVG(p, entry, arch, { hotId, xray, large: true, showTray: true, idPrefix: "wb" }) +
+    `</div>` +
+    `<footer class="wbinfo" aria-live="polite">` +
+    `<div class="wbinfo-txt">` +
+    `<div class="wbinfo-hd"><b>${esc(cur.title)}</b><span class="ccrole">${esc(cur.role)}</span></div>` +
+    `<p>${esc(cur.plain)}</p>` +
+    (cur.ee ? `<p class="wbee">${esc(cur.ee)}</p>` : "") +
+    `</div>` +
+    (cur.hots.length > 1
+      ? `<div class="wbstep">` +
+        `<button type="button" class="wbstep-btn" data-wbstep="-1" aria-label="Previous component">← Prev</button>` +
+        `<span>${cur.idx + 1} / ${cur.hots.length}</span>` +
+        `<button type="button" class="wbstep-btn" data-wbstep="1" aria-label="Next component">Next →</button>` +
+        `</div>`
+      : "") +
+    `</footer>` +
+    `</div>`;
+}
+
+export function openWorkbench(dlg, pid) {
+  const wb = wbEl();
+  const p = byId[pid];
+  const info = p && dataOf(p);
+  if (!wb || !p || !info) return;
+  opened.add(p.id);
+  renderWorkbench(p.id);
+  if (!wb.open) {
+    try {
+      wb.showModal();
+    } catch (e) {
+      wb.setAttribute("open", "");
+    }
+  }
   SFX.ui("open");
   tick();
+  if (dlg) {
+    settleOpenShelf(dlg, p, info.entry, info.arch, { hotId });
+    redraw(dlg, p.id);
+  }
+}
+
+export function closeWorkbench(quiet) {
+  const wb = wbEl();
+  if (!wb || !wb.open) return;
+  try {
+    wb.close();
+  } catch (e) {
+    wb.removeAttribute("open");
+  }
+  if (!quiet) SFX.ui("close");
+}
+
+function triggerOpen(dlg, p) {
+  const info = dataOf(p);
+  if (!info) return;
+  ensureState(p.id, info.arch);
+  opened.add(p.id);
+  redraw(dlg, p.id);
+  showOpen(dlg, p, info.entry, info.arch, {
+    hotId,
+    onReady: () => redraw(dlg, p.id)
+  });
+}
+
+/* Called by js/shop-page.js turnTo() whenever the rotary knob switches panes */
+export function syncCircuitShelf(dlg, stop, pid) {
+  if (stop !== "circuit") {
+    closeCase(dlg, true);
+    return;
+  }
+  const p = pid && byId[pid];
+  const info = p && dataOf(p);
+  if (!p || !info) return;
+  if (opened.has(p.id)) {
+    ensureState(p.id, info.arch);
+    if (caseOpen()?.pid !== p.id) settleOpenShelf(dlg, p, info.entry, info.arch, { hotId });
+  } else {
+    closeCase(dlg, true);
+  }
+}
+
+/* Called by js/pedal-page.js when .ppstage is clicked while on the Circuit stop */
+export function handleCircuitShelfClick(dlg, p, e) {
+  const info = dataOf(p);
+  if (!info) return false;
+  if (e.target.closest("[data-cexpand]")) {
+    openWorkbench(dlg, p.id);
+    return true;
+  }
+  if (e.target.closest("[data-creplay]")) {
+    triggerOpen(dlg, p);
+    return true;
+  }
+  if (e.target.closest("[data-cclose]")) {
+    opened.delete(p.id);
+    closeCase(dlg, false);
+    tick();
+    redraw(dlg, p.id);
+    return true;
+  }
+  const hEl = e.target.closest("[data-chot]");
+  if (hEl && opened.has(p.id)) {
+    hotId = hEl.dataset.chot;
+    SFX.ui("detent");
+    tick();
+    updateOpenShelf(dlg, p, info.entry, info.arch, hotId);
+    redraw(dlg, p.id);
+    return true;
+  }
+  if (e.target.closest(".ppped") && !opened.has(p.id)) {
+    triggerOpen(dlg, p);
+    return true;
+  }
+  return opened.has(p.id) && !!e.target.closest(".ppopen-bar");
+}
+
+function selectHot(dlg, pid, nextId) {
+  const p = byId[pid];
+  const info = p && dataOf(p);
+  if (!p || !info || !nextId) return;
+  hotId = nextId;
+  SFX.ui("detent");
+  tick();
+  updateOpenShelf(dlg, p, info.entry, info.arch, hotId);
   redraw(dlg, pid);
+  if (wbEl()?.open && wbEl().dataset.wbpid === pid) renderWorkbench(pid);
 }
 
 export function wireCircuit(dlg) {
+  const wb = wbEl();
+  if (wb && !wb.dataset.wired) {
+    wb.dataset.wired = "1";
+    wb.addEventListener("click", e => {
+      const pid = wb.dataset.wbpid;
+      if (e.target === wb || e.target.closest("[data-wbclose]")) {
+        closeWorkbench(false);
+        return;
+      }
+      if (e.target.closest("[data-wbxray]")) {
+        xray = !xray;
+        SFX.ui("detent");
+        tick();
+        renderWorkbench(pid);
+        return;
+      }
+      const hEl = e.target.closest("[data-chot]");
+      if (hEl) {
+        selectHot(dlg, pid, hEl.dataset.chot);
+        return;
+      }
+      const step = e.target.closest("[data-wbstep]");
+      if (step) {
+        const p = byId[pid];
+        const hots = (p && dataOf(p)?.arch.schematic?.hotspots) || [];
+        if (!hots.length) return;
+        const idx = Math.max(
+          0,
+          hots.findIndex(x => x.id === hotId)
+        );
+        selectHot(dlg, pid, hots[(idx + Number(step.dataset.wbstep) + hots.length) % hots.length].id);
+      }
+    });
+    wb.addEventListener("cancel", () => SFX.ui("close"));
+    wb.addEventListener("keydown", e => {
+      const hEl = e.target.closest?.("[data-chot]");
+      if (!hEl || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      selectHot(dlg, wb.dataset.wbpid, hEl.dataset.chot);
+    });
+  }
+
   dlg.addEventListener("click", e => {
     const root = e.target.closest("[data-cpid]");
     if (!root) return;
@@ -311,94 +468,14 @@ export function wireCircuit(dlg) {
     const info = p && dataOf(p);
     if (!info) return;
 
-    // 1. Tap an individual corner screw to unscrew it
-    const scBtn = e.target.closest("[data-cscrew]");
-    if (scBtn) {
-      const idx = Number(scBtn.dataset.cscrew);
-      const set = screwSet(pid);
-      if (set.has(idx)) return;
-      set.add(idx);
-      SFX.ui("detent");
-      tick();
-      if (set.size >= 4) {
-        if (RM.matches) {
-          liftAndOpen(dlg, pid);
-        } else {
-          scBtn.classList.add("out");
-          scBtn.disabled = true;
-          const back = root.querySelector(".ccback");
-          back?.classList.add("lifting");
-          clearCascade();
-          const t = setTimeout(() => {
-            if (root.isConnected) liftAndOpen(dlg, pid);
-          }, 260);
-          cascadeTimers.push(t);
-        }
-      } else {
-        scBtn.classList.add("out");
-        scBtn.disabled = true;
-        scBtn.setAttribute("aria-pressed", "true");
-        scBtn.setAttribute("aria-label", `Screw ${idx + 1} removed`);
-        const status = root.querySelector(".ccstatus");
-        if (status) status.textContent = `${set.size} of 4 screws out · ${4 - set.size} left`;
-        const allBtn = root.querySelector("[data-cunscrew]");
-        if (allBtn) allBtn.textContent = "Finish opening";
-      }
+    if (e.target.closest("[data-copen]")) {
+      triggerOpen(dlg, p);
       return;
     }
-
-    // 2. "Unscrew all" / "Finish opening" cascade
-    const openBtn = e.target.closest("[data-cunscrew]");
-    if (openBtn) {
-      clearCascade();
-      const set = screwSet(pid);
-      const left = [0, 1, 2, 3].filter(i => !set.has(i));
-      if (!left.length || RM.matches) {
-        [0, 1, 2, 3].forEach(i => set.add(i));
-        liftAndOpen(dlg, pid);
-        return;
-      }
-      openBtn.disabled = true;
-      left.forEach((i, k) => {
-        const t = setTimeout(() => {
-          if (!root.isConnected) return;
-          set.add(i);
-          const btn = root.querySelector(`[data-cscrew="${i}"]`);
-          if (btn) {
-            btn.classList.add("out");
-            btn.disabled = true;
-          }
-          SFX.ui("detent");
-          const status = root.querySelector(".ccstatus");
-          if (status) {
-            status.textContent =
-              set.size < 4 ? `${set.size} of 4 screws out · ${4 - set.size} left` : "Lifting backplate…";
-          }
-          if (set.size >= 4) {
-            root.querySelector(".ccback")?.classList.add("lifting");
-            const t2 = setTimeout(() => {
-              if (root.isConnected) liftAndOpen(dlg, pid);
-            }, 220);
-            cascadeTimers.push(t2);
-          }
-        }, k * 90);
-        cascadeTimers.push(t);
-      });
+    if (e.target.closest("[data-cexpand]")) {
+      openWorkbench(dlg, pid);
       return;
     }
-
-    // 3. Re-seal the backplate to replay unscrewing
-    if (e.target.closest("[data-creseal]")) {
-      clearCascade();
-      opened.delete(pid);
-      unscrewed.delete(pid);
-      SFX.ui("close");
-      tick();
-      redraw(dlg, pid);
-      return;
-    }
-
-    // 4. Open-cavity controls (Signal flow | Schematic, stages, hotspots)
     const mBtn = e.target.closest("[data-cmode]");
     if (mBtn && mBtn.dataset.cmode !== mode) {
       mode = mBtn.dataset.cmode;
@@ -415,9 +492,7 @@ export function wireCircuit(dlg) {
     }
     const hEl = e.target.closest("[data-chot]");
     if (hEl && hEl.dataset.chot !== hotId) {
-      hotId = hEl.dataset.chot;
-      SFX.ui("detent");
-      redraw(dlg, pid);
+      selectHot(dlg, pid, hEl.dataset.chot);
       return;
     }
     const step = e.target.closest("[data-cstep]");
@@ -428,10 +503,7 @@ export function wireCircuit(dlg) {
         0,
         hots.findIndex(x => x.id === hotId)
       );
-      const next = hots[(idx + Number(step.dataset.cstep) + hots.length) % hots.length];
-      hotId = next.id;
-      SFX.ui("detent");
-      redraw(dlg, pid);
+      selectHot(dlg, pid, hots[(idx + Number(step.dataset.cstep) + hots.length) % hots.length].id);
     }
   });
 
@@ -441,9 +513,7 @@ export function wireCircuit(dlg) {
     e.preventDefault();
     const root = hEl.closest("[data-cpid]");
     if (!root) return;
-    hotId = hEl.dataset.chot;
-    SFX.ui("detent");
-    redraw(dlg, root.dataset.cpid);
+    selectHot(dlg, root.dataset.cpid, hEl.dataset.chot);
   });
 
   dlg.addEventListener("input", e => {

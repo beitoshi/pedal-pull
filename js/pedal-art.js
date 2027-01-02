@@ -30,6 +30,8 @@ export function layers(p, worn) {
     floor: floorShadow(k.floor),
     jacks: k.lay.u,
     body: k.body,
+    c: k.c,
+    box: k.box,
     case: lip(k) + `<g class="mbody" fill="${k.c}">${k.body}</g>`,
     print: k.lay.p,
     light: k.over(`url(#${id})`) + (k.edge || ""),

@@ -8,10 +8,11 @@
 import { RM } from "./box.js";
 import { S } from "./core.js";
 import { art, foilOn, layers, sockets } from "./pedal-art.js";
+import { backplateLayers, gutsSVG, toolSVG } from "./circuit-guts.js";
 import { shelfBox } from "./shop-page.js";
 import { SFX } from "./sound.js";
 
-/* The moments of the two recordings, in ms from their start, measured from sfx/menu.wav. Change them with the recording */
+/* The moments of the recordings, in ms from their start, measured from sfx/menu.wav. Change them with the recording */
 const MAKE = { face: 140, clicks: [304, 388, 465, 522, 578, 632, 695], stomp: 762, done: 762, end: 1240 };
 const FOIL = {
   touch: 130,
@@ -21,6 +22,9 @@ const FOIL = {
   done: 611,
   end: 1040
 };
+/* Beat table for showOpen(): composed today from clank + detent + open in sfx/menu.wav.
+   Swap to a single custom ~1.1s "open" recording later by updating these ms marks and rig.sound */
+const OPEN = { flip: 0, clicks: [210, 340, 470, 600], pop: 740, done: 740, end: 1120 };
 // how long before the first sound the picture sets off, so that the first part has time to fall
 const LEAD = 80;
 /* The picture follows the sound's own clock. Sound that is not running after WAIT ms (an iPhone's audio can be asleep) is
@@ -38,22 +42,27 @@ const LAMP = [
 ];
 
 let now = null; // what is on the shelf: { anims, marks, ... }
+let openedCase = null; // { root, pid, plain, p, entry, arch } when the shelf pedal rests open
 export const making = () => !!now;
+export const caseOpen = () => openedCase;
 // a tap on the shelf while it runs: straight to the end
 export function skipMake() {
-  now?.hush();
+  now?.hush?.();
   endMake();
 }
-/* ends it at once: the shelf goes back to the plain drawing. quiet: another page takes its place, so nothing more is said */
+/* ends it at once: the shelf goes back to the plain drawing (or calls onEnd for showOpen). quiet: another page takes its place */
 export function endMake(quiet) {
   const v = now;
   if (!v) return;
   now = null;
   cancelAnimationFrame(v.raf);
-  v.anims.forEach(a => a.cancel());
+  v.anims.forEach(a => a.cancel?.());
   v.ped.innerHTML = v.plain;
   v.was?.remove();
-  if (!quiet) v.marks.forEach(([, say]) => say());
+  if (!quiet) {
+    v.marks.forEach(([, say]) => say());
+    v.onEnd?.();
+  }
 }
 
 const DROP = "cubic-bezier(.5,0,.9,.6)", // falls, and stops dead
@@ -80,10 +89,11 @@ function start(root, was, p, role, T, rig) {
     ped = stage.querySelector(".ppped"),
     plain = ped.innerHTML,
     anims = [],
-    v = { stage, ped, plain, anims, marks: [], raf: 0 },
+    v = { stage, ped, plain, anims, marks: [], raf: 0, onEnd: rig.onEnd, hush: () => {} },
     // from, ms: when it moves, by the recording's clock. fill: "both" holds its first and last look, "none" is a nudge
     move = (el, frames, from, ms, easing = "linear", fill = "both") => {
       const a = el.animate(frames, { delay: LEAD + from, duration: ms, easing, fill });
+      if (!a || typeof a.pause !== "function") return;
       a.pause();
       a.currentTime = 0;
       anims.push(a);
@@ -101,12 +111,12 @@ function start(root, was, p, role, T, rig) {
     v.was = was;
     move(was, [{ opacity: 1 }, { opacity: 0 }], T.done, 120);
   }
-  v.hush = () => snd && SFX.cut(snd);
+  v.hush = () => snd && (snd.cut ? snd.cut() : SFX.cut(snd));
 
-  let snd = SFX.build(role, LEAD / 1000);
+  let snd = rig.sound ? rig.sound(LEAD / 1000) : SFX.build(role, LEAD / 1000);
   const t0 = performance.now(),
     // the clock the moves themselves run on: a busy phone's frames can fall well behind the real time
-    tick = () => document.timeline.currentTime,
+    tick = () => document.timeline?.currentTime ?? performance.now(),
     // puts the picture at a moment and lets it run on from there
     set = t => {
       zero = tick() - t;
@@ -205,10 +215,11 @@ const edge = ([bx, , bw, bh], way, k) => (way < 0 ? bx + bw : bx) + way * (k * (
 function slide({ move, el, box, way, from, at }, w, wide) {
   const rig = el(".pprig"),
     r = rig.getBoundingClientRect(),
-    m = rig.querySelector("svg").getScreenCTM(), // the drawing's units in px, and where its corner is
+    m = rig.querySelector("svg").getScreenCTM?.(), // the drawing's units in px, and where its corner is
     W = rig.offsetWidth,
-    H = rig.offsetHeight,
-    span = wide * box[2] * m.a,
+    H = rig.offsetHeight;
+  if (!m) return;
+  const span = wide * box[2] * m.a,
     inner = w.firstElementChild,
     left = way < 0 ? 0 : -span,
     ms = at[at.length - 1] - from,
@@ -564,4 +575,194 @@ export function showAgain(root, p, worn) {
   const foil = S.owned[p.id].foil;
   if (still()) return plainly(root, foil ? "foil" : "make");
   showMake(root, null, p, worn, foil && (() => showFoil(root, null, p, worn)));
+}
+
+/* ---------- Open the case (real gutshot right on the shelf, in the exact vein of Make / Foil) ---------- */
+function removeOpenBar(stage) {
+  stage?.classList.remove("case-open");
+  stage?.querySelector(".ppopen-bar")?.remove();
+}
+
+export function closeCase(root, quiet) {
+  const oc = openedCase;
+  if (!oc && !now?.onEnd) return;
+  if (now?.onEnd) endMake(true);
+  openedCase = null;
+  const stage = root?.querySelector(".ppstage") || oc?.root?.querySelector(".ppstage");
+  const ped = stage?.querySelector(".ppped");
+  if (ped && oc?.plain) ped.innerHTML = oc.plain;
+  removeOpenBar(stage);
+  if (!quiet && stage) SFX.ui("close");
+}
+
+function renderShelfGuts(ped, p, entry, arch, hotId) {
+  const box = shelfBox(p);
+  ped.innerHTML = `<svg ${box} class="cg-svg cg-shelf-svg" aria-label="${p.n} internal wiring">${gutsSVG(p, entry, arch, { hotId, idPrefix: "sh" })}</svg>`;
+}
+
+export function settleOpenShelf(root, p, entry, arch, opts = {}) {
+  const stage = root?.querySelector(".ppstage");
+  const ped = stage?.querySelector(".ppped");
+  if (!stage || !ped) return;
+  const plain = opts.plain ?? (openedCase?.pid === p.id ? openedCase.plain : ped.innerHTML);
+  openedCase = { root, pid: p.id, plain, p, entry, arch };
+  stage.classList.add("case-open");
+  renderShelfGuts(ped, p, entry, arch, opts.hotId || "");
+  stage.querySelector(".ppopen-bar")?.remove();
+  const bar = document.createElement("div");
+  bar.className = "ppopen-bar";
+  bar.innerHTML =
+    `<button type="button" class="ppopen-pill hi" data-cexpand>Expand &#8599;</button>` +
+    `<button type="button" class="ppopen-pill" data-creplay aria-label="Replay opening animation">&#8635;</button>` +
+    `<button type="button" class="ppopen-pill" data-cclose>Close</button>`;
+  stage.append(bar);
+}
+
+export function updateOpenShelf(root, p, entry, arch, hotId) {
+  if (!openedCase || openedCase.pid !== p.id || making()) return;
+  const ped = root?.querySelector(".ppstage .ppped");
+  if (!ped) return;
+  renderShelfGuts(ped, p, entry, arch, hotId);
+}
+
+export function showOpen(root, p, entry, arch, opts = {}) {
+  const stage = root?.querySelector(".ppstage");
+  const ped = stage?.querySelector(".ppped");
+  if (!stage || !ped) return;
+  const plain = openedCase?.pid === p.id ? openedCase.plain : ped.innerHTML;
+  removeOpenBar(stage);
+  if (openedCase?.pid === p.id) ped.innerHTML = plain;
+  openedCase = null;
+
+  if (still()) {
+    SFX.ui("open");
+    settleOpenShelf(root, p, entry, arch, { plain, hotId: opts.hotId });
+    ped.animate?.([{ opacity: 0.25 }, { opacity: 1 }], 240);
+    opts.onReady?.();
+    return;
+  }
+
+  const bp = backplateLayers(p, entry, arch);
+  const { screws, mirroredBody, meta } = bp;
+  const { bx, by, bw, bh } = meta;
+  const cx = bx + bw / 2;
+  const cy = by + bh / 2;
+  const n = screws.length;
+  const clicks = OPEN.clicks.slice(0, Math.max(1, n));
+  if (n === 1) clicks[0] = OPEN.clicks[1];
+  const gutsInner = gutsSVG(p, entry, arch, { hotId: opts.hotId || "", idPrefix: "op" });
+  const frontInner = art(p, false, false, S.owned[p.id]?.foil).replace(/^<svg[^>]*>|<\/svg>$/g, "");
+  const glintPts = [
+    ...screws.slice(0, 4).map((s, i) => ({
+      at: clicks[Math.min(i, clicks.length - 1)],
+      x: s.x,
+      y: s.y
+    })),
+    { at: OPEN.pop + 70, x: cx - bw * 0.14, y: cy - bh * 0.08 },
+    { at: OPEN.pop + 160, x: cx + bw * 0.16, y: cy + bh * 0.06 }
+  ];
+
+  start(root, null, p, "open", OPEN, {
+    sound: lead => SFX.openSeq(lead, { ...OPEN, clicks }),
+    onEnd: () => {
+      settleOpenShelf(root, p, entry, arch, { plain, hotId: opts.hotId });
+      opts.onReady?.();
+    },
+    html: svg =>
+      svg(gutsInner, "mguts") +
+      shineHTML(svg, mirroredBody) +
+      svg(bp.plateSVG, "mback") +
+      screws.map(s => svg(`<g class="mscrew">${s.svg}</g>`)).join("") +
+      svg(`<g class="mtool">${toolSVG(meta.fastenerKind)}</g>`) +
+      svg(frontInner, "mfront") +
+      glintHTML(svg, glintPts.length),
+    move({ move, el, all }) {
+      const rig = el(".pprig");
+      const front = el(".mfront");
+      const back = el(".mback");
+      const guts = el(".mguts");
+      const tool = el(".mtool");
+      const screwEls = all(".mscrew");
+
+      // Beat 0 (-LEAD -> 0ms): lift & 180° flip onto real stamped backplate + thump
+      move(
+        rig,
+        [{ transform: "none" }, { transform: "translateY(-5px) rotate(-1.4deg)", offset: 0.55 }, { transform: "none" }],
+        -LEAD,
+        LEAD,
+        "ease-in",
+        "none"
+      );
+      move(
+        front,
+        [
+          { opacity: 1, transform: `translate(${cx}px,0) scaleX(1) translate(${-cx}px,0)` },
+          { opacity: 1, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` },
+          { opacity: 0, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` }
+        ],
+        -LEAD,
+        LEAD * 0.65,
+        "ease-in"
+      );
+      move(
+        back,
+        [
+          { opacity: 0, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` },
+          { opacity: 1, offset: 0.12 },
+          { opacity: 1, transform: "none" }
+        ],
+        -LEAD * 0.4,
+        LEAD * 0.48,
+        "ease-out"
+      );
+      move(guts, [{ opacity: 0 }, { opacity: 1 }], OPEN.pop - 60, 40);
+      screwEls.forEach(s => move(s, [{ opacity: 0 }, { opacity: 1 }], -LEAD * 0.25, 28));
+      thump(move, rig, 0, 2.5);
+
+      // Beats 1..n: tool slides in from off-stage (like showFoil's 1/4" cable) and spins each fastener out
+      const offX = bx - 44;
+      const offY = by - 26;
+      const toolFrames = [{ offset: 0, opacity: 0, transform: `translate(${offX}px,${offY}px) rotate(-32deg)` }];
+      const tStart = Math.max(40, clicks[0] - 110);
+      const tEnd = Math.min(OPEN.pop - 25, clicks[clicks.length - 1] + 95);
+      const tSpan = Math.max(120, tEnd - tStart);
+      screws.forEach((s, i) => {
+        const at = clicks[Math.min(i, clicks.length - 1)];
+        const o1 = Math.max(0.04, Math.min(0.95, (at - 24 - tStart) / tSpan));
+        const o2 = Math.max(o1 + 0.02, Math.min(0.97, (at + 18 - tStart) / tSpan));
+        toolFrames.push({ offset: o1, opacity: 1, transform: `translate(${s.x}px,${s.y}px) rotate(-26deg)` });
+        toolFrames.push({ offset: o2, opacity: 1, transform: `translate(${s.x}px,${s.y}px) rotate(-34deg)` });
+        move(
+          screwEls[i],
+          [
+            { opacity: 1, transform: round(s.x, s.y, 0, 1) },
+            { opacity: 1, transform: round(s.x, s.y, -180, 1.08), offset: 0.36 },
+            { opacity: 0, transform: round(s.x + 8, s.y - 16, -420, 0.25) }
+          ],
+          at - 18,
+          170,
+          EASE
+        );
+      });
+      toolFrames.push({ offset: 1, opacity: 0, transform: `translate(${offX}px,${offY}px) rotate(-20deg)` });
+      move(tool, toolFrames, tStart, tSpan, EASE);
+
+      // Beat pop (740ms): backplate pops off, warm lamp halo glows, 18° shine sweeps the PCB
+      move(
+        back,
+        [
+          { opacity: 1, transform: "none" },
+          { opacity: 1, transform: "translateY(-10px) rotate(-2deg) scale(1.02)", offset: 0.3 },
+          { opacity: 0, transform: "translateY(-38px) rotate(-5deg) scale(0.94)" }
+        ],
+        OPEN.pop - 12,
+        240,
+        EASE
+      );
+      thump(move, rig, OPEN.pop, 3, 0.972);
+      glow(move, el(".pplit"), OPEN.pop, LAMP[Math.max(2, p.t)], 460);
+      shineOver({ move, el, box: [bx, by, bw, bh], way: 1, from: OPEN.pop + 30, at: [OPEN.pop + 330] });
+      glint(move, all(".mglint"), glintPts);
+    }
+  });
 }
