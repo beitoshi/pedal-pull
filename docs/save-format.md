@@ -95,6 +95,7 @@ Pedal ids and family ids are the ones in `data.js`. Days are local dates written
 | --- | --- | --- |
 | `mute` | boolean | Sound off |
 | `welcomed` | boolean | The first-visit welcome was closed |
+| `spoilerFree` | boolean | Spoiler-free shelf: pedals not pulled yet show a number, a rarity and a decade instead of a name. Off in a save without it |
 | `tips` | object | The first-time hints that have done their job: `hold`, a legendary was switched on, and `cable`, a cable on the Board was tapped (`1` each). A save without it shows each hint once more |
 | `tiltOk` | string or missing | From versions before December 26, 2026, which could move the foil shine by tilting the phone. Nothing reads it now |
 | `lastCur` | string or missing | The currency last used in the sale form |

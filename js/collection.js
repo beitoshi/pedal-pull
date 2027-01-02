@@ -15,6 +15,7 @@ import {
   S,
   save,
   seasonOf,
+  secret,
   syncLock,
   TIERS,
   toast,
@@ -26,9 +27,11 @@ import {
   card,
   cardArt,
   edgeColour,
+  era,
   famColour,
   mapleCut,
   plateYear,
+  sayName,
   scene,
   setNo,
   WIDE,
@@ -68,14 +71,16 @@ export function renderCollection(cascade, at) {
           : o === "nofoil"
             ? !!S.owned[p.id] && !S.owned[p.id].foil
             : (o === "own") === !!S.owned[p.id])) &&
-      (!q || plain(p.n + " " + p.m).includes(q))
+      // a name that is kept back can't be found by searching for it either
+      (!q || plain(secret(p) ? [sayName(p), TIERS[p.t], era(p)].join(" ") : p.n + " " + p.m).includes(q))
   );
   const yr = p => p.y || 9999;
   const sorters = {
     fam: (a, b) => famOrder[a.f] - famOrder[b.f] || yr(a) - yr(b),
     year: (a, b) => yr(a) - yr(b),
     tier: (a, b) => b.t - a.t || yr(a) - yr(b),
-    name: (a, b) => a.n.localeCompare(b.n)
+    // names that are kept back stand last, by number, so their place in the alphabet gives nothing away
+    name: (a, b) => secret(a) - secret(b) || (secret(a) ? setNo(a).localeCompare(setNo(b)) : a.n.localeCompare(b.n))
   };
   list.sort(sorters[s]);
   const own = Object.keys(S.owned).length;
@@ -111,14 +116,14 @@ export function renderCollection(cascade, at) {
    through every one each time Collection was shown again: a pause with a blank screen, then cards coming in by halves
    (reported from a real iPhone, 2026-12-27). Now it goes through the ones you can see and a screen or so either way.
    A card is built the first time it is wanted and then kept, and built again only when something that changes its look
-   changes (owned, copies, foil, the new dot, wear). A filter or a search only puts the kept buttons in order. */
+   changes (owned, copies, foil, the new dot, wear, a name kept back). A filter or a search only puts the kept buttons in order. */
 const gridCache = new Map();
 // rows always ready past the screen's edges; screens to get ready ahead, and to keep; cards added in one frame
 const NEAR = { row: 1, ahead: 1.25, keep: 2.5, step: 1 };
 const gridKey = p => {
   const o = S.owned[p.id],
     n = o?.n || 0;
-  return `${o ? 1 : 0}|${n}|${o?.foil ? 1 : 0}|${o?.nw ? 1 : 0}|${n >= 5 && !(S.clean && S.clean[p.id]) ? 1 : 0}`;
+  return `${o ? 1 : 0}|${n}|${o?.foil ? 1 : 0}|${o?.nw ? 1 : 0}|${n >= 5 && !(S.clean && S.clean[p.id]) ? 1 : 0}${secret(p) ? "|s" : ""}`;
 };
 const gridStyle = i => `border:0;background:none;padding:0;--i:${Math.min(i, 24)}`;
 function gridHTML(p, i) {
@@ -128,7 +133,7 @@ function gridHTML(p, i) {
     stk = n > 1 ? (n > 2 ? `<i class="stk s2 t${p.t}"></i>` : "") + `<i class="stk s1 t${p.t}"></i>` : "";
   return (
     `<button class="cardbtn far" data-id="${p.id}" style="${gridStyle(i)}` +
-    `" aria-label="${esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}</button>`
+    `" aria-label="${secret(p) ? esc(`Pedal ${sayName(p)}, ${TIERS[p.t]}, ${era(p)}, not pulled yet`) : esc(p.n)}${nw ? ", new" : ""}${n > 1 ? `, ${n} copies` : ""}">${stk}</button>`
   );
 }
 function fromHTML(html) {
@@ -177,7 +182,7 @@ function placeGrid(G, list, at) {
 }
 function gridCard(id) {
   const c = gridCache.get(id);
-  if (c && !c.card) [c.card] = fromHTML(card(c.p, { count: true, dot: !!S.owned[id]?.nw }));
+  if (c && !c.card) [c.card] = fromHTML(card(c.p, { count: true, dot: !!S.owned[id]?.nw, shelf: true }));
   return c?.card;
 }
 function cardIn(b, still) {
@@ -262,6 +267,22 @@ $("#fq").addEventListener("input", () => {
 /* showcase shelf (up to three favourite pulls), then the family buttons */
 export const SHOW_MAX = 3;
 export const shown = () => (Array.isArray(S.show) ? S.show : []).filter(id => byId[id] && S.owned[id]);
+/* puts a pedal on the showcase or takes it off, from the open card or the pedal's page. A full shelf takes no more */
+export function toggleShow(id) {
+  const list = shown(),
+    on = list.includes(id);
+  if (!on && list.length >= SHOW_MAX) {
+    SFX.ui("no");
+    toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`, { no: true });
+    return;
+  }
+  S.show = on ? list.filter(x => x !== id) : [...list, id];
+  save();
+  SFX.ui(on ? "off" : "on");
+  toast(on ? "Taken off your showcase." : "Added to your showcase.", { off: on });
+}
+export const showWords = id =>
+  shown().includes(id) ? `On showcase<span class="vh">, press to take it off</span>` : "Add to showcase";
 let shelfNow = null;
 function renderShelf() {
   renderPlates();
@@ -373,6 +394,7 @@ function inspect(id, fromEl) {
   foilsStay();
   clearTimeout(insp.rest);
   insp.rest = setTimeout(() => IN.hidden || foilsRest(), 700);
+  $("#iShow").innerHTML = showWords(id);
   $("#iName").textContent = [shortName(p), TIERS[p.t], yearSay(p)].filter(Boolean).join(" · ");
   $("#iHint").classList.toggle("tip", p.t >= 4 && !S.tips.hold);
   $("#iHint").textContent =
@@ -739,6 +761,16 @@ $("#iClose").addEventListener("click", e => {
 IN.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
 IN.addEventListener("wheel", e => e.preventDefault(), { passive: false });
 $("#iRead").addEventListener("click", () => closeInspect(true));
+$("#iShow").addEventListener("click", () => {
+  toggleShow(insp.id);
+  $("#iShow").innerHTML = showWords(insp.id);
+  // the shelf behind is drawn now, while the open card covers it, so closing the card draws nothing new
+  const at = insp.from?.closest("#shelf") && insp.id;
+  renderShelf();
+  if (at) insp.from = $(`#shelf [data-id="${at}"] .card`) || gridCache.get(at)?.card;
+  if (at && insp.from) insp.from.style.visibility = "hidden";
+  foilsRest();
+});
 IN.querySelector(".ibg").addEventListener("click", () => closeInspect(false));
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !IN.hidden && SH.hidden) closeInspect(false);
@@ -878,6 +910,7 @@ async function drawShare(p, best) {
     engraveP = t === 3 ? loadImg("assets/engrave.webp") : null,
     disp = `"Big Shoulders Display","Libre Franklin",system-ui,sans-serif`,
     sans = `"Libre Franklin",system-ui,sans-serif`,
+    mono = getComputedStyle(document.documentElement).getPropertyValue("--mono") || "monospace",
     K = 720 / 172; // the card in the app is about 172px wide: everything below is the app's size times K
   const spacing = v => {
     if ("letterSpacing" in x) x.letterSpacing = v;
@@ -1201,8 +1234,7 @@ async function drawShare(p, best) {
   // the set number in a crooked stamp. The family's name stays off: beside the longer rarities there is no room for it
   const sno = setNo(p);
   x.save();
-  x.font = `800 ${Math.round(8.5 * K)}px ${sans}`;
-  spacing("2px");
+  x.font = `700 ${Math.round(8.5 * K)}px ${mono}`;
   const nw = x.measureText(sno).width + 6 * K,
     nh = 12 * K,
     nx = cx + cw - side - nw,
@@ -1479,15 +1511,16 @@ export function renderFamilies() {
     const fo = own && S.owned[id].foil;
     return (
       `<li><button class="node t${p.t}${own ? "" : " miss"}${fo ? " foiled" : ""}" data-id="${id}` +
-      `">${art(p, !own)}<span><b>${esc(p.n)}</b>${fo ? ` <span class="ftag">Foil</span>` : ""}` +
-      `<br><span class="rel">${esc(p.yr)}${p.r ? " · " + esc(p.r) : ""} · ${TIERS[p.t]}` +
+      `">${art(p, !own)}<span><b>${esc(sayName(p))}</b>${fo ? ` <span class="ftag">Foil</span>` : ""}` +
+      `<br><span class="rel">${secret(p) ? era(p) : esc(p.yr) + (p.r ? " · " + esc(p.r) : "")} · ${TIERS[p.t]}` +
       `</span></span></button>` +
       (ch.length ? `<ul>${ch.map(node).join("")}</ul>` : "") +
       `</li>`
     );
   };
   // drawn again only when something in it changed, so closing a pedal's page doesn't blink the whole tree
-  const now = curFam + all.map(p => (S.owned[p.id] ? (S.owned[p.id].foil ? 2 : 1) : 0)).join(""),
+  const now =
+      curFam + (S.spoilerFree ? "|s" : "") + all.map(p => (S.owned[p.id] ? (S.owned[p.id].foil ? 2 : 1) : 0)).join(""),
     tree = $("#tree");
   if (tree.dataset.now === now) return;
   tree.innerHTML = node(f.root);

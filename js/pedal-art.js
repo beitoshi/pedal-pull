@@ -1,7 +1,7 @@
 /* Pedal Pull: drawing the pedals and their cards.
    Each pedal is drawn as SVG by its own function in the draw-*.js files; here it gets its floor, light and card.
    Nothing here changes the save. */
-import { esc, P, S, shortName, TIERS } from "./core.js";
+import { esc, P, S, secret, shortName, TIERS } from "./core.js";
 import { DRIVES } from "./draw-drives.js";
 import { ECHOES } from "./draw-echoes.js";
 import { FUZZES } from "./draw-fuzzes.js";
@@ -646,6 +646,10 @@ export function yearSay(p) {
   const y = plateYear(p);
   return y.big === "Undated" ? "" : `${y.pre} ${y.big}${y.post || ""}`.trim();
 }
+// what a pedal is called: its name, or its number in the set while the Spoiler-free shelf keeps the name back
+export const sayName = p => (secret(p) ? "#" + setNo(p).split("/")[0] : p.n);
+// the decade, all a pedal kept back gives away about its age
+export const era = p => firstYear(p).big.replace(/^(\d{3})\d(?!\d).*/, "$10s");
 const plateYearHTML = p => {
   const y = plateYear(p);
   return y.pre || y.post
@@ -654,10 +658,12 @@ const plateYearHTML = p => {
 };
 // year: something else in the year's place (Crate Dig hides it there)
 // short: a small card (the Showcase, a box's five), where the name leaves out its maker so it fits two lines
+// shelf: a card on the Collection shelf, which the Spoiler-free setting can keep back
 export function card(p, o = {}) {
   const own = !!S.owned[p.id] || o.force;
   const foil = own && (o.foil ?? S.owned[p.id]?.foil);
   const full = own,
+    kept = o.shelf && !own && secret(p),
     worn = own && !o.force && isWorn(p.id),
     wseed = seedOf(p.id + "/wear");
   return (
@@ -673,8 +679,8 @@ export function card(p, o = {}) {
     // now and then a card has been handled: one corner rubbed pale, the same corner on that card every time
     (full && wseed % 7 === 0 ? `<i class="wear c${(wseed >>> 4) % 4}" aria-hidden="true"></i>` : "") +
     `<div class="nm${longName(p, o)}">` +
-    `${o.short ? `<span>${esc(noBreak(shortName(p)))}</span>` : esc(noBreak(p.n))}</div>` +
-    `<div class="art">${full ? scene(p) : `<span class="setno">${setNo(p)}</span>`}` +
+    `${o.short ? `<span>${esc(noBreak(shortName(p)))}</span>` : esc(noBreak(kept ? sayName(p) : p.n))}</div>` +
+    `<div class="art">${full ? scene(p) : kept ? "" : `<span class="setno">${setNo(p)}</span>`}` +
     `${o.badge || ""}` +
     (foil ? `<span class="foiltag">Foil</span>` : "") +
     // how many copies you hold: a tag across from the foil tag, so the plate keeps one height with or without it
@@ -682,7 +688,7 @@ export function card(p, o = {}) {
     `${full ? centred(art(p, !own, worn), p.id) : art(p, !own, worn)}</div>` +
     `<div class="meta"><span class="tier">${TIERS[p.t]}</span><span>` +
     // every card has a line here, so the plate is the same height on all of them
-    (o.year || plateYearHTML(p)) +
+    (o.year || (kept ? era(p) : plateYearHTML(p))) +
     // the spec plate's second line: the family and the pedal's number in the set
     (full
       ? `<small class="spec"><span class="sfam">${esc(famName(p.f))} · </span><b class="sno">${setNo(p)}</b></small>`

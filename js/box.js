@@ -44,7 +44,7 @@ import {
   WEEK_BOXES
 } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, card } from "./pedal-art.js";
+import { art, card, sayName } from "./pedal-art.js";
 import { earnPick, PICK_ERA_OF, pickGot } from "./picks.js";
 import { renderFamilies, setCurFam } from "./collection.js";
 import {
@@ -1950,8 +1950,8 @@ function renderGoals() {
       have = Math.min(S.parts, cost);
     h +=
       `<div class="goal wish"><button class="wthumb" data-wish="${w.id}" style="--g:var(--t${w.t}` +
-      `)" aria-label="Open the ${esc(w.n)} page">${art(w, true)}</button>` +
-      `<div class="etext"><span class="eyebrow">Wishlist</span><b>${esc(w.n)}</b><span class="small muted">` +
+      `)" aria-label="Open the ${esc(sayName(w))} page">${art(w, true)}</button>` +
+      `<div class="etext"><span class="eyebrow">Wishlist</span><b>${esc(sayName(w))}</b><span class="small muted">` +
       (S.parts >= cost ? `You have the ${cost} parts to make it.` : `${have} of ${cost} parts saved.`) +
       `</span>` +
       `<div class="progress${S.parts >= cost ? " full" : ""}"><i style="width:${((have / cost) * 100).toFixed(1)}` +

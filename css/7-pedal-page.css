@@ -1,9 +1,12 @@
 /* Pedal Pull styles, 7 of 7. A pedal's own page (js/shop-page.js): the pedal on a shelf of the gear shop with its tag, the knob under it, and the papers on the counter. */
+@layer pedal-page{
 
 /* ======== The page: a shelf, a plate, the counter and its foot. Only the counter scrolls ======== */
 #entry{overflow:hidden;border-radius:12px;height:min(100% - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px),900px);max-width:min(560px,100vw - 24px)}
 dialog#entry[open]{animation:none}
 #entry .entry.in{animation:pop var(--dur-4) var(--spring)}
+/* closing back into the card it came from: the whole page shrinks (js/pedal-page.js), so its content stays put */
+#entry.leaving.shrink .entry{animation:none}
 .shop{
   --stage:clamp(168px,100dvh - 544px,262px);
   --plate:108px;
@@ -42,6 +45,27 @@ dialog#entry[open]{animation:none}
 .shop h4{font-size:17px}
 .shop p{margin:0}
 .shop > .ex{position:absolute;z-index:4;right:9px;top:9px}
+/* on or off the showcase, beside Close: in two short lines, so it stands clear of the tag's string on a phone */
+.ppshow{
+  position:absolute;
+  z-index:4;
+  right:56px;
+  top:9px;
+  width:82px;
+  height:40px;
+  padding:0;
+  border:0;
+  border-radius:var(--r-key);
+  cursor:pointer;
+  font:800 14px/1.05 var(--display);
+  letter-spacing:.01em;
+  text-wrap:balance;
+  color:var(--tabInk);
+  background:var(--tabUp);
+  box-shadow:var(--tabUpIn);
+}
+.ppshow:active{transform:translateY(2px)}
+.ppshow.on{color:var(--tabLit);background:var(--tabDown);box-shadow:var(--tabDownIn)}
 
 /* ======== The shelf: slatted wall, the pedal, and its tag hung from a nail ======== */
 .ppstage{position:relative;overflow:hidden;background:var(--boardbg)}
@@ -100,7 +124,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .pptier.t3{color:#15110d;background:linear-gradient(#eef0f2,#aab0b7)}
 .pptier.t4{color:#f6d985;background:#15110d;box-shadow:inset 0 0 0 1px #c99b3c}
 .pptier.foil{color:#15110d;background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be);box-shadow:inset 0 0 0 1px rgba(60,40,70,.3)}
-.ppno{margin-left:auto;padding:1px 4px 0;font:800 11px/1.3 var(--display);letter-spacing:.04em;color:var(--tagRed);border:1.5px solid;border-radius:2px;transform:rotate(-2deg)}
+.ppno{margin-left:auto;padding:1px 4px 0;font:700 10px/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--tagRed);border:1.5px solid;border-radius:2px;transform:rotate(-2deg)}
 
 /* a pedal being made or turned to foil (js/make.js): its layers, one over the other in the same box. They move by
    transform and opacity alone, and are gone once it stands there */
@@ -129,7 +153,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   user-select:none;
   -webkit-touch-callout:none;
 }
-.ppplate.held,.ppplate.held *{cursor:grabbing!important}
+.ppplate.held,.ppplate.held :is(*,[role=tab]){cursor:grabbing}
 .ppplate.held .pppoint{transition:none}
 .ppplate::before{
   content:"";
@@ -157,7 +181,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   white-space:nowrap;
   cursor:pointer;
 }
-.ppplate [role=tab] span{display:block;padding:0 9px;border-radius:5px;background:var(--win);box-shadow:var(--winIn)}
+.ppplate [role=tab] span{display:block;padding:0 9px;border-radius:var(--r-tag);background:var(--win);box-shadow:var(--winIn)}
 .ppplate [aria-selected=true] span{color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
 .ppplate [role=tab]::before{content:"";position:absolute;inset:-9px -6px}
 .ppplate [role=tab]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
@@ -276,7 +300,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .ppreceipt ol,.ppreceipt ul{margin:5px 0 0;padding-left:20px;font-size:13.5px;line-height:1.4}
 .ppreceipt ol li{padding:3px 0}
 .ppreceipt a{color:var(--papInk);text-decoration-color:currentColor}
-.ppstamp{display:inline-block;margin-top:13px!important;padding:3px 7px 1px;font-size:14px!important;letter-spacing:.03em!important;color:var(--stampInk);border:2px solid;border-radius:3px;transform:rotate(-1.2deg)}
+.ppstamp{display:inline-block;margin-top:13px;padding:3px 7px 1px;font-size:14px;letter-spacing:.03em;color:var(--stampInk);border:2px solid;border-radius:3px;transform:rotate(-1.2deg)}
 .ppreceipt small{margin-top:9px}
 
 /* ======== The foot: the sources, always in reach ======== */
@@ -299,7 +323,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
     --papLip:rgba(0,0,0,.55);
     --stampInk:#ff9a80;
     --stampBg:transparent;
-    --tagRed:#7c1708;
+    --tagRed:#6c1206;
     --tagA:#d3bd90;
     --tagB:#bfa676;
     --passMix:#1c1712;
@@ -330,6 +354,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .ppwhen span{font-size:11px;line-height:1.15}
   .ppwhen i,.ppwhen i::before{display:none}
   .shop > .ex{top:4px;right:7px}
+  .ppshow{top:4px;right:53px;height:36px}
   .ppread{padding-block:12px 7px}
   .pppane{gap:10px}
   .pppaper,.pppass,.ppnote{font-size:14px;line-height:1.42}
@@ -354,6 +379,8 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .pptag{left:28%;right:auto;top:40px;height:136px;width:226px}
   .ppstring{left:28%;top:5px}
   .shop > .ex{right:auto;left:9px}
+  .ppshow{right:calc(56% + 10px);top:7px;width:auto;height:30px;padding:0 11px}
+  .ppshow::after{content:"";position:absolute;inset:-7px 0}
   .ppread{padding:20px 18px 14px}
   .ppshelves{margin:-20px -18px 0}
   .ppfrom{margin-inline:-18px}
@@ -376,13 +403,13 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
    top of a capital, and shares out what is left of its height (--h, inside any border). A browser without text-box keeps the
    padding each label has in its own rule. line-height is normal because the room shared above and below a line is rounded too */
 @supports (text-box:trim-both cap alphabetic) and (padding:1cap) {
-  .btn,.ppfoot .ppask,.toast > span{text-box:trim-both cap alphabetic}
+  .btn,.ppshow,.seasons button,.ppfoot .ppask,.toast > span{text-box:trim-both cap alphabetic}
   a.btn,span.btn{display:inline-block;align-content:center}
   :is(.tag,.foiltag,.ftag,.mtape,.sno,.jfam,.gwk,.pdone,.cdyr,.cdslot span,.mpstamp,.pptier,.ppno,.ppstamp,#bbArena .bbrt,.fkey small,.home .cta .left,.ppplate [role=tab] span,.twin,.colseg a,.bwready,.bwrdy,.bwwin,.bwstamp,.bwpass .bwkey small,.bwdiscs li small){
-    line-height:normal!important;
+    line-height:normal;
     align-content:center;
     text-box:trim-both cap alphabetic;
-    padding-block:calc((var(--h) - 1cap) / 2)!important;
+    padding-block:calc((var(--h) - 1cap) / 2);
   }
   .tag{--h:calc(1.2em + 6px)}
   .foiltag,.ftag,.card .tag{--h:calc(1em + 6px)}
@@ -409,5 +436,8 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .bwkey,.bwopts button{text-box:trim-both cap alphabetic}
   .colseg a{--h:32px;display:inline-block}
   /* the numbers and words that fill a box of a set height */
-  .bbv,.bbhp,#bbArena .bbft,.gagrid .gtn,.mpdots i,.bbband .btn{display:block!important;align-content:center;line-height:normal;text-align:center;text-box:trim-both cap alphabetic}
+  .bbv,.bbhp,#bbArena .bbft,.gagrid .gtn,.mpdots i,.bbband .btn{display:block;align-content:center;line-height:normal;text-align:center;text-box:trim-both cap alphabetic}
+  #bbArena .bbhp{line-height:1}
+}
+
 }

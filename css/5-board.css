@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 5 of 7. Collection, Family trees, the Pick case, the Pedalboard and Challenges. */
+@layer board{
 
 /* ======== Collection: the shelves ======== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -131,19 +132,19 @@
   transition:transform var(--dur-3) var(--spring);
   background:var(--sheen),var(--surf);
   border:1px solid var(--edge);
-  border-radius:6px;
+  border-radius:var(--r-key);
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .node:hover{transform:translateX(3px)}
 .node svg{width:44px;height:44px;flex:none}
-.node .rel{font:500 var(--fs-label) var(--mono);color:var(--mute)}
+.node .rel{font:500 var(--fs-label) var(--sans);color:var(--mute)}
 .node.miss{color:var(--mute);box-shadow:inset 3px 0 0 var(--edge),0 2px 0 var(--lip)}
 .node .ftag{
-  font:700 9.5px var(--mono);
+  font:700 9.5px var(--sans);
   text-transform:uppercase;
   color:#17181a;
   padding:2px 6px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:linear-gradient(90deg,#ffb3e6,#b3ecff,#fff2a8);
   vertical-align:2px;
   font-family:var(--display)!important;
@@ -208,7 +209,7 @@
   text-align:start;
   cursor:pointer;
   border-top-color:color-mix(in srgb,var(--brass) 38%,transparent);
-  border-radius:6px;
+  border-radius:var(--r-key);
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .pkcarry:disabled{cursor:default}
@@ -227,7 +228,7 @@
   gap:3px;
   padding:6px 2px 5px;
   border:0;
-  border-radius:12px;
+  border-radius:var(--r-key);
   font:inherit;
   cursor:pointer;
   min-width:0;
@@ -291,12 +292,12 @@
   border-right:2px dashed rgba(90,60,25,.4);
   background:linear-gradient(180deg,#a8321e,#7d2112);
   color:#f6ead2;
-  font:700 10px var(--mono);
+  font:700 10px var(--sans);
   letter-spacing:.14em;
   text-transform:uppercase;
 }
 .pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
-.pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+.pstars{font:800 14px var(--sans);letter-spacing:0;color:#ffd27a;white-space:nowrap}
 /* the sheet's own gaps space its lines, so its paragraphs add none and Carry this pick stays in view */
 #psBody{gap:14px}
 #psBody p{margin:0}
@@ -385,7 +386,7 @@
   display:flex;
   align-items:center;
   gap:6px;
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   text-transform:uppercase;
   font-family:var(--display)!important;
   font-weight:800!important;
@@ -546,11 +547,11 @@
 }
 .pbdot.odd,.pbcab.odd,.pbnote.odd{--pbc:#f5a524}
 .pbtag{
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   letter-spacing:.05em;
   text-transform:uppercase;
   padding:3px 8px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   color:var(--mute);
   background:var(--surf2);
 }
@@ -571,7 +572,7 @@
   gap:6px;
   min-height:32px;
   padding:4px 12px;
-  border-radius:999px;
+  border-radius:var(--r-key);
   font-size:var(--fs-meta);
   font-weight:600;
   color:var(--ink);
@@ -586,7 +587,7 @@
   align-self:flex-start;
   margin-top:4px;
   padding:2px 0;
-  font:600 var(--fs-caption) var(--mono);
+  font:600 var(--fs-caption) var(--sans);
   color:var(--ink);
   background:none;
   border:0;
@@ -596,7 +597,7 @@
 }
 .pbia{margin-left:auto;display:inline-flex;gap:6px}
 .pbia .btn.small{min-height:30px;padding:3px 10px;font-size:12px}
-.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--mono)!important;color:var(--mute)}
+.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--sans)!important;color:var(--mute)}
 #pbSheet{
   position:fixed;
   inset:0;
@@ -660,8 +661,8 @@
   -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 6px),transparent);
   mask-image:linear-gradient(180deg,#000 calc(100% - 6px),transparent);
 }
-.pbgrid .pbtile{width:auto;min-width:0;gap:3px;padding:5px;border-radius:14px}
-.pbgrid .pbtile .gart{border-radius:9px}
+.pbgrid .pbtile{width:auto;min-width:0;gap:3px;padding:5px;border-radius:var(--r-key)}
+.pbgrid .pbtile .gart{border-radius:5px}
 .pbgrid .pbtile .gnm{text-align:center;-webkit-line-clamp:3;font-size:10.5px;line-height:1.18;min-height:2.36em;overflow-wrap:anywhere}
 .pbgrid .pbtile.used::after{
   content:"\2713";
@@ -674,7 +675,7 @@
   padding:0;
   display:grid;
   place-items:center;
-  font:700 10px/1 var(--mono);
+  font:700 10px/1 var(--sans);
   border-radius:50%;
 }
 /* Board locked to one screen: the page doesn't scroll and the footer is left off this tab */
@@ -721,16 +722,16 @@ html.pbon main{padding-bottom:0}
 .bwtop h2{font-size:36px}
 .bwnew{white-space:nowrap;font-size:13px;color:var(--mute)}
 .bwready,.bwwin,.bwkey{font:800 17px/1 var(--display);letter-spacing:.01em;white-space:nowrap}
-.bwready{padding:7px 11px;border-radius:5px;color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+.bwready{padding:7px 11px;border-radius:var(--r-tag);color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
 /* a reward in its window; once it can be claimed the window is lit and stands up as a key */
-.bwwin{display:inline-block;padding:8px 10px;border-radius:5px;color:var(--winInk);background:var(--win);box-shadow:var(--winIn)}
+.bwwin{display:inline-block;padding:8px 10px;border-radius:var(--r-tag);color:var(--winInk);background:var(--win);box-shadow:var(--winIn)}
 .bwkey{
   --up:3px;
   position:relative;
   min-height:38px;
   padding:9px 12px 10px;
   border:0;
-  border-radius:7px;
+  border-radius:var(--r-key);
   font-size:18px;
   color:#1d1006;
   background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 35%),var(--lit);
@@ -894,7 +895,7 @@ html.pbon main{padding-bottom:0}
   position:relative;
   padding:14px 14px 16px;
   color:var(--papInk);
-  border-radius:8px;
+  border-radius:var(--r-key);
   background:linear-gradient(var(--cr),var(--cr)) 0 38px/100% 1.5px no-repeat,repeating-linear-gradient(transparent 0 23px,var(--cb) 23px 24px) 0 39px no-repeat,linear-gradient(var(--papA),var(--papB));
   box-shadow:0 2px 0 var(--papLip),var(--hang);
 }
@@ -914,7 +915,7 @@ html.pbon main{padding-bottom:0}
   min-height:44px;
   padding:8px 8px 9px;
   border:0;
-  border-radius:8px;
+  border-radius:var(--r-key);
   font:800 19px/1.05 var(--display);
   text-wrap:balance;
   color:var(--keyI1);
@@ -1085,4 +1086,6 @@ html.pbon main{padding-bottom:0}
   .bwpaper{background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,100,140,.28) 31px 32px) 0 6px,linear-gradient(#e6d8b8,#cfbd95)}
   .bwtick::before{filter:brightness(.88)}
   #quiz{--cr:rgba(255,120,90,.5);--cb:rgba(150,180,230,.1)}
+}
+
 }

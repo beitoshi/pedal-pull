@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its case. */
+@layer shell{
 
 /* ======== Top bar, tab bar and footer ======== */
 header{
@@ -43,7 +44,7 @@ html:has(#v-crate:not([hidden])) footer,html:has(#v-mystery:not([hidden])) foote
 }
 .brand{display:flex;flex-direction:column;line-height:1}
 .brand h1{font-size:clamp(22px,3vw,26px);text-transform:uppercase;letter-spacing:.01em;font-stretch:125%;display:flex;align-items:center;gap:10px}
-.brand span{font:500 var(--fs-label) var(--mono);color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.brand span{font:500 var(--fs-label) var(--sans);color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
 .brand h1::before{
   content:"";
   flex:none;
@@ -137,10 +138,8 @@ dialog.sheet{
   -webkit-overflow-scrolling:touch;
   border-radius:14px;
 }
-dialog.sheet .ebt{opacity:1;transform:none}
 dialog.sheet .ebody{padding-top:4px}
 dialog.sheet .goals,dialog.sheet .daily{margin:0}
-dialog.sheet .entry{border-radius:14px}
 .oddslink{
   align-self:flex-start;
   border:0;
@@ -166,13 +165,12 @@ dialog.sheet .entry{border-radius:14px}
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 #odds .ebody{padding-top:4px}
-#odds .ebt{opacity:1;transform:none}
 .otable{overflow-x:auto;border:1px solid var(--edge);border-radius:6px;box-shadow:inset 0 0 0 1px var(--prule)}
 .otable table{width:100%;border-collapse:collapse;font-size:var(--fs-body-s);font-variant-numeric:tabular-nums}
 .otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
 .otable th:first-child,.otable td:first-child{text-align:left}
 .otable thead th{
-  font:600 var(--fs-label) var(--mono);
+  font:600 var(--fs-label) var(--sans);
   text-transform:uppercase;
   letter-spacing:.04em;
   color:var(--mute);
@@ -198,6 +196,7 @@ dialog.sheet .entry{border-radius:14px}
   text-align:left;
   cursor:pointer;
 }
+.setrow small{display:block;margin-top:2px;font-weight:500;font-size:var(--fs-caption);color:var(--mute)}
 .setval{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute)}
 /* the Parts sheet: what parts are for, in two lines */
 .partlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
@@ -216,7 +215,7 @@ dialog.sheet .entry{border-radius:14px}
   min-width:0;
   padding:11px 12px;
   border:0;
-  border-radius:7px;
+  border-radius:var(--r-key);
   resize:none;
   color:var(--ink);
   background:var(--slot);
@@ -231,7 +230,7 @@ dialog.sheet .entry{border-radius:14px}
 #aboutText p{margin:0 0 8px;max-width:none}
 @media (max-width:600px) {
   dialog.sheet{margin:auto 0 0;max-width:100vw;max-height:88vh;border-radius:14px 14px 0 0}
-  dialog.sheet .entry{padding-bottom:env(safe-area-inset-bottom,0px);border-radius:14px 14px 0 0}
+  dialog.sheet .entry{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 @keyframes pop {
   0%{opacity:0;transform:translateY(20px) scale(.94)}
@@ -283,7 +282,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   box-shadow:0 0 10px 3px rgba(255,68,51,.55);
   animation:wledl 2.2s ease-in-out infinite;
 }
-#wCount{margin:0;font:500 var(--fs-caption) var(--mono)}
+#wCount{margin:0;font:500 var(--fs-caption) var(--sans)}
 .wsteps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
 .wsteps li{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-body-s);line-height:1.4}
 .wn{
@@ -355,7 +354,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
     radial-gradient(ellipse 38% 9% at 50% 70%,rgba(60,35,15,.16),rgba(60,35,15,0) 72%);
   transition:background .6s ease;
 }
-.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--mono);color:var(--mute);bottom:62px}
+.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--sans);color:var(--mute);bottom:62px}
 .boxstage .snote{bottom:0;left:0;right:0;text-align:center}
 .boxstage .hint .cd,.daily .cd{font-variant-numeric:tabular-nums;color:var(--ink)}
 .boxstage .hint.lit{color:var(--ink);transition:color .4s}
@@ -383,28 +382,29 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   border:0;
   background:none;
   box-shadow:none;
-  font-size:0;
-  color:transparent;
+  isolation:isolate;
+  font:700 var(--fs-caption)/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
   cursor:pointer;
-  width:40px;
+  width:52px;
   height:44px;
   margin-block:-10px;
 }
+/* each season's small key, drawn inside a button big enough for a thumb */
 .boxstage .sbar .seasons button::before{
   content:"";
   position:absolute;
-  left:50%;
-  top:50%;
-  width:8px;
-  height:8px;
-  border-radius:4px;
-  transform:translate(-50%,-50%);
-  background:var(--edge);
-  box-shadow:inset 0 0 0 1px var(--hair);
-  transition:width var(--dur-3) var(--spring),background var(--dur-2) ease;
+  inset:10px 3px;
+  z-index:-1;
+  border-radius:var(--r-key);
+  background:var(--surf2);
+  box-shadow:inset 0 0 0 1px var(--edge);
+  transition:background var(--dur-2) ease;
 }
-.boxstage .sbar .seasons button[aria-checked="true"]::before{width:20px;background:var(--brass);box-shadow:none}
-.boxstage .sbar .seasons button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:8px}
+.boxstage .sbar .seasons button[aria-checked="true"]{color:var(--priInk)}
+.boxstage .sbar .seasons button[aria-checked="true"]::before{background:var(--pri);box-shadow:none}
+.boxstage .sbar .seasons button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:var(--r-key)}
 .scene{
   position:absolute;
   left:50%;
@@ -424,12 +424,12 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .daily.out{display:flex;flex-direction:column;gap:16px}
-.seasons{bottom:22px;left:50%;border-radius:999px}
+.seasons{bottom:22px;left:50%;border-radius:var(--r-key)}
 .seasons button{
   appearance:none;
   font:600 var(--fs-meta)/1 inherit;
   font-family:inherit;
-  border-radius:999px;
+  border-radius:var(--r-key);
   white-space:nowrap;
   transition:background var(--dur-2),color var(--dur-2);
 }
@@ -450,7 +450,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   pointer-events:none;
   font:700 10px/1 var(--mono);
   padding:4px 6px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:var(--red);
   color:#fff;
   box-shadow:0 2px 6px rgba(0,0,0,.4),0 0 0 2px color-mix(in srgb,var(--g) 70%,transparent);
@@ -489,7 +489,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 #seasonLabel{display:none}
 .sname{margin:0;display:flex;gap:8px;align-items:baseline;justify-content:center;white-space:nowrap}
 .sname b{font:800 17px var(--display);letter-spacing:.01em}
-.sname span{font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.sname span{font:500 var(--fs-caption) var(--mono);font-variant-numeric:tabular-nums;word-spacing:-.25em;color:var(--mute)}
 .sarrow{
   position:absolute;
   top:calc(50% - 30px);
@@ -544,7 +544,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   display:inline-block;
   margin-left:8px;
   padding:4px 10px 3px;
-  border-radius:6px;
+  border-radius:var(--r-tag);
   background:rgba(0,0,0,.3);
   box-shadow:inset 0 1px 1px rgba(0,0,0,.2);
   font:800 13px/1.2 var(--sans);
@@ -553,7 +553,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   vertical-align:3px;
 }
 .home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
-.ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--mono);color:var(--mute);min-height:1.3em}
+.ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--sans);color:var(--mute);min-height:1.3em}
 /* the three dials' height is kept free from the start, so the case doesn't jump when they fill in */
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;min-height:112px}
 .dial{
@@ -573,7 +573,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   transition:transform var(--dur-2) var(--spring);
   background:linear-gradient(180deg,color-mix(in srgb,var(--surf) 70%,#fff),var(--surf) 60%);
   border-color:var(--edge);
-  border-radius:6px;
+  border-radius:var(--r-key);
   box-shadow:inset 0 0 0 1px var(--prule),0 2px 0 var(--lip);
 }
 .dial:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px var(--prule)}
@@ -601,7 +601,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   min-height:38px;
   margin-top:12px;
   padding:0 13px;
-  border-radius:7px;
+  border-radius:var(--r-key);
   color:var(--ink);
   font-size:var(--fs-meta);
   text-decoration:none;
@@ -1106,4 +1106,6 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   height:168px;
   left:-60px;
   top:-84px;
+}
+
 }

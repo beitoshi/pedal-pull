@@ -1,4 +1,8 @@
 /* Pedal Pull styles, 1 of 7. Everything the other files build on: colours, type, light and dark, and the plain page. */
+/* Each file is a layer, and a later one wins over an earlier one whatever the selectors are, so a file never has to shout (!important)
+   to be heard over the files before it. With !important it is the other way round: the earlier layer wins. */
+@layer tokens, parts, shell, cards, board, games, pedal-page;
+@layer tokens{
 
 /* ======== Colours, type and light: every value the rest builds on ======== */
 html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipulation}
@@ -20,6 +24,10 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --fs-caption:12px;
   --fs-label:11px;
   --r:22px;
+  /* corners. Round (50%) is for what is round in life: knobs, lamps, arrows, Close. Whatever you press, and the small plates you
+     read, have --r-key; the tags and lit windows on them --r-tag; printed paper 2 or 3 px. Cards and sheets have their own */
+  --r-key:8px;
+  --r-tag:4px;
   --dur-press:.12s;
   --dur-1:.2s;
   --dur-2:.3s;
@@ -129,7 +137,9 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
 :root{
   --sans:"Libre Franklin",system-ui,-apple-system,sans-serif;
   --display:"Big Shoulders Display","Libre Franklin",system-ui,sans-serif;
-  --mono:"Libre Franklin",system-ui,sans-serif;
+  /* figures: set numbers, counts, scores and clocks. Each device's own typewriter face, so nothing more is fetched; words
+     keep --sans */
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --paper:#efe6d3;
   --key:#15110d;
   --light:#fffaf0;
@@ -293,6 +303,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;justify-conten
   padding-right:max(16px,4vw,env(safe-area-inset-right,0px));
 }
 [hidden]{display:none!important}
+/* Read the story keeps its room in a box while it is hidden (css/4-cards.css) */
+#revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important}
 section:not([hidden]){animation:viewin var(--dur-3) var(--ease)}
 /* the very first screen is simply there; the fade is for moving between screens (js/shell.js takes this class off) */
 section.first:not([hidden]){animation:none}
@@ -353,4 +365,6 @@ html.zoomed *{touch-action:manipulation!important}
 }
 @keyframes viewin {
   from{opacity:0;transform:translateY(12px)}
+}
+
 }

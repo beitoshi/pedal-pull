@@ -27,7 +27,7 @@ import {
 } from "./core.js";
 import { SFX } from "./sound.js";
 import { celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING } from "./box.js";
-import { SHOW_MAX, shown } from "./collection.js";
+import { shown, showWords, toggleShow } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
 import { endMake, making, paperOf, showAgain, showFoil, showMake, skipMake } from "./make.js";
@@ -216,6 +216,7 @@ export function openEntry(id, fromEl, atText) {
   dlg.innerHTML = pageHTML(p, {
     file: dupFile(p),
     market: priceSection(),
+    show: showWords(id),
     shown: shown().includes(id),
     foilSet: `${esc(f.n)} foil set: ${foils.got} of ${foils.all}.`,
     unlockName
@@ -397,6 +398,12 @@ dlg.addEventListener("click", async e => {
     closeAnimated(dlg);
     return;
   }
+  if (e.target.closest("#showBtn")) {
+    toggleShow(entryId);
+    $("#showBtn").innerHTML = showWords(entryId);
+    $("#showBtn").classList.toggle("on", shown().includes(entryId));
+    return;
+  }
   // the shelf: a tap while a pedal is being made goes to the end of it, and a tap on a pedal you have makes it again
   if (e.target.closest(".ppstage")) {
     const p = byId[entryId];
@@ -413,22 +420,6 @@ dlg.addEventListener("click", async e => {
   if (e.target.closest("#sampleBtn")) {
     sampleOn = !sampleOn;
     refreshPrices();
-    return;
-  }
-  if (e.target.closest("#showBtn")) {
-    const list = shown(),
-      id = entryId,
-      on = list.includes(id);
-    if (!on && list.length >= SHOW_MAX) {
-      SFX.ui("no");
-      toast(`Your showcase holds ${SHOW_MAX} pedals. Remove one first.`, { no: true });
-      return;
-    }
-    S.show = on ? list.filter(x => x !== id) : [...list, id];
-    save();
-    SFX.ui(on ? "off" : "on");
-    e.target.closest("#showBtn").textContent = on ? "Add to showcase" : "Remove from showcase";
-    toast(on ? "Taken off your showcase." : "Added to your showcase.", { off: on });
     return;
   }
   if (e.target.closest("#wishBtn")) {

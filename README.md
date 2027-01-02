@@ -148,7 +148,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/zoom.js`: keeps the phone's own page zoom out of the reveal and the games, and undoes one that gets through.
 - `js/backup.js`: Export and Import save, in the settings sheet.
 - `scripts/og-card.html`: draws `assets/link-picture-2026-12-30.png`, the picture a shared link shows.
-- `css/`: the styles, in seven files that load in number order:
+- `css/`: the styles, in seven files that load in number order, each a cascade layer:
   - `1-tokens.css`: colours, type, light and dark, and the plain page.
   - `2-parts.css`: the parts every screen is built from: keys, slots, lamps, meters, tape and the family plates.
   - `3-shell.css`: the top bar, the tab bar, the sheets, and the Boxes screen with its cases.

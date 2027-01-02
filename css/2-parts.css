@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 2 of 7. The parts every screen shares. If you press it, it is a solid part with a side; if it holds things, it is a slot; a lamp says ready or done. */
+@layer parts{
 
 /* ======== Keys: every button you press ======== */
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -18,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   border:0;
   font-weight:700;
   padding:10px 22px;
-  border-radius:8px;
+  border-radius:var(--r-key);
   --up:3px;
   color:var(--keyInk);
   background:linear-gradient(180deg,var(--keyA),var(--keyB));
@@ -26,14 +27,14 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
   transition:transform .14s var(--ease),box-shadow .14s var(--ease),opacity var(--dur-2);
 }
 .btn.ghost{
-  border-radius:8px;
+  border-radius:var(--r-key);
   --up:2px;
   color:var(--ink);
   background:var(--sheen),var(--surf2);
   border:0;
   box-shadow:inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge),0 var(--up) 0 var(--lip);
 }
-.btn.cta{width:100%;min-height:58px;font:800 20px var(--display);letter-spacing:.01em;border-radius:10px}
+.btn.cta{width:100%;min-height:58px;font:800 20px var(--display);letter-spacing:.01em;border-radius:var(--r-key)}
 .btn.cta .cd{color:inherit;font:inherit}
 .btn.cta:disabled{opacity:1;color:var(--mute);background:var(--surf2);box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip)}
 .btn.cta:disabled .cd{color:var(--ink)}
@@ -67,7 +68,7 @@ input{font:inherit;color:inherit}
   display:inline-flex;
   gap:5px;
   padding:5px 6px 8px;
-  border-radius:10px;
+  border-radius:11px;
   isolation:isolate;
   width:max-content;
   background:var(--rail);
@@ -96,7 +97,7 @@ input{font:inherit;color:inherit}
   position:absolute;
   z-index:-1;
   inset:0 0 3px;
-  border-radius:7px;
+  border-radius:var(--r-key);
   background:var(--tabUp);
   box-shadow:var(--tabUpIn),0 5px 5px rgba(0,0,0,.5);
   transition:transform .12s var(--ease),box-shadow .12s var(--ease);
@@ -108,7 +109,7 @@ input{font:inherit;color:inherit}
 @media (min-width:601px) {
   .seg a[aria-current=page]{padding-top:6px}
 }
-.seg a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.seg a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-key)}
 .seg .tl{
   position:absolute;
   left:17px;
@@ -153,7 +154,7 @@ input{font:inherit;color:inherit}
   border:0;
   background:no-repeat right 10px center/9px 13px var(--slot);
   box-shadow:var(--slotIn);
-  border-radius:7px;
+  border-radius:var(--r-key);
   padding:0 12px 0 38px;
   background-position:12px center;
   background-size:17px 17px;
@@ -176,7 +177,7 @@ input{font:inherit;color:inherit}
   background:no-repeat right 10px center/9px 13px var(--slot);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='13' viewBox='0 0 9 13'%3E%3Cpath d='M1 5l3.500-3.500L8 5M1 8l3.500 3.500L8 8' fill='none' stroke='%23b8742a' stroke-width='1.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   box-shadow:var(--slotIn);
-  border-radius:7px;
+  border-radius:var(--r-key);
 }
 .filters input::placeholder{color:var(--mute);opacity:1}
 .filters option{color:#1f1913;background:#fbf6ec}
@@ -194,7 +195,7 @@ input{font:inherit;color:inherit}
   max-width:min(460px,100vw - 24px);
   min-height:52px;
   padding:9px 18px 9px 15px;
-  border-radius:9px;
+  border-radius:var(--r-key);
   color:var(--winInk);
   font:800 19px/1.08 var(--display);
   letter-spacing:.01em;
@@ -209,7 +210,7 @@ input{font:inherit;color:inherit}
   pointer-events:none;
 }
 .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform var(--dur-3) var(--spring),opacity .08s linear,visibility 0s}
-.twin{flex:none;padding:0 10px;border-radius:5px;font-size:20px;line-height:30px;white-space:nowrap;color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
+.twin{flex:none;padding:0 10px;border-radius:var(--r-tag);font-size:20px;line-height:30px;white-space:nowrap;color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
 .twin.foil{background:linear-gradient(100deg,#ffd0ee,#c8f0ff 48%,#fff4be);box-shadow:inset 0 0 0 1.5px rgba(60,40,70,.5),0 0 10px 1px rgba(200,225,255,.5)}
 .toast .lamp{flex:none;width:13px;height:13px;box-shadow:0 0 0 1.5px rgba(21,17,13,.75),0 0 9px 2px rgba(255,170,60,.55)}
 .toast .lamp:not(.on){box-shadow:0 0 0 1.5px rgba(21,17,13,.75)}
@@ -231,7 +232,7 @@ input{font:inherit;color:inherit}
   70%{filter:brightness(1.22)}
 }
 /* five tabs. Collection holds Cards and Family trees behind this switch; Play holds Battle of the Bands and Gig Night */
-.colseg{display:inline-flex;gap:4px;margin:0 0 14px;padding:4px 5px 7px;border-radius:9px;color:var(--tabInk);background:var(--rail);box-shadow:var(--railIn)}
+.colseg{display:inline-flex;gap:4px;margin:0 0 14px;padding:4px 5px 7px;border-radius:11px;color:var(--tabInk);background:var(--rail);box-shadow:var(--railIn)}
 .colseg a{
   padding:0 13px;
   text-decoration:none;
@@ -242,7 +243,7 @@ input{font:inherit;color:inherit}
   display:inline-flex;
   align-items:center;
   position:relative;
-  border-radius:6px;
+  border-radius:var(--r-key);
   background:var(--tabUp);
   box-shadow:var(--tabUpIn);
 }
@@ -262,6 +263,8 @@ input{font:inherit;color:inherit}
   .filters #ff{display:none}
   .filters select{font-size:14.5px;padding-inline:11px 24px;background-position:right 9px center}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* the open card covers the tab bar, and its buttons reach further down */
+  #inspect:not([hidden]) ~ .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
   dialog > .toast{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:600px) {
@@ -298,7 +301,7 @@ input{font:inherit;color:inherit}
 /* ======== Tape, tags and chips ======== */
 .chip{
   flex:none;
-  border-radius:999px;
+  border-radius:var(--r-key);
   padding:6px 12px;
   font-size:var(--fs-meta);
   white-space:nowrap;
@@ -388,7 +391,7 @@ input{font:inherit;color:inherit}
   padding:0;
   border:0;
   aspect-ratio:120/72;
-  border-radius:8px;
+  border-radius:var(--r-key);
   background:var(--side);
   color:#1f1913;
   cursor:pointer;
@@ -438,7 +441,7 @@ input{font:inherit;color:inherit}
   height:36px;
   padding:0;
   border:0;
-  border-radius:6px;
+  border-radius:var(--r-key);
   background:var(--face);
   cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.22),0 var(--up) 0 var(--side),0 calc(var(--up) + 1px) 0 rgba(0,0,0,.45),0 calc(var(--up) + 4px) 6px -2px rgba(30,16,5,.45);
@@ -494,4 +497,6 @@ input{font:inherit;color:inherit}
 }
 @media (min-width:700px) and (max-width:899px),(min-width:1200px) {
   .gfr{display:contents}
+}
+
 }
