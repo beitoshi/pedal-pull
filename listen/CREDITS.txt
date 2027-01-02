@@ -4,5 +4,5 @@ Amp: rendered with "Fender Super Reverb 1965 - Edge of Breakup - A2" by AmalgamA
 included. The capture file itself is not included here.
 Tube Screamer: rendered with "Ibanez TS9 Tube Screamer" by Mad Hatter Amp Lab (TONE3000). Its capture files are not included here.
 Klon-style sound in orig_demo: capture by Keith B (github.com/pelennor2170/NAM_models).
-Chorus, room and hall are made in code.
+Chorus, room, hall and spring reverb are made in code.
 rev_live_legendary: the game's present reveal sound, credited in sfx/CREDITS.txt of the game.
