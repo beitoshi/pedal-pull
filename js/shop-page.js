@@ -386,22 +386,31 @@ const more = read => read.classList.toggle("more", read.scrollTop + read.clientH
 export const openAt = () => at;
 export const startAt = k => (at = k);
 
-/* the knob: tap a name, tap the knob for the next one, or put a finger anywhere on the plate, names included, and slide it
-   left or right: the knob turns with the finger, sticks a little at each name and clicks as it goes over to the next. With
-   a keyboard, the arrows go round */
+/* the knob: tap a name, tap the knob for the next one, or hold the knob and turn it: it turns by the angle the finger goes
+   round its middle, however far out the finger gets. A finger that starts on the middle of the knob, where there is nothing
+   to go round, or that goes straight across it, slides it left or right until it starts to go round. Anywhere else on the
+   plate, names included, a slide left or right turns it too, and it sticks a little at each name. It clicks as it goes over
+   to the next name, and settles on the nearest one. With a keyboard, the arrows go round */
 const TURN = {
   deg: 0.62, // how far it turns for each of the plate's own units (340 to its width) the finger moves: as far as its names are apart
   slack: 6, // px a finger may slip in a tap
   edge: 20, // px at the sides of the screen that belong to the browser's own swipe back
   stick: 2.1, // how hard it sticks at a name: 1 is a smooth knob
-  stop: 9 // degrees it gives past the first and the last name
+  stop: 9, // degrees it gives past the first and the last name
+  over: 4, // degrees past half way before the next name is picked, so a finger resting there doesn't click to and fro
+  // in radii of the knob: how far out a finger still holds it, and how near the middle it has nothing to go round
+  hold: 1.5,
+  mid: 0.42
 };
 const LAST = STOPS[STOPS.length - 1].a;
-// where the knob stands for a finger that has turned it to `want`: near a name it hangs back, half way over it goes across
+// where the knob stands for a finger that has turned it to `want`: it follows, and gives a little past either end
+function held(want) {
+  const end = Math.sign(want) * Math.min(Math.abs(want), LAST);
+  return end + TURN.stop * Math.tanh((want - end) / 45);
+}
+// the same for a slide along the plate: near a name it hangs back, half way over it goes across
 function notched(want) {
-  const end = Math.sign(want) * Math.min(Math.abs(want), LAST),
-    over = want - end;
-  if (over) return end + TURN.stop * Math.tanh(over / 45);
+  if (Math.abs(want) > LAST) return held(want);
   const i = Math.max(
       1,
       STOPS.findIndex(s => s.a >= want)
@@ -411,6 +420,16 @@ function notched(want) {
     near = want < mid ? STOPS[i - 1].a : STOPS[i].a,
     off = want - near;
   return near + Math.sign(off) * half * (Math.abs(off) / half) ** TURN.stick;
+}
+/* how far a finger that holds the knob has turned it, in degrees, going from a to b (both measured from the knob's middle, in
+   its radii). Close to the middle a small slip is a big angle, so what is closer than TURN.mid counts for less, down to nothing */
+function round(a, b) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    on = Math.max(0, Math.min(1, -(a.x * dx + a.y * dy) / (dx * dx + dy * dy || 1))), // where on the way it is nearest
+    near = Math.hypot(a.x + dx * on, a.y + dy * on),
+    angle = Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y); // between the two, never the long way round
+  return ((angle * 180) / Math.PI) * Math.min(1, near / TURN.mid) ** 2;
 }
 export function runKnob(dlg) {
   let turn = null;
@@ -454,7 +473,9 @@ export function runKnob(dlg) {
     dlg.querySelector(`#ppt-${k}`).focus();
   });
   const show = () =>
-    dlg.querySelectorAll(".pppoint").forEach(x => (x.style.transform = `rotate(${notched(turn.want).toFixed(1)}deg)`));
+    dlg
+      .querySelectorAll(".pppoint")
+      .forEach(x => (x.style.transform = `rotate(${(turn.knob ? held : notched)(turn.want).toFixed(1)}deg)`));
   // the click that follows a slide isn't a press of the name it ended on
   let slid = 0;
   dlg.addEventListener(
@@ -470,17 +491,22 @@ export function runKnob(dlg) {
     slid = 0;
     if (!plate || turn?.on || e.button > 0) return;
     if (e.clientX < TURN.edge || e.clientX > innerWidth - TURN.edge) return;
-    const r = dlg.querySelector(".ppknob").getBoundingClientRect(),
-      z = r.width / 340;
+    const r = dlg.querySelector(".ppgrip").getBoundingClientRect(),
+      knob = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
     turn = {
       id: e.pointerId,
       plate,
-      z,
+      z: dlg.querySelector(".ppknob").getBoundingClientRect().width / 340,
       x: e.clientX,
       y: e.clientY,
       grip: !!e.target.closest(".ppgrip"),
-      // a finger on the side of the knob may also go round it: down on its right, up on its left
-      side: e.target.closest(".ppgrip") ? Math.max(-1, Math.min(1, (e.clientX - r.left - KX * z) / (37 * z))) : 0,
+      // a finger on the knob, or just off its edge and not on a name, holds it
+      knob:
+        !e.target.closest("[role=tab]") &&
+        Math.hypot(e.clientX - knob.x, e.clientY - knob.y) < knob.r * TURN.hold &&
+        knob,
+      round: false, // it is going round the knob; until then it slides
+      way: [0, 0], // how much of its way lately went round the middle, and how much to or from it
       want: STOPS.find(s => s.k === at).a,
       on: false
     };
@@ -498,22 +524,48 @@ export function runKnob(dlg) {
   dlg.addEventListener("pointermove", e => {
     if (!turn || e.pointerId !== turn.id) return;
     if (!turn.plate.isConnected) return (turn = null);
-    const dx = e.clientX - turn.x,
-      dy = e.clientY - turn.y;
-    if (!turn.on) {
-      if (Math.hypot(dx, dy) < TURN.slack) return;
+    const first = !turn.on;
+    if (first) {
+      const dx = e.clientX - turn.x,
+        dy = e.clientY - turn.y,
+        d = Math.hypot(dx, dy);
+      if (d < TURN.slack) return;
       turn.on = true;
+      // the slip of a tap isn't part of the turn, so the knob sets off from where it stands
+      turn.x += (dx / d) * TURN.slack;
+      turn.y += (dy / d) * TURN.slack;
+      turn.way = [dx / d, dy / d];
       turn.plate.classList.add("held");
       try {
         turn.plate.setPointerCapture(e.pointerId);
       } catch (x) {}
     }
+    let by = ((e.clientX - turn.x) / turn.z) * TURN.deg;
+    if (turn.knob) {
+      const { x, y, r } = turn.knob,
+        a = { x: (turn.x - x) / r, y: (turn.y - y) / r },
+        b = { x: (e.clientX - x) / r, y: (e.clientY - y) / r };
+      if (!turn.round) {
+        // its way lately, an eighth of a radius or so, against the line to the middle
+        const out = Math.hypot(b.x, b.y) || 1,
+          w = turn.way;
+        if (!first) turn.way = [w[0] * 0.7 + (b.x - a.x) * 2, w[1] * 0.7 + (b.y - a.y) * 2];
+        const along = Math.abs(turn.way[0] * b.x + turn.way[1] * b.y) / out,
+          across = Math.abs(turn.way[0] * b.y - turn.way[1] * b.x) / out;
+        // setting off, only a finger that goes straight in or out slides; after that it goes round once most of its way does
+        turn.round = out > TURN.mid && across > along * (first ? 0.5 : 1);
+      }
+      if (turn.round) by = round(a, b);
+    }
     turn.x = e.clientX;
     turn.y = e.clientY;
     // it stops a little past the last name, so that turning back is felt at once
-    const far = LAST + 20;
-    turn.want = Math.max(-far, Math.min(far, turn.want + ((dx + dy * turn.side) / turn.z) * TURN.deg));
-    go(STOPS.reduce((a, b) => (Math.abs(b.a - turn.want) < Math.abs(a.a - turn.want) ? b : a)).k);
+    const far = LAST + 20,
+      off = s => Math.abs(s.a - turn.want);
+    turn.want = Math.max(-far, Math.min(far, turn.want + by));
+    const now = STOPS.find(s => s.k === at),
+      near = STOPS.reduce((a, b) => (off(b) < off(a) ? b : a));
+    go((off(now) - off(near) > TURN.over * 2 ? near : now).k);
     show();
   });
   dlg.addEventListener("pointerup", e => {
