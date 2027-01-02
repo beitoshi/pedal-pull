@@ -140,6 +140,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. `index.html
 - `js/pins.js`: the five enamel pins on Challenges. `assets/prize-0.webp` to `prize-3.webp` are small pictures of the guitar cases, for this week's ticket.
 - `js/pedal-page.js`: opens a pedal's page and runs its buttons, its unlocks and prices (switched off for now).
 - `js/shop-page.js`: draws that page as a shop counter: the pedal on its shelf with a hang tag, and the knob that picks which papers lie on the counter (`css/7-pedal-page.css` styles it).
+- `js/tick.js`: the small tick you feel as that knob reaches a name: the phone's own on an iPhone, a short pulse on Android.
 - `js/make.js`: a pedal put together from parts, or turned to foil, on that page's shelf. Every movement lands on a moment of its sound.
 - `js/shell.js`: tabs, foil shine, light and dark, and the welcome.
 - `js/start.js`: starts the game, and fetches the games once the first screen is up. `js/games.js`: the list of what it fetches then.
@@ -189,5 +190,7 @@ The menu, claim, answer, footswitch, cable and pedal-making sounds were recorded
 - `menu.wav`: all seventeen of them in one file
 
 The muted string isn't a recording: the game makes it itself in `js/gear.js`.
+
+How `js/tick.js` gets a tick out of an iPhone was learnt from vibration by Ilyasse (https://github.com/ilyassesalama/vibration, MIT License); the code is the game's own.
 
 See `sfx/CREDITS.txt` for where each sound came from and how it was trimmed.
