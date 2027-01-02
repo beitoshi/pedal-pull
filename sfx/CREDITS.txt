@@ -13,25 +13,32 @@ fan.mp3      from card-fan-1.ogg                         - summary of all five c
 
 tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small moments: swipe past the flip point, a game's quiet turns
 
-Rarity reveal sounds are one family of guitar sounds, made from recordings on Freesound (https://freesound.org),
-each released under Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews, then cut,
-tuned, layered, given an amp's bite, echo or room, and levelled for Pedal Pull. The first three climb, G flat, A flat and
-B flat, to the legendary's E flat.
+The uncommon, rare and epic reveals are strums played for Pedal Pull by beitoshi, who makes it, recorded dry on 2027-01-02
+in E flat tuning. Each is one take, unlooped, sent through a capture of a real pedal and a capture of a real amp, with a
+spring reverb made in code, then faded and levelled. They climb with the rarity in length and loudness:
 
-uncommon-chord.mp3  a power chord in G flat, two guitars wide          - uncommon reveal, one star
-rare-chord.mp3      one in A flat, wider and longer                    - rare reveal, round win, two stars
-epic-chord.mp3      one in B flat, the widest, in a big room           - epic reveal, family complete, match win
+uncommon-strum.mp3  a G flat chord, 3.6 s                              - uncommon reveal, one star
+rare-strum.mp3      an A flat chord, 4.4 s                             - rare reveal, round win, two stars
+epic-strum.mp3      an E flat chord, 5.6 s                             - epic reveal, family complete, match win
+
+The pedal: "Ibanez TS9 Tube Screamer" by Mad Hatter Amp Lab, drive at 8
+           https://www.tone3000.com/tones/ibanez-ts9-tube-screamer-86314
+The amp:   "Fender Super Reverb 1965 - Edge of Breakup" by AmalgamAudio, speaker and microphones included
+           (TONE3000, https://www.tone3000.com)
+Both are under TONE3000's T3K licence: the sounds made with them may be published freely, the capture files may not be passed
+on, so they aren't in this repo.
+
+The legendary's reveal is from recordings on Freesound (https://freesound.org), each released under Creative Commons Zero
+(CC0 1.0). Taken from Freesound's high-quality MP3 previews, then cut, tuned, layered, given an amp's bite, echo and room, and
+levelled for Pedal Pull:
+
 legendary.mp3       a slide up the neck into two layered amp chords, left to ring - legendary reveal, match win that moves you up
 
-The recordings in them (the low thump under the first three is made in code):
-"Guitar G1 Chord" by deleted_user_5959249       https://freesound.org/s/336252/   - uncommon, rare, epic
-"g.wav" by guitarguy1985                        https://freesound.org/s/52390/    - uncommon
-"a.wav" by guitarguy1985                        https://freesound.org/s/52384/    - rare, epic, legendary
-"slide.wav" by guitarguy1985                    https://freesound.org/s/52391/    - legendary
-"d.wav" by guitarguy1985                        https://freesound.org/s/52387/    - legendary
+"a.wav" by guitarguy1985                        https://freesound.org/s/52384/
+"slide.wav" by guitarguy1985                    https://freesound.org/s/52391/
+"d.wav" by guitarguy1985                        https://freesound.org/s/52387/
 
-Since 2027-01-01 the chords replace the guitar harmonics used from 2026-12-28, which had replaced the Freesound chimes used
-from 2026-12-16 to 2026-12-28.
+Since 2027-01-02 the strums replace the amp chords made from Freesound recordings on 2027-01-01.
 
 The power chord is a real guitar, also from Freesound under CC0 1.0, taken from its high-quality MP3 preview:
 chord.mp3      "g-powerchord.WAV" by stomachache

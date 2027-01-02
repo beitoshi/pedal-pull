@@ -176,9 +176,12 @@ The code is released under the [MIT License](LICENSE). The sounds from elsewhere
 
 Box and card sounds are from Kenney's Casino Audio, released under CC0 (https://kenney.nl).
 
-The rarity reveal sounds are from Freesound (https://freesound.org), all released under CC0:
+The uncommon, rare and epic reveals are strums played for Pedal Pull by beitoshi, who makes it, through captures of a real pedal and amp from TONE3000 (https://www.tone3000.com). Their T3K licence lets anyone publish the sounds made with them, but not pass the capture files on, so those aren't in this repo:
 
-- `uncommon-chord.mp3`, `rare-chord.mp3` and `epic-chord.mp3`: "Guitar G1 Chord" by deleted_user_5959249 (https://freesound.org/s/336252/), with "g.wav" (https://freesound.org/s/52390/) or "a.wav" (https://freesound.org/s/52384/) by guitarguy1985
+- `uncommon-strum.mp3`, `rare-strum.mp3` and `epic-strum.mp3`: "Ibanez TS9 Tube Screamer" by Mad Hatter Amp Lab into "Fender Super Reverb 1965 - Edge of Breakup" by AmalgamAudio, with a spring reverb made in code
+
+The legendary reveal is from Freesound (https://freesound.org), released under CC0:
+
 - `legendary.mp3`: "slide.wav", "a.wav" and "d.wav" by guitarguy1985 (https://freesound.org/s/52391/, https://freesound.org/s/52384/, https://freesound.org/s/52387/)
 
 The power chord is a real guitar, also from Freesound and released under CC0:
