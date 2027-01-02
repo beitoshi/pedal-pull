@@ -6,10 +6,21 @@
    - Realistic 3-layer shaded insulated hookup wires, etched under-mask copper traces & dense supporting parts.
    Every helper is pure string-returning SVG, 100% Node/JSDOM safe. */
 import { esc } from "./core.js";
+import { T } from "./draw-kit.js";
 
 const n = v => (Number.isFinite(v) ? +v.toFixed(2) : 0);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const rnd = s => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+
+/* Vector lettering matching Pedal Pull's front cards (strictly sanitized to archivo-600's glyph set) */
+export function vecText(x, y, txt, h, col, o = {}) {
+  const clean = String(txt || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9 &+\-./:]/g, "")
+    .trim();
+  if (!clean) return "";
+  return T(x, y, clean, h, col, { f: "a", ...o });
+}
 
 function grainPath(w, h, seed, count, len = 0, sw = 0.7) {
   const r = rnd(seed);
@@ -51,7 +62,7 @@ export function gutsDefs(pfx) {
     `<stop offset=".5" stop-color="#858b92"/><stop offset=".74" stop-color="#dde1e4"/><stop offset="1" stop-color="#6c7279"/>` +
     `</linearGradient>` +
     `<linearGradient id="${pfx}alu" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="#9ca2a8"/><stop offset=".38" stop-color="#757b81"/><stop offset=".75" stop-color="#585e64"/><stop offset="1" stop-color="#3f444a"/>` +
+    `<stop offset="0" stop-color="#a5aab0"/><stop offset=".4" stop-color="#878d93"/><stop offset=".78" stop-color="#6c7278"/><stop offset="1" stop-color="#555b61"/>` +
     `</linearGradient>` +
     `<linearGradient id="${pfx}brs" x1="0" y1="0" x2="1" y2="1">` +
     `<stop offset="0" stop-color="#faecc0"/><stop offset=".35" stop-color="#cfa54e"/><stop offset=".68" stop-color="#8c6724"/><stop offset="1" stop-color="#e3c06c"/>` +
@@ -183,9 +194,7 @@ export function capFilm(x, y, w = 12, h = 8, o = {}) {
       `<rect x="${n(x + 0.6)}" y="${n(y + 1)}" width="${n(w)}" height="${n(h)}" rx="${n(h * 0.45)}" fill="#000" opacity=".4"/>` +
       `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(h * 0.45)}" fill="#deb335" stroke="#5e460d" stroke-width=".45"/>` +
       `<rect x="${n(x + 1.4)}" y="${n(y + 0.8)}" width="${n(w - 2.8)}" height="${n(h * 0.28)}" rx="1" fill="#fff9c4" opacity=".52"/>` +
-      (lbl
-        ? `<text x="${n(x + w / 2)}" y="${n(y + h * 0.68)}" fill="#3b2b08" font-size="${n(clamp(h * 0.4, 2.5, 3.8))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>`
-        : "") +
+      (lbl ? vecText(x + w / 2, y + h * 0.68, lbl, clamp(h * 0.36, 2.5, 3.8), "#3b2b08") : "") +
       `</g>`
     );
   }
@@ -198,9 +207,7 @@ export function capFilm(x, y, w = 12, h = 8, o = {}) {
     `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${r}" fill="${col}" stroke="${rim}" stroke-width=".5"/>` +
     `<rect x="${n(x + 1)}" y="${n(y + 0.7)}" width="${n(w - 2)}" height="${n(h * 0.3)}" rx="${n(r * 0.6)}" fill="#fff" opacity=".32"/>` +
     `<rect x="${n(x + 0.6)}" y="${n(y + h * 0.72)}" width="${n(w - 1.2)}" height="${n(h * 0.22)}" rx="${n(r * 0.4)}" fill="#000" opacity=".2"/>` +
-    (lbl
-      ? `<text x="${n(x + w / 2)}" y="${n(y + h * 0.64)}" fill="#fff" fill-opacity=".86" font-size="${n(clamp(h * 0.36, 2.4, 3.8))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>`
-      : "") +
+    (lbl ? vecText(x + w / 2, y + h * 0.66, lbl, clamp(h * 0.34, 2.4, 3.6), "#fff", { op: 0.88 }) : "") +
     `</g>`
   );
 }
@@ -276,7 +283,9 @@ export function dipIC(x, y, w = 32, h = 15, pfx = "gt", o = {}) {
     // half-moon pin-1 notch + dot
     `<path d="M${n(x)} ${n(y + h / 2 - 2.3)}a2.3 2.3 0 0 1 0 4.6Z" fill="#0e1012" stroke="#3c4249" stroke-width=".35"/>` +
     `<circle cx="${n(x + 4.2)}" cy="${n(y + h - 3.2)}" r="1" fill="#636b73"/>` +
-    `<text x="${n(x + w / 2 + 0.8)}" y="${n(y + h / 2 + 1.6)}" fill="#f2ddb0" font-size="${n(clamp(w / Math.max(4, lbl.length * 0.72), 3.2, 5.1))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>` +
+    vecText(x + w / 2 + 0.6, y + h / 2 + 1.4, lbl, clamp(w / Math.max(4, lbl.length * 0.85), 2.9, 4.4), "#f0e1c4", {
+      w: w - 6
+    }) +
     `</g>`
   );
 }
@@ -292,9 +301,7 @@ export function metalCan(x, y, r = 9.5, pfx = "gt", o = {}) {
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${body}" stroke="#2a2f34" stroke-width=".6"/>` +
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.82)}" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width=".55"/>` +
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.82)}" fill="url(#${pfx}bl)" opacity=".45"/>` +
-    (lbl
-      ? `<text x="${n(x)}" y="${n(y + 1.4)}" fill="#1d2125" font-size="${n(clamp(r * 0.45, 2.8, 4.4))}" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>`
-      : "") +
+    (lbl ? vecText(x, y + 1.3, lbl, clamp(r * 0.42, 2.6, 3.9), "#1f2428", { w: r * 1.45 }) : "") +
     `</g>`
   );
 }
@@ -325,9 +332,7 @@ export function potBack(x, y, r = 7.2, pfx = "gt", o = {}) {
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${pfx}br)" opacity=".65"/>` +
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.76)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5"/>` +
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${pfx}bl)" opacity=".4"/>` +
-    (lbl
-      ? `<text x="${n(x)}" y="${n(y + 1.3)}" fill="#252a2f" font-size="${n(clamp(r * 0.38, 2.3, 3.6))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>`
-      : "") +
+    (lbl ? vecText(x, y + 1.2, lbl, clamp(r * 0.34, 2.1, 3.2), "#272c31", { w: r * 1.45 }) : "") +
     `</g>`
   );
 }
@@ -384,7 +389,7 @@ export function battery9V(x, y, w = 44, h = 18, pfx = "gt", o = {}) {
     `<rect x="${n(x + 0.8)}" y="${n(y + 0.8)}" width="${n(w - 1.6)}" height="${n(h * 0.34)}" rx="1.6" fill="#fff" opacity=".18"/>` +
     // black vinyl snap-connector cap
     `<rect x="${n(x - 4.2)}" y="${n(y + h * 0.16)}" width="5.2" height="${n(h * 0.68)}" rx="1.2" fill="#18191b" stroke="#080809" stroke-width=".45"/>` +
-    `<text x="${n(x + w * 0.67)}" y="${n(y + h * 0.63)}" fill="${txtCol}" font-size="${n(clamp(h * 0.42, 4.4, 7.2))}" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${pos ? "+GND" : "9V"}</text>` +
+    vecText(x + w * 0.67, y + h * 0.64, pos ? "+GND" : "9V", clamp(h * 0.4, 4.2, 6.6), txtCol, { w: w * 0.56 }) +
     `</g>`
   );
 }
@@ -413,7 +418,7 @@ export function inductor(x, y, r = 17, pfx = "gt", o = {}) {
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.78)}" fill="#df4030" stroke="#7d180e" stroke-width=".4"/>` +
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="url(#${pfx}bl)" opacity=".7"/>` +
     `<path d="M${n(x - r * 0.56)} ${n(y - r * 0.16)}A${n(r * 0.6)} ${n(r * 0.6)} 0 0 1 ${n(x + r * 0.14)} ${n(y - r * 0.6)}" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="1.8" stroke-linecap="round"/>` +
-    `<text x="${n(x)}" y="${n(y + 1.6)}" fill="#fff2d6" font-size="${n(clamp(r * 0.28, 3.2, 4.8))}" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">FASEL</text>` +
+    vecText(x, y + 1.4, "FASEL", clamp(r * 0.25, 2.8, 4.2), "#fff2d6", { w: r * 1.3 }) +
     `</g>`
   );
 }
@@ -433,7 +438,7 @@ export function vacuumTube(x, y, r = 7.4, pfx = "gt", o = {}) {
     `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.2)}" fill="#fff3c4"/>` +
     // silver chrome getter flash + curved glass specular reflection
     `<path d="M${n(x - r * 0.65)} ${n(y - r * 0.15)}A${n(r * 0.7)} ${n(r * 0.7)} 0 0 1 ${n(x + r * 0.1)} ${n(y - r * 0.7)}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.25" stroke-linecap="round"/>` +
-    `<text x="${n(x)}" y="${n(y + r + 5.6)}" fill="#f5e1be" font-size="3.9" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>` +
+    vecText(x, y + r + 5.2, lbl, 3.4, "#f5e1be", { w: r * 2.1 }) +
     `</g>`
   );
 }
@@ -517,8 +522,7 @@ export function epoxyGoop(x, y, rx = 36, ry = 25, pfx = "gt", xray = false) {
     // studio softbox glossy reflections on poured resin
     `<path d="M${n(x - rx * 0.56)} ${n(y - ry * 0.36)}Q${n(x - rx * 0.1)} ${n(y - ry * 0.78)} ${n(x + rx * 0.42)} ${n(y - ry * 0.42)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>` +
     `<path d="M${n(x - rx * 0.22)} ${n(y + ry * 0.58)}Q${n(x + rx * 0.28)} ${n(y + ry * 0.72)} ${n(x + rx * 0.62)} ${n(y + ry * 0.34)}" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.3" stroke-linecap="round"/>` +
-    `<text x="${n(x)}" y="${n(y - 1)}" fill="#efe2c6" font-size="5.6" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">EPOXY GOOP</text>` +
-    `<text x="${n(x)}" y="${n(y + 6.5)}" fill="#b9aa8c" font-size="3.6" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">${xray ? "X-Ray active" : "Toggle X-Ray to peek"}</text>` +
+    vecText(x, y - 0.6, "GOOP", 4.8, "#efe2c6") +
     `</g>`
   );
 }
@@ -540,8 +544,7 @@ export function dspChip(x, y, s = 34, pfx = "gt", lbl = "DSP") {
     `<rect x="${n(x)}" y="${n(y)}" width="${n(s)}" height="${n(s)}" rx="1.8" fill="#171a1f" stroke="#08090a" stroke-width=".6"/>` +
     `<path d="M${n(x + 1)} ${n(y + s - 1)}V${n(y + 1)}H${n(x + s - 1)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width=".75"/>` +
     `<circle cx="${n(x + 4.2)}" cy="${n(y + 4.2)}" r="1.2" fill="#6f7882"/>` +
-    `<text x="${n(x + s / 2)}" y="${n(y + s / 2 + 1)}" fill="#9fd9ff" font-size="6.1" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${esc(lbl)}</text>` +
-    `<text x="${n(x + s / 2)}" y="${n(y + s / 2 + 7)}" fill="#6d9ec2" font-size="3.4" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">24-BIT</text>` +
+    vecText(x + s / 2, y + s / 2 + 1.7, lbl, 4.8, "#b7dcf2", { w: s - 6 }) +
     `</g>`
   );
 }

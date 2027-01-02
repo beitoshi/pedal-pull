@@ -210,9 +210,10 @@ module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   await t.click("#ppt-circuit", 40);
   if (!t.$("#ppp-circuit [data-copen]")) fail("Circuit stop missing one-tap Open it up button");
   await t.click("[data-copen]", 80);
-  await tick(1400);
+  await tick(1900);
   if (!t.$(".ppstage.case-open") || !t.$(".ppstage .cg-shelf-svg"))
     fail("One-tap open did not reveal real internal wiring on the shelf");
+  if (t.$(".ppstage .ppopen-bar")) fail("Tiny shelf buttons should be removed from .ppstage");
   await t.click("[data-cexpand]", 60);
   if (!t.$("#workbench[open]") || !t.$("#workbench .cg-svg"))
     fail("Expand did not open full-screen workbench");

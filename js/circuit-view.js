@@ -180,19 +180,17 @@ export function circuitHTML(d) {
 
   if (mode === "inside") {
     const body = isOpen
-      ? `<div class="ccopen-banner">` +
-        `<div><b>Case open on the shelf</b><small>Tap any glowing part above, step through below, or open full-screen.</small></div>` +
-        `<button type="button" class="ccopen-btn sm" data-cexpand>Expand &#8599;</button>` +
+      ? `<div class="ccopen-bar">` +
+        `<button type="button" class="btn small" data-cexpand>Expand workbench</button>` +
+        `<button type="button" class="btn ghost small" data-creplay>Replay</button>` +
+        `<button type="button" class="btn ghost small" data-cclose>Close case</button>` +
         `</div>` +
         drawerHTML(entry, arch, citeNums, true)
       : `<div class="ccopen-card">` +
-        `<div class="ccopen-copy">` +
-        `<b>Look inside the ${esc(p.n)}</b>` +
-        `<p>Flips the pedal right on the shelf, spins out its real fasteners, and reveals the internal PCB &amp; flying wires.</p>` +
-        `</div>` +
-        `<div class="ccopen-btns">` +
-        `<button type="button" class="ccopen-btn" data-copen>&#9654; Open it up</button>` +
-        `<button type="button" class="ccreseal" data-cexpand>Workbench &#8599;</button>` +
+        `<p>Turns the pedal over on the shelf and removes its backplate to show the wiring inside.</p>` +
+        `<div class="ccopen-bar">` +
+        `<button type="button" class="btn small" data-copen>Open case</button>` +
+        `<button type="button" class="btn ghost small" data-cexpand>Open workbench</button>` +
         `</div>` +
         `</div>` +
         `<div class="ccmeta">` +
@@ -284,8 +282,8 @@ function renderWorkbench(pid) {
     `<header class="wbtop">` +
     `<div class="wbtitle"><h3>${esc(p.n)}</h3><small>${esc(arch.name)} · ${esc(pwrChipLabel(entry))}</small></div>` +
     `<div class="wbacts">` +
-    `<button type="button" class="wbxray${xray ? " on" : ""}" data-wbxray aria-pressed="${xray}">X-Ray: Schematic</button>` +
-    `<button type="button" class="wbclose" data-wbclose aria-label="Close workbench">&#10005; Close</button>` +
+    `<button type="button" class="btn ${xray ? "" : "ghost "}small" data-wbxray aria-pressed="${xray}">X-Ray</button>` +
+    `<button type="button" class="btn ghost small" data-wbclose aria-label="Close workbench">Close</button>` +
     `</div>` +
     `</header>` +
     `<div class="wbmat">` +
@@ -299,9 +297,9 @@ function renderWorkbench(pid) {
     `</div>` +
     (cur.hots.length > 1
       ? `<div class="wbstep">` +
-        `<button type="button" class="wbstep-btn" data-wbstep="-1" aria-label="Previous component">← Prev</button>` +
+        `<button type="button" class="btn ghost small" data-wbstep="-1" aria-label="Previous component">Prev</button>` +
         `<span>${cur.idx + 1} / ${cur.hots.length}</span>` +
-        `<button type="button" class="wbstep-btn" data-wbstep="1" aria-label="Next component">Next →</button>` +
+        `<button type="button" class="btn ghost small" data-wbstep="1" aria-label="Next component">Next</button>` +
         `</div>`
       : "") +
     `</footer>` +
@@ -378,17 +376,6 @@ export function handleCircuitShelfClick(dlg, p, e) {
     openWorkbench(dlg, p.id);
     return true;
   }
-  if (e.target.closest("[data-creplay]")) {
-    triggerOpen(dlg, p);
-    return true;
-  }
-  if (e.target.closest("[data-cclose]")) {
-    opened.delete(p.id);
-    closeCase(dlg, false);
-    tick();
-    redraw(dlg, p.id);
-    return true;
-  }
   const hEl = e.target.closest("[data-chot]");
   if (hEl && opened.has(p.id)) {
     hotId = hEl.dataset.chot;
@@ -403,7 +390,7 @@ export function handleCircuitShelfClick(dlg, p, e) {
     else openWorkbench(dlg, p.id);
     return true;
   }
-  return opened.has(p.id) && !!e.target.closest(".ppopen-bar");
+  return false;
 }
 
 function selectHot(dlg, pid, nextId) {
@@ -471,6 +458,17 @@ export function wireCircuit(dlg) {
 
     if (e.target.closest("[data-copen]")) {
       triggerOpen(dlg, p);
+      return;
+    }
+    if (e.target.closest("[data-creplay]")) {
+      triggerOpen(dlg, p);
+      return;
+    }
+    if (e.target.closest("[data-cclose]")) {
+      opened.delete(p.id);
+      closeCase(dlg, false);
+      tick();
+      redraw(dlg, pid);
       return;
     }
     if (e.target.closest("[data-cexpand]")) {

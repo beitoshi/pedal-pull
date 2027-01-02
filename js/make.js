@@ -22,9 +22,9 @@ const FOIL = {
   done: 611,
   end: 1040
 };
-/* Beat table for showOpen(): composed today from clank + detent + open in sfx/menu.wav.
-   Swap to a single custom ~1.1s "open" recording later by updating these ms marks and rig.sound */
-const OPEN = { flip: 0, clicks: [210, 340, 470, 600], pop: 740, done: 740, end: 1120 };
+/* Beat table for showOpen(): true 3D flip to backplate (0->400ms), 140ms pause to read the back,
+   rhythmic unscrew clicks (560->1010ms), latch pop lifting the plate off (1180ms), settle at 1620ms. */
+const OPEN = { flip: 400, clicks: [560, 710, 860, 1010], pop: 1180, done: 1180, end: 1620 };
 // how long before the first sound the picture sets off, so that the first part has time to fall
 const LEAD = 80;
 /* The picture follows the sound's own clock. Sound that is not running after WAIT ms (an iPhone's audio can be asleep) is
@@ -578,11 +578,6 @@ export function showAgain(root, p, worn) {
 }
 
 /* ---------- Open the case (real gutshot right on the shelf, in the exact vein of Make / Foil) ---------- */
-function removeOpenBar(stage) {
-  stage?.classList.remove("case-open");
-  stage?.querySelector(".ppopen-bar")?.remove();
-}
-
 export function closeCase(root, quiet) {
   const oc = openedCase;
   if (!oc && !now?.onEnd) return;
@@ -591,7 +586,7 @@ export function closeCase(root, quiet) {
   const stage = root?.querySelector(".ppstage") || oc?.root?.querySelector(".ppstage");
   const ped = stage?.querySelector(".ppped");
   if (ped && oc?.plain) ped.innerHTML = oc.plain;
-  removeOpenBar(stage);
+  stage?.classList.remove("case-open");
   if (!quiet && stage) SFX.ui("close");
 }
 
@@ -608,14 +603,6 @@ export function settleOpenShelf(root, p, entry, arch, opts = {}) {
   openedCase = { root, pid: p.id, plain, p, entry, arch };
   stage.classList.add("case-open");
   renderShelfGuts(ped, p, entry, arch, opts.hotId || "");
-  stage.querySelector(".ppopen-bar")?.remove();
-  const bar = document.createElement("div");
-  bar.className = "ppopen-bar";
-  bar.innerHTML =
-    `<button type="button" class="ppopen-pill hi" data-cexpand>Expand &#8599;</button>` +
-    `<button type="button" class="ppopen-pill" data-creplay aria-label="Replay opening animation">&#8635;</button>` +
-    `<button type="button" class="ppopen-pill" data-cclose>Close</button>`;
-  stage.append(bar);
 }
 
 export function updateOpenShelf(root, p, entry, arch, hotId) {
@@ -630,7 +617,7 @@ export function showOpen(root, p, entry, arch, opts = {}) {
   const ped = stage?.querySelector(".ppped");
   if (!stage || !ped) return;
   const plain = openedCase?.pid === p.id ? openedCase.plain : ped.innerHTML;
-  removeOpenBar(stage);
+  stage.classList.remove("case-open");
   if (openedCase?.pid === p.id) ped.innerHTML = plain;
   openedCase = null;
 
@@ -658,8 +645,8 @@ export function showOpen(root, p, entry, arch, opts = {}) {
       x: s.x,
       y: s.y
     })),
-    { at: OPEN.pop + 70, x: cx - bw * 0.14, y: cy - bh * 0.08 },
-    { at: OPEN.pop + 160, x: cx + bw * 0.16, y: cy + bh * 0.06 }
+    { at: OPEN.pop + 80, x: cx - bw * 0.14, y: cy - bh * 0.08 },
+    { at: OPEN.pop + 190, x: cx + bw * 0.16, y: cy + bh * 0.06 }
   ];
 
   start(root, null, p, "open", OPEN, {
@@ -683,49 +670,78 @@ export function showOpen(root, p, entry, arch, opts = {}) {
       const guts = el(".mguts");
       const tool = el(".mtool");
       const screwEls = all(".mscrew");
+      const half = OPEN.flip / 2;
 
-      // Beat 0 (-LEAD -> 0ms): lift & 180° flip onto real stamped backplate + thump
+      // Beat 0 (0 -> 400ms): unmistakable 3D flip onto the stamped backplate + gentle lift + knock landing
       move(
         rig,
-        [{ transform: "none" }, { transform: "translateY(-5px) rotate(-1.4deg)", offset: 0.55 }, { transform: "none" }],
-        -LEAD,
-        LEAD,
-        "ease-in",
+        [{ transform: "none" }, { transform: "translateY(-8px) scale(1.03)", offset: 0.5 }, { transform: "none" }],
+        0,
+        OPEN.flip,
+        EASE,
         "none"
       );
       move(
         front,
         [
-          { opacity: 1, transform: `translate(${cx}px,0) scaleX(1) translate(${-cx}px,0)` },
-          { opacity: 1, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` },
-          { opacity: 0, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` }
+          {
+            opacity: 1,
+            filter: "brightness(1)",
+            transform: `perspective(560px) translate(${cx}px,0) rotateY(0deg) translate(${-cx}px,0)`
+          },
+          {
+            opacity: 1,
+            filter: "brightness(.72)",
+            transform: `perspective(560px) translate(${cx}px,0) rotateY(90deg) translate(${-cx}px,0)`
+          }
         ],
-        -LEAD,
-        LEAD * 0.65,
+        0,
+        half,
         "ease-in"
       );
+      move(front, [{ opacity: 1 }, { opacity: 0 }], half - 4, 8, "linear", "forwards");
       move(
         back,
         [
-          { opacity: 0, transform: `translate(${cx}px,0) scaleX(0.04) translate(${-cx}px,0)` },
-          { opacity: 1, offset: 0.12 },
-          { opacity: 1, transform: "none" }
+          {
+            opacity: 0,
+            filter: "brightness(.72)",
+            transform: `perspective(560px) translate(${cx}px,0) rotateY(-90deg) translate(${-cx}px,0)`
+          },
+          { opacity: 1, offset: 0.04 },
+          {
+            opacity: 1,
+            filter: "brightness(1)",
+            transform: `perspective(560px) translate(${cx}px,0) rotateY(0deg) translate(${-cx}px,0)`
+          }
         ],
-        -LEAD * 0.4,
-        LEAD * 0.48,
+        half,
+        half,
         "ease-out"
       );
+      screwEls.forEach(s =>
+        move(
+          s,
+          [
+            { opacity: 0, transform: `perspective(560px) translate(${cx}px,0) rotateY(-90deg) translate(${-cx}px,0)` },
+            { opacity: 1, offset: 0.04 },
+            { opacity: 1, transform: `perspective(560px) translate(${cx}px,0) rotateY(0deg) translate(${-cx}px,0)` }
+          ],
+          half,
+          half,
+          "ease-out"
+        )
+      );
       move(guts, [{ opacity: 0 }, { opacity: 1 }], OPEN.pop - 60, 40);
-      screwEls.forEach(s => move(s, [{ opacity: 0 }, { opacity: 1 }], -LEAD * 0.25, 28));
-      thump(move, rig, 0, 2.5);
+      thump(move, rig, OPEN.flip, 2.8);
 
-      // Beats 1..n: tool slides in from off-stage (like showFoil's 1/4" cable) and spins each fastener out
+      // Beats 1..n (560->1010ms): driver slides in after a brief 140ms pause to read the backplate, spins each fastener out
       const offX = bx - 44;
       const offY = by - 26;
       const toolFrames = [{ offset: 0, opacity: 0, transform: `translate(${offX}px,${offY}px) rotate(-32deg)` }];
-      const tStart = Math.max(40, clicks[0] - 110);
-      const tEnd = Math.min(OPEN.pop - 25, clicks[clicks.length - 1] + 95);
-      const tSpan = Math.max(120, tEnd - tStart);
+      const tStart = Math.max(OPEN.flip + 40, clicks[0] - 110);
+      const tEnd = Math.min(OPEN.pop - 30, clicks[clicks.length - 1] + 95);
+      const tSpan = Math.max(140, tEnd - tStart);
       screws.forEach((s, i) => {
         const at = clicks[Math.min(i, clicks.length - 1)];
         const o1 = Math.max(0.04, Math.min(0.95, (at - 24 - tStart) / tSpan));
@@ -736,32 +752,32 @@ export function showOpen(root, p, entry, arch, opts = {}) {
           screwEls[i],
           [
             { opacity: 1, transform: round(s.x, s.y, 0, 1) },
-            { opacity: 1, transform: round(s.x, s.y, -180, 1.08), offset: 0.36 },
-            { opacity: 0, transform: round(s.x + 8, s.y - 16, -420, 0.25) }
+            { opacity: 1, transform: round(s.x, s.y, -190, 1.08), offset: 0.36 },
+            { opacity: 0, transform: round(s.x + 8, s.y - 18, -440, 0.25) }
           ],
           at - 18,
-          170,
+          190,
           EASE
         );
       });
       toolFrames.push({ offset: 1, opacity: 0, transform: `translate(${offX}px,${offY}px) rotate(-20deg)` });
       move(tool, toolFrames, tStart, tSpan, EASE);
 
-      // Beat pop (740ms): backplate pops off, warm lamp halo glows, 18° shine sweeps the PCB
+      // Beat pop (1180ms): backplate visibly lifts up & tilts away, revealing open guts with lamp halo + 18° shine
       move(
         back,
         [
           { opacity: 1, transform: "none" },
-          { opacity: 1, transform: "translateY(-10px) rotate(-2deg) scale(1.02)", offset: 0.3 },
-          { opacity: 0, transform: "translateY(-38px) rotate(-5deg) scale(0.94)" }
+          { opacity: 1, transform: "translateY(-14px) rotate(-2.5deg) scale(1.02)", offset: 0.32 },
+          { opacity: 0, transform: "translateY(-46px) rotate(-6deg) scale(0.94)" }
         ],
         OPEN.pop - 12,
-        240,
+        300,
         EASE
       );
-      thump(move, rig, OPEN.pop, 3, 0.972);
+      thump(move, rig, OPEN.pop, 2.8, 0.974);
       glow(move, el(".pplit"), OPEN.pop, LAMP[Math.max(2, p.t)], 460);
-      shineOver({ move, el, box: [bx, by, bw, bh], way: 1, from: OPEN.pop + 30, at: [OPEN.pop + 330] });
+      shineOver({ move, el, box: [bx, by, bw, bh], way: 1, from: OPEN.pop + 30, at: [OPEN.pop + 360] });
       glint(move, all(".mglint"), glintPts);
     }
   });
