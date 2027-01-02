@@ -55,7 +55,7 @@ dialog#entry[open]{animation:none}
   height:40px;
   padding:0;
   border:0;
-  border-radius:9px;
+  border-radius:var(--r-key);
   cursor:pointer;
   font:800 14px/1.05 var(--display);
   letter-spacing:.01em;
@@ -181,7 +181,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   white-space:nowrap;
   cursor:pointer;
 }
-.ppplate [role=tab] span{display:block;padding:0 9px;border-radius:5px;background:var(--win);box-shadow:var(--winIn)}
+.ppplate [role=tab] span{display:block;padding:0 9px;border-radius:var(--r-tag);background:var(--win);box-shadow:var(--winIn)}
 .ppplate [aria-selected=true] span{color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
 .ppplate [role=tab]::before{content:"";position:absolute;inset:-9px -6px}
 .ppplate [role=tab]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}

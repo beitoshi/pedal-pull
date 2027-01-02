@@ -109,7 +109,7 @@
   margin:0 4px 2px 0;
   padding:3px 6px 2px;
   border:1.5px solid currentColor;
-  border-radius:4px;
+  border-radius:var(--r-tag);
   font:800 11px/1 var(--display);
   font-stretch:112%;
   letter-spacing:.06em;
@@ -241,7 +241,7 @@
   font:inherit;
   cursor:pointer;
   transition:transform var(--dur-2) var(--spring);
-  border-radius:6px;
+  border-radius:var(--r-key);
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .bbtile:active{transform:scale(.95);transition-duration:var(--dur-press)}
@@ -355,7 +355,7 @@
   left:-4px;
   font:700 8.5px var(--sans);
   padding:1px 4px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:var(--gold);
   color:#24211e;
 }
@@ -366,7 +366,7 @@
 .bbm{color:rgb(var(--bink));display:flex;flex-direction:column}
 .bbm .muted{color:rgb(var(--bink) / .74)}
 .bbside{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bbpass{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:rgb(var(--bink) / .16)}
+.bbpass{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:var(--r-tag);background:rgb(var(--bink) / .16)}
 .bblights{display:flex;gap:9px;padding:3px;flex:none}
 /* round wins: two of the shared lamps (css/2-parts.css) in a brass bezel */
 .bblights i{width:13px;height:13px;box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass)}
@@ -398,8 +398,8 @@
 .bbtot b{font:800 18px var(--mono)}
 .bbtot i{font-style:normal}
 .bbtip{font-weight:500}
-.bbselp{display:inline-grid;place-items:center;padding:0 6px;border-radius:999px;font:800 13px var(--mono);vertical-align:1px}
-.bbloan{position:absolute;font:700 8.5px var(--sans);text-transform:uppercase;border-radius:999px;background:var(--mute);color:var(--surf)}
+.bbselp{display:inline-grid;place-items:center;padding:0 6px;border-radius:var(--r-tag);font:800 13px var(--mono);vertical-align:1px}
+.bbloan{position:absolute;font:700 8.5px var(--sans);text-transform:uppercase;border-radius:var(--r-tag);background:var(--mute);color:var(--surf)}
 .bbguide{
   margin-top:14px;
   padding:22px 20px;
@@ -430,7 +430,7 @@
   align-items:center;
   gap:2px;
   padding:8px 2px;
-  border-radius:10px;
+  border-radius:var(--r-key);
   background:#efe8dc;
   color:#24211e;
   font-size:10.5px;
@@ -444,7 +444,7 @@
   gap:10px;
   align-items:center;
   padding:8px 10px;
-  border-radius:10px;
+  border-radius:var(--r-key);
   font-size:var(--fs-body-s);
   background:color-mix(in srgb,var(--rc) 12%,var(--bwell2));
   box-shadow:inset 4px 0 0 var(--rc);
@@ -464,7 +464,7 @@
   font:700 10px var(--sans);
   text-transform:uppercase;
   padding:2px 7px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:var(--gold);
   color:#24211e;
 }
@@ -830,7 +830,7 @@ body.bbon{overflow:hidden}
 /* the small buttons along the top of a game look small, but feel a touch over 48px */
 :is(.bbtop,.gatop,.cdtop,.mptop,.ghead) .btn.small::after{content:"";position:absolute;inset:-6px -4px}
 .bbrd{flex:1;text-align:center;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--brassink)}
-.bbhp{position:absolute;display:grid;place-items:center;border-radius:999px;font:800 11px var(--mono);background:var(--tc);color:#fff}
+.bbhp{position:absolute;display:grid;place-items:center;border-radius:var(--r-tag);font:800 11px var(--mono);background:var(--tc);color:#fff}
 .bbinfo{
   flex:none;
   height:88px;
@@ -1059,7 +1059,7 @@ body.bbon{overflow:hidden}
   font-size:13px;
   margin-top:8px;
   padding:4px 12px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:#24211e;
   color:#efe8dc;
   animation:bbirise .4s .5s both;
@@ -1071,7 +1071,7 @@ body.bbon{overflow:hidden}
   max-width:260px;
   margin-top:6px;
   padding:3px 9px;
-  border-radius:4px;
+  border-radius:var(--r-tag);
   background:#f3e6cc;
   color:#2a1d10;
   animation:bbirise .4s .44s both;
@@ -1081,7 +1081,7 @@ body.bbon{overflow:hidden}
   align-items:center;
   gap:3px;
   padding:1px 7px 1px 3px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:color-mix(in srgb,var(--gold) 22%,transparent);
   vertical-align:middle;
 }
@@ -1345,7 +1345,7 @@ body.bbon{overflow:hidden}
     linear-gradient(180deg,#f8eed9,#efe0c3);
   border:0;
   box-shadow:inset 4px 0 0 #a8321e,0 3px 0 rgba(90,60,25,.35),var(--shadow);
-  border-radius:6px;
+  border-radius:3px;
 }
 .gticket:not(:disabled):hover{transform:translateY(-3px)}
 .gticket:not(:disabled):active{transform:scale(.97);transition-duration:var(--dur-press)}
@@ -1484,7 +1484,7 @@ body.bbon{overflow:hidden}
   font:700 10.5px var(--sans);
   white-space:nowrap;
   padding:3px 7px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:#f2ede4;
   color:#17181a;
   box-shadow:0 4px 10px -4px rgba(0,0,0,.5);
@@ -1548,7 +1548,7 @@ body.bbon{overflow:hidden}
   letter-spacing:.03em;
   color:var(--tc);
   background:color-mix(in srgb,var(--tc) 13%,transparent);
-  border-radius:999px;
+  border-radius:var(--r-tag);
   padding:2px 6px;
 }
 .bbtile .gart,.bbbc .gart{border-radius:4px}
@@ -1695,7 +1695,7 @@ body.gigon{overflow:hidden}
   display:inline-block;
   font:700 12px var(--sans);
   padding:4px 9px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   color:var(--ok);
   background:color-mix(in srgb,var(--ok) 14%,transparent);
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 50%,transparent);
@@ -1719,7 +1719,7 @@ body.gigon{overflow:hidden}
   flex:none;
   font:700 11px var(--mono);
   padding:4px 8px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   background:color-mix(in srgb,var(--gold) 22%,transparent);
   color:rgb(var(--bink));
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 60%,transparent);
@@ -1758,13 +1758,13 @@ body.gigon{overflow:hidden}
 .gagrid .gtile{
   gap:2px;
   padding:4px 4px 5px;
-  border-radius:10px;
+  border-radius:var(--r-key);
   background:#efe8dc;
   color:#24211e;
   border:0;
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 45%,transparent),0 2px 0 rgba(0,0,0,.35);
 }
-.gagrid .gtile .gart{aspect-ratio:5/4;border-radius:7px}
+.gagrid .gtile .gart{aspect-ratio:5/4;border-radius:5px}
 .gagrid .gtile .gnm{font-size:10px;line-height:1.15;min-height:2.3em;text-align:center}
 .gagrid .gtile .gkind{font:600 9px var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:center;font-size:9.5px;color:#5d564c}
 .gagrid .gtn{
@@ -1776,7 +1776,7 @@ body.gigon{overflow:hidden}
   padding:0 5px;
   display:grid;
   place-items:center;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   font:800 10.5px var(--mono);
   background:#5f5a52;
   color:#fff;
@@ -1853,7 +1853,7 @@ body.gigon{overflow:hidden}
   display:inline-block;
   margin:3px 0 0 4px;
   padding:2px 8px;
-  border-radius:999px;
+  border-radius:var(--r-tag);
   font-size:var(--fs-meta);
   font-weight:700;
   box-shadow:inset 0 0 0 1px var(--edge);
@@ -2160,7 +2160,7 @@ body.cdon{overflow:hidden}
   color:#e9c983;
   background:#3a2312;
   padding:2px 7px;
-  border-radius:99px;
+  border-radius:var(--r-tag);
   opacity:.75;
 }
 .cdslot.hov::before,.cdslot:focus-visible::before{border-top:2px solid #f2d79c}
@@ -2281,7 +2281,7 @@ body.cdon{overflow:hidden}
   right:8px;
   padding:3px 6px 2px;
   border:2px solid #1f7a56;
-  border-radius:4px;
+  border-radius:var(--r-tag);
   font:800 14px/1 var(--sans);
   font-style:normal;
   color:#1f7a56;
@@ -2455,7 +2455,7 @@ body.mpon{overflow:hidden}
   justify-content:center;
   padding:6px 10px;
   border:0;
-  border-radius:8px;
+  border-radius:var(--r-key);
   font:600 14px/1.2 var(--sans);
   text-align:center;
   color:#2a1d10;

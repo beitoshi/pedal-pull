@@ -24,6 +24,10 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --fs-caption:12px;
   --fs-label:11px;
   --r:22px;
+  /* corners. Round (50%) is for what is round in life: knobs, lamps, arrows, Close. Whatever you press, and the small plates you
+     read, have --r-key; the tags and lit windows on them --r-tag; printed paper 2 or 3 px. Cards and sheets have their own */
+  --r-key:8px;
+  --r-tag:4px;
   --dur-press:.12s;
   --dur-1:.2s;
   --dur-2:.3s;
