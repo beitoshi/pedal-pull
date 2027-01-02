@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: the knob's tick, test copy</title></head>
+<body style="background:#16130f;color:#f2ede4;font:17px system-ui;padding:28px">Opening a pedal page…
+<script>
+(async()=>{
+  await import("./data.js").catch(()=>{});
+  const owned={};
+  (window.PP?.pedals||[]).filter((p,i)=>i%3===0||p.id==="ts9").forEach((p,i)=>owned[p.id]={n:1,foil:false,at:i+1});
+  localStorage.setItem("pedalpull.hapticstest",JSON.stringify({v:1,welcomed:true,packs:40,opened:12,parts:340,dry:4,owned}));
+  location.replace("index.html#collection")})();
+</script></body></html>

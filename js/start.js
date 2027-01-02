@@ -43,3 +43,6 @@ addEventListener(
     }),
   { once: true }
 );
+
+// test copy only: straight to a pedal page
+setTimeout(() => import("./pedal-page.js").then(m => m.openEntry("ts9", null, true)), 500);

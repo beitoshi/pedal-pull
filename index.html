@@ -220,7 +220,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 /* the case of the season you last chose is there from the first drawing on, so another one is neither fetched nor seen */
 (function () {
   try {
-    var n = JSON.parse(localStorage.getItem("pedalpull.v1") || "{}").season;
+    var n = JSON.parse(localStorage.getItem("pedalpull.hapticstest") || "{}").season;
     if (n === 1 || n === 2 || n === 3) document.getElementById("boxbtn").dataset.case = n;
   } catch (e) {}
 })();
@@ -360,7 +360,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
     go = document.getElementById("wGo"),
     s = null;
   try {
-    s = JSON.parse(localStorage.getItem("pedalpull.v1"));
+    s = JSON.parse(localStorage.getItem("pedalpull.hapticstest"));
   } catch (e) {}
   if ((s && s.v === 1 && (s.welcomed || s.opened)) || !/^#?(packs|boxes)?$/.test(location.hash) || !d.showModal) return;
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("in");
