@@ -1,4 +1,8 @@
 /* Pedal Pull styles, 1 of 7. Everything the other files build on: colours, type, light and dark, and the plain page. */
+/* Each file is a layer, and a later one wins over an earlier one whatever the selectors are, so a file never has to shout (!important)
+   to be heard over the files before it. With !important it is the other way round: the earlier layer wins. */
+@layer tokens, parts, shell, cards, board, games, pedal-page;
+@layer tokens{
 
 /* ======== Colours, type and light: every value the rest builds on ======== */
 html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipulation}
@@ -295,6 +299,8 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;justify-conten
   padding-right:max(16px,4vw,env(safe-area-inset-right,0px));
 }
 [hidden]{display:none!important}
+/* Read the story keeps its room in a box while it is hidden (css/4-cards.css) */
+#revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important}
 section:not([hidden]){animation:viewin var(--dur-3) var(--ease)}
 /* the very first screen is simply there; the fade is for moving between screens (js/shell.js takes this class off) */
 section.first:not([hidden]){animation:none}
@@ -355,4 +361,6 @@ html.zoomed *{touch-action:manipulation!important}
 }
 @keyframes viewin {
   from{opacity:0;transform:translateY(12px)}
+}
+
 }

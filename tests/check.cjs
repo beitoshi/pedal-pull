@@ -1,4 +1,4 @@
-// Pedal Pull's checks: plays fifteen scripted sessions in a browser page without a screen and makes sure every
+// Pedal Pull's checks: plays sixteen scripted sessions in a browser page without a screen and makes sure every
 // screen and every save looks exactly as recorded in tests/expected.json.
 //
 //   npm test             compare with tests/expected.json (this is what runs on every pull request)
@@ -12,12 +12,12 @@
 // "art" (every pedal drawing in every look) and "presses" (every pedal in every family tree
 // opens), "snags" (things that once broke: leaving part way, midnight, odd saves), "loans" (which pedals Battle
 // lends a deck with empty places), "resume" (a battle is still there after the game is closed), "tilt" (tilt turns itself off when a phone can't keep up), "zoom" (the phone's own page zoom stays out of the games), "backup" (Export and Import save)
-// "spoken" (taps in a box, and a first box played with a screen reader) "mouse" (a new player at a computer) "sounds" (one sound for each menu press, by tests/menu-sounds.cjs) "cables" (every plug on the Board on its jack) and "making" (every pedal made and turned to foil). The clock and the dice are fixed, so a run only changes when the game does.
+// "spoken" (taps in a box, and a first box played with a screen reader) "mouse" (a new player at a computer) "sounds" (one sound for each menu press, by tests/menu-sounds.cjs) "cables" (every plug on the Board on its jack) "making" (every pedal made and turned to foil) and "shelf" (the showcase button and the Spoiler-free shelf). The clock and the dice are fixed, so a run only changes when the game does.
 const { spawn } = require("child_process");
 const crypto = require("crypto");
 const fs = require("fs"), path = require("path");
 
-const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "resume", "tilt", "zoom", "backup", "spoken", "mouse", "sounds", "cables", "making"];
+const SCENARIOS = ["main", "returning", "art", "presses", "snags", "loans", "resume", "tilt", "zoom", "backup", "spoken", "mouse", "sounds", "cables", "making", "shelf"];
 const here = __dirname, outDir = path.join(here, "out"), expectedFile = path.join(here, "expected.json");
 const mode = process.argv[2] || "";
 if (!["", "--update", "--base"].includes(mode)) { console.log("usage: node tests/check.cjs [--update|--base]"); process.exit(2); }

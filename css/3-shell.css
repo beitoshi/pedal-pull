@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 3 of 7. The frame round every screen, the sheets, and the Boxes screen with its case. */
+@layer shell{
 
 /* ======== Top bar, tab bar and footer ======== */
 header{
@@ -137,10 +138,8 @@ dialog.sheet{
   -webkit-overflow-scrolling:touch;
   border-radius:14px;
 }
-dialog.sheet .ebt{opacity:1;transform:none}
 dialog.sheet .ebody{padding-top:4px}
 dialog.sheet .goals,dialog.sheet .daily{margin:0}
-dialog.sheet .entry{border-radius:14px}
 .oddslink{
   align-self:flex-start;
   border:0;
@@ -166,7 +165,6 @@ dialog.sheet .entry{border-radius:14px}
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 #odds .ebody{padding-top:4px}
-#odds .ebt{opacity:1;transform:none}
 .otable{overflow-x:auto;border:1px solid var(--edge);border-radius:6px;box-shadow:inset 0 0 0 1px var(--prule)}
 .otable table{width:100%;border-collapse:collapse;font-size:var(--fs-body-s);font-variant-numeric:tabular-nums}
 .otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
@@ -232,7 +230,7 @@ dialog.sheet .entry{border-radius:14px}
 #aboutText p{margin:0 0 8px;max-width:none}
 @media (max-width:600px) {
   dialog.sheet{margin:auto 0 0;max-width:100vw;max-height:88vh;border-radius:14px 14px 0 0}
-  dialog.sheet .entry{padding-bottom:env(safe-area-inset-bottom,0px);border-radius:14px 14px 0 0}
+  dialog.sheet .entry{padding-bottom:env(safe-area-inset-bottom,0px)}
 }
 @keyframes pop {
   0%{opacity:0;transform:translateY(20px) scale(.94)}
@@ -1108,4 +1106,6 @@ html:has(dialog[open]) #v-packs .bob,html:has(dialog[open]) #v-packs .boxshadow,
   height:168px;
   left:-60px;
   top:-84px;
+}
+
 }

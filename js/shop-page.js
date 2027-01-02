@@ -2,7 +2,21 @@
    the knob on the counter under it picks what lies on the counter: its story, how it sounds, its details, its family,
    and what it does in the games. js/pedal-page.js works out what a player has unlocked and what the buttons do; this
    file only draws it. Nothing here changes the save. */
-import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, secret, shortName, TIERS, UNLOCKS } from "./core.js";
+import {
+  byId,
+  CRAFT_COST,
+  esc,
+  famById,
+  FOIL_MAKE,
+  kids,
+  ordinal,
+  P,
+  S,
+  secret,
+  shortName,
+  TIERS,
+  UNLOCKS
+} from "./core.js";
 import { SFX } from "./sound.js";
 import { art, cardArt, era, firstYear, isWorn, sayName, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";

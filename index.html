@@ -69,11 +69,16 @@
     } catch (e) {
       return false;
     }
+    look(rs);
+    return true;
+  }
+  // the rules stand inside their file's @layer
+  function look(rs) {
     for (var j = 0; j < rs.length; j++) {
       var r = rs[j];
       if (r.media && /prefers-color-scheme/.test(r.media.mediaText)) rules.push([r, r.media.mediaText]);
+      else if (r.cssRules) look(r.cssRules);
     }
-    return true;
   }
   for (var i = 0; i < document.styleSheets.length; i++)
     if (!/\blater\b/.test((document.styleSheets[i].ownerNode || {}).className)) collect(document.styleSheets[i]);

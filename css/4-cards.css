@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 4 of 7. A card and everywhere one is the star: opening a box, the big card view and sharing it. */
+@layer cards{
 
 /* ======== The card ======== */
 .card{
@@ -617,7 +618,7 @@ html.nosel *{-webkit-user-select:none!important;user-select:none!important;curso
 #revealWrap .lore{height:calc(2em * 1.45)}
 /* Read the story sits beside Reveal all and shows once a card is face up; while hidden it keeps its room, so the stage never recentres when a card turns */
 #revealWrap #rRead{transition:opacity .25s var(--ease) .1s,transform var(--dur-3) var(--spring)}
-#revealWrap:not(.summary) #rRead[hidden]{display:inline-block!important;visibility:hidden;opacity:0}
+#revealWrap:not(.summary) #rRead[hidden]{visibility:hidden;opacity:0}
 #revealWrap:not(.summary) .ractions{min-height:48px}
 /* while Reveal all is the only button it stands in the middle; once Read the story comes, it slides over to make room
    (--solo, half of the room that Read the story keeps, is measured in js/box.js) */
@@ -1801,6 +1802,12 @@ html.sharing #inspect .icap{visibility:hidden}
   transform:translateY(6px);
   transition:opacity var(--dur-1) ease,transform var(--dur-2) var(--spring);
 }
+/* a small sheet's title is there from the start, and its corners are its own */
+:is(#odds,dialog.sheet) .ebt{opacity:1;transform:none}
+dialog.sheet .entry{border-radius:14px}
+@media (max-width:600px) {
+  dialog.sheet .entry{border-radius:14px 14px 0 0}
+}
 .ex{
   flex:none;
   width:40px;
@@ -1873,9 +1880,9 @@ pre,.scroll{overflow-x:auto}
 @media (prefers-reduced-motion:no-preference) {
   /* the pedal page never moves as a whole (iPhone Safari dropped the drawing when it did); its content leaves instead */
   #entry.leaving .entry{animation:mdlgout .21s cubic-bezier(.4,0,1,1) forwards}
-  /* closing back into the card it came from: the whole page shrinks (js/pedal-page.js), so its content stays put */
-  #entry.leaving.shrink .entry{animation:none}
 }
 @keyframes tick {
   40%{transform:scale(1.2)}
+}
+
 }

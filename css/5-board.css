@@ -1,4 +1,5 @@
 /* Pedal Pull styles, 5 of 7. Collection, Family trees, the Pick case, the Pedalboard and Challenges. */
+@layer board{
 
 /* ======== Collection: the shelves ======== */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -1085,4 +1086,6 @@ html.pbon main{padding-bottom:0}
   .bwpaper{background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,100,140,.28) 31px 32px) 0 6px,linear-gradient(#e6d8b8,#cfbd95)}
   .bwtick::before{filter:brightness(.88)}
   #quiz{--cr:rgba(255,120,90,.5);--cb:rgba(150,180,230,.1)}
+}
+
 }

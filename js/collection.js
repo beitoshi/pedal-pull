@@ -80,8 +80,7 @@ export function renderCollection(cascade, at) {
     year: (a, b) => yr(a) - yr(b),
     tier: (a, b) => b.t - a.t || yr(a) - yr(b),
     // names that are kept back stand last, by number, so their place in the alphabet gives nothing away
-    name: (a, b) =>
-      secret(a) - secret(b) || (secret(a) ? setNo(a).localeCompare(setNo(b)) : a.n.localeCompare(b.n))
+    name: (a, b) => secret(a) - secret(b) || (secret(a) ? setNo(a).localeCompare(setNo(b)) : a.n.localeCompare(b.n))
   };
   list.sort(sorters[s]);
   const own = Object.keys(S.owned).length;
@@ -1520,7 +1519,8 @@ export function renderFamilies() {
     );
   };
   // drawn again only when something in it changed, so closing a pedal's page doesn't blink the whole tree
-  const now = curFam + (S.spoilerFree ? "|s" : "") + all.map(p => (S.owned[p.id] ? (S.owned[p.id].foil ? 2 : 1) : 0)).join(""),
+  const now =
+      curFam + (S.spoilerFree ? "|s" : "") + all.map(p => (S.owned[p.id] ? (S.owned[p.id].foil ? 2 : 1) : 0)).join(""),
     tree = $("#tree");
   if (tree.dataset.now === now) return;
   tree.innerHTML = node(f.root);

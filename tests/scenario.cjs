@@ -745,3 +745,44 @@ module.exports.making = async ({ load, tick, rec, fail, mod }) => {
   E.animate = old;
   rec("making", `${P.pedals.length} pedals made and turned to foil`);
 };
+
+/* the showcase button on the open card and on a pedal's page, and the Spoiler-free shelf: no name of a pedal that hasn't been
+   pulled is anywhere in Collection, its search, its family trees or the pedal's own page */
+module.exports.shelf = async ({ load, tick, snap, fail }) => {
+  const want = (ok, what) => { if (!ok) fail(what); };
+  const owned = Object.fromEntries(["ts808", "ts9", "bm-ram", "dly-dm2"].map((id, k) => [id, { n: 1, foil: false, at: k }]));
+  const w = await load(url, { "pedalpull.v1": JSON.stringify({ v: 1, welcomed: true, packs: 3, opened: 5, owned }) });
+  const t = tools(w, tick), S = () => JSON.parse(w.localStorage.getItem("pedalpull.v1")), names = w.PP.pedals.filter(p => !owned[p.id]).map(p => p.n);
+  await tick(500); await t.go("#collection", 300);
+  const toggle = async id => {
+    await t.click(`#grid [data-id="${id}"]`, 900); await t.click("#iShow", 60);
+    const on = t.$("#iShow").textContent.startsWith("On showcase");
+    await t.click("#iClose", 1500); return on;
+  };
+  for (const id of ["ts808", "ts9", "bm-ram"]) want(await toggle(id), `${id} doesn't go on the showcase from its card`);
+  want(!(await toggle("dly-dm2")) && S().show.length === 3, "a full showcase takes a fourth pedal");
+  want(t.$$("#shelf [data-id]").length === 3, "the showcase doesn't show what was added");
+  want(!(await toggle("ts9")), "a pedal can't be taken off the showcase from its card");
+  await t.click('#grid [data-id="dly-dm2"]', 900); await t.click("#iRead", 900); await t.click("#showBtn", 60);
+  want(S().show.includes("dly-dm2") && t.$("#showBtn").classList.contains("on"), "a pedal's page doesn't put it on the showcase");
+  await t.click("#closeEntry", 900);
+  await t.click("#gear", 300); await t.click("#spoilSet", 300); want(S().spoilerFree === true, "the Spoiler-free shelf isn't saved");
+  await t.click("#settings [data-close]", 600);
+  const told = el => {
+    const at = new Set([...el.querySelectorAll("*")].flatMap(e => [e.getAttribute("aria-label"), e.children.length ? "" : e.textContent]));
+    return names.filter(n => at.has(n));
+  };
+  want(!told(t.$("#grid")).length, `Collection still names ${told(t.$("#grid")).slice(0, 3).join(", ")}`);
+  const find = async q => {
+    t.$("#fq").value = q; t.$("#fq").dispatchEvent(new w.Event("input", { bubbles: true }));
+    await tick(500); return t.$$("#grid [data-id]").length;
+  };
+  want(!(await find(names[0])) && (await find("#001")) === 1, "a hidden name can be searched for, or its number can't"); await find("");
+  await t.click('#grid [data-id="ts-od855"]', 900);
+  want(t.$(".pptag h2").textContent === "#001" && !told(t.$("#entry")).length, "the page of a pedal not pulled yet gives its name away");
+  await t.click("#closeEntry", 900); await t.go("#families", 300);
+  for (const b of t.$$("#fams [data-f]")) { await t.click(b, 60); if (told(t.$("#tree")).length) fail(`the ${b.dataset.f} tree names ${told(t.$("#tree"))[0]}`); }
+  snap(w, "spoiler-free shelf");
+  await t.click("#gear", 300); await t.click("#spoilSet", 300); await t.click("#settings [data-close]", 600);
+  want(told(t.$("#tree")).length, "names don't come back when the setting is switched off");
+};
