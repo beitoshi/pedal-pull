@@ -1,8 +1,12 @@
-/* Pedal Pull: the Circuit tab inside a pedal's page (js/shop-page.js). Shows signal-flow blocks, a focused
-   simplified schematic (js/circuit-symbols.js), a live math scope (js/circuit-scope.js), and sourced power/ground/
-   component deltas (js/circuits.js). State stays lightweight in memory so flipping modes never touches the save. */
+/* Pedal Pull: the Circuit tab inside a pedal's page (js/shop-page.js). Starts with the pedal's brushed metal
+   backplate sealed by 4 Phillips screws — tap each screw (or "Unscrew all") to lift the backplate off and reveal
+   the signal-flow blocks or simplified schematic (js/circuit-symbols.js) seated inside the cast-aluminum cavity,
+   plus a live math scope (js/circuit-scope.js) and sourced EE deltas (js/circuits.js). State lives in memory only. */
+import { RM } from "./box.js";
 import { byId, esc } from "./core.js";
+import { setNo } from "./pedal-art.js";
 import { SFX } from "./sound.js";
+import { tick } from "./tick.js";
 import { renderSchematic } from "./circuit-symbols.js";
 import { renderScopeSVG, scopeMeta } from "./circuit-scope.js";
 
@@ -11,6 +15,23 @@ let stageId = "";
 let hotId = "";
 let scopeVal = 0.55;
 let lastPid = "";
+const unscrewed = new Map(); // pid -> Set<0|1|2|3>
+const opened = new Set(); // pids whose backplate is currently off
+let cascadeTimers = [];
+
+function clearCascade() {
+  for (const t of cascadeTimers) clearTimeout(t);
+  cascadeTimers = [];
+}
+
+function screwSet(pid) {
+  let s = unscrewed.get(pid);
+  if (!s) {
+    s = new Set();
+    unscrewed.set(pid, s);
+  }
+  return s;
+}
 
 function dataOf(p) {
   const lib = window.PP_CIRCUITS;
@@ -35,6 +56,13 @@ function powerBadge(entry) {
   return "";
 }
 
+function pwrChipLabel(entry) {
+  if (entry.gnd === "ac") return "AC MAINS";
+  if (entry.gnd === "pos") return "+GND · 9V";
+  if (/24V/i.test(entry.pwr || "")) return "24V DC";
+  return "9V DC";
+}
+
 function mergedStage(st, entry) {
   const d = entry.sd?.[st.id];
   if (!d) return st;
@@ -57,6 +85,51 @@ function ensureState(pid, arch) {
     if (!arch.stages.some(s => s.id === stageId)) stageId = arch.stages[0]?.id || "";
     if (!arch.schematic?.hotspots?.some(h => h.id === hotId)) hotId = arch.schematic?.hotspots?.[0]?.id || "";
   }
+}
+
+const screwSVG =
+  `<svg viewBox="0 0 24 24" aria-hidden="true">` +
+  `<circle class="ccsh" cx="12" cy="12" r="10"/>` +
+  `<circle class="ccsr" cx="12" cy="12" r="8.2"/>` +
+  `<path class="ccsx" d="M12 6.8v10.4M6.8 12h10.4"/>` +
+  `</svg>`;
+
+function backplateHTML(p, entry, arch) {
+  const removed = screwSet(p.id);
+  const outCount = removed.size;
+  const serial = setNo(p);
+  const status =
+    outCount === 0 ? "Tap the 4 corner screws to open the pedal" : `${outCount} of 4 screws out · ${4 - outCount} left`;
+  const btnLabel = outCount > 0 ? "Finish opening" : "Unscrew all";
+
+  return (
+    `<div class="ccchassis closed" data-cstate="closed">` +
+    `<span class="ccfoot f0" aria-hidden="true"></span><span class="ccfoot f1" aria-hidden="true"></span>` +
+    `<span class="ccfoot f2" aria-hidden="true"></span><span class="ccfoot f3" aria-hidden="true"></span>` +
+    `<div class="ccback">` +
+    [0, 1, 2, 3]
+      .map(i => {
+        const out = removed.has(i);
+        return (
+          `<button type="button" class="ccscrew s${i}${out ? " out" : ""}" data-cscrew="${i}" ` +
+          `${out ? 'disabled aria-pressed="true"' : 'aria-pressed="false"'} ` +
+          `aria-label="${out ? `Screw ${i + 1} removed` : `Unscrew corner ${i + 1} of 4`}">` +
+          screwSVG +
+          `</button>`
+        );
+      })
+      .join("") +
+    `<div class="ccstamp">` +
+    `<span class="ccstamp-top">${esc(serial)} · ${esc(pwrChipLabel(entry))}</span>` +
+    `<b>${esc(p.n)}</b>` +
+    `<small>${esc(arch.name)}</small>` +
+    `</div>` +
+    `<div class="ccback-act">` +
+    `<span class="ccstatus" aria-live="polite">${esc(status)}</span>` +
+    `<button type="button" class="ccopen-btn" data-cunscrew>${btnLabel}</button>` +
+    `</div>` +
+    `</div></div>`
+  );
 }
 
 function drawerHTML(entry, arch, citeNums) {
@@ -139,7 +212,32 @@ export function circuitHTML(d) {
   }
   const { entry, arch } = info;
   ensureState(p.id, arch);
+  const isOpen = opened.has(p.id);
   const citeNums = [...(d.history || []), ...(d.circuitRefs || [])];
+  const gooped = p.id === "klon-gold" || p.id === "klon-silver";
+
+  const head =
+    `<div class="cctop">` +
+    `<div class="cctitle"><h3>${esc(arch.name)}</h3><div class="ccpwr">${esc(entry.pwr || "Power not confirmed")} ${powerBadge(entry)}</div></div>` +
+    (isOpen
+      ? `<div class="ccctrl">` +
+        `<div class="cctog" role="tablist" aria-label="Circuit view">` +
+        `<button type="button" role="tab" data-cmode="flow" aria-selected="${mode === "flow"}">Signal flow</button>` +
+        `<button type="button" role="tab" data-cmode="schem" aria-selected="${mode === "schem"}">Schematic</button>` +
+        `</div>` +
+        `<button type="button" class="ccreseal" data-creseal aria-label="Put backplate back on">Close plate</button>` +
+        `</div>`
+      : "") +
+    `</div>`;
+
+  if (!isOpen) {
+    return (
+      `<section class="pppaper ppcircuit" data-cpid="${esc(p.id)}" data-crefs="${esc(citeNums.join(" "))}">` +
+      head +
+      backplateHTML(p, entry, arch) +
+      `</section>`
+    );
+  }
 
   const flow =
     `<div class="ccflow" role="group" aria-label="Signal flow stages">` +
@@ -165,15 +263,22 @@ export function circuitHTML(d) {
     `<small class="cchint">Tap a highlighted part, or use Prev / Next below.</small>` +
     `</div>`;
 
+  const cavity =
+    `<div class="ccchassis open" data-cstate="open">` +
+    `<div class="cccavity">` +
+    `<span class="ccstandoff s0" aria-hidden="true"></span><span class="ccstandoff s1" aria-hidden="true"></span>` +
+    `<span class="ccstandoff s2" aria-hidden="true"></span><span class="ccstandoff s3" aria-hidden="true"></span>` +
+    `<span class="cclug out" aria-hidden="true"></span>` +
+    `<span class="cclug in" aria-hidden="true"></span>` +
+    `<span class="ccjack-top" aria-hidden="true">${esc(pwrChipLabel(entry))}</span>` +
+    (gooped ? `<div class="ccgoop"><span>Gooped PCB · Traced topology shown</span></div>` : "") +
+    `<div class="ccpcb">${mode === "schem" ? schem : flow}</div>` +
+    `</div></div>`;
+
   return (
-    `<section class="pppaper ppcircuit" data-cpid="${esc(p.id)}">` +
-    `<div class="cctop">` +
-    `<div class="cctitle"><h3>${esc(arch.name)}</h3><div class="ccpwr">${esc(entry.pwr || "Power not confirmed")} ${powerBadge(entry)}</div></div>` +
-    `<div class="cctog" role="tablist" aria-label="Circuit view">` +
-    `<button type="button" role="tab" data-cmode="flow" aria-selected="${mode === "flow"}">Signal flow</button>` +
-    `<button type="button" role="tab" data-cmode="schem" aria-selected="${mode === "schem"}">Schematic</button>` +
-    `</div></div>` +
-    (mode === "schem" ? schem : flow) +
+    `<section class="pppaper ppcircuit" data-cpid="${esc(p.id)}" data-crefs="${esc(citeNums.join(" "))}">` +
+    head +
+    cavity +
     drawerHTML(entry, arch, citeNums) +
     `</section>`
   );
@@ -185,10 +290,16 @@ function redraw(dlg, pid) {
   if (!p || !pane) return;
   const info = dataOf(p);
   if (!info) return;
-  // Preserve citation numbers from existing markup if present
-  const prevFoot = pane.querySelector(".ccdraw h4 sup")?.textContent || "";
-  const refs = prevFoot ? prevFoot.trim().split(/\s+/).map(Number).filter(Number.isFinite) : [];
+  const refAttr = pane.querySelector("[data-crefs]")?.dataset.crefs || "";
+  const refs = refAttr ? refAttr.trim().split(/\s+/).map(Number).filter(Number.isFinite) : [];
   pane.innerHTML = circuitHTML({ p, history: refs, circuitRefs: [] });
+}
+
+function liftAndOpen(dlg, pid) {
+  opened.add(pid);
+  SFX.ui("open");
+  tick();
+  redraw(dlg, pid);
 }
 
 export function wireCircuit(dlg) {
@@ -200,6 +311,94 @@ export function wireCircuit(dlg) {
     const info = p && dataOf(p);
     if (!info) return;
 
+    // 1. Tap an individual corner screw to unscrew it
+    const scBtn = e.target.closest("[data-cscrew]");
+    if (scBtn) {
+      const idx = Number(scBtn.dataset.cscrew);
+      const set = screwSet(pid);
+      if (set.has(idx)) return;
+      set.add(idx);
+      SFX.ui("detent");
+      tick();
+      if (set.size >= 4) {
+        if (RM.matches) {
+          liftAndOpen(dlg, pid);
+        } else {
+          scBtn.classList.add("out");
+          scBtn.disabled = true;
+          const back = root.querySelector(".ccback");
+          back?.classList.add("lifting");
+          clearCascade();
+          const t = setTimeout(() => {
+            if (root.isConnected) liftAndOpen(dlg, pid);
+          }, 260);
+          cascadeTimers.push(t);
+        }
+      } else {
+        scBtn.classList.add("out");
+        scBtn.disabled = true;
+        scBtn.setAttribute("aria-pressed", "true");
+        scBtn.setAttribute("aria-label", `Screw ${idx + 1} removed`);
+        const status = root.querySelector(".ccstatus");
+        if (status) status.textContent = `${set.size} of 4 screws out · ${4 - set.size} left`;
+        const allBtn = root.querySelector("[data-cunscrew]");
+        if (allBtn) allBtn.textContent = "Finish opening";
+      }
+      return;
+    }
+
+    // 2. "Unscrew all" / "Finish opening" cascade
+    const openBtn = e.target.closest("[data-cunscrew]");
+    if (openBtn) {
+      clearCascade();
+      const set = screwSet(pid);
+      const left = [0, 1, 2, 3].filter(i => !set.has(i));
+      if (!left.length || RM.matches) {
+        [0, 1, 2, 3].forEach(i => set.add(i));
+        liftAndOpen(dlg, pid);
+        return;
+      }
+      openBtn.disabled = true;
+      left.forEach((i, k) => {
+        const t = setTimeout(() => {
+          if (!root.isConnected) return;
+          set.add(i);
+          const btn = root.querySelector(`[data-cscrew="${i}"]`);
+          if (btn) {
+            btn.classList.add("out");
+            btn.disabled = true;
+          }
+          SFX.ui("detent");
+          const status = root.querySelector(".ccstatus");
+          if (status) {
+            status.textContent =
+              set.size < 4 ? `${set.size} of 4 screws out · ${4 - set.size} left` : "Lifting backplate…";
+          }
+          if (set.size >= 4) {
+            root.querySelector(".ccback")?.classList.add("lifting");
+            const t2 = setTimeout(() => {
+              if (root.isConnected) liftAndOpen(dlg, pid);
+            }, 220);
+            cascadeTimers.push(t2);
+          }
+        }, k * 90);
+        cascadeTimers.push(t);
+      });
+      return;
+    }
+
+    // 3. Re-seal the backplate to replay unscrewing
+    if (e.target.closest("[data-creseal]")) {
+      clearCascade();
+      opened.delete(pid);
+      unscrewed.delete(pid);
+      SFX.ui("close");
+      tick();
+      redraw(dlg, pid);
+      return;
+    }
+
+    // 4. Open-cavity controls (Signal flow | Schematic, stages, hotspots)
     const mBtn = e.target.closest("[data-cmode]");
     if (mBtn && mBtn.dataset.cmode !== mode) {
       mode = mBtn.dataset.cmode;

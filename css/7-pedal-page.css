@@ -338,6 +338,10 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   animation:none;
 }
 .cctop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ccctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ccreseal{height:26px;padding:0 8px;border:1px solid var(--papLine);border-radius:5px;background:var(--card);color:var(--papMute);font:800 11.5px/1 var(--display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+.ccreseal:hover{color:var(--papInk);border-color:var(--cc-wire)}
+.ccreseal:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
 .cctitle{display:grid;gap:2px;min-width:0}
 .cctitle h3{font-size:18px;line-height:1.05}
 .ccpwr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:600 12px/1.25 var(--sans);color:var(--papMute)}
@@ -347,6 +351,98 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .cctog button{padding:0 9px;height:26px;border:0;border-radius:4px;background:none;color:var(--papMute);font:800 12.5px/1 var(--display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
 .cctog button[aria-selected=true]{color:var(--papInk);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.22)}
 .cctog button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+
+/* Stompbox chassis: closed brushed backplate with 4 unscrewable Phillips screws, opening to recessed cavity */
+.ccchassis{
+  position:relative;
+  border-radius:11px;
+  padding:7px;
+  background:linear-gradient(rgba(255,255,255,.28),transparent 4px),linear-gradient(transparent calc(100% - 5px),rgba(0,0,0,.35)),var(--fc);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 6px 14px -8px rgba(0,0,0,.6);
+}
+.ccfoot{position:absolute;width:16px;height:16px;border-radius:4px;background:#1a1816;box-shadow:inset 0 1px 1px rgba(255,255,255,.2)}
+.ccfoot.f0{top:-2px;left:-2px}
+.ccfoot.f1{top:-2px;right:-2px}
+.ccfoot.f2{bottom:-2px;left:-2px}
+.ccfoot.f3{bottom:-2px;right:-2px}
+.ccback{
+  position:relative;
+  min-height:192px;
+  border-radius:7px;
+  padding:32px 20px 18px;
+  display:grid;
+  align-content:space-between;
+  gap:14px;
+  color:#252628;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,.025) 1px 3px),linear-gradient(155deg,#e4e6e8,#cfd3d6 52%,#b9bec3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.28);
+  transition:transform .26s cubic-bezier(.4,0,.2,1),opacity .26s ease;
+}
+.ccback.lifting{transform:translateY(-14px) scale(.97) rotate(-1.2deg);opacity:0}
+.ccscrew{
+  position:absolute;
+  width:34px;
+  height:34px;
+  padding:5px;
+  border:0;
+  border-radius:50%;
+  background:none;
+  cursor:pointer;
+  transition:transform .34s cubic-bezier(.3,1.2,.4,1),opacity .26s ease;
+}
+.ccscrew.s0{top:2px;left:2px}
+.ccscrew.s1{top:2px;right:2px}
+.ccscrew.s2{bottom:2px;left:2px}
+.ccscrew.s3{bottom:2px;right:2px}
+.ccscrew svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.ccsh{fill:#8c9196;stroke:#383c40;stroke-width:1.2}
+.ccsr{fill:#d9dde0;stroke:rgba(255,255,255,.7);stroke-width:.8}
+.ccsx{fill:none;stroke:#2d3033;stroke-width:2.4;stroke-linecap:round}
+.ccscrew:hover:not(:disabled){transform:rotate(-35deg)}
+.ccscrew:focus-visible{outline:2px solid var(--signal);outline-offset:-1px}
+.ccscrew.out{transform:translateY(-10px) rotate(-540deg) scale(.35);opacity:0;pointer-events:none}
+.ccstamp{display:grid;gap:4px;text-align:center;padding:8px 10px;border:1.5px solid rgba(30,33,36,.28);border-radius:4px;background:rgba(255,255,255,.22)}
+.ccstamp-top{font:700 10.5px/1 var(--mono);letter-spacing:.08em;color:#4a4e52}
+.ccstamp b{font:800 19px/1.05 var(--display);letter-spacing:.01em;color:#1d1f21}
+.ccstamp small{font:700 11.5px/1.2 var(--sans);color:#42464a}
+.ccback-act{display:grid;justify-items:center;gap:7px}
+.ccstatus{font:700 11.5px/1.2 var(--sans);color:#3b3f43;text-align:center}
+.ccopen-btn{
+  padding:0 16px;
+  height:34px;
+  border:0;
+  border-radius:var(--r-key);
+  font:800 14px/1 var(--display);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--keyInk);
+  background:linear-gradient(var(--keyA),var(--keyB));
+  box-shadow:inset 0 1px 0 var(--keyHi),0 3px 0 var(--keySide);
+  cursor:pointer;
+}
+.ccopen-btn:active{transform:translateY(2px)}
+.ccopen-btn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+.cccavity{
+  position:relative;
+  border-radius:7px;
+  padding:18px 12px 14px;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,255,255,.16),transparent),linear-gradient(180deg,#52565b,#3c4045 45%,#303438);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.62),inset 0 0 0 1px rgba(0,0,0,.5);
+}
+.ccstandoff{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f6dc93,#b78b36 62%,#5e4516);box-shadow:inset 0 0 0 2.2px #2b2110,0 1px 2px rgba(0,0,0,.6)}
+.ccstandoff.s0{top:5px;left:5px}
+.ccstandoff.s1{top:5px;right:5px}
+.ccstandoff.s2{bottom:5px;left:5px}
+.ccstandoff.s3{bottom:5px;right:5px}
+.cclug{position:absolute;top:50%;transform:translateY(-50%);width:6px;height:30px;background:linear-gradient(90deg,#3d3019,#c8a255 45%,#f4d78a 65%,#5e4a24);border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.65)}
+.cclug.out{left:-3px}
+.cclug.in{right:-3px}
+.cccavity .cchint{color:#d7d0c3}
+.ccjack-top{position:absolute;top:3px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:2px;font:800 8.5px/1 var(--mono);letter-spacing:.07em;color:#eee3c9;background:#1e1f21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.ccgoop{margin-bottom:6px;text-align:center}
+.ccgoop span{display:inline-block;padding:2px 8px;border-radius:3px;font:800 10px/1.2 var(--mono);letter-spacing:.04em;color:#f0dfc0;background:linear-gradient(#26221e,#0f0d0b);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,.5)}
+.ccpcb{position:relative;z-index:1}
 
 /* Layer 1: interactive signal-flow block strip */
 .ccflow{display:flex;align-items:center;gap:0;overflow-x:auto;padding:10px 8px;border-radius:5px;background:var(--cc-bg);box-shadow:inset 0 0 0 1px var(--cc-grid),inset 0 1px 3px rgba(0,0,0,.1);-webkit-overflow-scrolling:touch}
@@ -437,6 +533,11 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   }
   .ccwarn.ac{background:#3a2e12;color:#ffd88a;box-shadow:inset 0 0 0 1px rgba(255,216,138,.35)}
   .cccmp-lbl{color:#18120c}
+  .ccback{color:#ece5d8;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,.09) 1px 3px),linear-gradient(155deg,#484a4d,#35373a 52%,#26282a);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.6)}
+  .ccstamp{border-color:rgba(240,232,216,.24);background:rgba(0,0,0,.2)}
+  .ccstamp-top,.ccstamp small,.ccstatus{color:#c9c1b2}
+  .ccstamp b{color:#f5ede0}
+  .cccavity{background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,255,255,.06),transparent),linear-gradient(180deg,#252729,#1b1c1e 45%,#131416)}
   .shop{
     --papA:#3d3329;
     --papB:#332a21;
@@ -520,6 +621,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   dialog#entry .entry.in,.ppread.turned > .pppane{animation:none}
   .pppoint,.ppfoot::before{transition:none}
   .ccwire{animation:none}
+  .ccback,.ccscrew,.ccpcb{transition:none;animation:none}
 }
 
 /* ======== Words in a small box, on every screen: centred by their capitals ========
@@ -554,6 +656,8 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .ccrole{--h:18px}
   .ccwarn{--h:18px}
   .cccmp-lbl{--h:18px}
+  .ccreseal{--h:26px}
+  .ccopen-btn{--h:34px}
   .twin{--h:30px}
   .bwready{--h:31px}
   .bwrdy{--h:19px}

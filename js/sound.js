@@ -1,8 +1,9 @@
 /* Pedal Pull: sound and touch feedback.
-   The boxes, cards, rarity reveals and the power chord are recordings, from Kenney's Casino Audio and Freesound
-   (all CC0). The menus, claims, right and wrong answers, the footswitch, the cable and a pedal being made are recordings made
-   for the game, all in sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string of a
-   lost round is made in js/gear.js, where the roles are too. */
+   The boxes, cards, the legendary's reveal and the power chord are recordings, from Kenney's Casino Audio and Freesound
+   (all CC0). The other reveals are strums played for the game, through a Tube Screamer and a Super Reverb. The menus,
+   claims, right and wrong answers, the footswitch, the cable and a pedal being made are recordings made for the game too,
+   all in sfx/menu.wav; a menu press plays one with SFX.ui(role). See sfx/CREDITS.txt. The muted string of a lost round is
+   made in js/gear.js, where the roles are too. */
 import { S } from "./core.js";
 import { GEAR, MENU, MENU_RATE } from "./gear.js";
 
@@ -22,12 +23,13 @@ const DRIFT = 0.05;
 /* A card's reveal rings on into the next card; the next reveal or power chord lets it go, so two chords never clash */
 const REVEALS = ["uncommon", "rare", "epic", "legendary"];
 /* sounds whose file has another name than they do. A new recording gets a new file name, so that no phone plays an old copy */
-const FILES = { uncommon: "uncommon-chord", rare: "rare-chord", epic: "epic-chord" };
+const FILES = { uncommon: "uncommon-strum", rare: "rare-strum", epic: "epic-strum" };
 
 /* These recordings open with 70 to 170 ms of near silence, which made every one of them late. Each is played from its
    first real sound: the first sample over LEAD.over of its loudest, less LEAD.lip seconds so that it never starts with a
-   click. It is found in the decoded sound, since browsers add different amounts of silence of their own. */
-const LEAD = { of: ["shake", "pop", "clank", "next", "tick"], over: 0.05, lip: 0.003 };
+   click. It is found in the decoded sound, since browsers add different amounts of silence of their own. The strums are
+   here for that silence only: each has to land with its card. */
+const LEAD = { of: ["shake", "pop", "clank", "next", "tick", "uncommon", "rare", "epic"], over: 0.05, lip: 0.003 };
 function leadIn(b) {
   const d = b.getChannelData(0);
   let top = 0;
@@ -146,6 +148,9 @@ export const SFX = {
       // everything but the big moments goes through here, so it can be turned down under them
       this.low = c.createGain();
       this.low.connect(this.out);
+      // the reveals go round the compressor, which would squash the amp and hold the strums' ring up
+      this.amp = c.createGain();
+      this.amp.connect(c.destination);
       // the menu goes round the compressor, which would hold each press back by a few ms
       this.menu = c.createGain();
       this.menu.gain.value = UI.GAIN;
@@ -192,7 +197,7 @@ export const SFX = {
     const big = DUCK.by[n];
     const reveal = REVEALS.includes(n);
     if (big || reveal) this.settle();
-    s.connect(g).connect(big ? this.out : this.low);
+    s.connect(g).connect(reveal ? this.amp : big ? this.out : this.low);
     const at = c.currentTime + 0.005 + delay;
     if (MENU[n]) s.start(...this.take(n, at));
     else s.start(at, from);
@@ -362,13 +367,14 @@ export const SFX = {
   fuzz() {
     this.tier(4);
   },
-  // the rarer the pedal, the bigger the reveal (Freesound CC0 recordings, levelled to match)
+  // the rarer the pedal, the bigger the reveal. The strums are levelled in their files, each step 0.8 dB louder than the last,
+  // and the legendary is turned down to sit one step over the epic
   tier(t) {
     if (t <= 0) return;
-    if (t === 1) this.play("uncommon", { gain: 0.5 });
-    else if (t === 2) this.play("rare", { gain: 0.62 });
-    else if (t === 3) this.play("epic", { gain: 0.75 });
-    else this.play("legendary", { gain: 0.9 });
+    if (t === 1) this.play("uncommon", { gain: 1 });
+    else if (t === 2) this.play("rare", { gain: 1 });
+    else if (t === 3) this.play("epic", { gain: 1 });
+    else this.play("legendary", { gain: 0.67 });
   }
 };
 SFX.load();
