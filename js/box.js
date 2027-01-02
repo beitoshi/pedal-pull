@@ -157,6 +157,7 @@ export function renderSeason() {
 }
 /* which season's case it is: its picture and colours, and everywhere its name and count stand. They change in one go, so
    the words never name a case that isn't there yet */
+let countOf; // the case whose count is showing
 function applyCase(n) {
   if (boxbtn.dataset.case !== String(n)) boxbtn.dataset.case = n;
   const put = (id, text) => {
@@ -167,12 +168,12 @@ function applyCase(n) {
   // the count rolls when this case's own number changes; another case simply shows its own
   const count = $("#sCount"),
     text = `${ownedIn(n)} / ${allIn(n)} collected`;
-  if (count.dataset.of === String(n)) setNum(count, text);
+  if (countOf === n) setNum(count, text);
   else {
     put("#sCount", text);
     roll(count, text);
   }
-  count.dataset.of = n;
+  countOf = n;
   put("#seasonLabel", tinName());
   put("#packEyebrow", tinName() + " · Box opening");
 }

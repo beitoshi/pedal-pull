@@ -115,7 +115,8 @@ const spot = (deg, r) => {
   return [KX + r * KZ * Math.cos(a), KY + r * KZ * Math.sin(a)].map(v => v.toFixed(1)).join(" ");
 };
 const ray = (deg, from, to) => `M${spot(deg, from)}L${spot(deg, to)}`;
-const ring = (r, f, m = "", dy = 0) => `<circle cx="${KX}" cy="${KY + dy}" r="${+(r * KZ).toFixed(2)}" fill="${f}" ${m}/>`;
+const ring = (r, f, m = "", dy = 0) =>
+  `<circle cx="${KX}" cy="${KY + dy}" r="${+(r * KZ).toFixed(2)}" fill="${f}" ${m}/>`;
 const grad = (id, stops) =>
   `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 // what turns is only this small group, so the light on the knob stays where the light is

@@ -3,7 +3,7 @@
 import { keyHTML } from "./family-plates.js";
 import { $, byId, esc, famById, keepFocus, P, QUIET, S, save, toast, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art, layers } from "./pedal-art.js";
+import { art, lights } from "./pedal-art.js";
 import { PLUG_IN, runCables } from "./patch-cables.js";
 import { famOrder } from "./collection.js";
 import { openEntry } from "./pedal-page.js";
@@ -960,7 +960,7 @@ export function boardUI() {
     const a = box.querySelector("svg").getBoundingClientRect(),
       b = box.getBoundingClientRect(),
       z = Math.min(a.width, a.height) / 200;
-    for (const t of layers(p).tops.filter(t => t.dark)) {
+    for (const t of lights(p)) {
       const x = a.left + a.width / 2 + (t.x - 100) * z - b.left,
         y = a.top + a.height / 2 + (t.y - 100) * z - b.top;
       box.insertAdjacentHTML(
