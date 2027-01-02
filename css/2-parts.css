@@ -307,8 +307,15 @@ input{font:inherit;color:inherit}
   background:var(--surf2);
   box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--lip);
 }
-.chip b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;transition:transform var(--dur-3) var(--spring)}
-.chip b.bump{transform:scale(1.35)}
+.chip b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
+.chip.bump{animation:chipup .38s var(--ease)}
+@keyframes chipup {
+  35%{transform:scale(1.07)}
+}
+/* a number counting to its new value (roll in js/core.js): its own text is already the final one and keeps the room, and the
+   number on its way there is drawn over it */
+[data-roll]{position:relative;-webkit-text-fill-color:transparent}
+[data-roll]::after{content:attr(data-roll);position:absolute;inset:0;text-align:center;white-space:nowrap;-webkit-text-fill-color:currentColor}
 /* the Parts badge: a small brass-edged key. Pressing it says what parts are for */
 .chip.parts{
   position:relative;

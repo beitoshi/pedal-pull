@@ -472,7 +472,10 @@
 .bbgdots i{width:7px;height:7px;border-radius:50%;background:color-mix(in srgb,var(--mute) 35%,transparent)}
 .bbgdots i.on{background:var(--ink);width:20px;border-radius:999px}
 /* the four games open with the same short fade as a change of tab */
-#bbArena,#gigArena,#cdArena,#mpArena{animation:fadein var(--dur-2) var(--ease)}
+/* a game opens in two steps: the page under it (How to play, the list of bands) fades out in 120 ms, then the game fades in, so
+   the two never show through each other */
+#bbArena,#gigArena,#cdArena,#mpArena{animation:fadein var(--dur-2) var(--ease) .12s backwards}
+body:has(> :is(#bbArena,#gigArena,#cdArena,#mpArena):not([hidden])) > :is(header,main,footer){animation:mfadeout .12s linear forwards}
 body.bbon{overflow:hidden}
 #bbArena:focus,#gigArena:focus,#cdArena:focus,#mpArena:focus{outline:none}
 #bbArena{

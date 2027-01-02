@@ -1,9 +1,9 @@
 /* Pedal Pull: the Board, a pedalboard builder.
    Put up to five of your pedals in a chain and read what each order does. The notes cite their sources. */
 import { keyHTML } from "./family-plates.js";
-import { $, byId, esc, famById, keepFocus, P, S, save, toast, shortName } from "./core.js";
+import { $, byId, esc, famById, keepFocus, P, QUIET, S, save, toast, shortName } from "./core.js";
 import { buzz, SFX } from "./sound.js";
-import { art } from "./pedal-art.js";
+import { art, lights } from "./pedal-art.js";
 import { PLUG_IN, runCables } from "./patch-cables.js";
 import { famOrder } from "./collection.js";
 import { openEntry } from "./pedal-page.js";
@@ -929,6 +929,45 @@ export function boardUI() {
           `<a class="btn" href="#packs">Open a box</a></div>`) +
       `</div></div>`;
     fit();
+    land(ids);
+  }
+  /* What is new on the board since it was last drawn shows itself: a pedal that lands drops into its spot and its light flares,
+     and a cable that has just been plugged in draws itself from jack to jack (css/5-board.css). It starts after the cables
+     have been placed, because they are measured with every pedal at rest. Nothing moves when the Board is opened. */
+  let was = null; // the chain as last drawn
+  const pairs = ids => ids.slice(1).map((id, i) => ids[i] + ">" + id);
+  function land(ids) {
+    const old = was,
+      before = old && pairs(old);
+    was = [...ids];
+    if (!old || QUIET.matches) return;
+    const slots = BV.querySelectorAll(".pbslot.full"),
+      kept = pairs(ids).map(x => before.includes(x));
+    ids.forEach((id, i) => {
+      // put on the board, or moved to another spot by itself (a pedal that only closes up with its neighbour stays down)
+      if (old.includes(id) && (old.length !== ids.length || old[i] === id || kept[i - 1] || kept[i])) return;
+      slots[i].classList.add("land");
+      flare(slots[i].querySelector(".gart"), byId[id]);
+    });
+    BV.querySelectorAll(".pbcab[data-link]").forEach((c, i) => {
+      if (kept[i]) return;
+      c.querySelectorAll("path").forEach(x => x.setAttribute("pathLength", 1));
+      c.classList.add("plugged");
+    });
+  }
+  // the glow of each light the pedal's drawing has (none on the old fuzzes and wahs that had no light)
+  function flare(box, p) {
+    const a = box.querySelector("svg").getBoundingClientRect(),
+      b = box.getBoundingClientRect(),
+      z = Math.min(a.width, a.height) / 200;
+    for (const t of lights(p)) {
+      const x = a.left + a.width / 2 + (t.x - 100) * z - b.left,
+        y = a.top + a.height / 2 + (t.y - 100) * z - b.top;
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<i class="pbflare" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--c:${t.c}"></i>`
+      );
+    }
   }
   /* the builder fills the space between the header and the tab bar, so the board, the note and your pedals are all
      in view */
@@ -966,6 +1005,7 @@ export function boardUI() {
     document.documentElement.classList.add("pbon");
     if (scrollY) scrollTo(0, 0);
     el.style.height = Math.max(360, h) + "px";
+    BV.querySelectorAll(".land, .plugged").forEach(x => x.classList.remove("land", "plugged")); // measured at rest
     el.classList.add("fit");
     // a long note on a short screen gives way first: it shows its opening lines, Read full note keeps the rest, and the
     // pedals stay on the screen (.tight in css/5-board.css)
@@ -1216,7 +1256,10 @@ export function boardUI() {
       return;
     }
   });
-  window.renderBoard = () => render();
+  window.renderBoard = () => {
+    was = null;
+    render();
+  };
   // the app can open straight on this screen (a reload or a saved link) before this file has loaded: draw it now
   if (location.hash === "#board") render();
 }

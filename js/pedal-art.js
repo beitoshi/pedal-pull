@@ -51,6 +51,12 @@ export const sockets = p => {
   }
   return SOCKETS[p.id];
 };
+// the lights on a pedal that are on, for the flare on the Board: each with its middle (x, y) in the drawing's box and its colour c
+export const lights = p => {
+  const k = sheet("s", false);
+  DRAW[p.id]?.(k);
+  return k.tops.filter(t => t.dark);
+};
 // one light, from the left and a little above, like a lamp beside the bench: the left side catches it and the right side
 // falls into shade
 const light = id =>

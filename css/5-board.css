@@ -483,6 +483,45 @@
 @media (prefers-reduced-motion:reduce) {
   .pbcab.tip .cg{animation:none;opacity:.6}
 }
+/* just put on the board (land in js/board.js): the pedal drops into its spot, its light flares as it lands, and each new cable
+   runs from jack to jack, its second plug going in as it gets there */
+.pbslot.land{animation:pbland .34s var(--spring) backwards}
+.pbslot .gart{position:relative}
+.pbflare{
+  position:absolute;
+  width:30px;
+  height:30px;
+  margin:-15px 0 0 -15px;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(closest-side,#fff 0 9%,var(--c) 22%,color-mix(in srgb,var(--c) 45%,transparent) 45%,transparent);
+  animation:pbflare .46s .13s ease-out;
+}
+.pbcab.plugged path{animation:pbdraw .22s .12s ease-in-out backwards}
+.pbcab.plugged svg > g{animation:pbplug .08s .08s linear backwards}
+.pbcab.plugged svg > g:last-of-type{animation-delay:.3s}
+@keyframes pbland {
+  from{transform:translateY(-10px) scale(1.03)}
+}
+@keyframes pbflare {
+  from{opacity:0;transform:scale(.3)}
+  22%{opacity:1;transform:scale(1.15)}
+  45%{opacity:.55;transform:scale(.8)}
+  60%{opacity:.8;transform:scale(.9)}
+  to{opacity:0;transform:scale(.5)}
+}
+/* the dashes are only there while it draws, so a cable at rest is one whole line */
+@keyframes pbdraw {
+  from{stroke-dasharray:1 2;stroke-dashoffset:1}
+  to{stroke-dasharray:1 2;stroke-dashoffset:0}
+}
+@keyframes pbplug {
+  from{opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .pbslot.land,.pbcab.plugged path,.pbcab.plugged svg > g,.pbflare{animation:none}
+}
 .pbcab.sel .cg{opacity:1}
 .pbcab.sel .pd{fill:#f3e9d8}
 .pbcab.choice{--pbc:#6aa0ff}
