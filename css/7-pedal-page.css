@@ -167,6 +167,13 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .ppplate [role=tablist],.ppknob{left:50%;top:0;width:340px;height:100%;margin-left:-170px}
 .ppknob{z-index:1;pointer-events:none;overflow:visible}
 .ppgrip{pointer-events:auto}
+/* on an iPhone, the unseen switch that ticks as the knob turns, over the knob and under the names (js/tick.js) */
+.pptick{inset:0;z-index:1;overflow:hidden;contain:strict;-webkit-tap-highlight-color:transparent}
+.pptick input{appearance:none;position:absolute;left:0;top:0;width:100%;height:100%;margin:0;border:0;opacity:0}
+.pptick ~ [role=tablist]{z-index:2;pointer-events:none}
+.pptick ~ [role=tablist] [role=tab]{pointer-events:auto}
+.pptap{position:absolute;inset:-9px -6px;z-index:3;-webkit-tap-highlight-color:transparent}
+.pptap input{display:none}
 .pppoint{transform-origin:170px 72px;transition:transform .38s var(--spring)}
 .ppplate [role=tab]{
   position:absolute;
