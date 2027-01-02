@@ -410,12 +410,15 @@ dlg.addEventListener("click", async e => {
     $("#showBtn").classList.toggle("on", shown().includes(entryId));
     return;
   }
-  // the shelf: a tap while a pedal is being made/opened goes to the end of it; on Circuit, handles open/expand/replay/close/part taps
+  // the shelf: a tap while a pedal is being made/opened goes to the end of it; on Circuit, NEVER plays make/foil animations
   if (e.target.closest(".ppstage")) {
     const p = byId[entryId];
     if (making()) skipMake();
-    else if (openAt() === "circuit" && p && S.owned[p.id] && handleCircuitShelfClick(dlg, p, e)) return;
-    else if (p && S.owned[p.id] && e.target.closest(".ppped")) showAgain(dlg, p, isWorn(p.id));
+    else if (openAt() === "circuit") {
+      if (p && S.owned[p.id]) handleCircuitShelfClick(dlg, p, e);
+    } else if (p && S.owned[p.id] && e.target.closest(".ppped")) {
+      showAgain(dlg, p, isWorn(p.id));
+    }
     return;
   }
   const go = e.target.closest("[data-go]");

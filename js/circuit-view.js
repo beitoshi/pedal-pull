@@ -398,8 +398,9 @@ export function handleCircuitShelfClick(dlg, p, e) {
     redraw(dlg, p.id);
     return true;
   }
-  if (e.target.closest(".ppped") && !opened.has(p.id)) {
-    triggerOpen(dlg, p);
+  if (e.target.closest(".ppped")) {
+    if (!opened.has(p.id)) triggerOpen(dlg, p);
+    else openWorkbench(dlg, p.id);
     return true;
   }
   return opened.has(p.id) && !!e.target.closest(".ppopen-bar");

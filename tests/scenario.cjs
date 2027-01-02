@@ -219,6 +219,10 @@ module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   await t.click("[data-wbxray]", 40);
   if (!t.$("#workbench .cg-xray")) fail("X-Ray toggle did not render schematic overlay in workbench");
   await t.click("[data-wbclose]", 40);
+  await t.click("#entry .ppped", 60);
+  if (!t.$("#workbench[open]") || t.$("#entry .pprig"))
+    fail("Pressing the open pedal on Circuit should expand workbench, never run make/foil");
+  await t.click("[data-wbclose]", 40);
   await t.click('[data-cmode="flow"]', 40);
   if (!t.$("#ppp-circuit .ccflow")) fail("Circuit Flow toggle did not render signal flow strip");
   await t.click('[data-cmode="schem"]', 40);

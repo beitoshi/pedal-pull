@@ -1,24 +1,62 @@
-/* Pedal Pull: unique real-life backplates and internal wiring ("gutshots") for all 195 pedals.
-   Composes each pedal's actual enclosure silhouette (d.body / d.c / d.box from js/pedal-art.js) with
-   real fasteners (Phillips corner screws, Fuzz Face center hex bolt, Boss thumbscrew, echo/reverb latches),
-   mirrored jacks, pots, footswitch or wah treadle rack, 9V battery, 15 archetype-specific PCB/mechanical
-   layouts, color-coded flying wires, glowing selected wire trace, and an optional X-Ray schematic overlay. */
+/* Pedal Pull: studio-craft real-life backplates and internal wiring ("gutshots") for all 195 pedals.
+   Built on js/guts-kit.js (sister module to js/draw-kit.js) so every surface, fastener, solder fillet,
+   copper trace, hookup wire, capacitor, diode, IC, valve, inductor, spring tank, and magnetic drum matches
+   the lighting, texture, and visual polish of Pedal Pull's front pedal illustrations. */
 import { esc } from "./core.js";
 import { layers, setNo, sockets } from "./pedal-art.js";
 import { renderSchematic } from "./circuit-symbols.js";
+import {
+  battery9V,
+  capElec,
+  capFilm,
+  diodeGlass,
+  diodeLED,
+  dipIC,
+  driverTool,
+  dspChip,
+  epoxyGoop,
+  gutsDefs,
+  inductor,
+  jackOpen,
+  magicEye,
+  magDrum,
+  metalCan,
+  pcbSubstrate,
+  potBack,
+  resistor,
+  screwHead,
+  solderPad,
+  springPan,
+  switch3PDT,
+  trimpot,
+  vacuumTube,
+  wire
+} from "./guts-kit.js";
 
 const n = v => (Number.isFinite(v) ? +v.toFixed(2) : 0);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-
-function mirrorX(x, cx) {
-  return 2 * cx - x;
-}
+const mirrorX = (x, cx) => 2 * cx - x;
 
 function pwrChip(entry) {
   if (entry?.gnd === "ac") return "AC MAINS";
   if (entry?.gnd === "pos") return "+GND · 9V";
   if (/24V/i.test(entry?.pwr || "")) return "24V DC";
   return "9V DC";
+}
+
+function cleanPlateName(p) {
+  const raw = (p.n || p.id).replace(/\s*\([^)]*\)/g, "").trim();
+  const s = raw
+    .replace(/\bTube Screamer\b/i, /\bTS-?\d+/i.test(raw) ? "" : "TS")
+    .replace(/\bSuper OverDrive\b/i, "")
+    .replace(/\bWah-Wah\b/i, "Wah")
+    .replace(/\bReverb Unit\b/i, "Reverb")
+    .replace(/\bDallas-Arbiter\b/i, "Arbiter")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  if (s.length <= 18) return s;
+  const cut = s.slice(0, 18).replace(/\s+\S*$/, "");
+  return cut.length >= 6 ? cut : s.slice(0, 16);
 }
 
 function shortChip(entry, fallback) {
@@ -101,6 +139,8 @@ function chassisMeta(p, entry, arch) {
     /\b(12AX7|ECC83|6K6|6P1|tube|valve)\b/i.test(`${(entry.parts || []).join(" ")} ${entry.sum || ""}`);
   const isMini = Math.max(bw, bh) < 112 || bw < 56;
   const hasBattery = entry.gnd !== "ac" && arch.id !== "digital-dsp" && !isWideTank && !isMini && bh >= 96 && bw >= 62;
+  const hasFasel = /fasel|red|cry baby/i.test(`${p.n} ${entry.sum || ""}`);
+  const isPosGnd = entry.gnd === "pos";
 
   let fastenerKind = "phillips";
   let screws = [];
@@ -111,9 +151,9 @@ function chassisMeta(p, entry, arch) {
     fastenerKind = "thumb";
     const dx = Math.max(8, bw * 0.16);
     screws = [
-      { x: n(bx + dx), y: n(by + bh * 0.12), kind: "phillips" },
-      { x: n(bx + bw - dx), y: n(by + bh * 0.12), kind: "phillips" },
-      { x: cx, y: n(by + bh - Math.max(11, bh * 0.12)), kind: "thumb" }
+      { x: n(bx + dx), y: n(by + bh * 0.115), kind: "phillips" },
+      { x: n(bx + bw - dx), y: n(by + bh * 0.115), kind: "phillips" },
+      { x: cx, y: n(by + bh - Math.max(11, bh * 0.115)), kind: "thumb" }
     ];
   } else if (isWideTank) {
     fastenerKind = "latch";
@@ -126,8 +166,8 @@ function chassisMeta(p, entry, arch) {
       { x: n(bx + bw - dx), y: n(by + bh - dy), kind: "phillips" }
     ];
   } else {
-    const dx = Math.max(8, Math.min(18, bw * (isWah ? 0.18 : 0.14)));
-    const dy = Math.max(9, Math.min(18, bh * 0.12));
+    const dx = Math.max(8, Math.min(18, bw * (isWah ? 0.18 : 0.135)));
+    const dy = Math.max(9, Math.min(18, bh * 0.11));
     screws = [
       { x: n(bx + dx), y: n(by + dy), kind: "phillips" },
       { x: n(bx + bw - dx), y: n(by + dy), kind: "phillips" },
@@ -156,454 +196,430 @@ function chassisMeta(p, entry, arch) {
     isVibe,
     isTube,
     isMini,
-    hasBattery
+    hasBattery,
+    hasFasel,
+    isPosGnd
   };
 }
 
-function fastenerSVG(x, y, kind, r = 5.2) {
-  if (kind === "hex") {
-    const pts = Array.from({ length: 6 }, (_, i) => {
-      const a = (i * Math.PI) / 3 - Math.PI / 6;
-      return `${n(x + Math.cos(a) * r * 1.15)},${n(y + Math.sin(a) * r * 1.15)}`;
-    }).join(" ");
-    return (
-      `<polygon points="${pts}" fill="#cfd6dc" stroke="#2f353b" stroke-width="1"/>` +
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.56)}" fill="#8d969e" stroke="#2b3035" stroke-width=".7"/>`
-    );
-  }
-  if (kind === "thumb") {
-    return (
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 1.3)}" fill="#232528" stroke="#0d0e0f" stroke-width="1"/>` +
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.92)}" fill="#464a4f" stroke="#7d8287" stroke-width=".7" stroke-dasharray="1.8 1.5"/>` +
-      `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.42)}" fill="#cfd5da" stroke="#26292c" stroke-width=".6"/>`
-    );
-  }
-  if (kind === "latch") {
-    return (
-      `<rect x="${n(x - r * 1.15)}" y="${n(y - r * 0.72)}" width="${n(r * 2.3)}" height="${n(r * 1.44)}" rx="1.6" fill="#dce2e6" stroke="#2c3136" stroke-width=".9"/>` +
-      `<rect x="${n(x - r * 0.65)}" y="${n(y - r * 0.3)}" width="${n(r * 1.3)}" height="${n(r * 0.6)}" rx=".8" fill="#899299" stroke="#2c3136" stroke-width=".6"/>`
-    );
-  }
-  const s = n(r * 0.58);
-  return (
-    `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#dfe4e8" stroke="#31363b" stroke-width=".9"/>` +
-    `<path d="M${n(x)} ${n(y - s)}v${n(s * 2)}M${n(x - s)} ${n(y)}h${n(s * 2)}" stroke="#1e2124" stroke-width="1.3" stroke-linecap="round"/>`
-  );
-}
-
-/* Illustrated tool positioned with its tip at (0, 0) so js/make.js slides it right onto each screw */
+/* Illustrated driver with local <defs> so js/make.js drops it cleanly into .mtool */
 export function toolSVG(kind = "phillips") {
-  if (kind === "hex") {
-    return (
-      `<g class="cg-tool">` +
-      `<rect x="4" y="-1" width="54" height="6" rx="2" fill="#000" opacity=".26"/>` +
-      `<path d="M0-2.6L7-3.4V3.4L0 2.6Z" fill="#9ea7b0" stroke="#22262a" stroke-width=".7"/>` +
-      `<rect x="7" y="-1.8" width="24" height="3.6" rx=".7" fill="#d9e0e5" stroke="#2c3238" stroke-width=".6"/>` +
-      `<rect x="31" y="-4" width="4.5" height="8" rx="1" fill="#3a3d40" stroke="#18191b" stroke-width=".6"/>` +
-      `<rect x="35" y="-7.5" width="26" height="15" rx="4.5" fill="#2d6da8" stroke="#133352" stroke-width=".9"/>` +
-      `<path d="M40-4.2H56M40 0H56M40 4.2H56" stroke="#b9dcff" stroke-opacity=".42" stroke-width="1.1" stroke-linecap="round"/>` +
-      `</g>`
-    );
-  }
-  return (
-    `<g class="cg-tool">` +
-    `<rect x="4" y="-1" width="54" height="6" rx="2" fill="#000" opacity=".26"/>` +
-    `<path d="M0-1.9L6-2.4V2.4L0 1.9Z" fill="#6f7982" stroke="#222" stroke-width=".6"/>` +
-    `<rect x="6" y="-1.7" width="25" height="3.4" rx=".7" fill="#e1e6ea" stroke="#2b3136" stroke-width=".6"/>` +
-    `<rect x="31" y="-4" width="4.5" height="8" rx="1" fill="#3a3d40" stroke="#18191b" stroke-width=".6"/>` +
-    `<rect x="35" y="-7.5" width="26" height="15" rx="4.5" fill="#d4681c" stroke="#4f2104" stroke-width=".9"/>` +
-    `<path d="M40-4.2H56M40 0H56M40 4.2H56" stroke="#ffe1a8" stroke-opacity=".45" stroke-width="1.1" stroke-linecap="round"/>` +
-    `</g>`
-  );
+  const pfx = "tl" + kind;
+  return `<defs>${gutsDefs(pfx)}</defs>${driverTool(kind, pfx)}`;
 }
 
-/* ---------- Backplate for the flip & unscrew sequence in js/make.js ---------- */
+/* ---------- Studio-grade Backplate for flip & unscrew sequence ---------- */
 export function backplateLayers(p, entry, arch) {
   const m = chassisMeta(p, entry, arch);
-  const { d, cx, cy, bx, by, bw, bh, isRound, isWideTank, isBoss } = m;
-  const id = "bp" + p.id.replace(/[^a-z0-9]/gi, "");
+  const { d, cx, cy, bx, by, bw, bh, isRound, isWideTank, isBoss, isWah } = m;
+  const pfx = "bp" + p.id.replace(/[^a-z0-9]/gi, "");
   const mirror = `translate(${n(2 * cx)} 0) scale(-1 1)`;
-  const insetScaleX = n(Math.max(0.76, (bw - 10) / bw));
-  const insetScaleY = n(Math.max(0.76, (bh - 10) / bh));
+  const insetScaleX = n(Math.max(0.78, (bw - 9) / bw));
+  const insetScaleY = n(Math.max(0.78, (bh - 9) / bh));
   const insetTf = `translate(${n(cx)} ${n(cy)}) scale(${insetScaleX} ${insetScaleY}) translate(${n(-cx)} ${n(-cy)})`;
-  const plateFill = isWideTank ? "#d6d1c6" : "#cfd4d8";
-  const plateDark = isWideTank ? "#a9a296" : "#a8afb5";
-  const labelW = clamp(bw * 0.62, 32, 76);
+  const plateFill = isWideTank ? "#cdc7ba" : "#d0d5d9";
+  const plateDark = isWideTank ? "#9c9487" : "#9ea5ac";
+  const labelW = clamp(bw * 0.68, 38, 86);
   const labelH = clamp(bh * 0.28, 22, 42);
-  const labelY = isBoss ? cy - labelH * 0.72 : cy - labelH * 0.68;
-  const battW = clamp(bw * 0.56, 28, 62);
-  const battH = clamp(bh * 0.19, 14, 28);
-  const battY = by + bh - battH - Math.max(11, bh * 0.11);
-  const rawName = (p.n || p.id).replace(/\s*\([^)]*\)/g, "").trim();
-  const modelText =
-    rawName.length <= 18 ? rawName : rawName.slice(0, 18).replace(/\s+\S*$/, "") || rawName.slice(0, 16);
-  const fontSz = clamp(Math.min(labelW / Math.max(4, modelText.length * 0.64), 7.4), 3.8, 7.4);
+  const labelY = isBoss ? cy - labelH * 0.72 : isRound ? cy - labelH * 0.92 : cy - labelH * 0.7;
+  const rubW = clamp(bw * 0.66, 30, 74);
+  const rubH = clamp(bh * 0.2, 14, 28);
+  const rubY = by + bh - rubH - Math.max(10, bh * 0.095);
+  const modelText = cleanPlateName(p);
+  const fontSz = clamp(Math.min((labelW - 10) / Math.max(4, modelText.length * 0.62), 7.4), 3.8, 7.4);
   const pwrText = pwrChip(entry);
   const serial = setNo(p);
-  const sr = isRound ? 6.2 : clamp(Math.min(bw, bh) * 0.055, 3.8, 5.8);
+  const sr = isRound ? 6.4 : clamp(Math.min(bw, bh) * 0.056, 3.8, 5.8);
+
+  const rubberRibs = (rx, ry, rw, rh) => {
+    const count = Math.max(4, Math.floor((rh - 5) / 3.4));
+    const y0 = ry + (rh - (count - 1) * 3.4) / 2;
+    let s = "";
+    for (let i = 0; i < count; i++) {
+      const ly = n(y0 + i * 3.4);
+      s +=
+        `<line x1="${n(rx + 4)}" y1="${ly}" x2="${n(rx + rw - 4)}" y2="${ly}" stroke="#fff" stroke-opacity=".1" stroke-width="1" stroke-linecap="round"/>` +
+        `<line x1="${n(rx + 4)}" y1="${n(ly + 0.8)}" x2="${n(rx + rw - 4)}" y2="${n(ly + 0.8)}" stroke="#000" stroke-opacity=".45" stroke-width=".7"/>`;
+    }
+    return s;
+  };
 
   const defs =
     `<defs>` +
-    `<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0" stop-color="#edf0f2"/><stop offset=".5" stop-color="${plateFill}"/><stop offset="1" stop-color="${plateDark}"/>` +
+    gutsDefs(pfx) +
+    `<linearGradient id="${pfx}pm" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="#f2f4f6"/><stop offset=".38" stop-color="${plateFill}"/><stop offset=".75" stop-color="${plateDark}"/><stop offset="1" stop-color="#878e95"/>` +
     `</linearGradient>` +
-    `<pattern id="${id}g" width="4" height="4" patternUnits="userSpaceOnUse">` +
-    `<line x1="0" y1="0" x2="0" y2="4" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>` +
-    `<line x1="2" y1="0" x2="2" y2="4" stroke="rgba(0,0,0,.045)" stroke-width=".7"/>` +
-    `</pattern>` +
-    `<clipPath id="${id}c" transform="${insetTf}">${d.body}</clipPath>` +
+    `<clipPath id="${pfx}cl" transform="${insetTf}">${d.body}</clipPath>` +
     `</defs>`;
 
   const plateSVG =
     defs +
     `<g transform="${mirror}">` +
-    `<g transform="translate(0 4)"><g fill="${d.c}">${d.body}</g><g fill="#000" opacity=".42">${d.body}</g></g>` +
+    // thick cast edge shadow underneath
+    `<g transform="translate(0 5)"><g fill="${d.c}">${d.body}</g><g fill="#000" opacity=".46">${d.body}</g></g>` +
+    // outer painted shell with directional bench light
     `<g fill="${d.c}">${d.body}</g>` +
-    `<g transform="${insetTf}"><g fill="url(#${id}m)" stroke="#4c5257" stroke-width="1">${d.body}</g><g fill="url(#${id}g)">${d.body}</g></g>` +
+    `<g fill="url(#${pfx}bl)" opacity=".4">${d.body}</g>` +
+    // recessed brushed steel / cast-aluminum bottom cover plate
+    `<g transform="${insetTf}">` +
+    `<g fill="url(#${pfx}pm)" stroke="#3e444a" stroke-width="1.15">${d.body}</g>` +
+    `<g fill="url(#${pfx}br)" opacity=".82">${d.body}</g>` +
+    `<g fill="url(#${pfx}ca)" opacity=".28">${d.body}</g>` +
+    `<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".9" transform="translate(-.6 -.6)">${d.body}</g>` +
     `</g>` +
-    // rubber feet on circular Fuzz Face or square box corners
+    `</g>` +
+    // 4 molded rubber feet on circular Fuzz Face
     (isRound
       ? [
-          [cx - bw * 0.28, cy - bh * 0.28],
-          [cx + bw * 0.28, cy - bh * 0.28],
-          [cx - bw * 0.28, cy + bh * 0.28],
-          [cx + bw * 0.28, cy + bh * 0.28]
+          [cx - bw * 0.24, cy - bh * 0.24],
+          [cx + bw * 0.24, cy - bh * 0.24],
+          [cx - bw * 0.24, cy + bh * 0.24],
+          [cx + bw * 0.24, cy + bh * 0.24]
         ]
           .map(
             ([fx, fy]) =>
-              `<circle cx="${n(fx)}" cy="${n(fy)}" r="3.4" fill="#1f2123" stroke="#0c0d0e" stroke-width=".6"/>`
+              `<circle cx="${n(fx + 0.6)}" cy="${n(fy + 1)}" r="4.6" fill="#000" opacity=".48"/>` +
+              `<circle cx="${n(fx)}" cy="${n(fy)}" r="4.3" fill="#202225" stroke="#0c0d0e" stroke-width=".65"/>` +
+              `<circle cx="${n(fx - 1.1)}" cy="${n(fy - 1.1)}" r="1.4" fill="#fff" opacity=".24"/>`
           )
           .join("")
       : "") +
-    // subtle battery compartment door on analog 9V boxes
+    // ribbed rubber anti-slip pad / 9V battery door on classic stompboxes
     (m.hasBattery && !isRound && !isBoss
-      ? `<rect x="${n(cx - battW / 2)}" y="${n(battY)}" width="${n(battW)}" height="${n(battH)}" rx="2.5" fill="#2b2e31" stroke="#131416" stroke-width=".9"/>` +
-        `<text x="${cx}" y="${n(battY + battH / 2 + 1.8)}" fill="#b6bcc2" font-size="${n(clamp(battH * 0.25, 3.6, 5.2))}" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">9V BATTERY</text>`
+      ? `<g>` +
+        `<rect x="${n(cx - rubW / 2)}" y="${n(rubY)}" width="${n(rubW)}" height="${n(rubH)}" rx="3" fill="#191b1e" stroke="#0c0d0f" stroke-width=".9"/>` +
+        rubberRibs(cx - rubW / 2, rubY, rubW, rubH) +
+        `<rect x="${n(cx - 17)}" y="${n(rubY + rubH / 2 - 4.2)}" width="34" height="8.4" rx="1.5" fill="#111214" opacity=".88"/>` +
+        `<text x="${cx}" y="${n(rubY + rubH / 2 + 1.8)}" fill="#c8cfd6" font-size="3.9" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">9V BATTERY</text>` +
+        `</g>`
       : "") +
-    // stamped nameplate
+    // stamped factory serial & spec nameplate
     `<g>` +
-    `<rect x="${n(cx - labelW / 2)}" y="${n(labelY)}" width="${n(labelW)}" height="${n(labelH)}" rx="2.6" fill="rgba(255,255,255,.34)" stroke="#5c6268" stroke-width=".8"/>` +
-    `<text x="${cx}" y="${n(labelY + labelH * 0.39)}" fill="#1f2224" font-size="${n(fontSz)}" font-weight="900" text-anchor="middle" font-family="system-ui,sans-serif">${esc(modelText)}</text>` +
-    `<text x="${cx}" y="${n(labelY + labelH * 0.65)}" fill="#32363a" font-size="${n(clamp(fontSz * 0.62, 3.5, 5.2))}" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">${esc(pwrText)}</text>` +
-    `<text x="${cx}" y="${n(labelY + labelH * 0.87)}" fill="#4c5156" font-size="${n(clamp(fontSz * 0.54, 3.2, 4.5))}" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">${esc(serial)}</text>` +
-    `</g>`;
+    `<rect x="${n(cx - labelW / 2 + 0.6)}" y="${n(labelY + 0.9)}" width="${n(labelW)}" height="${n(labelH)}" rx="2.8" fill="#000" opacity=".18"/>` +
+    `<rect x="${n(cx - labelW / 2)}" y="${n(labelY)}" width="${n(labelW)}" height="${n(labelH)}" rx="2.6" fill="#232528" stroke="#5c6268" stroke-width=".85"/>` +
+    `<rect x="${n(cx - labelW / 2 + 1.6)}" y="${n(labelY + 1.6)}" width="${n(labelW - 3.2)}" height="${n(labelH - 3.2)}" rx="1.6" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".5"/>` +
+    `<text x="${cx}" y="${n(labelY + labelH * 0.39)}" fill="#f6efe2" font-size="${n(fontSz)}" font-weight="900" text-anchor="middle" font-family="system-ui,sans-serif">${esc(modelText)}</text>` +
+    `<line x1="${n(cx - labelW * 0.36)}" y1="${n(labelY + labelH * 0.5)}" x2="${n(cx + labelW * 0.36)}" y2="${n(labelY + labelH * 0.5)}" stroke="#8d969e" stroke-opacity=".45" stroke-width=".45"/>` +
+    `<text x="${cx}" y="${n(labelY + labelH * 0.68)}" fill="#ffd88a" font-size="${n(clamp(fontSz * 0.56, 3.2, 4.6))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(pwrText)}</text>` +
+    `<text x="${cx}" y="${n(labelY + labelH * 0.88)}" fill="#aeb6bd" font-size="${n(clamp(fontSz * 0.48, 2.9, 4.1))}" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">${esc(serial)}</text>` +
+    `</g>` +
+    (isWah
+      ? `<text x="${cx}" y="${n(by + bh * 0.14)}" fill="#3d4348" font-size="3.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace" opacity=".75">PAT. PEND.</text>`
+      : "");
 
   const screws = m.screws.map(s => ({
     ...s,
     r: sr,
-    svg: fastenerSVG(s.x, s.y, s.kind, sr)
+    svg: screwHead(s.x, s.y, sr, s.kind, pfx)
   }));
   const screwsSVG = screws.map(s => s.svg).join("");
 
   return { d, meta: m, mirroredBody: `<g transform="${mirror}">${d.body}</g>`, screws, plateSVG, screwsSVG };
 }
 
-/* ---------- Helper primitives for realistic internal parts (in local 100×100 PCB space) ---------- */
+/* ---------- Clickable component wrapper with warm amber glow ring ---------- */
 function hotWrap(id, label, hotId, cx, cy, hw, hh, body) {
   const on = id === hotId;
   return (
     `<g class="cg-part${on ? " on" : ""}" data-chot="${esc(id)}" role="button" tabindex="0" aria-label="${esc(label)}">` +
     `<rect class="cg-hit" x="${n(cx - hw)}" y="${n(cy - hh)}" width="${n(hw * 2)}" height="${n(hh * 2)}" rx="4" fill="transparent"/>` +
     (on
-      ? `<rect class="cg-glow" x="${n(cx - hw - 1.5)}" y="${n(cy - hh - 1.5)}" width="${n(hw * 2 + 3)}" height="${n(hh * 2 + 3)}" rx="4.5" fill="rgba(255,190,64,.22)" stroke="#ffbe40" stroke-width="1.8"/>`
+      ? `<rect class="cg-glow" x="${n(cx - hw - 1.6)}" y="${n(cy - hh - 1.6)}" width="${n(hw * 2 + 3.2)}" height="${n(hh * 2 + 3.2)}" rx="4.5" fill="rgba(255,196,72,.22)" stroke="#ffc448" stroke-width="1.9"/>`
       : "") +
     body +
     `</g>`
   );
 }
 
-const dipIC = (x, y, w, h, label, pins = 4) => {
-  const pinGap = w / (pins + 1);
-  let p = "";
-  for (let i = 1; i <= pins; i++) {
-    const px = n(x + pinGap * i - 1.1);
-    p += `<rect x="${px}" y="${n(y - 2.6)}" width="2.2" height="3" fill="#c7d0d6"/>`;
-    p += `<rect x="${px}" y="${n(y + h - 0.4)}" width="2.2" height="3" fill="#c7d0d6"/>`;
-  }
-  return (
-    p +
-    `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="1.6" fill="#17191c" stroke="#3b4046" stroke-width=".7"/>` +
-    `<circle cx="${n(x + 3.2)}" cy="${n(y + h / 2)}" r="1.2" fill="#5e656c"/>` +
-    `<text x="${n(x + w / 2 + 0.8)}" y="${n(y + h / 2 + 1.8)}" fill="#f3d893" font-size="${n(clamp(w / Math.max(4, label.length * 0.82), 3.4, 5.2))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(label)}</text>`
-  );
-};
+const silk = (x, y, txt, col = "rgba(255,255,255,.72)", sz = 3.2) =>
+  `<text x="${n(x)}" y="${n(y)}" fill="${col}" font-size="${sz}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(txt)}</text>`;
 
-const diode = (x, y, col = "#d94f3e", w = 13) =>
-  `<line x1="${n(x - 3)}" y1="${n(y)}" x2="${n(x + w + 3)}" y2="${n(y)}" stroke="#cfd6dc" stroke-width="1.1"/>` +
-  `<rect x="${n(x)}" y="${n(y - 2.4)}" width="${n(w)}" height="4.8" rx="1.8" fill="${col}" stroke="#231917" stroke-width=".6"/>` +
-  `<rect x="${n(x + w - 3.2)}" y="${n(y - 2.4)}" width="1.6" height="4.8" fill="#19191b"/>`;
-
-const capFilm = (x, y, w = 11, h = 7.5, col = "#3f9c5d") =>
-  `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="2" fill="${col}" stroke="#1c2f23" stroke-width=".7"/>` +
-  `<rect x="${n(x + 1.5)}" y="${n(y + 1)}" width="${n(w - 3)}" height="1.6" rx=".6" fill="#fff" opacity=".25"/>`;
-
-const capElec = (x, y, r = 5.5, col = "#2f7ac7") =>
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${col}" stroke="#16293d" stroke-width=".8"/>` +
-  `<path d="M${n(x - r * 0.6)} ${n(y)}h${n(r * 1.2)}M${n(x)} ${n(y - r * 0.6)}v${n(r * 1.2)}" stroke="#d9ecff" stroke-width=".9" opacity=".65"/>`;
-
-const resistor = (x, y, w = 12) =>
-  `<line x1="${n(x - 2.5)}" y1="${n(y)}" x2="${n(x + w + 2.5)}" y2="${n(y)}" stroke="#cbd2d8" stroke-width="1"/>` +
-  `<rect x="${n(x)}" y="${n(y - 2)}" width="${n(w)}" height="4" rx="1.5" fill="#d8b98a" stroke="#473823" stroke-width=".5"/>` +
-  `<rect x="${n(x + 2.2)}" y="${n(y - 2)}" width="1.2" height="4" fill="#8b3421"/>` +
-  `<rect x="${n(x + 4.8)}" y="${n(y - 2)}" width="1.2" height="4" fill="#1e1e1e"/>` +
-  `<rect x="${n(x + 7.6)}" y="${n(y - 2)}" width="1.2" height="4" fill="#c94b1e"/>`;
-
-const metalCan = (x, y, r, label, col = "#bcc4ca") =>
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${col}" stroke="#31363c" stroke-width=".9"/>` +
-  `<circle cx="${n(x - r * 0.25)}" cy="${n(y - r * 0.25)}" r="${n(r * 0.32)}" fill="#fff" opacity=".45"/>` +
-  (label
-    ? `<text x="${n(x)}" y="${n(y + 1.5)}" fill="#1f2326" font-size="${n(clamp(r * 0.52, 3.2, 4.8))}" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${esc(label)}</text>`
-    : "");
-
-const tube = (x, y, r, label, pfx) =>
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 1.45)}" fill="url(#${pfx}tg)"/>` +
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="#30241d" stroke="#8a7967" stroke-width=".9"/>` +
-  `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.55)}" fill="#ff9e3d" opacity=".88"/>` +
-  `<circle cx="${n(x - r * 0.28)}" cy="${n(y - r * 0.28)}" r="${n(r * 0.22)}" fill="#fff" opacity=".55"/>` +
-  `<text x="${n(x)}" y="${n(y + r + 5.8)}" fill="#f2dfc1" font-size="4.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${esc(label)}</text>`;
-
-const boardBase = (col = "#1d5d36", edge = "#49ad6e") =>
-  `<rect x="4" y="4" width="92" height="92" rx="4" fill="${col}" stroke="${edge}" stroke-width="1.3"/>` +
-  `<g fill="#d4b15d">` +
-  `<circle cx="9" cy="9" r="2"/><circle cx="91" cy="9" r="2"/><circle cx="9" cy="91" r="2"/><circle cx="91" cy="91" r="2"/>` +
-  `</g>`;
-
-function hotList(arch) {
-  return arch.schematic?.hotspots || [];
-}
-
-function titleOf(arch, id, fallback) {
-  return hotList(arch).find(h => h.id === id)?.title || fallback;
-}
-
-/* Draws one of the 15 archetype-specific real PCB / mechanical layouts inside a normalized 100×100 coordinate box */
+/* ---------- All 15 archetype-specific dense boutique PCBs & hero mechanisms (in normalized 100×100 PCB space) ---------- */
 function pcbInterior(p, entry, arch, meta, hotId, xray, pfx) {
   const chip = shortChip(entry, "IC");
-  const hots = hotList(arch);
+  const hots = arch.schematic?.hotspots || [];
   const hId = i => hots[i]?.id || hots[0]?.id || "stage";
-  const hLbl = (i, fb) => titleOf(arch, hId(i), fb);
+  const hLbl = (i, fb) => hots.find(h => h.id === hId(i))?.title || fb;
   const wrap = (i, fb, cx, cy, hw, hh, body) => hotWrap(hId(i), hLbl(i, fb), hotId, cx, cy, hw, hh, body);
 
-  // Special hero mechanical interiors first
+  // HERO: Binson Echorec spinning magnetic drum + 4 radial heads + ECC83 valves + EM81 magic eye + turret strip
   if (meta.isDrum) {
-    // Binson Echorec magnetic drum + radial heads + ECC83 valves + EM81 magic eye
     return (
-      `<rect x="2" y="2" width="96" height="96" rx="5" fill="#2c3135" stroke="#666f76" stroke-width="1.3"/>` +
-      wrap(0, "Preamp Valve", 64, 24, 11, 13, tube(64, 24, 7.2, "ECC83", pfx)) +
+      `<rect x="1" y="1" width="98" height="98" rx="4.5" fill="#2e3438" stroke="#768087" stroke-width="1.1"/>` +
+      `<rect x="1" y="1" width="98" height="98" rx="4.5" fill="url(#${pfx}br)" opacity=".45"/>` +
+      wire("M96 42C78 40,66 26,56 26", "#d94f3e", 1.5) +
+      wire("M30 22C42 12,56 14,62 20", "#f0c859", 1.4) +
+      wire("M54 50C60 66,64 68,69 68", "#3ea35f", 1.4) +
+      wire("M34 74C46 82,54 80,62 79", "#f5ede0", 1.3) +
+      wrap(0, "Preamp Valve", 63, 25, 11, 13, vacuumTube(63, 24, 7.2, pfx, { label: "ECC83" })) +
       wrap(
         1,
         "Record Head",
         30,
-        20,
+        19,
         8,
-        8,
-        `<rect x="25" y="14" width="10" height="8" rx="1.5" fill="#d9b259" stroke="#2a2110" stroke-width=".8"/>`
+        7,
+        `<rect x="24" y="13" width="12" height="8" rx="1.4" fill="url(#${pfx}brs)" stroke="#2b200a" stroke-width=".7"/>`
       ) +
-      wrap(
-        2,
-        "Magnetic Drum",
-        30,
-        50,
-        24,
-        24,
-        `<circle cx="30" cy="50" r="22" fill="url(#${pfx}dr)" stroke="#707880" stroke-width="1.2"/>` +
-          `<circle cx="30" cy="50" r="6" fill="#464d54" stroke="#1e2226" stroke-width=".8"/>` +
-          `<text x="30" y="65" fill="#1e2328" font-size="4.4" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">MAG DRUM</text>`
-      ) +
+      wrap(2, "Magnetic Drum", 30, 50, 24, 24, magDrum(30, 50, 22, pfx) + silk(30, 67, "DRUM", "#22262a", 3.4)) +
       wrap(
         3,
         "Playback Heads",
         50,
         50,
         9,
-        12,
-        `<rect x="47" y="46" width="8" height="8" rx="1" fill="#d9b259" stroke="#2a2110" stroke-width=".7"/>` +
-          `<rect x="26" y="70" width="8" height="8" rx="1" fill="#d9b259" stroke="#2a2110" stroke-width=".7"/>` +
-          `<rect x="7" y="46" width="8" height="8" rx="1" fill="#d9b259" stroke="#2a2110" stroke-width=".7"/>`
+        14,
+        `<rect x="47" y="45" width="8.5" height="9" rx="1.2" fill="url(#${pfx}brs)" stroke="#2b200a" stroke-width=".6"/>` +
+          `<rect x="25.5" y="70" width="9" height="8" rx="1.2" fill="url(#${pfx}brs)" stroke="#2b200a" stroke-width=".6"/>` +
+          `<rect x="6" y="45" width="8.5" height="9" rx="1.2" fill="url(#${pfx}brs)" stroke="#2b200a" stroke-width=".6"/>`
       ) +
       wrap(
         4,
         "Turret Mixer",
-        74,
-        74,
+        75,
+        75,
         20,
         16,
-        `<rect x="57" y="60" width="35" height="28" rx="3" fill="#5e4028" stroke="#996d46" stroke-width="1"/>` +
-          `<g fill="#e6c473"><circle cx="64" cy="68" r="2"/><circle cx="74" cy="68" r="2"/><circle cx="84" cy="68" r="2"/><circle cx="64" cy="79" r="2"/><circle cx="74" cy="79" r="2"/><circle cx="84" cy="79" r="2"/></g>`
+        `<rect x="57" y="60" width="36" height="29" rx="2.8" fill="#5c3b20" stroke="#996d46" stroke-width=".9"/>` +
+          `<rect x="57" y="60" width="36" height="29" rx="2.8" fill="url(#${pfx}ph)" opacity=".8"/>` +
+          [64, 75, 86].map(tx => solderPad(tx, 66, 1.8, pfx) + solderPad(tx, 83, 1.8, pfx)).join("") +
+          resistor(61, 74.5, 9, pfx, { h: 3.3 }) +
+          capFilm(75, 70.5, 13, 8, { kind: "mustard" })
       ) +
-      tube(84, 24, 6.8, "ECC83", pfx) +
-      // glowing EM81 magic eye
-      `<circle cx="74" cy="46" r="5.5" fill="#152b1b" stroke="#7d868c" stroke-width=".9"/>` +
-      `<circle cx="74" cy="46" r="3.4" fill="#54eb7a" opacity=".88"/>` +
-      `<path d="M96 42 C72 42,60 22,52 24 M30 22 C44 10,56 14,64 20 M55 50 C60 66,64 68,68 68" fill="none" stroke="#e0563f" stroke-width="1.3"/>` +
-      `<path d="M34 74 C44 82,52 80,62 79" fill="none" stroke="#f0c869" stroke-width="1.2"/>`
+      vacuumTube(84, 24, 6.8, pfx, { label: "ECC83" }) +
+      magicEye(74, 46, 5.2, pfx) +
+      silk(74, 54.5, "EM81", "#9ed9af", 2.9)
     );
   }
 
   switch (arch.id) {
     case "ff-2transistor":
-      // Round phenolic perfboard with oversized metal-can Ge/Si transistors
+      // Round vintage Bakelite perfboard with oversized chrome Ge/Si cans, Philips mustard caps & cloth wires
       return (
-        `<circle cx="50" cy="50" r="44" fill="#9c7a49" stroke="#574021" stroke-width="1.5"/>` +
-        `<g fill="#d9b259" opacity=".75"><circle cx="24" cy="36" r="1.4"/><circle cx="76" cy="36" r="1.4"/><circle cx="24" cy="64" r="1.4"/><circle cx="76" cy="64" r="1.4"/></g>` +
-        `<path d="M92 48 C76 48,70 40,62 40 M36 40 C24 40,20 48,8 48" fill="none" stroke="#f5b84b" stroke-width="1.8"/>` +
-        `<path d="M36 52 L62 52 M48 64 L48 80" fill="none" stroke="#3aa861" stroke-width="1.5"/>` +
-        wrap(0, "Q1 Transistor", 35, 39, 13, 13, metalCan(35, 39, 10.5, chip.slice(0, 4) || "Q1", "#c2ccd4")) +
-        wrap(1, "Q2 Transistor", 64, 39, 13, 13, metalCan(64, 39, 10.5, "Q2", "#c8b38b")) +
-        wrap(2, "Feedback Resistor", 50, 62, 16, 8, resistor(38, 62, 24)) +
-        wrap(3, "Output Cap", 50, 78, 13, 8, capFilm(39, 73, 22, 9, "#2d83cf")) +
-        `<text x="50" y="21" fill="#2c1d0d" font-size="5.8" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${entry.gnd === "pos" ? "+GND" : "-GND"}</text>`
+        `<circle cx="50" cy="50" r="45" fill="#000" opacity=".46" transform="translate(1.2 1.8)"/>` +
+        `<circle cx="50" cy="50" r="44" fill="#9c7342" stroke="#473014" stroke-width="1.3"/>` +
+        `<circle cx="50" cy="50" r="44" fill="url(#${pfx}ph)" opacity=".9"/>` +
+        `<circle cx="50" cy="50" r="41" fill="none" stroke="#ffd899" stroke-opacity=".22" stroke-width=".7"/>` +
+        wire("M90 48C78 46,72 40,65 40", "#d94f3e", 1.7) +
+        wire("M34 40C24 40,19 46,10 48", "#f0c859", 1.7) +
+        wire("M42 54L58 54", "#46a35e", 1.4) +
+        wire("M50 64L50 82", "#2d6cb5", 1.5) +
+        capElec(24, 66, 6.2, pfx, { sleeve: "#2c68a8" }) +
+        resistor(63, 24, 12, pfx, { bands: ["#8c3d19", "#171717", "#cf361d", "#d4a640"] }) +
+        resistor(22, 24, 12, pfx, { bands: ["#cf361d", "#6e2e8c", "#171717", "#d4a640"] }) +
+        wrap(
+          0,
+          "Q1 Transistor",
+          34,
+          42,
+          13,
+          13,
+          metalCan(34, 42, 10.5, pfx, { label: chip.slice(0, 6) || "NKT275" }) + silk(34, 56.5, "Q1", "#2b1c0a", 3.1)
+        ) +
+        wrap(
+          1,
+          "Q2 Transistor",
+          65,
+          42,
+          13,
+          13,
+          metalCan(65, 42, 10.5, pfx, { label: "Q2", gold: meta.isPosGnd }) + silk(65, 56.5, "Q2", "#2b1c0a", 3.1)
+        ) +
+        wrap(
+          2,
+          "Feedback Network",
+          50,
+          62,
+          16,
+          8,
+          resistor(38, 62, 19, pfx, { h: 4.3 }) + silk(50, 56.5, "R3", "#2b1c0a", 2.9)
+        ) +
+        wrap(3, "Output Cap", 52, 79, 15, 8, capFilm(39, 73, 24, 10, { kind: "mustard", label: ".01uF" })) +
+        silk(50, 15.5, meta.isPosGnd ? "POSITIVE GND" : "NEGATIVE GND", "#2b1c0a", 3.4)
       );
 
     case "klon-blend":
       return (
-        boardBase("#246b42", "#62c48a") +
-        `<path d="M94 48 L72 48 M28 48 L6 48 M50 26 L50 74" fill="none" stroke="#f2c45a" stroke-width="1.6"/>` +
-        wrap(0, "Charge Pump", 24, 32, 14, 12, dipIC(12, 24, 24, 14, "1044", 4)) +
+        pcbSubstrate(3, 3, 94, 94, pfx, {
+          col: "#216e44",
+          edge: "#62c78c",
+          traceCol: "#44ad71",
+          traces: "M10 26H32L40 34H88M10 56H24L32 64H72L82 54M14 82H62L72 72H88M48 12V48M76 28V82"
+        }) +
+        resistor(46, 44, 12, pfx, { metal: true }) +
+        resistor(12, 82, 14, pfx, { metal: true }) +
+        capFilm(10, 48, 12, 8, { kind: "green", label: "68n" }) +
+        capElec(78, 80, 6.8, pfx, { sleeve: "#1f2b3b" }) +
+        capElec(82, 24, 5.2, pfx, { sleeve: "#234e8c" }) +
+        wrap(
+          0,
+          "Charge Pump",
+          24,
+          30,
+          15,
+          12,
+          dipIC(11, 22, 26, 15, pfx, { label: "MAX1044", pins: 4 }) + silk(24, 42, "IC3", "#e2f5ea", 2.8)
+        ) +
         wrap(
           1,
           "Dual-Gang Gain",
-          54,
-          24,
-          16,
-          11,
-          `<circle cx="48" cy="24" r="7" fill="#9da5ab" stroke="#2c3135" stroke-width=".9"/><circle cx="61" cy="24" r="7" fill="#8f979e" stroke="#2c3135" stroke-width=".9"/>`
+          56,
+          23,
+          17,
+          12,
+          potBack(49, 22, 7.6, pfx, { label: "B100K" }) + potBack(63, 22, 7.6, pfx, { label: "B100K" })
         ) +
-        wrap(2, "Clipping Diodes", 74, 52, 16, 13, diode(62, 46, "#c94635", 16) + diode(62, 57, "#c94635", 16)) +
-        wrap(3, "Summing Op-Amp", 36, 64, 18, 13, dipIC(21, 56, 30, 16, chip || "TL072", 4)) +
-        capElec(74, 78, 6.5, "#2f7ac7") +
-        resistor(14, 78, 16) +
-        (meta.isGooped
-          ? `<g class="cg-goop" opacity="${xray ? 0.16 : 0.96}">` +
-            `<ellipse cx="50" cy="54" rx="37" ry="26" fill="url(#${pfx}gp)" stroke="#050506" stroke-width="1"/>` +
-            `<path d="M26 42 Q44 33 66 40" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.4" stroke-linecap="round"/>` +
-            `<text x="50" y="52" fill="#e9dec7" font-size="6.2" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">EPOXY GOOP</text>` +
-            `<text x="50" y="61" fill="#bfb092" font-size="4.4" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">${xray ? "X-Ray active" : "Toggle X-Ray to peek"}</text>` +
-            `</g>`
-          : "")
+        wrap(
+          2,
+          "Germanium Diodes",
+          74,
+          53,
+          16,
+          13,
+          diodeGlass(63, 47, 15, pfx, { col: "#d95b2b" }) +
+            diodeGlass(63, 57, 15, pfx, { col: "#d95b2b" }) +
+            silk(74, 65, "1N34A", "#e2f5ea", 2.7)
+        ) +
+        wrap(
+          3,
+          "Summing Op-Amp",
+          36,
+          64,
+          19,
+          13,
+          dipIC(20, 56, 32, 16, pfx, { label: chip || "TL072", pins: 4 }) + silk(36, 77, "IC1 / IC2", "#e2f5ea", 2.8)
+        ) +
+        (meta.isGooped ? epoxyGoop(50, 54, 37, 26, pfx, xray) : "")
       );
 
     case "wah-inductor":
       return (
-        `<rect x="4" y="6" width="92" height="88" rx="4" fill="#234f34" stroke="#4da66d" stroke-width="1.2"/>` +
-        // white toothed treadle gear rack across top
-        `<rect x="14" y="10" width="52" height="10" rx="1.5" fill="#d9dfe3" stroke="#30353a" stroke-width=".8"/>` +
-        `<path d="M18 10v10M24 10v10M30 10v10M36 10v10M42 10v10M48 10v10M54 10v10M60 10v10" stroke="#7a8289" stroke-width="1"/>` +
+        pcbSubstrate(3, 5, 94, 90, pfx, {
+          col: "#245739",
+          edge: "#55b57c",
+          traceCol: "#3f9664",
+          traces: "M8 48H32L42 58H86M12 78H52L64 66M26 32V82"
+        }) +
+        // precision toothed white nylon rack & brass pinion driving 100k pot
+        `<g>` +
+        `<rect x="12" y="9" width="54" height="10" rx="1.6" fill="#000" opacity=".36" transform="translate(.6 1)"/>` +
+        `<rect x="12" y="9" width="54" height="10" rx="1.5" fill="#e6ebef" stroke="#2c3136" stroke-width=".75"/>` +
+        `<path d="M16 9v10M21 9v10M26 9v10M31 9v10M36 9v10M41 9v10M46 9v10M51 9v10M56 9v10M61 9v10" stroke="#7d868e" stroke-width="1"/>` +
+        `<circle cx="39" cy="24" r="5.6" fill="url(#${pfx}brs)" stroke="#38280b" stroke-width=".7"/>` +
+        `</g>` +
+        capFilm(10, 68, 16, 10, { kind: "tropical" }) +
+        capFilm(29, 71, 14, 9, { kind: "tropical" }) +
+        resistor(12, 37, 12, pfx) +
         wrap(
           0,
           "Input Buffer",
-          20,
-          56,
+          19,
+          54,
           12,
-          14,
-          metalCan(20, 54, 7.5, "Q1", "#c5cdd3") + capFilm(12, 68, 16, 8, "#3a94d1")
+          11,
+          metalCan(19, 53, 7.6, pfx, { label: "Q1" }) + silk(19, 64.5, "MPSA18", "#e2f5ea", 2.5)
         ) +
         wrap(
           1,
           "LC Inductor",
-          68,
-          54,
+          69,
+          53,
           20,
-          22,
-          `<circle cx="68" cy="54" r="18" fill="#c73928" stroke="#4f120b" stroke-width="1.3"/>` +
-            `<circle cx="68" cy="54" r="10.5" fill="#b8843f" stroke="#4c310f" stroke-width=".9"/>` +
-            `<circle cx="68" cy="54" r="4.5" fill="#2c241d"/>` +
-            `<text x="68" y="81" fill="#ffd88a" font-size="4.8" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">INDUCTOR</text>`
+          21,
+          inductor(69, 52, 17, pfx, { kind: meta.hasFasel ? "fasel" : "halo" }) +
+            silk(69, 75, meta.hasFasel ? "FASEL 500mH" : "HALO COIL", "#ffd88a", 2.8)
         ) +
-        wrap(
-          2,
-          "100k Sweep Pot",
-          40,
-          36,
-          13,
-          13,
-          `<circle cx="40" cy="36" r="10.5" fill="#b5bdc4" stroke="#2c3136" stroke-width="1"/>` +
-            `<circle cx="40" cy="36" r="4.5" fill="#2a2f33"/>`
-        ) +
-        wrap(3, "Output Stage", 40, 72, 14, 12, resistor(28, 66, 20) + capElec(42, 80, 5.2, "#2f7ac7"))
+        wrap(2, "100k Sweep Pot", 40, 36, 12, 12, potBack(40, 36, 9.2, pfx, { label: "100K" })) +
+        wrap(3, "Output Stage", 42, 75, 14, 12, resistor(31, 61, 12, pfx, { metal: true }) + capElec(49, 79, 5.4, pfx))
       );
 
     case "spring-tank":
-      // Blonde tolex chassis with iron transformer, glowing valves & twin coiled springs
+      // Blonde Tolex reverb head: iron E-I transformer, 3 glowing valves & Accutronics twin-spring pan
       return (
-        `<rect x="2" y="2" width="96" height="96" rx="4" fill="#2a2621" stroke="#c8b48e" stroke-width="1.4"/>` +
-        wrap(0, "Drive Valve", 44, 28, 11, 14, tube(44, 26, 7.2, "6K6", pfx)) +
+        `<rect x="1" y="1" width="98" height="98" rx="4" fill="#2c261f" stroke="#d4be96" stroke-width="1.3"/>` +
+        `<rect x="1" y="1" width="98" height="98" rx="4" fill="url(#${pfx}ca)" opacity=".25"/>` +
+        wire("M19 39V56", "#d94f3e", 1.7) +
+        wire("M24 39L32 56", "#f0c859", 1.5) +
+        wire("M82 38L84 56", "#3a94d1", 1.6) +
+        wire("M66 39L60 56", "#f5ede0", 1.4) +
+        wrap(0, "Drive Valve", 44, 27, 11, 14, vacuumTube(44, 25, 7.6, pfx, { label: "6K6GT" })) +
         wrap(
           1,
           "Drive Transformer",
           19,
-          27,
+          26,
           13,
           14,
-          `<rect x="8" y="14" width="22" height="24" rx="2" fill="#3a4047" stroke="#858e96" stroke-width="1"/>` +
-            `<text x="19" y="28" fill="#d9dfe5" font-size="5" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">XFMR</text>`
+          `<rect x="7.5" y="13" width="23" height="26" rx="2" fill="#000" opacity=".46" transform="translate(1 1.4)"/>` +
+            `<rect x="7.5" y="13" width="23" height="26" rx="1.8" fill="url(#${pfx}alu)" stroke="#1e2226" stroke-width=".8"/>` +
+            `<rect x="11" y="17" width="16" height="18" rx="1" fill="#2e3338" stroke="#6c757d" stroke-width=".5"/>` +
+            silk(19, 27.5, "XFMR", "#f3e1c3", 3.8)
         ) +
-        wrap(
-          2,
-          "Spring Tank",
-          50,
-          72,
-          44,
-          18,
-          `<rect x="7" y="56" width="86" height="32" rx="2.5" fill="#394047" stroke="#9aa3ab" stroke-width="1.1"/>` +
-            `<rect x="10" y="61" width="7" height="22" rx="1" fill="#c79543"/>` +
-            `<rect x="83" y="61" width="7" height="22" rx="1" fill="#c79543"/>` +
-            `<path d="M17 67 Q22 62 27 67 T37 67 T47 67 T57 67 T67 67 T77 67 L83 67" fill="none" stroke="#dbe3e8" stroke-width="1.5"/>` +
-            `<path d="M17 77 Q22 72 27 77 T37 77 T47 77 T57 77 T67 77 T77 77 L83 77" fill="none" stroke="#b9c3cb" stroke-width="1.5"/>`
-        ) +
-        wrap(3, "Recovery Valve", 66, 28, 10, 14, tube(66, 26, 6.8, "12AX7", pfx)) +
-        wrap(4, "Mix / Dwell", 85, 28, 9, 14, tube(85, 26, 6.4, "12AT7", pfx)) +
-        `<path d="M19 38 L19 56 M82 38 L85 56" fill="none" stroke="#e0563f" stroke-width="1.5"/>`
+        wrap(2, "Spring Tank", 50, 72, 44, 18, springPan(6, 56, 88, 33, pfx)) +
+        wrap(3, "Recovery Valve", 66, 27, 10, 14, vacuumTube(66, 25, 7.0, pfx, { label: "12AX7" })) +
+        wrap(4, "Mix / Dwell Valve", 85, 27, 9, 14, vacuumTube(85, 25, 6.6, pfx, { label: "12AT7" }))
       );
 
-    case "tape-echo":
-      // Dual tape reels + magnetic tape path + record/playback heads
+    case "tape-echo": {
+      const reel = (rx, ry) =>
+        `<circle cx="${rx}" cy="${ry}" r="18" fill="#000" opacity=".46" transform="translate(1 1.4)"/>` +
+        `<circle cx="${rx}" cy="${ry}" r="17.5" fill="#1e1b18" stroke="#52463a" stroke-width=".9"/>` +
+        `<circle cx="${rx}" cy="${ry}" r="12.5" fill="url(#${pfx}mt)" stroke="#2c3136" stroke-width=".6"/>` +
+        `<path d="M${rx} ${ry - 10}V${ry + 10}M${rx - 8.6} ${ry - 5}L${rx + 8.6} ${ry + 5}M${rx + 8.6} ${ry - 5}L${rx - 8.6} ${ry + 5}" stroke="#22262a" stroke-width="2.5"/>` +
+        `<circle cx="${rx}" cy="${ry}" r="4.2" fill="url(#${pfx}brs)" stroke="#2b1e0a" stroke-width=".5"/>`;
       return (
-        `<rect x="2" y="2" width="96" height="96" rx="5" fill="#2c3133" stroke="#6d787d" stroke-width="1.3"/>` +
-        `<path d="M18 32 Q50 18 82 32 L82 68 Q50 58 18 68 Z" fill="#17191a" opacity=".7"/>` +
-        `<circle cx="25" cy="36" r="18" fill="#1e2022" stroke="#858e96" stroke-width="1.2"/>` +
-        `<circle cx="25" cy="36" r="5" fill="#c9cfd4"/>` +
-        `<circle cx="75" cy="36" r="18" fill="#1e2022" stroke="#858e96" stroke-width="1.2"/>` +
-        `<circle cx="75" cy="36" r="5" fill="#c9cfd4"/>` +
-        `<path d="M25 54 C36 62,64 62,75 54" fill="none" stroke="#3b2c22" stroke-width="3.2"/>` +
-        wrap(0, "Preamp", 18, 78, 11, 10, capElec(18, 78, 7, "#2f7ac7")) +
+        `<rect x="1" y="1" width="98" height="98" rx="4.5" fill="#2c3234" stroke="#768186" stroke-width="1.2"/>` +
+        `<rect x="1" y="1" width="98" height="98" rx="4.5" fill="url(#${pfx}br)" opacity=".45"/>` +
+        reel(25, 34) +
+        reel(75, 34) +
+        wire("M25 52C36 62,64 62,75 52", "#402c1e", 2.8) +
+        `<circle cx="50" cy="56" r="4.4" fill="url(#${pfx}mt)" stroke="#202428" stroke-width=".6"/>` +
+        wrap(0, "Preamp", 18, 78, 12, 11, capElec(18, 78, 7.2, pfx)) +
         wrap(
           1,
           "Record Head",
-          37,
+          36,
           63,
           9,
           9,
-          `<rect x="32" y="57" width="10" height="10" rx="1.5" fill="#d9b259" stroke="#2a2110" stroke-width=".8"/>`
+          `<rect x="30.5" y="57" width="11" height="10" rx="1.4" fill="url(#${pfx}brs)" stroke="#2b1e0a" stroke-width=".6"/>` +
+            silk(36, 72.5, "REC", "#f0e1c4", 2.7)
         ) +
         wrap(
           2,
           "Tape Loop",
           50,
           34,
-          14,
+          12,
           10,
-          `<rect x="38" y="28" width="24" height="12" rx="2" fill="#463526" stroke="#c7a57a" stroke-width=".8"/><text x="50" y="36" fill="#f3e1c3" font-size="5" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">TAPE</text>`
+          `<rect x="39" y="28" width="22" height="11" rx="2" fill="#3a2a1e" stroke="#b89872" stroke-width=".7"/>` +
+            silk(50, 35, "TAPE", "#f3e1c3", 3.6)
         ) +
         wrap(
           3,
           "Playback Head",
-          63,
+          64,
           63,
           9,
           9,
-          `<rect x="58" y="57" width="10" height="10" rx="1.5" fill="#d9b259" stroke="#2a2110" stroke-width=".8"/>`
+          `<rect x="58.5" y="57" width="11" height="10" rx="1.4" fill="url(#${pfx}brs)" stroke="#2b1e0a" stroke-width=".6"/>` +
+            silk(64, 72.5, "PLAY", "#f0e1c4", 2.7)
         ) +
-        wrap(4, "Echo Mixer", 80, 78, 14, 11, dipIC(68, 71, 24, 14, chip || "PRE", 3))
+        wrap(4, "Echo Mixer", 80, 78, 14, 11, dipIC(67, 71, 26, 14, pfx, { label: chip || "PRE", pins: 3 }))
       );
+    }
 
     case "phaser-allpass":
       if (meta.isVibe) {
-        // Uni-Vibe style incandescent bulb + 4 radial CdS photocells
+        // Uni-Vibe style incandescent bulb + 4 radial CdS photocells under light shield
         return (
-          boardBase("#23543d", "#5db88c") +
-          `<circle cx="50" cy="50" r="28" fill="#17191a" stroke="#5b6268" stroke-width="1.2"/>` +
-          wrap(0, "Input Buffer", 16, 20, 11, 10, metalCan(16, 20, 6.5, "Q1", "#c5cdd3")) +
+          pcbSubstrate(3, 3, 94, 94, pfx, { col: "#21573f", edge: "#5dc293", traceCol: "#3ea374" }) +
+          `<circle cx="50" cy="50" r="29" fill="#141618" stroke="#666f77" stroke-width="1.2"/>` +
+          resistor(10, 78, 12, pfx) +
+          resistor(70, 78, 12, pfx) +
+          capElec(16, 20, 5.4, pfx) +
+          wrap(0, "Input Buffer", 16, 34, 10, 10, metalCan(16, 34, 6.2, pfx, { label: "Q1" })) +
           wrap(
             1,
             "Photocell Ring",
@@ -611,10 +627,18 @@ function pcbInterior(p, entry, arch, meta, hotId, xray, pfx) {
             50,
             24,
             24,
-            `<circle cx="50" cy="28" r="6" fill="#c77438" stroke="#f0d9b5" stroke-width=".8"/>` +
-              `<circle cx="50" cy="72" r="6" fill="#c77438" stroke="#f0d9b5" stroke-width=".8"/>` +
-              `<circle cx="28" cy="50" r="6" fill="#c77438" stroke="#f0d9b5" stroke-width=".8"/>` +
-              `<circle cx="72" cy="50" r="6" fill="#c77438" stroke="#f0d9b5" stroke-width=".8"/>`
+            [
+              [50, 27],
+              [50, 73],
+              [27, 50],
+              [73, 50]
+            ]
+              .map(
+                ([px, py]) =>
+                  `<circle cx="${px}" cy="${py}" r="6.4" fill="#c97236" stroke="#f2dec0" stroke-width=".8"/>` +
+                  `<path d="M${px - 3} ${py - 2}h6M${px - 3} ${py}h6M${px - 3} ${py + 2}h6" stroke="#472108" stroke-width=".65"/>`
+              )
+              .join("")
           ) +
           wrap(
             2,
@@ -623,123 +647,229 @@ function pcbInterior(p, entry, arch, meta, hotId, xray, pfx) {
             50,
             11,
             11,
-            `<circle cx="50" cy="50" r="10.5" fill="url(#${pfx}tg)"/>` +
-              `<circle cx="50" cy="50" r="6.2" fill="#ffe89c" stroke="#d99a32" stroke-width=".9"/>`
+            `<circle cx="50" cy="50" r="13" fill="url(#${pfx}tg)"/>` +
+              `<circle cx="50" cy="50" r="6.8" fill="#ffe999" stroke="#d49326" stroke-width=".8"/>` +
+              `<circle cx="48" cy="48" r="2.2" fill="#fff" opacity=".82"/>`
           ) +
-          wrap(3, "Feedback", 82, 20, 12, 9, resistor(72, 20, 18)) +
-          wrap(4, "Wet / Dry Mix", 50, 86, 18, 8, capFilm(36, 82, 26, 8, "#3a94d1"))
+          wrap(3, "Feedback", 82, 22, 12, 9, trimpot(82, 22, 5.2, pfx)) +
+          wrap(4, "Wet / Dry Mix", 50, 88, 16, 7, capFilm(38, 82, 24, 9, { kind: "green", label: "MIX" }))
         );
       }
       return (
-        boardBase("#1e5b3f", "#4ab885") +
-        wrap(0, "Input Buffer", 22, 28, 14, 10, metalCan(22, 28, 7, "FET", "#c5cdd3")) +
-        wrap(1, "All-Pass Stages", 50, 50, 26, 15, dipIC(26, 42, 48, 16, chip || "APF×4", 6)) +
-        wrap(2, "LFO Oscillator", 78, 28, 14, 11, dipIC(66, 20, 24, 14, "LFO", 4)) +
-        wrap(3, "Feedback Path", 25, 76, 15, 9, resistor(14, 76, 20)) +
-        wrap(4, "Wet / Dry Mix", 72, 76, 16, 10, capElec(72, 76, 7, "#2f7ac7"))
+        pcbSubstrate(3, 3, 94, 94, pfx, { col: "#1d5c3f", edge: "#4dbd8a", traceCol: "#379c6e" }) +
+        resistor(10, 48, 11, pfx, { metal: true }) +
+        resistor(73, 48, 11, pfx, { metal: true }) +
+        capFilm(12, 62, 12, 8, { kind: "red" }) +
+        capFilm(72, 62, 12, 8, { kind: "red" }) +
+        wrap(0, "Input Buffer", 22, 25, 13, 10, metalCan(22, 25, 7, pfx, { label: "FET" })) +
+        wrap(
+          1,
+          "All-Pass Stages",
+          50,
+          50,
+          26,
+          15,
+          dipIC(24, 42, 52, 16, pfx, { label: chip || "APF×4", pins: 7 }) + silk(50, 64, "PHASE STAGES", "#dff5ea", 2.8)
+        ) +
+        wrap(2, "LFO Oscillator", 76, 25, 14, 11, dipIC(63, 18, 26, 13, pfx, { label: "TL022", pins: 4 })) +
+        wrap(3, "Feedback Trim", 24, 79, 14, 10, trimpot(24, 79, 5.8, pfx) + silk(24, 90, "TRIM", "#dff5ea", 2.6)) +
+        wrap(4, "Wet / Dry Mix", 74, 79, 14, 10, capElec(74, 79, 6.8, pfx))
       );
 
     case "bbd-delay":
     case "bbd-chorus": {
       const isCh = arch.id === "bbd-chorus";
       return (
-        boardBase(isCh ? "#1b4d6e" : "#1e5e3d", isCh ? "#5aaae0" : "#51ba82") +
-        wrap(0, isCh ? "Pre-Emphasis" : "Compander", 24, 28, 15, 11, dipIC(12, 20, 24, 14, isCh ? "PRE" : "NE570", 4)) +
-        wrap(1, "BBD Chip", 50, 52, 28, 15, dipIC(24, 44, 52, 16, chip || (isCh ? "MN3007" : "MN3005"), 7)) +
+        pcbSubstrate(3, 3, 94, 94, pfx, {
+          col: isCh ? "#194d6e" : "#1d5e3d",
+          edge: isCh ? "#5bb0e8" : "#51bd84",
+          traceCol: isCh ? "#3c85b5" : "#3a9c67"
+        }) +
+        resistor(12, 48, 10, pfx, { metal: true }) +
+        resistor(76, 48, 10, pfx, { metal: true }) +
+        trimpot(48, 22, 4.8, pfx) +
+        capElec(14, 78, 5.8, pfx) +
         wrap(
-          2,
-          isCh ? "LFO / Clock" : "Anti-Alias LPF",
-          78,
-          28,
+          0,
+          isCh ? "Pre-Emphasis" : "Compander",
+          24,
+          26,
           14,
           11,
-          dipIC(66, 20, 24, 14, isCh ? "LFO" : "LPF", 4)
+          dipIC(11, 19, 26, 14, pfx, { label: isCh ? "PRE" : "NE570", pins: 4 })
+        ) +
+        wrap(
+          1,
+          "BBD Chip",
+          50,
+          52,
+          28,
+          15,
+          dipIC(22, 44, 56, 16, pfx, { label: chip || (isCh ? "MN3007" : "MN3005"), pins: 7 }) +
+            silk(50, 66, "BUCKET BRIGADE", "#dff5ea", 2.7)
+        ) +
+        wrap(
+          2,
+          isCh ? "LFO / Clock" : "Clock Driver",
+          76,
+          26,
+          14,
+          11,
+          dipIC(63, 19, 26, 14, pfx, { label: isCh ? "MN3101" : "MN3101", pins: 4 })
         ) +
         wrap(
           3,
-          "Filter / Clock",
-          26,
-          78,
+          "Anti-Alias LPF",
+          34,
+          79,
           16,
           10,
-          capFilm(12, 72, 14, 9, "#e2a238") + capFilm(28, 72, 12, 9, "#3a94d1")
+          capFilm(21, 73, 13, 9, { kind: "mustard" }) + capFilm(36, 73, 12, 9, { kind: "red" })
         ) +
-        wrap(4, "Wet / Dry Mix", 74, 78, 16, 10, capElec(74, 78, 6.8, "#d95f3c"))
+        wrap(4, "Wet / Dry Mix", 75, 79, 14, 10, capElec(75, 79, 6.8, pfx, { sleeve: "#a83e2a" }))
       );
     }
 
     case "digital-dsp":
       return (
-        boardBase("#1b3f5e", "#59a2e0") +
-        wrap(0, "Input Buffer", 16, 48, 10, 14, capFilm(10, 42, 11, 12, "#46a35e")) +
-        wrap(1, "ADC Converter", 30, 24, 14, 10, dipIC(18, 17, 24, 12, "ADC", 4)) +
-        wrap(
-          2,
-          "DSP Core",
-          52,
-          50,
-          22,
-          22,
-          `<rect x="34" y="32" width="36" height="36" rx="3" fill="#17191c" stroke="#626b73" stroke-width="1"/>` +
-            `<path d="M38 30v-3M44 30v-3M50 30v-3M56 30v-3M62 30v-3M38 70v3M44 70v3M50 70v3M56 70v3M62 70v3M32 38h-3M32 46h-3M32 54h-3M32 62h-3M72 38h3M72 46h3M72 54h3M72 62h3" stroke="#cbd3d9" stroke-width="1.2"/>` +
-            `<text x="52" y="49" fill="#9ed8ff" font-size="6.4" font-weight="900" text-anchor="middle" font-family="ui-monospace,monospace">${esc(chip || "DSP")}</text>` +
-            `<text x="52" y="57" fill="#6f9ec2" font-size="4" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">24-BIT</text>`
-        ) +
-        wrap(3, "DAC Converter", 76, 24, 14, 10, dipIC(64, 17, 24, 12, "DAC", 4)) +
-        wrap(4, "Mix / Output", 80, 78, 14, 10, capElec(80, 78, 6.2, "#2f7ac7"))
+        pcbSubstrate(3, 3, 94, 94, pfx, {
+          col: "#173d5c",
+          edge: "#5ca6e6",
+          traceCol: "#3472a3",
+          traces: "M8 22H28L36 30H68M8 50H32M68 50H92M24 78H78M50 10V32M50 68V92"
+        }) +
+        // aluminum HC-49S quartz crystal oscillator can
+        `<rect x="12" y="64" width="17" height="9" rx="4.5" fill="url(#${pfx}mt)" stroke="#2c3136" stroke-width=".6"/>` +
+        silk(20.5, 69.5, "12MHz", "#1d2125", 2.5) +
+        resistor(12, 82, 11, pfx, { metal: true }) +
+        wrap(0, "Input Buffer", 16, 46, 10, 11, capFilm(9, 39, 13, 12, { kind: "green", label: "IN" })) +
+        wrap(1, "ADC Converter", 29, 22, 14, 10, dipIC(16, 15, 26, 12, pfx, { label: "ADC24", pins: 4 })) +
+        wrap(2, "DSP Core", 52, 50, 22, 22, dspChip(34, 32, 36, pfx, chip || "DSP")) +
+        wrap(3, "DAC Converter", 76, 22, 14, 10, dipIC(63, 15, 26, 12, pfx, { label: "DAC24", pins: 4 })) +
+        wrap(4, "Mix / Output", 79, 78, 13, 10, capElec(79, 78, 6.4, pfx))
       );
 
     case "muff-4stage":
     case "muff-opamp": {
       const isOp = arch.id === "muff-opamp";
       return (
-        boardBase("#1f5a38", "#48ad6e") +
-        wrap(0, "Input Stage", 18, 28, 11, 11, metalCan(18, 28, 7, "Q1", "#c5cdd3")) +
-        wrap(1, "Clip Stage 1", 44, 28, 15, 11, diode(33, 24, "#d94f3e", 14) + diode(33, 33, "#d94f3e", 14)) +
+        pcbSubstrate(3, 3, 94, 94, pfx, {
+          col: "#1e5c39",
+          edge: "#4eb576",
+          traceCol: "#36945c",
+          traces: "M10 26H88M10 52H88M14 78H84M28 14V86M68 14V86"
+        }) +
+        resistor(10, 48, 14, pfx) +
+        resistor(38, 48, 14, pfx) +
+        resistor(66, 48, 14, pfx) +
+        capElec(16, 80, 5.4, pfx) +
+        wrap(
+          0,
+          "Input Stage",
+          18,
+          25,
+          11,
+          11,
+          metalCan(18, 25, 7.2, pfx, { label: "Q1" }) + silk(18, 36.5, "2N5133", "#e2f5ea", 2.4)
+        ) +
+        wrap(
+          1,
+          "Clip Stage 1",
+          44,
+          26,
+          15,
+          12,
+          diodeGlass(34, 21, 14, pfx) + diodeGlass(34, 31, 14, pfx) + silk(44, 38, "D1 / D2", "#e2f5ea", 2.5)
+        ) +
         wrap(
           2,
           "Clip Stage 2",
           74,
-          28,
+          26,
           16,
           12,
-          isOp ? dipIC(60, 20, 28, 15, chip || "4558", 4) : diode(63, 24, "#d94f3e", 14) + diode(63, 33, "#d94f3e", 14)
+          isOp
+            ? dipIC(60, 19, 28, 15, pfx, { label: chip || "4558", pins: 4 })
+            : diodeGlass(64, 21, 14, pfx) + diodeGlass(64, 31, 14, pfx) + silk(74, 38, "D3 / D4", "#e2f5ea", 2.5)
         ) +
         wrap(
           3,
           "BMP Tone Stack",
-          44,
-          68,
-          24,
-          15,
-          capFilm(24, 58, 14, 11, "#3a94d1") + capFilm(42, 58, 14, 11, "#46a35e") + resistor(25, 76, 22)
+          46,
+          72,
+          22,
+          14,
+          capFilm(27, 63, 14, 11, { kind: "blue", label: "4n" }) +
+            capFilm(44, 63, 14, 11, { kind: "green", label: "10n" }) +
+            resistor(31, 80, 18, pfx)
         ) +
-        wrap(4, "Recovery Stage", 78, 68, 12, 13, metalCan(78, 68, 7.5, "Q4", "#c5cdd3"))
+        wrap(
+          4,
+          "Recovery Stage",
+          79,
+          73,
+          12,
+          12,
+          metalCan(79, 72, 7.5, pfx, { label: "Q4" }) + silk(79, 84, "OUT", "#e2f5ea", 2.6)
+        )
       );
     }
 
     case "rat-hard-clip":
       return (
-        boardBase("#1e5b34", "#55ba78") +
-        wrap(0, "Op-Amp Gain", 36, 44, 18, 14, dipIC(20, 36, 32, 16, chip || "LM308", 4)) +
-        wrap(1, "Hard Clip Diodes", 68, 36, 16, 13, diode(57, 30, "#d94f3e", 15) + diode(57, 41, "#d94f3e", 15)) +
-        wrap(2, "Filter Control", 66, 70, 18, 13, capFilm(52, 62, 15, 10, "#e2a238") + resistor(52, 77, 22)) +
-        wrap(3, "JFET Output", 24, 72, 13, 12, metalCan(24, 72, 7.5, "JFET", "#c5cdd3")) +
-        capElec(20, 20, 5.8, "#2f7ac7")
+        pcbSubstrate(3, 3, 94, 94, pfx, { col: "#1b5933", edge: "#51bd78", traceCol: "#369458" }) +
+        resistor(12, 22, 14, pfx) +
+        resistor(62, 18, 13, pfx) +
+        capElec(19, 19, 5.8, pfx) +
+        capFilm(12, 48, 10, 8, { kind: "red" }) +
+        wrap(
+          0,
+          "Op-Amp Gain",
+          38,
+          44,
+          18,
+          13,
+          dipIC(22, 36, 32, 16, pfx, { label: chip || "LM308N", pins: 4 }) + silk(38, 58, "IC1", "#dff5ea", 2.8)
+        ) +
+        wrap(
+          1,
+          "Hard Clip Diodes",
+          72,
+          36,
+          16,
+          13,
+          diodeGlass(61, 30, 14, pfx, { col: "#e0462e" }) +
+            diodeGlass(61, 41, 14, pfx, { col: "#e0462e" }) +
+            silk(72, 49, "1N4148", "#dff5ea", 2.6)
+        ) +
+        wrap(
+          2,
+          "Filter Control",
+          67,
+          71,
+          18,
+          13,
+          capFilm(52, 62, 15, 10, { kind: "mustard", label: "3.3n" }) + resistor(53, 78, 20, pfx)
+        ) +
+        wrap(3, "JFET Output", 24, 73, 13, 12, metalCan(24, 72, 7.8, pfx, { label: "2N5458" }))
       );
 
     case "oct-rectifier":
       return (
-        boardBase("#54301f", "#c97e48") +
-        wrap(0, "Preamp", 19, 32, 12, 12, metalCan(19, 32, 7, "Q1", "#c5cdd3")) +
+        pcbSubstrate(3, 3, 94, 94, pfx, { col: "#542e1b", edge: "#d1844e", traceCol: "#8f512f" }) +
+        resistor(12, 62, 13, pfx) +
+        capFilm(12, 16, 13, 8, { kind: "mustard" }) +
+        wrap(0, "Preamp", 19, 36, 12, 12, metalCan(19, 36, 7.4, pfx, { label: "Q1" })) +
         wrap(
           1,
           "Phase Splitter",
           46,
-          30,
-          16,
+          32,
+          15,
           14,
-          `<rect x="34" y="19" width="24" height="22" rx="2" fill="#3a4047" stroke="#b5bec4" stroke-width="1"/><text x="46" y="32" fill="#f3d893" font-size="4.8" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">XFMR</text>`
+          `<rect x="33" y="20" width="26" height="24" rx="2" fill="#000" opacity=".46" transform="translate(1 1.4)"/>` +
+            `<rect x="33" y="20" width="26" height="24" rx="1.8" fill="url(#${pfx}alu)" stroke="#232629" stroke-width=".75"/>` +
+            silk(46, 33.5, "XFMR", "#f3e1c3", 3.9)
         ) +
         wrap(
           2,
@@ -748,9 +878,11 @@ function pcbInterior(p, entry, arch, meta, hotId, xray, pfx) {
           48,
           16,
           18,
-          diode(65, 38, "#d94f3e", 14) + diode(65, 48, "#222", 14) + diode(65, 58, "#d94f3e", 14)
+          diodeGlass(65, 36, 14, pfx, { col: "#d95b2b" }) +
+            diodeGlass(65, 48, 14, pfx, { col: "#26282b" }) +
+            diodeGlass(65, 60, 14, pfx, { col: "#d95b2b" })
         ) +
-        wrap(3, "Output Stage", 36, 74, 22, 12, capElec(26, 74, 6.2, "#2f7ac7") + resistor(38, 74, 20))
+        wrap(3, "Output Stage", 38, 75, 20, 12, capElec(26, 75, 6.2, pfx) + resistor(38, 75, 18, pfx))
       );
 
     case "bb-soft-clip":
@@ -758,120 +890,184 @@ function pcbInterior(p, entry, arch, meta, hotId, xray, pfx) {
     default: {
       const isBB = arch.id === "bb-soft-clip";
       return (
-        boardBase(isBB ? "#1b4e6e" : "#1e6138", isBB ? "#5aaae0" : "#48ad6e") +
-        wrap(0, "Clipping Diodes", 72, 30, 16, 13, diode(61, 24, "#e04f3e", 15) + diode(61, 35, "#e04f3e", 15)) +
-        wrap(1, "Dual Op-Amp", 44, 48, 20, 14, dipIC(26, 40, 36, 16, chip || (isBB ? "TL072" : "4558D"), 4)) +
-        wrap(2, "HP / Bass Cap", 22, 26, 13, 11, capFilm(12, 20, 18, 11, "#46a35e")) +
-        wrap(3, "Tone / Recovery", 58, 76, 24, 13, capElec(42, 76, 6.5, "#3a8cd4") + resistor(54, 76, 22)) +
-        capFilm(16, 70, 14, 10, "#e2be8a")
+        pcbSubstrate(3, 3, 94, 94, pfx, {
+          col: isBB ? "#194d6e" : "#1c633a",
+          edge: isBB ? "#5ab0e8" : "#4ec27c",
+          traceCol: isBB ? "#367eab" : "#36a163",
+          traces: "M10 22H32L42 32H88M10 52H26L34 60H74L84 50M12 78H52L62 68H88M24 14V86M72 14V44"
+        }) +
+        // dense supporting resistors, film caps & silkscreen designators
+        resistor(12, 52, 12, pfx, { bands: ["#cf8722", "#8c3d19", "#cf361d", "#d4a640"] }) +
+        resistor(66, 56, 13, pfx, { bands: ["#171717", "#6e2e8c", "#cf361d", "#d4a640"] }) +
+        resistor(12, 82, 14, pfx) +
+        capFilm(10, 65, 14, 9, { kind: "mustard", label: ".22" }) +
+        diodeLED(85, 18, 2.7, isBB ? "#ffba3b" : "#ff3b2e") +
+        wrap(
+          0,
+          "Clipping Diodes",
+          72,
+          30,
+          16,
+          13,
+          diodeGlass(61, 24, 15, pfx) +
+            diodeGlass(61, 35, 15, pfx) +
+            silk(72, 43, isBB ? "1N914" : "1S1588", "#e2f5ea", 2.5)
+        ) +
+        wrap(
+          1,
+          "Dual Op-Amp",
+          45,
+          47,
+          20,
+          14,
+          dipIC(27, 39, 36, 16, pfx, { label: chip || (isBB ? "TL072" : "JRC4558D"), pins: 4 }) +
+            silk(45, 61, "IC1", "#e2f5ea", 2.8)
+        ) +
+        wrap(
+          2,
+          "HP / Bass Cap",
+          22,
+          25,
+          13,
+          11,
+          capFilm(11, 19, 19, 11, { kind: isBB ? "red" : "green", label: "47nF" }) +
+            silk(22, 35.5, "C3", "#e2f5ea", 2.5)
+        ) +
+        wrap(
+          3,
+          "Tone / Recovery",
+          58,
+          77,
+          22,
+          12,
+          capElec(42, 77, 6.4, pfx, { sleeve: "#234e8c" }) + resistor(54, 77, 19, pfx, { metal: true })
+        )
       );
     }
   }
 }
 
-/* ---------- Full real-life open gutshot SVG ---------- */
+/* ---------- Full studio-craft open gutshot SVG ---------- */
 export function gutsSVG(p, entry, arch, opts = {}) {
   const { hotId = "", xray = false, large = false, idPrefix = "gt", showTray = false } = opts;
   const m = chassisMeta(p, entry, arch);
-  const { d, sock, bx, by, bw, bh, cx, cy, isRound, isWah, isWideTank, hasBattery, screws } = m;
+  const { d, sock, bx, by, bw, bh, cx, cy, isRound, isWah, isBoss, isWideTank, hasBattery, screws, isPosGnd } = m;
   const pfx = `${idPrefix}${p.id.replace(/[^a-z0-9]/gi, "")}`;
   const mirror = `translate(${n(2 * cx)} 0) scale(-1 1)`;
   const ix = n(bx + 7);
   const iy = n(by + 7);
   const iw = Math.max(16, n(bw - 14));
   const ih = Math.max(16, n(bh - 14));
-  const inScaleX = n(Math.max(0.76, (bw - 10) / bw));
-  const inScaleY = n(Math.max(0.76, (bh - 10) / bh));
+  const inScaleX = n(Math.max(0.76, (bw - 9) / bw));
+  const inScaleY = n(Math.max(0.76, (bh - 9) / bh));
   const inTf = `translate(${n(cx)} ${n(cy)}) scale(${inScaleX} ${inScaleY}) translate(${n(-cx)} ${n(-cy)})`;
 
-  // Compute PCB placement rectangle inside the cavity
+  // Reserve space cleanly for top pots & bottom 9V battery
   const potCount = Math.min(6, d.tops.filter(t => t.kind === "knob").length);
-  const topReserve = potCount && !isWideTank && !isWah ? Math.min(24, ih * 0.2) : 6;
-  const botReserve = hasBattery && !isRound ? Math.min(28, ih * 0.23) : isRound ? Math.min(26, ih * 0.24) : 8;
-  const pcbX = n(ix + iw * 0.08);
+  const topReserve = potCount && !isWideTank && !isWah ? Math.min(25, ih * 0.21) : 6;
+  const botReserve =
+    hasBattery && !isRound
+      ? Math.min(isBoss ? 36 : 29, ih * (isBoss ? 0.27 : 0.23))
+      : isRound
+        ? Math.min(27, ih * 0.24)
+        : 8;
+  const pcbX = n(ix + iw * 0.06);
   const pcbY = n(iy + topReserve);
-  const pcbW = Math.max(14, n(iw * 0.84));
+  const pcbW = Math.max(14, n(iw * 0.88));
   const pcbH = Math.max(14, n(ih - topReserve - botReserve));
   const pcbTf = `translate(${pcbX} ${pcbY}) scale(${n(pcbW / 100)} ${n(pcbH / 100)})`;
 
   // Mirrored jacks (real inside view flips left↔right!)
   const inJack = sock.in ? [sock.in[0], mirrorX(sock.in[1], cx), sock.in[2]] : ["r", bx + bw, cy];
   const outJack = sock.out ? [sock.out[0], mirrorX(sock.out[1], cx), sock.out[2]] : ["l", bx, cy];
-  const drawJack = ([side, jx, jy], lbl) => {
-    const x = clamp(jx, bx - 4, bx + bw + 4);
-    const y = clamp(jy, by + 10, by + bh - 10);
-    const w = side === "l" || side === "r" ? 13 : 10;
-    const h = side === "l" || side === "r" ? 16 : 11;
-    return (
-      `<g class="cg-jack">` +
-      `<rect x="${n(x - w / 2)}" y="${n(y - h / 2)}" width="${w}" height="${h}" rx="1.6" fill="#bfc6cc" stroke="#2c3135" stroke-width=".9"/>` +
-      `<rect x="${n(x - w * 0.28)}" y="${n(y - h * 0.28)}" width="${n(w * 0.56)}" height="${n(h * 0.56)}" rx="1" fill="#82898f"/>` +
-      (large
-        ? `<text x="${n(x)}" y="${n(y + h / 2 + 6.5)}" fill="#ffd88a" font-size="4.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${lbl}</text>`
-        : "") +
-      `</g>`
-    );
-  };
-
-  // Mirrored pot backs (up to 6 knobs mapped cleanly along upper cavity)
-  const pots = d.tops
-    .filter(t => t.kind === "knob")
-    .slice(0, 6)
-    .map(t => {
-      const px = clamp(mirrorX(t.x, cx), ix + 9, ix + iw - 9);
-      const py = clamp(t.y, iy + 8, iy + topReserve + 3);
-      return (
-        `<circle cx="${n(px)}" cy="${n(py)}" r="5.6" fill="#9ca4aa" stroke="#2d3135" stroke-width=".8"/>` +
-        `<circle cx="${n(px - 1.5)}" cy="${n(py - 1.5)}" r="1.8" fill="#fff" opacity=".32"/>`
-      );
-    })
-    .join("");
-
-  // Flying hookup wires from jacks → PCB → pots + live amber signal path
   const jInX = clamp(inJack[1], bx + 4, bx + bw - 4);
   const jInY = clamp(inJack[2], by + 12, by + bh - 12);
   const jOutX = clamp(outJack[1], bx + 4, bx + bw - 4);
   const jOutY = clamp(outJack[2], by + 12, by + bh - 12);
-  const liveWire =
-    `<path class="cg-live-halo" d="M${n(jInX)} ${n(jInY)} C${n(cx + 12)} ${n(jInY)},${n(cx + 12)} ${n(pcbY + pcbH * 0.5)},${n(cx)} ${n(pcbY + pcbH * 0.5)} S${n(cx - 12)} ${n(jOutY)},${n(jOutX)} ${n(jOutY)}" fill="none" stroke="#ffb02e" stroke-width="3.6" opacity=".3"/>` +
-    `<path class="cg-live" d="M${n(jInX)} ${n(jInY)} C${n(cx + 12)} ${n(jInY)},${n(cx + 12)} ${n(pcbY + pcbH * 0.5)},${n(cx)} ${n(pcbY + pcbH * 0.5)} S${n(cx - 12)} ${n(jOutY)},${n(jOutX)} ${n(jOutY)}" fill="none" stroke="#ffd88a" stroke-width="1.6" stroke-dasharray="4.5 2.5"/>`;
 
-  // 9V battery block (when appropriate)
-  const battW = clamp(iw * 0.68, 28, 66);
-  const battH = clamp(botReserve - 6, 13, 21);
-  const battY = n(iy + ih - battH - 3);
-  const battery = hasBattery
-    ? `<g>` +
-      `<rect x="${n(cx - battW / 2)}" y="${battY}" width="${n(battW)}" height="${n(battH)}" rx="2.6" fill="#232528" stroke="#5d6268" stroke-width=".8"/>` +
-      `<rect x="${n(cx - battW / 2)}" y="${battY}" width="${n(battW * 0.32)}" height="${n(battH)}" rx="2.2" fill="#c9882c"/>` +
-      `<text x="${n(cx + battW * 0.14)}" y="${n(battY + battH / 2 + 1.8)}" fill="#f2ece0" font-size="${n(clamp(battH * 0.34, 4, 6))}" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">9V</text>` +
-      `<path d="M${n(cx - battW * 0.36)} ${battY} V${n(pcbY + pcbH - 2)}" stroke="#d94f3e" stroke-width="1.3"/>` +
-      `<path d="M${n(cx - battW * 0.28)} ${battY} V${n(pcbY + pcbH - 2)}" stroke="#17191c" stroke-width="1.3"/>` +
-      `</g>`
-    : "";
-
-  // Brass corner standoffs
-  const standoffs = m.screws
-    .map(s => `<circle cx="${n(s.x)}" cy="${n(s.y)}" r="2.8" fill="#d9b259" stroke="#3a2a10" stroke-width=".8"/>`)
+  // Mirrored Alpha brushed-steel pot backs + flying 3-layer wire harness
+  const potNodes = d.tops.filter(t => t.kind === "knob").slice(0, 6);
+  const potWires = potNodes
+    .map((t, i) => {
+      const px = clamp(mirrorX(t.x, cx), ix + 9, ix + iw - 9);
+      const py = clamp(t.y, iy + 8, iy + topReserve + 1);
+      const cols = ["#d94f3e", "#f0c859", "#3ea35f", "#3a8cd4", "#f5ede0", "#c95b9a"];
+      return wire(
+        `M${n(px - 2)} ${n(py + 6)}Q${n(px - 2)} ${n(pcbY - 2)},${n(px)} ${n(pcbY + 4)}`,
+        cols[i % cols.length],
+        1.25
+      );
+    })
+    .join("");
+  const pots = potNodes
+    .map(t => {
+      const px = clamp(mirrorX(t.x, cx), ix + 9, ix + iw - 9);
+      const py = clamp(t.y, iy + 8, iy + topReserve + 1);
+      return potBack(px, py, clamp(iw * 0.085, 5.2, 7.6), pfx);
+    })
     .join("");
 
-  // Optional magnetic screw tray with removed fasteners for Full-Screen Workbench
+  // Optional cobalt-blue 3PDT footswitch nestled beside the battery if space allows
+  const footTop =
+    !isWah && !isWideTank && !isRound && hasBattery && iw >= 70
+      ? switch3PDT(cx - iw * 0.34, iy + ih - botReserve * 0.52, 11.5, pfx)
+      : "";
+
+  // 3-layer shaded IN/OUT hookup wires + subtle animated signal flow routed along the board perimeter (never across IC labels!)
+  const sigD = `M${n(jInX)} ${n(jInY)} C${n(cx + 18)} ${n(jInY)},${n(cx + 18)} ${n(pcbY + pcbH - 3)},${n(cx)} ${n(pcbY + pcbH - 3)} S${n(cx - 18)} ${n(jOutY)},${n(jOutX)} ${n(jOutY)}`;
+  const liveWire =
+    wire(`M${n(jInX)} ${n(jInY)} L${n(pcbX + pcbW - 4)} ${n(pcbY + pcbH * 0.45)}`, "#e04f3e", 1.55) +
+    wire(`M${n(jOutX)} ${n(jOutY)} L${n(pcbX + 4)} ${n(pcbY + pcbH * 0.45)}`, "#3aa361", 1.55) +
+    `<path class="cg-live-halo" d="${sigD}" fill="none" stroke="#ffb836" stroke-width="3.2" opacity=".26"/>` +
+    `<path class="cg-live" d="${sigD}" fill="none" stroke="#ffe08a" stroke-width="1.45" stroke-dasharray="4.5 2.5"/>`;
+
+  // Copper-top (or vintage +GND) 9V battery + twisted red/black leads (clears Boss bottom thumbscrew boss!)
+  const battW = clamp(iw * (footTop ? 0.54 : 0.64), 28, 58);
+  const battH = clamp(isBoss ? 16 : botReserve - 6, 13, 20);
+  const battX = n(footTop ? cx - battW * 0.34 : cx - battW / 2);
+  const battY = n(isBoss ? iy + ih - battH - 15 : iy + ih - battH - 3.5);
+  const battery = hasBattery
+    ? wire(
+        `M${n(battX - 2)} ${n(battY + 4)}C${n(battX - 6)} ${n(battY - 4)},${n(battX + 2)} ${n(pcbY + pcbH - 2)},${n(battX + 6)} ${n(pcbY + pcbH - 2)}`,
+        "#d94f3e",
+        1.35
+      ) +
+      wire(
+        `M${n(battX - 2)} ${n(battY + battH - 4)}C${n(battX - 7)} ${n(battY - 2)},${n(battX + 6)} ${n(pcbY + pcbH - 2)},${n(battX + 10)} ${n(pcbY + pcbH - 2)}`,
+        "#1f2226",
+        1.35
+      ) +
+      battery9V(battX, battY, battW, battH, pfx, { posGnd: isPosGnd })
+    : "";
+
+  // Raised cast-aluminum corner screw bosses with threaded dark bores
+  const bosses = m.screws
+    .map(
+      s =>
+        `<circle cx="${n(s.x)}" cy="${n(s.y)}" r="4.1" fill="url(#${pfx}alu)" stroke="#2b3035" stroke-width=".6"/>` +
+        `<circle cx="${n(s.x)}" cy="${n(s.y)}" r="1.9" fill="#17191c" stroke="#858c94" stroke-width=".4"/>`
+    )
+    .join("");
+
+  // Optional brushed-steel magnetic screw tray in Full-Screen Workbench
   const trayX = n(bx + bw + 32);
   const trayY = n(by + 20);
   const tray =
     showTray && large
       ? `<g>` +
-        `<circle cx="${trayX}" cy="${trayY}" r="16" fill="url(#${pfx}tr)" stroke="#889199" stroke-width="1.4"/>` +
-        `<circle cx="${trayX}" cy="${trayY}" r="11" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>` +
+        `<circle cx="${trayX}" cy="${trayY}" r="17" fill="#000" opacity=".44" transform="translate(1.2 1.8)"/>` +
+        `<circle cx="${trayX}" cy="${trayY}" r="16.5" fill="url(#${pfx}tr)" stroke="#5c636b" stroke-width="1.2"/>` +
+        `<circle cx="${trayX}" cy="${trayY}" r="12" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".9"/>` +
+        `<circle cx="${trayX}" cy="${trayY}" r="11.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".5"/>` +
         screws
           .slice(0, 4)
           .map((s, i) => {
-            const ox = screws.length === 1 ? 0 : (i % 2 ? 1 : -1) * 4.5;
-            const oy = screws.length === 1 ? 0 : (i > 1 ? 1 : -1) * 4.5;
-            return fastenerSVG(trayX + ox, trayY + oy, s.kind, 3.3);
+            const ox = screws.length === 1 ? 0 : (i % 2 ? 1 : -1) * 4.6;
+            const oy = screws.length === 1 ? 0 : (i > 1 ? 1 : -1) * 4.6;
+            return screwHead(trayX + ox, trayY + oy, 3.4, s.kind, pfx);
           })
           .join("") +
-        `<text x="${trayX}" y="${n(trayY + 23)}" fill="#c8d8ce" font-size="4.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">MAG TRAY</text>` +
+        `<text x="${trayX}" y="${n(trayY + 24)}" fill="#cfe0d6" font-size="4.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">MAG TRAY</text>` +
         `</g>`
       : "";
 
@@ -885,35 +1081,55 @@ export function gutsSVG(p, entry, arch, opts = {}) {
     : "";
 
   const defs =
-    `<defs>` +
-    `<radialGradient id="${pfx}tg" cx="50%" cy="50%"><stop offset="0" stop-color="#ffaa3d" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a14" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="${pfx}dr" cx="42%" cy="35%"><stop offset="0" stop-color="#f2f5f7"/><stop offset=".6" stop-color="#adb5bd"/><stop offset="1" stop-color="#60676e"/></radialGradient>` +
-    `<radialGradient id="${pfx}tr" cx="38%" cy="32%"><stop offset="0" stop-color="#f2f5f7"/><stop offset=".65" stop-color="#b4bcc2"/><stop offset="1" stop-color="#6d757c"/></radialGradient>` +
-    `<linearGradient id="${pfx}gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35312c"/><stop offset=".45" stop-color="#141312"/><stop offset="1" stop-color="#090808"/></linearGradient>` +
-    `<clipPath id="${pfx}cv" transform="${inTf}">${d.body}</clipPath>` +
-    `</defs>`;
+    `<defs>` + gutsDefs(pfx) + `<clipPath id="${pfx}cv" transform="${inTf}">${d.body}</clipPath>` + `</defs>`;
 
   const vb =
     large && showTray
-      ? `viewBox="${n(bx - 16)} ${n(by - 12)} ${n(bw + 76)} ${n(bh + 28)}" preserveAspectRatio="xMidYMid meet"`
+      ? `viewBox="${n(bx - 18)} ${n(by - 12)} ${n(bw + 78)} ${n(bh + 28)}" preserveAspectRatio="xMidYMid meet"`
+      : "";
+
+  const jackLbl = (x, y, txt) =>
+    large
+      ? `<text x="${n(x)}" y="${n(y + 15.5)}" fill="#ffd88a" font-size="4.4" font-weight="800" text-anchor="middle" font-family="ui-monospace,monospace">${txt}</text>`
       : "";
 
   const inner =
     defs +
     `<g transform="${mirror}">` +
-    `<g transform="translate(0 4)"><g fill="${d.c}">${d.body}</g><g fill="#000" opacity=".46">${d.body}</g></g>` +
+    // deep grounded enclosure drop shadow + painted outer case wall
+    `<g transform="translate(0 5)"><g fill="${d.c}">${d.body}</g><g fill="#000" opacity=".5">${d.body}</g></g>` +
     `<g fill="${d.c}">${d.body}</g>` +
-    `<g transform="${inTf}"><g fill="#19221d" stroke="#0b0f0c" stroke-width="1.2">${d.body}</g></g>` +
+    `<g fill="url(#${pfx}bl)" opacity=".4">${d.body}</g>` +
+    // raw machined die-cast aluminum lip rim + textured aluminum interior floor
+    `<g transform="${inTf}">` +
+    `<g fill="url(#${pfx}alu)" stroke="#eef2f5" stroke-opacity=".42" stroke-width="1.4">${d.body}</g>` +
+    `<g fill="url(#${pfx}ca)" opacity=".88">${d.body}</g>` +
+    `<g fill="none" stroke="#000" stroke-opacity=".58" stroke-width="3.2">${d.body}</g>` +
+    `</g>` +
     `</g>` +
     `<g clip-path="url(#${pfx}cv)">` +
+    potWires +
     pots +
+    footTop +
     liveWire +
     `<g transform="${pcbTf}">${pcbInterior(p, entry, arch, m, hotId, xray, pfx)}</g>` +
     battery +
-    standoffs +
+    bosses +
     `</g>` +
-    drawJack(outJack, "OUT") +
-    drawJack(inJack, "IN") +
+    jackOpen(
+      clamp(outJack[1], bx - 3, bx + bw + 3),
+      clamp(outJack[2], by + 10, by + bh - 10),
+      outJack[0] === "r" ? "r" : "l",
+      pfx
+    ) +
+    jackLbl(clamp(outJack[1], bx - 3, bx + bw + 3), clamp(outJack[2], by + 10, by + bh - 10), "OUT") +
+    jackOpen(
+      clamp(inJack[1], bx - 3, bx + bw + 3),
+      clamp(inJack[2], by + 10, by + bh - 10),
+      inJack[0] === "l" ? "l" : "r",
+      pfx
+    ) +
+    jackLbl(clamp(inJack[1], bx - 3, bx + bw + 3), clamp(inJack[2], by + 10, by + bh - 10), "IN") +
     xrayLayer +
     tray;
 
