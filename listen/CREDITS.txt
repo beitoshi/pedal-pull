@@ -1,0 +1,7 @@
+TRIAL ONLY.
+Guitar: played dry by beitoshi, recorded for Pedal Pull.
+Amp, except in amp_twin_*: rendered with "Fender Super Reverb 1965 - Edge of Breakup - A2" by AmalgamAudio (TONE3000), speaker and microphones
+included. The capture file itself is not included here.
+Pushed reveals and the Tube Screamer and Klon sounds: captures by Tim R and Keith B (github.com/pelennor2170/NAM_models) and a RAT from
+github.com/GuitarML/ToneLibrary. Chorus and room are made in code. amp_twin_*: see blind/sfx/blind/CREDITS.txt.
+rev_live_*: the game's present reveal sounds, credited in sfx/CREDITS.txt of the game.
