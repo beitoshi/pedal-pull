@@ -33,6 +33,7 @@ import { renderView } from "./shell.js";
 import { endMake, making, paperOf, showAgain, showFoil, showMake, skipMake } from "./make.js";
 import { isWorn } from "./pedal-art.js";
 import { openAt, pageHTML, runKnob, turnTo } from "./shop-page.js";
+import { wireCircuit } from "./circuit-view.js";
 
 let SALES = [];
 try {
@@ -184,6 +185,7 @@ dlg.playExit = () => {
    2026-12-27), so any scroll of the page is put back. */
 dlg.addEventListener("scroll", () => dlg.scrollTop && (dlg.scrollTop = 0), { passive: true });
 runKnob(dlg);
+wireCircuit(dlg);
 let entryId = null,
   sampleOn = false,
   chartObs = null;

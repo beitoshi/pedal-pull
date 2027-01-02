@@ -206,7 +206,15 @@ module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   if (part() !== "story") fail(`Read the story opens the page at ${part()}`);
   page.scrollTop = 100; page.dispatchEvent(new w.Event("scroll"));
   if (page.scrollTop !== 0) fail("a scroll the phone makes as the page opens moves the whole page");
-  for (const k of ["sound", "details", "family", "play"]) { await t.click(`#ppt-${k}`, 40); if (part() !== k) fail(`the knob's ${k} opens ${part()}`); }
+  for (const k of ["sound", "circuit", "details", "family", "play"]) { await t.click(`#ppt-${k}`, 40); if (part() !== k) fail(`the knob's ${k} opens ${part()}`); }
+  await t.click("#ppt-circuit", 40);
+  if (!t.$("#ppp-circuit .ccflow")) fail("Circuit stop missing signal flow diagram");
+  await t.click('[data-cmode="schem"]', 40);
+  if (!t.$("#ppp-circuit .ccschem")) fail("Circuit schematic toggle did not render SVG");
+  await t.click('[data-cstep="1"]', 40);
+  const sl = t.$("#ppp-circuit [data-cslider]");
+  if (sl) { sl.value = "0.9"; sl.dispatchEvent(new w.Event("input", { bubbles: true })); }
+  await t.click('[data-cmode="flow"]', 40);
   await t.click("#entry [data-go]", 100); if (part() !== "story") fail("another pedal's page doesn't open at its story");
   await t.click("#closeEntry", 900);
   rec("read the story", "opens at the story, and the page stays put");
