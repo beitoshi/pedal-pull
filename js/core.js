@@ -367,7 +367,7 @@ document.addEventListener("keydown", e => {
    vanishing. Opening it again in that time keeps it open (every opener removes .leaving, and the wait below then does
    nothing). Reduced motion closes at once. A dialog can set d.playExit to play its own exit: it returns how long that
    takes in ms, or 0 for the usual one. */
-const QUIET = matchMedia("(prefers-reduced-motion: reduce)");
+export const QUIET = matchMedia("(prefers-reduced-motion: reduce)");
 export const EXIT_MS = 210;
 function finishClose(d) {
   clearTimeout(d._exitT);
@@ -437,16 +437,59 @@ document.addEventListener(
   },
   true
 );
+/* Numbers that change count to their new value, for the eye only. The element's own text is the final number from the first
+   moment, for screen readers and for anything that reads it; the number on its way there is drawn over it from data-roll
+   (css/2-parts.css). Reduced motion shows the final number at once. */
+const ROLL_MS = 360;
+// calls step with 0 to 1, easing out, after wait ms. step returns false to stop early
+export function tween(wait, step) {
+  const t0 = performance.now() + wait;
+  const go = () => {
+    const x = Math.max(0, Math.min(1, (performance.now() - t0) / ROLL_MS));
+    if (step(1 - (1 - x) ** 2) !== false && x < 1) requestAnimationFrame(go);
+  };
+  go();
+}
+const LEAD = /\d[\d.,]*/, // the number that rolls: the first one, so "12/195" counts up to 12
+  lead = s => +(LEAD.exec(s)?.[0] ?? "").replace(/\D/g, "");
+export function roll(el, from, wait = 0) {
+  const text = el.textContent,
+    a = lead(from),
+    b = lead(text),
+    me = (el.rolling = {});
+  delete el.dataset.roll;
+  if (QUIET.matches || a === b || !LEAD.test(from) || !LEAD.test(text)) return;
+  const chip = el.closest(".chip");
+  chip?.classList.remove("bump");
+  tween(wait, x => {
+    if (el.rolling !== me) return false; // it has changed again since
+    if (x) chip?.classList.add("bump");
+    if (x === 1) delete el.dataset.roll;
+    else el.dataset.roll = text.replace(LEAD, Math.round(a + (b - a) * x).toLocaleString());
+  });
+}
+/* what changes behind the reveal rolls once the reveal is on its way out (playRolls, from js/box.js) */
+const due = new Map();
+export const covered = () => !$("#revealWrap").hidden && !$("#revealWrap").classList.contains("leaving");
+export function setNum(el, text) {
+  const was = el.dataset.roll || el.textContent;
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (!covered()) roll(el, was);
+  else if (!due.has(el)) due.set(el, was);
+}
+export function playRolls(wait) {
+  due.forEach((was, el) => roll(el, was, wait));
+  due.clear();
+}
 function setStat(sel, v) {
   const el = $(sel),
     s = String(v);
   if (el.textContent === s) return;
   const first = el.textContent === "0" && !el.dataset.seen;
   el.dataset.seen = 1;
-  el.textContent = s;
-  if (first) return;
-  el.classList.add("bump");
-  setTimeout(() => el.classList.remove("bump"), 260);
+  if (first) el.textContent = s;
+  else setNum(el, s);
 }
 // while the reveal fades in over the page, the counters behind it wait until it covers them (js/box.js)
 let statsHeld = false;

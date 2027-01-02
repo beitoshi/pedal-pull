@@ -6,7 +6,7 @@ dialog#entry[open]{animation:none}
 #entry .entry.in{animation:pop var(--dur-4) var(--spring)}
 .shop{
   --stage:clamp(168px,100dvh - 544px,262px);
-  --plate:100px;
+  --plate:108px;
   /* the shop by day: cream paper and an ivory plate. By night, further down, both step back into the dark */
   --papA:#faf2e0;
   --papB:#f1e4c9;
@@ -143,7 +143,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .ppplate [role=tablist],.ppknob{left:50%;top:0;width:340px;height:100%;margin-left:-170px}
 .ppknob{z-index:1;pointer-events:none;overflow:visible}
 .ppgrip{pointer-events:auto}
-.pppoint{transform-origin:170px 77px;transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+.pppoint{transform-origin:170px 72px;transition:transform .38s var(--spring)}
 .ppplate [role=tab]{
   position:absolute;
   z-index:1;
@@ -169,6 +169,11 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .pppane{display:grid;gap:11px;align-content:start;position:relative}
 /* the papers as they were, over the new ones, until a pedal being made is done (js/make.js) */
 .mwas{position:absolute;left:0;right:0;display:grid;gap:11px;align-content:start}
+/* turned to with the knob: the part's papers rise into place in one short fade (runKnob in js/shop-page.js) */
+.ppread.turned > .pppane{animation:ppturn .14s ease-out}
+@keyframes ppturn {
+  from{opacity:0;transform:translateY(8px)}
+}
 .pppane:focus{outline:none}
 .pppane:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 .pppaper,.pppass,.ppnote{font-size:14.25px;line-height:1.43}
@@ -314,7 +319,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 
 /* ======== Short phones: a lower shelf and plate, so the counter keeps its room ======== */
 @media (max-height:700px) {
-  .shop{--stage:158px;--plate:92px}
+  .shop{--stage:158px;--plate:100px}
   .pptag{top:39px;height:calc(100% - 56px);padding-block:6px 6px;background-position:0 -5px,0 0,0 0}
   .pptag h2{font-size:18px}
   .pptag h2.long{font-size:15.5px}
@@ -341,7 +346,7 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 /* ======== A wide screen: the shelf on the left, the counter on the right ======== */
 @media (min-width:760px) {
   #entry{max-width:900px;height:min(100% - 24px,580px)}
-  .shop{--stage:100%;--plate:106px;grid-template-columns:44% minmax(0,1fr);grid-template-rows:var(--plate) minmax(0,1fr) auto}
+  .shop{--stage:100%;--plate:114px;grid-template-columns:44% minmax(0,1fr);grid-template-rows:var(--plate) minmax(0,1fr) auto}
   .ppstage{grid-row:1/-1}
   .ppplate{margin-top:0}
   .ppped{left:26px;width:calc(100% - 52px);height:62%;bottom:7px}
@@ -357,6 +362,12 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .pptag{top:24px;height:104px}
   .ppstring{top:-11px}
   .ppped{height:calc(100% - 142px)}
+}
+
+/* ======== Reduced motion: the knob and its papers change at once ======== */
+@media (prefers-reduced-motion:reduce) {
+  dialog#entry .entry.in,.ppread.turned > .pppane{animation:none}
+  .pppoint,.ppfoot::before{transition:none}
 }
 
 /* ======== Words in a small box, on every screen: centred by their capitals ========

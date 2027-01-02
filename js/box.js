@@ -6,11 +6,11 @@ import {
   BONUS_EVERY,
   byId,
   closeAnimated,
+  covered,
   CRAFT_COST,
   DAILY_BANK,
   DAY_PARTS,
   DUP_PARTS,
-  EXIT_MS,
   esc,
   famBonus,
   famById,
@@ -27,15 +27,19 @@ import {
   pad,
   parseYmd,
   PITY,
+  playRolls,
   QUIZ_DAILY,
   QUIZ_PARTS,
+  roll,
   S,
   save,
+  setNum,
   stats,
   syncLock,
   TIERS,
   toast,
   today,
+  tween,
   UNLOCKS,
   WEEK_BOXES
 } from "./core.js";
@@ -160,7 +164,15 @@ function applyCase(n) {
     if (el && el.textContent !== text) el.textContent = text;
   };
   put("#sName", tinName());
-  put("#sCount", `${ownedIn(n)} / ${allIn(n)} collected`);
+  // the count rolls when this case's own number changes; another case simply shows its own
+  const count = $("#sCount"),
+    text = `${ownedIn(n)} / ${allIn(n)} collected`;
+  if (count.dataset.of === String(n)) setNum(count, text);
+  else {
+    put("#sCount", text);
+    roll(count, text);
+  }
+  count.dataset.of = n;
   put("#seasonLabel", tinName());
   put("#packEyebrow", tinName() + " · Box opening");
 }
@@ -469,7 +481,10 @@ export const TIMING = {
   // an epic or legendary hits: everything about the card holds still for `hold` (--impact in css/1-tokens.css), on the
   // first beat of its sound, then lets go as the desk shakes
   impact: { hold: 100, shake: 320 },
-  leave: EXIT_MS, // the reveal fades out on Done or Open another, as fast as a sheet closes
+  // Done or Open another: what is on the reveal goes first (120 ms), then its background, so the Boxes screen never shows
+  // through the cards (#revealWrap.leaving in css/4-cards.css). rolls: when the numbers that changed start to count
+  leave: 240,
+  rolls: 200,
   swipeWait: 0,
   tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
   faceUp: { common: 300, normal: 480, best: 760 }, // turn finishes, then the glow, sound and story come in
@@ -693,7 +708,7 @@ let rIdx = 0,
   rNext = null;
 let leaveT = 0;
 function showStage() {
-  // the reveal fades out over the Boxes screen instead of vanishing
+  // the reveal fades out before the Boxes screen comes in
   clearTimeout(leaveT);
   if (!RW.hidden && !RM.matches) {
     RW.classList.add("leaving");
@@ -710,6 +725,7 @@ function showStage() {
   if (famQueue.length && FD.hidden) celebrateSoon(150);
   $("#stage").hidden = false;
   renderPacks();
+  playRolls(TIMING.rolls);
   try {
     boxbtn.focus({ preventScroll: true });
   } catch (e) {}
@@ -1287,8 +1303,8 @@ function settleSummary(thumbs, from) {
       )
   );
 }
-/* the collection bar under the shelf. Its figures are the final ones from the start, the same as everywhere else in the game;
-   the bar fills up to them, and a copy of each New tape flies into it */
+/* the collection bar under the shelf. Its figures are the final ones from the start, the same as everywhere else in the game
+   (the total is only drawn counting up to its own, roll in js/core.js); the bar fills up to them, and a copy of each New tape flies into it */
 function joinCollection() {
   const box = $("#rJoin"),
     tot = P.pedals.length,
@@ -1341,6 +1357,7 @@ function joinCollection() {
     bar = $("#jFill");
   void bar.offsetWidth; // the bar starts from where it was
   bar.style.width = (n / tot) * 100 + "%";
+  roll(num, String(b.own), TIMING.summary.fadeDelay + 100);
   const bump = x => {
     if (!num.isConnected) return; // the next box was opened while these were still flying
     const fid = byId[x.id].f,
@@ -2010,6 +2027,9 @@ function ring(frac, txt) {
     `<text x="24" y="27.6" text-anchor="middle">${txt}</text></svg>`
   );
 }
+// the guarantee's knob as it stands with `left` boxes to go
+const pityRing = left => ring((PITY + 1 - left) / PITY, String(Math.max(1, Math.round(left))));
+let leftWas = null; // what the guarantee's knob last showed
 function renderDials(left, dry, dq, qdone, ds, dc, dv) {
   const el = $("#dials");
   if (!el) return;
@@ -2034,7 +2054,7 @@ function renderDials(left, dry, dq, qdone, ds, dc, dv) {
       left <= 1,
       false,
       'button type="button"',
-      ring(dry / PITY, left <= 1 ? "1" : String(left)),
+      pityRing(left),
       "Legendary",
       legSub,
       `Legendary guarantee: ${left <= 1 ? "your next box holds a legendary" : `a legendary within ${left} boxes`}. Open your progress`
@@ -2059,6 +2079,17 @@ function renderDials(left, dry, dq, qdone, ds, dc, dv) {
       cSub,
       `Today's challenge: ${cSub}`
     );
+  // the guarantee's knob turns to its new place, and its number counts there
+  if (!covered()) {
+    const was = leftWas,
+      knob = el.querySelector("[data-dial=goals]");
+    leftWas = left;
+    if (was !== null && was !== left && !RM.matches)
+      tween(RW.hidden ? 0 : TIMING.rolls, x => {
+        if (!knob.isConnected) return false;
+        knob.querySelector(".ring").outerHTML = pityRing(was + (left - was) * x);
+      });
+  }
   // tonight's set list in one line; its card on Challenges holds the five songs and the Claim
   const sl = setNow();
   const strip = $("#setStrip");
