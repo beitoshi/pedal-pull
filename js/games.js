@@ -2,6 +2,7 @@
    waits only for the boxes. Everything here hangs its drawing on window (renderBattle, gigSummary and so on), and the
    rest of the app checks for it before use. The order matters: Gig Night, Crate Dig, Mystery Pedal, Battle, the Board. */
 import "../board-notes.js"; // sets window.PP_BOARD, which the Board reads as it loads
+import "./circuits.js"; // sets window.PP_CIRCUITS, which the Circuit stop on a pedal page reads
 import { GIG_KIND, GIG_KN, gigUI } from "./gig-night.js";
 import "./crate.js";
 import "./mystery.js";

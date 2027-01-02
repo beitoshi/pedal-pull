@@ -206,7 +206,35 @@ module.exports.snags = async ({ load, tick, snap, rec, fail, setNow, mod }) => {
   if (part() !== "story") fail(`Read the story opens the page at ${part()}`);
   page.scrollTop = 100; page.dispatchEvent(new w.Event("scroll"));
   if (page.scrollTop !== 0) fail("a scroll the phone makes as the page opens moves the whole page");
-  for (const k of ["sound", "details", "family", "play"]) { await t.click(`#ppt-${k}`, 40); if (part() !== k) fail(`the knob's ${k} opens ${part()}`); }
+  for (const k of ["sound", "circuit", "details", "family", "play"]) { await t.click(`#ppt-${k}`, 40); if (part() !== k) fail(`the knob's ${k} opens ${part()}`); }
+  await t.click("#ppt-circuit", 40);
+  if (!t.$("#ppp-circuit [data-copen]")) fail("Circuit stop missing one-tap Open it up button");
+  await t.click("[data-copen]", 80);
+  await tick(1900);
+  if (!t.$(".ppstage.case-open") || !t.$(".ppstage .cg-shelf-svg"))
+    fail("One-tap open did not reveal real internal wiring on the shelf");
+  if (t.$(".ppstage .ppopen-bar")) fail("Tiny shelf buttons should be removed from .ppstage");
+  await t.click("[data-cexpand]", 60);
+  if (!t.$("#workbench[open]") || !t.$("#workbench .cg-svg"))
+    fail("Expand did not open full-screen workbench");
+  await t.click("[data-wbxray]", 40);
+  if (!t.$("#workbench .cg-xray")) fail("X-Ray toggle did not render schematic overlay in workbench");
+  await t.click("[data-wbclose]", 40);
+  await t.click("#entry .ppped", 60);
+  if (!t.$("#workbench[open]") || t.$("#entry .pprig"))
+    fail("Pressing the open pedal on Circuit should expand workbench, never run make/foil");
+  await t.click("[data-wbclose]", 40);
+  await t.click('[data-cmode="flow"]', 40);
+  if (!t.$("#ppp-circuit .ccflow")) fail("Circuit Flow toggle did not render signal flow strip");
+  await t.click('[data-cmode="schem"]', 40);
+  if (!t.$("#ppp-circuit .ccschem")) fail("Circuit Blueprint toggle did not render schematic SVG");
+  await t.click('[data-cstep="1"]', 40);
+  const sl = t.$("#ppp-circuit [data-cslider]");
+  if (sl) { sl.value = "0.9"; sl.dispatchEvent(new w.Event("input", { bubbles: true })); }
+  await t.click('[data-cmode="inside"]', 40);
+  await t.click("[data-cclose]", 40);
+  if (t.$(".ppstage.case-open")) fail("Close did not re-seal the case on the shelf");
+  if (!t.$("#ppp-circuit [data-copen]")) fail("Close did not restore Open it up button");
   await t.click("#entry [data-go]", 100); if (part() !== "story") fail("another pedal's page doesn't open at its story");
   await t.click("#closeEntry", 900);
   rec("read the story", "opens at the story, and the page stays put");

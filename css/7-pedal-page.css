@@ -183,12 +183,12 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   border:0;
   background:none;
   color:inherit;
-  font:800 18px/25px var(--display);
+  font:800 16.5px/24px var(--display);
   letter-spacing:.02em;
   white-space:nowrap;
   cursor:pointer;
 }
-.ppplate [role=tab] span{display:block;padding:0 9px;border-radius:var(--r-tag);background:var(--win);box-shadow:var(--winIn)}
+.ppplate [role=tab] span{display:block;padding:0 7px;border-radius:var(--r-tag);background:var(--win);box-shadow:var(--winIn)}
 .ppplate [aria-selected=true] span{color:#1d1006;background:var(--lit);box-shadow:var(--litGlow)}
 .ppplate [role=tab]::before{content:"";position:absolute;inset:-9px -6px}
 .ppplate [role=tab]:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
@@ -318,8 +318,226 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
 .ppfoot button::after{content:"";position:absolute;inset:-6px -4px -7px}
 .ppfoot .ppask{padding:0 8px;font:800 14px/1 var(--display);letter-spacing:.03em;text-decoration:none;color:var(--stampInk);background:var(--stampBg);border-radius:3px;box-shadow:inset 0 0 0 2px var(--stampInk);height:26px;min-height:0;align-self:center;transform:rotate(-.8deg)}
 
+/* ======== The Circuit stop: blueprint by day, solder-mask PCB by night (js/circuit-view.js) ======== */
+.ppcircuit{
+  --cc-bg:#eef3f8;
+  --cc-grid:rgba(29,60,94,.08);
+  --cc-ink:#1d3c5e;
+  --cc-mute:#4d6580;
+  --cc-box:#fbfdff;
+  --cc-wire:#274d75;
+  --cc-trace:#e2672a;
+  --cc-ref:rgba(29,60,94,.3);
+  --cc-chip:rgba(29,60,94,.08);
+  --cc-warn-bg:#fbe7dc;
+  --cc-warn-ink:#9d2e0b;
+  --cc-warn-bd:rgba(157,46,11,.35);
+  display:grid;
+  gap:10px;
+  padding:11px 12px 12px;
+  animation:none;
+}
+.cctop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ccctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ccreseal{height:26px;padding:0 8px;border:1px solid var(--papLine);border-radius:5px;background:var(--card);color:var(--papMute);font:800 11.5px/1 var(--display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+.ccreseal:hover{color:var(--papInk);border-color:var(--cc-wire)}
+.ccreseal:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+.cctitle{display:grid;gap:2px;min-width:0}
+.cctitle h3{font-size:18px;line-height:1.05}
+.ccpwr{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:600 12px/1.25 var(--sans);color:var(--papMute)}
+.ccwarn{display:inline-block;padding:2px 6px;border-radius:3px;font:800 11px/1.2 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--cc-warn-ink);background:var(--cc-warn-bg);box-shadow:inset 0 0 0 1px var(--cc-warn-bd)}
+.ccwarn.ac{background:#f9ecd1;color:#744800;box-shadow:inset 0 0 0 1px rgba(116,72,0,.35)}
+.cctog{display:inline-flex;padding:2px;border-radius:6px;background:var(--slot);box-shadow:var(--slotIn);flex:none}
+.cctog button{padding:0 9px;height:26px;border:0;border-radius:4px;background:none;color:var(--papMute);font:800 12.5px/1 var(--display);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+.cctog button[aria-selected=true]{color:var(--papInk);background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.22)}
+.cctog button:focus-visible{outline:2px solid var(--signal);outline-offset:1px}
+
+/* Stompbox chassis: closed brushed backplate with 4 unscrewable Phillips screws, opening to recessed cavity */
+.ccchassis{
+  position:relative;
+  border-radius:11px;
+  padding:7px;
+  background:linear-gradient(rgba(255,255,255,.28),transparent 4px),linear-gradient(transparent calc(100% - 5px),rgba(0,0,0,.35)),var(--fc);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 6px 14px -8px rgba(0,0,0,.6);
+}
+.ccfoot{position:absolute;width:16px;height:16px;border-radius:4px;background:#1a1816;box-shadow:inset 0 1px 1px rgba(255,255,255,.2)}
+.ccfoot.f0{top:-2px;left:-2px}
+.ccfoot.f1{top:-2px;right:-2px}
+.ccfoot.f2{bottom:-2px;left:-2px}
+.ccfoot.f3{bottom:-2px;right:-2px}
+.ccback{
+  position:relative;
+  min-height:192px;
+  border-radius:7px;
+  padding:32px 20px 18px;
+  display:grid;
+  align-content:space-between;
+  gap:14px;
+  color:#252628;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,.025) 1px 3px),linear-gradient(155deg,#e4e6e8,#cfd3d6 52%,#b9bec3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.28);
+  transition:transform .26s cubic-bezier(.4,0,.2,1),opacity .26s ease;
+}
+.ccback.lifting{transform:translateY(-14px) scale(.97) rotate(-1.2deg);opacity:0}
+.ccscrew{
+  position:absolute;
+  width:34px;
+  height:34px;
+  padding:5px;
+  border:0;
+  border-radius:50%;
+  background:none;
+  cursor:pointer;
+  transition:transform .34s cubic-bezier(.3,1.2,.4,1),opacity .26s ease;
+}
+.ccscrew.s0{top:2px;left:2px}
+.ccscrew.s1{top:2px;right:2px}
+.ccscrew.s2{bottom:2px;left:2px}
+.ccscrew.s3{bottom:2px;right:2px}
+.ccscrew svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.ccsh{fill:#8c9196;stroke:#383c40;stroke-width:1.2}
+.ccsr{fill:#d9dde0;stroke:rgba(255,255,255,.7);stroke-width:.8}
+.ccsx{fill:none;stroke:#2d3033;stroke-width:2.4;stroke-linecap:round}
+.ccscrew:hover:not(:disabled){transform:rotate(-35deg)}
+.ccscrew:focus-visible{outline:2px solid var(--signal);outline-offset:-1px}
+.ccscrew.out{transform:translateY(-10px) rotate(-540deg) scale(.35);opacity:0;pointer-events:none}
+.ccstamp{display:grid;gap:4px;text-align:center;padding:8px 10px;border:1.5px solid rgba(30,33,36,.28);border-radius:4px;background:rgba(255,255,255,.22)}
+.ccstamp-top{font:700 10.5px/1 var(--mono);letter-spacing:.08em;color:#4a4e52}
+.ccstamp b{font:800 19px/1.05 var(--display);letter-spacing:.01em;color:#1d1f21}
+.ccstamp small{font:700 11.5px/1.2 var(--sans);color:#42464a}
+.ccback-act{display:grid;justify-items:center;gap:7px}
+.ccstatus{font:700 11.5px/1.2 var(--sans);color:#3b3f43;text-align:center}
+.ccopen-btn{
+  padding:0 16px;
+  height:34px;
+  border:0;
+  border-radius:var(--r-key);
+  font:800 14px/1 var(--display);
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  color:var(--keyInk);
+  background:linear-gradient(var(--keyA),var(--keyB));
+  box-shadow:inset 0 1px 0 var(--keyHi),0 3px 0 var(--keySide);
+  cursor:pointer;
+}
+.ccopen-btn:active{transform:translateY(2px)}
+.ccopen-btn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+
+.cccavity{
+  position:relative;
+  border-radius:7px;
+  padding:18px 12px 14px;
+  background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,255,255,.16),transparent),linear-gradient(180deg,#52565b,#3c4045 45%,#303438);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.62),inset 0 0 0 1px rgba(0,0,0,.5);
+}
+.ccstandoff{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f6dc93,#b78b36 62%,#5e4516);box-shadow:inset 0 0 0 2.2px #2b2110,0 1px 2px rgba(0,0,0,.6)}
+.ccstandoff.s0{top:5px;left:5px}
+.ccstandoff.s1{top:5px;right:5px}
+.ccstandoff.s2{bottom:5px;left:5px}
+.ccstandoff.s3{bottom:5px;right:5px}
+.cclug{position:absolute;top:50%;transform:translateY(-50%);width:6px;height:30px;background:linear-gradient(90deg,#3d3019,#c8a255 45%,#f4d78a 65%,#5e4a24);border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.65)}
+.cclug.out{left:-3px}
+.cclug.in{right:-3px}
+.cccavity .cchint{color:#d7d0c3}
+.ccjack-top{position:absolute;top:3px;left:50%;transform:translateX(-50%);padding:2px 7px;border-radius:2px;font:800 8.5px/1 var(--mono);letter-spacing:.07em;color:#eee3c9;background:#1e1f21;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.ccgoop{margin-bottom:6px;text-align:center}
+.ccgoop span{display:inline-block;padding:2px 8px;border-radius:3px;font:800 10px/1.2 var(--mono);letter-spacing:.04em;color:#f0dfc0;background:linear-gradient(#26221e,#0f0d0b);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,.5)}
+.ccpcb{position:relative;z-index:1}
+
+/* Layer 1: interactive signal-flow block strip */
+.ccflow{display:flex;align-items:center;gap:0;overflow-x:auto;padding:10px 8px;border-radius:5px;background:var(--cc-bg);box-shadow:inset 0 0 0 1px var(--cc-grid),inset 0 1px 3px rgba(0,0,0,.1);-webkit-overflow-scrolling:touch}
+.ccend{flex:none;font:800 11px/1 var(--display);letter-spacing:.05em;color:var(--cc-mute);padding:0 3px}
+.ccwire{flex:none;width:12px;height:2px;background:repeating-linear-gradient(90deg,var(--cc-trace) 0 5px,transparent 5px 8px);background-size:16px 2px;animation:ccpulse 1.1s linear infinite}
+.pppane[hidden] .ccwire{animation-play-state:paused}
+@keyframes ccpulse{from{background-position:0 0}to{background-position:16px 0}}
+.ccstage{flex:1 0 76px;min-width:76px;padding:6px 5px;border:1.5px solid var(--cc-wire);border-radius:5px;background:var(--cc-box);color:var(--cc-ink);text-align:center;cursor:pointer;display:grid;gap:2px;align-content:center;min-height:48px;font:700 11px/1.12 var(--sans)}
+.ccstage small{font:700 9.5px/1.05 var(--sans);color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccstage b{font:800 12.5px/1.02 var(--display);letter-spacing:.01em}
+.ccstage.on{border-color:var(--cc-trace);box-shadow:0 0 0 2px color-mix(in srgb,var(--cc-trace) 28%,transparent)}
+.ccstage:focus-visible{outline:2px solid var(--cc-trace);outline-offset:2px}
+
+/* Layer 2: declarative IEEE/IEC SVG schematic */
+.ccboard{display:grid;gap:4px}
+.ccschem{display:block;width:100%;height:auto;border-radius:5px;background:var(--cc-bg);box-shadow:inset 0 0 0 1px var(--cc-grid)}
+.ccgrid{stroke:var(--cc-grid);stroke-width:1}
+.ccw,.ccs path,.ccs circle,.ccs rect{fill:none;stroke:var(--cc-wire);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ccbox{fill:var(--cc-box)!important}
+.ccfill{fill:var(--cc-wire)!important}
+.ccdot{fill:var(--cc-wire);stroke:none}
+.ccport{fill:var(--cc-box)!important;stroke:var(--cc-trace)!important;stroke-width:1.8!important}
+.ccdash{fill:none;stroke:var(--cc-mute);stroke-width:1.1;stroke-dasharray:4 3}
+.ccled{stroke:var(--cc-trace)!important}
+.ccl,.ccl-ic,.ccl-p{fill:var(--cc-ink);font:700 7.5px/1 var(--sans)}
+.ccl.sm{font-size:6.5px;fill:var(--cc-mute)}
+.ccl-ic{font-size:7px;font-weight:800}
+.ccl-p{font-size:7.5px;font-weight:800;fill:var(--cc-trace)}
+.cchot{cursor:pointer;outline:none}
+.cchot-ring{fill:transparent;stroke:transparent;stroke-width:1.6;transition:stroke .15s,fill .15s}
+.cchot:hover .cchot-ring,.cchot:focus-visible .cchot-ring{stroke:var(--cc-wire);stroke-dasharray:3 2}
+.cchot.on .cchot-ring{stroke:var(--cc-trace);fill:color-mix(in srgb,var(--cc-trace) 12%,transparent)}
+.cchot-hit{fill:transparent}
+.cchint{text-align:center;color:var(--papMute);font-size:11.5px}
+
+/* Stage / part detail drawer, seal badge, compare link, oscilloscope */
+.ccdraw{display:grid;gap:5px;padding:8px 10px;border-radius:4px;background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:inset 0 0 0 1px var(--papLine)}
+.ccdraw-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ccdraw-hd h4{font-size:16px}
+.ccrole{font:800 10.5px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--cc-ink);background:var(--cc-chip);padding:3px 6px;border-radius:3px;white-space:nowrap}
+.ccdraw p{font-size:13.25px;line-height:1.38}
+.ccee{color:var(--papMute);font-size:12.5px!important}
+.ccchips{display:flex;flex-wrap:wrap;gap:4px}
+.ccchip{display:inline-block;padding:2px 6px;border-radius:3px;font:600 11px/1.25 var(--mono);background:var(--cc-chip);color:var(--cc-ink)}
+.ccchip.key{background:color-mix(in srgb,var(--fc) 18%,transparent);color:var(--papInk);box-shadow:inset 0 0 0 1px var(--papLine)}
+.ccstep{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.ccstep-btn{padding:4px 9px;border:1px solid var(--papLine);border-radius:4px;background:var(--card);color:var(--papInk);font:800 12px/1 var(--display);cursor:pointer}
+.ccstep-n{font:700 11.5px/1 var(--mono);color:var(--papMute)}
+.ccseal{display:grid;gap:2px;padding:7px 9px;border-radius:4px;background:var(--cc-warn-bg);box-shadow:inset 3px 0 0 var(--cc-warn-ink);font-size:12px;line-height:1.35;color:var(--papInk)}
+.ccseal b{font:800 11.5px/1.1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--cc-warn-ink)}
+.ccmeta{display:grid;gap:6px;padding-top:2px;border-top:1px dashed var(--papLine)}
+.ccsum{font-size:12.75px;line-height:1.38;color:var(--papInk)}
+.cccmp{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;width:100%;padding:6px 8px;border:1px solid var(--papLine);border-radius:5px;background:var(--card);color:var(--papInk);text-align:left;cursor:pointer;font:500 12px/1.3 var(--sans)}
+.cccmp:hover{border-color:var(--cc-trace)}
+.cccmp-lbl{padding:3px 6px;border-radius:3px;font:800 11.5px/1 var(--display);letter-spacing:.03em;color:#fff;background:var(--cc-trace);white-space:nowrap}
+
+.ccscope{display:grid;gap:4px;padding:8px 10px 7px;border-radius:5px;background:var(--cc-bg);box-shadow:inset 0 0 0 1px var(--cc-grid)}
+.ccscope-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font:800 12px/1 var(--display);letter-spacing:.02em;color:var(--cc-ink)}
+.ccscope-hd small{font:600 10.5px/1 var(--sans);color:var(--cc-mute)}
+.ccscope-svg{display:block;width:100%;height:auto}
+.ccax{stroke:var(--cc-mute);stroke-width:.8;opacity:.7}
+.ccax-sub{stroke:var(--cc-mute);stroke-width:.6;stroke-dasharray:2 3;opacity:.35}
+.ccax-t{fill:var(--cc-mute);font:600 6.5px/1 var(--sans)}
+.ccref{fill:none;stroke:var(--cc-ref);stroke-width:1.2;stroke-dasharray:3 2}
+.cctrace{fill:none;stroke:var(--cc-trace);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ccref-bar{stroke:var(--cc-ref);stroke-width:2.5;stroke-linecap:round}
+.ccdot-tr{fill:var(--cc-trace)}
+.ccdot-ref{fill:var(--cc-mute)}
+.ccscope-ctrl{display:flex;align-items:center;gap:8px;font:800 11px/1 var(--display);letter-spacing:.04em;color:var(--cc-ink)}
+.ccscope-ctrl input[type=range]{flex:1;accent-color:var(--cc-trace);height:22px;cursor:pointer}
+.ccscope-off p{font-size:12px;line-height:1.35;color:var(--cc-mute)}
+
 /* ======== By night: dark paper with light print, a black plate, and the tag and labels under a dim lamp ======== */
 @media (prefers-color-scheme:dark) {
+  .ppcircuit{
+    --cc-bg:#111e18;
+    --cc-grid:rgba(92,214,141,.11);
+    --cc-ink:#dff5e7;
+    --cc-mute:#8cb89f;
+    --cc-box:#16241d;
+    --cc-wire:#7adca1;
+    --cc-trace:#ffd88a;
+    --cc-ref:rgba(122,220,161,.3);
+    --cc-chip:rgba(92,214,141,.13);
+    --cc-warn-bg:#3b2114;
+    --cc-warn-ink:#ffae80;
+    --cc-warn-bd:rgba(255,174,128,.35);
+  }
+  .ccwarn.ac{background:#3a2e12;color:#ffd88a;box-shadow:inset 0 0 0 1px rgba(255,216,138,.35)}
+  .cccmp-lbl{color:#18120c}
+  .ccback{color:#ece5d8;background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,rgba(0,0,0,.09) 1px 3px),linear-gradient(155deg,#484a4d,#35373a 52%,#26282a);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.6)}
+  .ccstamp{border-color:rgba(240,232,216,.24);background:rgba(0,0,0,.2)}
+  .ccstamp-top,.ccstamp small,.ccstatus{color:#c9c1b2}
+  .ccstamp b{color:#f5ede0}
+  .cccavity{background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(255,255,255,.06),transparent),linear-gradient(180deg,#252729,#1b1c1e 45%,#131416)}
   .shop{
     --papA:#3d3329;
     --papB:#332a21;
@@ -398,10 +616,91 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .ppped{height:calc(100% - 142px)}
 }
 
+/* ======== Opened pedal on the shelf & Full-Screen Workbench (warm gear-shop uniform styling) ======== */
+.ppstage.case-open::before{background:radial-gradient(ellipse 56% 90% at 25% 46%,rgba(255,212,110,.42),rgba(255,212,110,0) 74%),linear-gradient(90deg,rgba(0,0,0,.16),transparent 20% 80%,rgba(0,0,0,.2))}
+.cg-shelf-svg{overflow:visible}
+.cg-part{cursor:pointer;outline:none}
+.cg-part:hover .cg-hit,.cg-part:focus-visible .cg-hit{stroke:rgba(226,103,42,.72);stroke-width:1.4;stroke-dasharray:3 2}
+.cg-goop{transition:opacity .26s ease}
+.cg-xray .ccgrid{stroke:rgba(29,60,94,.12);stroke-width:1}
+.cg-xray .ccw,.cg-xray .ccs path,.cg-xray .ccs circle,.cg-xray .ccs rect{fill:none;stroke:var(--cc-wire,#274d75);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cg-xray .ccdot,.cg-xray .ccfill{fill:var(--cc-wire,#274d75)!important;stroke:none!important}
+.cg-xray .ccport{fill:var(--cc-box,#fbfdff)!important;stroke:var(--cc-trace,#e2672a)!important;stroke-width:1.8!important}
+.cg-xray .ccdash{fill:none;stroke:var(--cc-mute,#4d6580);stroke-width:1.1;stroke-dasharray:4 3}
+.cg-xray .ccl,.cg-xray .ccl-ic{fill:var(--cc-ink,#1d3c5e);font:700 7.5px/1 var(--sans)}
+.cg-xray .ccl.sm{font-size:6.5px;fill:var(--cc-mute,#4d6580)}
+.cg-xray .ccl-p{fill:var(--cc-trace,#e2672a);font:800 7.5px/1 var(--sans)}
+.cg-xray .ccbox{fill:var(--cc-box,#fbfdff)!important;stroke:var(--cc-wire,#274d75)!important}
+.cg-xray .cchot-hit{fill:transparent}
+.cg-xray .cchot-ring{fill:transparent;stroke:transparent;stroke-width:1.6}
+.cg-xray .cchot.on .cchot-ring{stroke:var(--cc-trace,#e2672a);fill:color-mix(in srgb,var(--cc-trace,#e2672a) 14%,transparent)}
+
+.ccopen-card{display:grid;gap:10px;padding:11px 12px;border-radius:6px;background:color-mix(in srgb,var(--card) 72%,transparent);box-shadow:inset 0 0 0 1px var(--papLine)}
+.ccopen-card p{font-size:13px;line-height:1.38;color:var(--papMute)}
+.ccopen-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Full-screen Workbench sheet (<dialog id="workbench">) matching Pedal Pull's warm gear-shop palette */
+dialog#workbench.wbdlg{
+  --cc-bg:#eef3f8;
+  --cc-grid:rgba(29,60,94,.08);
+  --cc-ink:#1d3c5e;
+  --cc-mute:#4d6580;
+  --cc-box:#fbfdff;
+  --cc-wire:#274d75;
+  --cc-trace:#e2672a;
+  margin:auto;
+  padding:0;
+  border:0;
+  border-radius:14px;
+  width:min(100vw - 16px,820px);
+  height:min(100dvh - 16px,720px);
+  max-width:none;
+  max-height:none;
+  background:var(--bg);
+  color:var(--ink);
+  box-shadow:0 26px 64px rgba(0,0,0,.55),inset 0 1px 0 var(--hi),inset 0 0 0 1px var(--edge);
+  overflow:hidden;
+}
+dialog#workbench::backdrop{background:rgba(22,16,10,.62);backdrop-filter:blur(4px)}
+.wbwrap{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+.wbtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:var(--card);border-bottom:1px solid var(--edge)}
+.wbtitle{display:grid;gap:2px;min-width:0}
+.wbtitle h3{margin:0;font:800 20px/1.05 var(--display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbtitle small{font:600 11.5px/1.2 var(--sans);color:var(--mute)}
+.wbacts{display:flex;align-items:center;gap:8px;flex:none}
+.wbmat{
+  display:grid;place-items:center;padding:18px;overflow:hidden;
+  background:radial-gradient(ellipse 68% 72% at 38% 36%,rgba(255,244,218,.48),rgba(255,244,218,0) 74%),var(--boardbg);
+}
+.wbmat .cg-svg{width:100%;height:100%;max-width:680px;max-height:540px}
+.wbinfo{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;background:var(--card);border-top:1px solid var(--edge);flex-wrap:wrap}
+.wbinfo-txt{display:grid;gap:3px;flex:1 1 260px;min-width:0}
+.wbinfo-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wbinfo-hd b{font:800 16px/1.1 var(--display);color:var(--ink)}
+.wbinfo-hd .ccrole{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font:800 10.5px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:3px}
+.wbinfo-txt p{margin:0;font-size:13px;line-height:1.36;color:var(--ink)}
+.wbinfo-txt .wbee{font-size:12px;color:var(--mute)}
+.wbstep{display:flex;align-items:center;gap:8px;flex:none;font:700 12px/1 var(--mono);color:var(--mute)}
+
+@media (prefers-color-scheme:dark) {
+  dialog#workbench.wbdlg{
+    --cc-bg:#111e18;
+    --cc-grid:rgba(92,214,141,.11);
+    --cc-ink:#dff5e7;
+    --cc-mute:#8cb89f;
+    --cc-box:#16241d;
+    --cc-wire:#7adca1;
+    --cc-trace:#ffd88a;
+  }
+  .wbmat{background:radial-gradient(ellipse 68% 72% at 38% 36%,rgba(255,220,150,.14),transparent 72%),var(--boardbg)}
+}
+
 /* ======== Reduced motion: the knob and its papers change at once ======== */
 @media (prefers-reduced-motion:reduce) {
   dialog#entry .entry.in,.ppread.turned > .pppane{animation:none}
   .pppoint,.ppfoot::before{transition:none}
+  .ccwire{animation:none}
+  .ccback,.ccscrew,.ccpcb,.cg-goop{transition:none;animation:none}
 }
 
 /* ======== Words in a small box, on every screen: centred by their capitals ========
@@ -433,6 +732,11 @@ button.ppped:focus-visible{outline-offset:-2px;border-radius:8px}
   .home .cta .left{--h:23px}
   .bbrt{--h:calc(1.1em + 6px)}
   .ppplate [role=tab] span{--h:25px}
+  .ccrole{--h:18px}
+  .ccwarn{--h:18px}
+  .cccmp-lbl{--h:18px}
+  .ccreseal{--h:26px}
+  .ccopen-btn{--h:34px}
   .twin{--h:30px}
   .bwready{--h:31px}
   .bwrdy{--h:19px}

@@ -30,9 +30,10 @@ import { celebrateSoon, checkFamilies, famFoil, famQueue, growEntry, RM, TIMING 
 import { shown, showWords, toggleShow } from "./collection.js";
 import { bump, inCountry } from "./challenges.js";
 import { renderView } from "./shell.js";
-import { endMake, making, paperOf, showAgain, showFoil, showMake, skipMake } from "./make.js";
+import { closeCase, endMake, making, paperOf, showAgain, showFoil, showMake, skipMake } from "./make.js";
 import { isWorn } from "./pedal-art.js";
 import { openAt, pageHTML, runKnob, turnTo } from "./shop-page.js";
+import { closeWorkbench, handleCircuitShelfClick, wireCircuit } from "./circuit-view.js";
 
 let SALES = [];
 try {
@@ -152,6 +153,8 @@ function unshrink() {
 }
 const onScreen = r => r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
 dlg.playExit = () => {
+  closeWorkbench(true);
+  closeCase(dlg, true);
   endMake();
   const src = entrySrc,
     c = dlg.querySelector(".ppped .lip");
@@ -184,6 +187,7 @@ dlg.playExit = () => {
    2026-12-27), so any scroll of the page is put back. */
 dlg.addEventListener("scroll", () => dlg.scrollTop && (dlg.scrollTop = 0), { passive: true });
 runKnob(dlg);
+wireCircuit(dlg);
 let entryId = null,
   sampleOn = false,
   chartObs = null;
@@ -195,6 +199,8 @@ export function openEntry(id, fromEl, atText) {
   if (!p) return;
   markSeen(id);
   dlg.classList.remove("leaving");
+  closeWorkbench(true);
+  closeCase(dlg, true);
   endMake(true);
   unshrink();
   const prevId = entryId;
@@ -404,11 +410,15 @@ dlg.addEventListener("click", async e => {
     $("#showBtn").classList.toggle("on", shown().includes(entryId));
     return;
   }
-  // the shelf: a tap while a pedal is being made goes to the end of it, and a tap on a pedal you have makes it again
+  // the shelf: a tap while a pedal is being made/opened goes to the end of it; on Circuit, NEVER plays make/foil animations
   if (e.target.closest(".ppstage")) {
     const p = byId[entryId];
     if (making()) skipMake();
-    else if (p && S.owned[p.id] && e.target.closest(".ppped")) showAgain(dlg, p, isWorn(p.id));
+    else if (openAt() === "circuit") {
+      if (p && S.owned[p.id]) handleCircuitShelfClick(dlg, p, e);
+    } else if (p && S.owned[p.id] && e.target.closest(".ppped")) {
+      showAgain(dlg, p, isWorn(p.id));
+    }
     return;
   }
   const go = e.target.closest("[data-go]");
@@ -520,6 +530,8 @@ dlg.addEventListener("submit", async e => {
   $("#sNote").value = "";
 });
 dlg.addEventListener("close", () => {
+  closeWorkbench(true);
+  closeCase(dlg, true);
   unshrink();
   entrySrc = null;
   if (famQueue.length) celebrateSoon(300);

@@ -291,6 +291,21 @@ export const SFX = {
     const v = this.play(role, { gain: 0.55, delay: lead });
     return v && { ...v, at: this.ctx.currentTime + 0.005 + lead };
   },
+  // a pedal flipped and unscrewed to reveal its guts: composed from existing recorded real-gear sounds in sfx/menu.wav
+  // (`clank` knock lands when the flip settles onto the backplate, then `detent` clicks, then `open` latch pop)
+  openSeq(lead, beats) {
+    const c = this.a();
+    if (!c) return null;
+    const nodes = [];
+    const add = (role, delay, opts = {}) => {
+      const v = this.play(role, { delay: lead + delay, ...opts });
+      if (v) nodes.push(v);
+    };
+    add("clank", (beats?.flip || 0) / 1000, { gain: 0.48, rate: 0.94 });
+    (beats?.clicks || []).forEach((ms, i) => add("detent", ms / 1000, { gain: 0.56, rate: 0.96 + i * 0.035 }));
+    add("open", (beats?.pop || 1180) / 1000, { gain: 0.78 });
+    return { at: c.currentTime + 0.005 + lead, cut: () => nodes.forEach(n => this.cut(n)) };
+  },
   // a reward claimed, and an answer in the quiz, Crate Dig or Mystery Pedal
   claim() {
     this.play("claim", { gain: 0.55 });

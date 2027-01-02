@@ -21,6 +21,7 @@ import { SFX } from "./sound.js";
 import { cover, runTicks, tapTick, tick } from "./tick.js";
 import { art, cardArt, era, firstYear, isWorn, sayName, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
+import { circuitHTML, circuitSources, syncCircuitShelf } from "./circuit-view.js";
 
 const BYPASS_WORDS = {
   buffered: "Buffered",
@@ -55,6 +56,7 @@ function facts(p) {
     line,
     next: (kids[p.id] || []).map(k => byId[k]).sort((a, b) => (a.y || 9999) - (b.y || 9999)),
     history: p.s.map(k => cite(...P.sources[k])),
+    circuitRefs: circuitSources(p).map(s => cite(s.n, s.u)),
     board: board.map(b => ({ h: b.h, t: b.t, n: b.s.map(s => cite(s.n, s.u)) })),
     note,
     noteN: n >= 2 && note?.src ? note.src.map(s => cite(...s)) : [],
@@ -117,14 +119,15 @@ const shelf = p => {
   );
 };
 
-/* the five things to read: the name on the plate, where its window stands there (in the plate's own box of 340 by 114)
+/* the six things to read: the name on the plate, where its window stands there (in the plate's own box of 340 by 114)
    and how far the knob turns to point at it */
 const STOPS = [
-  { k: "story", t: "Story", x: 44, y: 81, a: -78 },
-  { k: "sound", t: "Sound", x: 82, y: 41, a: -42 },
-  { k: "details", t: "Details", x: 170, y: 19.5, a: 0 },
-  { k: "family", t: "Family", x: 258, y: 41, a: 42 },
-  { k: "play", t: "Play", x: 296, y: 81, a: 78 }
+  { k: "story", t: "Story", x: 46, y: 82, a: -80 },
+  { k: "sound", t: "Sound", x: 70, y: 45, a: -48 },
+  { k: "circuit", t: "Circuit", x: 130, y: 19.5, a: -16 },
+  { k: "details", t: "Details", x: 210, y: 19.5, a: 16 },
+  { k: "family", t: "Family", x: 270, y: 45, a: 48 },
+  { k: "play", t: "Play", x: 294, y: 82, a: 80 }
 ];
 const KX = 170,
   KY = 72, // .pppoint in css/7-pedal-page.css turns round the same middle
@@ -170,7 +173,7 @@ const KNOB =
   ]) +
   `</defs>` +
   // the scale, with a longer mark at each name
-  `<path d="${Array.from({ length: 27 }, (_, i) => ray(i * 6 - 78, 38.5, STOPS.some(s => s.a === i * 6 - 78) ? 43 : 41)).join("")}" stroke="var(--scale)" stroke-width="1.5" stroke-linecap="round"/>` +
+  `<path d="${Array.from({ length: 21 }, (_, i) => ray(i * 8 - 80, 38.5, STOPS.some(s => s.a === i * 8 - 80) ? 43 : 41)).join("")}" stroke="var(--scale)" stroke-width="1.5" stroke-linecap="round"/>` +
   `<ellipse cx="${KX - 5}" cy="${KY - 5}" rx="45" ry="41" fill="url(#ppSheen)"/>` +
   `<ellipse cx="${KX + 6}" cy="${KY + 7}" rx="41" ry="37" fill="url(#ppShade)"/>` +
   ring(33, "#050403", 'stroke="#6f675d" stroke-width=".8"', 3) +
@@ -338,10 +341,15 @@ export function pageHTML(p, more) {
   const d = facts(p),
     own = owned(p.id),
     kept = secret(p),
-    shut = paper("ppsheet", `<p class="pplead">Pull this pedal, or make it from parts, to read how it sounds.</p>`);
+    shut = paper("ppsheet", `<p class="pplead">Pull this pedal, or make it from parts, to read how it sounds.</p>`),
+    shutCircuit = paper(
+      "ppsheet",
+      `<p class="pplead">Pull this pedal, or make it from parts, to look inside its circuit.</p>`
+    );
   const body = {
     story: own ? story(d) : locked(d),
     sound: own ? sound(d) : shut,
+    circuit: own ? circuitHTML(d) : shutCircuit,
     details: kept
       ? paper("ppsheet", `<p class="pplead">Pull this pedal, or make it from parts, to read its details.</p>`)
       : details(d, more),
@@ -351,7 +359,7 @@ export function pageHTML(p, more) {
   const pane = (k, h, by) =>
     `<div class="pppane" role="tabpanel" id="ppp-${k}" data-pane="${k}" aria-labelledby="${by}" tabindex="0">${h}</div>`;
   return (
-    `<div class="entry shop" style="--fc:${esc(famById[p.f].c)};--side:${PLATE_SIDE[p.f] || "#4a3d2e"}">` +
+    `<div class="entry shop" data-pid="${esc(p.id)}" style="--fc:${esc(famById[p.f].c)};--side:${PLATE_SIDE[p.f] || "#4a3d2e"}">` +
     `<button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true">` +
     `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` +
     (own ? `<button class="ppshow${more.shown ? " on" : ""}" id="showBtn" type="button">${more.show}</button>` : "") +
@@ -381,6 +389,7 @@ export function turnTo(root, k) {
   const read = root.querySelector(".ppread");
   read.scrollTop = 0;
   more(read);
+  syncCircuitShelf(root, k, root.querySelector(".entry.shop")?.dataset.pid);
 }
 // a shade over the foot of the counter while there is more to scroll to
 const more = read => read.classList.toggle("more", read.scrollTop + read.clientHeight < read.scrollHeight - 4);
