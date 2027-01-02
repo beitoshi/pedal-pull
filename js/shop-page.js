@@ -18,6 +18,7 @@ import {
   UNLOCKS
 } from "./core.js";
 import { SFX } from "./sound.js";
+import { cover, runTicks, tapTick, tick } from "./tick.js";
 import { art, cardArt, era, firstYear, isWorn, sayName, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
 
@@ -185,7 +186,7 @@ const KNOB =
   turning(mark(8, 19, 4, "#1b1917")) +
   `<circle class="ppgrip" cx="${KX}" cy="${KY}" r="37" fill="transparent"/></svg>`;
 const plate = () =>
-  `<div class="ppplate"><i class="ppscrew"></i><i class="ppscrew"></i>${KNOB}<div role="tablist" aria-label="About this pedal">` +
+  `<div class="ppplate"><i class="ppscrew"></i><i class="ppscrew"></i>${KNOB}${cover}<div role="tablist" aria-label="About this pedal">` +
   STOPS.map(
     s =>
       `<button role="tab" id="ppt-${s.k}" data-stop="${s.k}" aria-controls="ppp-${s.k}" ` +
@@ -433,10 +434,12 @@ function round(a, b) {
 }
 export function runKnob(dlg) {
   let turn = null;
+  runTicks(dlg);
   const go = k => {
     const pane = dlg.querySelector(`[data-pane]:not([hidden])`)?.dataset.pane;
     if (k === pane) return;
     SFX.ui("detent");
+    tick();
     dlg.querySelector(".ppread").classList.add("turned"); // from now on each part comes in with a short fade
     turnTo(dlg, k);
   };
@@ -492,19 +495,19 @@ export function runKnob(dlg) {
     if (!plate || turn?.on || e.button > 0) return;
     if (e.clientX < TURN.edge || e.clientX > innerWidth - TURN.edge) return;
     const r = dlg.querySelector(".ppgrip").getBoundingClientRect(),
-      knob = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 };
+      knob = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 },
+      off = Math.hypot(e.clientX - knob.x, e.clientY - knob.y),
+      name = e.target.closest("[role=tab]");
     turn = {
       id: e.pointerId,
       plate,
       z: dlg.querySelector(".ppknob").getBoundingClientRect().width / 340,
       x: e.clientX,
       y: e.clientY,
-      grip: !!e.target.closest(".ppgrip"),
+      name,
+      grip: !name && off < knob.r,
       // a finger on the knob, or just off its edge and not on a name, holds it
-      knob:
-        !e.target.closest("[role=tab]") &&
-        Math.hypot(e.clientX - knob.x, e.clientY - knob.y) < knob.r * TURN.hold &&
-        knob,
+      knob: !name && off < knob.r * TURN.hold && knob,
       round: false, // it is going round the knob; until then it slides
       way: [0, 0], // how much of its way lately went round the middle, and how much to or from it
       want: STOPS.find(s => s.k === at).a,
@@ -570,9 +573,11 @@ export function runKnob(dlg) {
   });
   dlg.addEventListener("pointerup", e => {
     if (!turn || e.pointerId !== turn.id) return;
-    const tap = turn.grip && !turn.on;
+    const { on, grip, name, plate } = turn;
     letGo();
-    if (tap) go(STOPS[(STOPS.findIndex(s => s.k === at) + 1) % STOPS.length].k);
+    if (on) return;
+    if (e.pointerType === "touch" && (grip || (name && name.dataset.stop !== at))) tapTick(name || plate);
+    if (grip) go(STOPS[(STOPS.findIndex(s => s.k === at) + 1) % STOPS.length].k);
   });
   dlg.addEventListener("pointercancel", e => turn && e.pointerId === turn.id && letGo());
   dlg.addEventListener("scroll", e => e.target.classList?.contains("ppread") && more(e.target), {
