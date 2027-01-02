@@ -5,7 +5,7 @@
 .playhub .gigcta{margin:0}
 .playhub .gigcta .pk{
   display:block;
-  font:600 11px var(--mono);
+  font:600 11px var(--sans);
   text-transform:uppercase;
   margin-bottom:2px;
   font-family:var(--display)!important;
@@ -352,26 +352,26 @@
   position:absolute;
   top:-5px;
   left:-4px;
-  font:700 8.5px var(--mono);
+  font:700 8.5px var(--sans);
   padding:1px 4px;
   border-radius:999px;
   background:var(--gold);
   color:#24211e;
 }
 .bbc.drop{animation:bbdrop .45s var(--spring)}
-.bbtm{font:500 10.5px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbtm{font:500 10.5px var(--sans);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbtm b{display:inline-block;min-width:20px;padding:2px 3px;border-radius:3px;font-size:12px;line-height:1.1;text-align:center;color:#ffd674;background:#1c1916}
 .bbtm em{font-style:normal;color:var(--brassink);font-weight:700}
 .bbm{color:rgb(var(--bink));display:flex;flex-direction:column}
 .bbm .muted{color:rgb(var(--bink) / .74)}
 .bbside{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bbpass{font:700 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:rgb(var(--bink) / .16)}
+.bbpass{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;background:rgb(var(--bink) / .16)}
 .bblights{display:flex;gap:9px;padding:3px;flex:none}
 /* round wins: two of the shared lamps (css/2-parts.css) in a brass bezel */
 .bblights i{width:13px;height:13px;box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass)}
 .bblights i.on{box-shadow:0 0 0 1.5px #1c140c,0 0 0 3px var(--brass),0 0 10px 2px color-mix(in srgb,var(--brass) 55%,transparent)}
 .bbrow{display:grid;gap:6px;background:var(--bwell)}
-.bbrl{font:600 10px var(--mono);text-transform:uppercase;display:flex;flex-direction:column}
+.bbrl{font:600 10px var(--sans);text-transform:uppercase;display:flex;flex-direction:column}
 .bbrl em{font-style:normal;text-transform:none;letter-spacing:0}
 .bbcs{display:flex}
 .bbrt{font:800 20px var(--mono);text-align:center}
@@ -398,7 +398,7 @@
 .bbtot i{font-style:normal}
 .bbtip{font-weight:500}
 .bbselp{display:inline-grid;place-items:center;padding:0 6px;border-radius:999px;font:800 13px var(--mono);vertical-align:1px}
-.bbloan{position:absolute;font:700 8.5px var(--mono);text-transform:uppercase;border-radius:999px;background:var(--mute);color:var(--surf)}
+.bbloan{position:absolute;font:700 8.5px var(--sans);text-transform:uppercase;border-radius:999px;background:var(--mute);color:var(--surf)}
 .bbguide{
   margin-top:14px;
   padding:22px 20px;
@@ -417,7 +417,7 @@
 .bbgv{padding:14px;background:var(--boardbg);color:rgb(var(--bink));border-radius:6px;box-shadow:inset 0 0 0 1px var(--prule)}
 .bbgv-score{display:flex;justify-content:center;align-items:center;gap:22px}
 .bbgv-score span{display:flex;flex-direction:column;align-items:center}
-.bbgv-score small{font:600 11px var(--mono);text-transform:uppercase;opacity:.7}
+.bbgv-score small{font:600 11px var(--sans);text-transform:uppercase;opacity:.7}
 .bbgv-score b{font:800 34px var(--mono)}
 .bbgv-score .me b{color:var(--brassink)}
 .bbgv-score i{font-style:normal;opacity:.5}
@@ -448,7 +448,7 @@
   background:color-mix(in srgb,var(--rc) 12%,var(--bwell2));
   box-shadow:inset 4px 0 0 var(--rc);
 }
-.bbgv-rows b{font:600 11px var(--mono);text-transform:uppercase;display:flex;align-items:center;gap:6px;width:92px;color:var(--rc)}
+.bbgv-rows b{font:600 11px var(--sans);text-transform:uppercase;display:flex;align-items:center;gap:6px;width:92px;color:var(--rc)}
 /* how-to-play: the rows panel uses the same colours */
 .bbgv-rows .r0{--rc:var(--rD)}
 .bbgv-rows .r1{--rc:var(--rF)}
@@ -460,7 +460,7 @@
 .bbgv-extra b{
   display:inline-block;
   margin-right:6px;
-  font:700 10px var(--mono);
+  font:700 10px var(--sans);
   text-transform:uppercase;
   padding:2px 7px;
   border-radius:999px;
@@ -579,7 +579,7 @@ body.bbon{overflow:hidden}
   padding:0 2px 0 5px;
   background:var(--ink1);
   color:#fff8ec;
-  font:800 11px/1 var(--mono);
+  font:800 11px/1 var(--sans);
 }
 #bbArena .bbhd i{font-style:normal}
 #bbArena .bbhp{
@@ -603,7 +603,7 @@ body.bbon{overflow:hidden}
   overflow:hidden;
   background:#1c1916;
   color:#ffd674;
-  font:800 clamp(7px,21cqi,10.5px)/1 var(--mono);
+  font:800 clamp(7px,21cqi,10.5px)/1 var(--sans);
   text-transform:uppercase;
 }
 #bbArena .bbhand .r0{--ink1:#a3590f}
@@ -801,7 +801,7 @@ body.bbon{overflow:hidden}
   margin-left:6px;
   padding:0 5px;
   border-radius:3px;
-  font:700 9.5px/15px var(--mono);
+  font:700 9.5px/15px var(--sans);
   font-style:normal;
   letter-spacing:.04em;
   text-transform:uppercase;
@@ -818,7 +818,7 @@ body.bbon{overflow:hidden}
   min-width:16px;
   padding:0 3px;
   border-radius:3px;
-  font:800 9px/13px var(--mono);
+  font:800 9px/13px var(--sans);
   text-align:center;
   background:#c8901c;
   color:#1c1408;
@@ -828,7 +828,7 @@ body.bbon{overflow:hidden}
 .bbtop{display:flex;align-items:center;gap:8px;flex:none}
 /* the small buttons along the top of a game look small, but feel a touch over 48px */
 :is(.bbtop,.gatop,.cdtop,.mptop,.ghead) .btn.small::after{content:"";position:absolute;inset:-6px -4px}
-.bbrd{flex:1;text-align:center;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--brassink)}
+.bbrd{flex:1;text-align:center;font:600 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--brassink)}
 .bbhp{position:absolute;display:grid;place-items:center;border-radius:999px;font:800 11px var(--mono);background:var(--tc);color:#fff}
 .bbinfo{
   flex:none;
@@ -1043,7 +1043,7 @@ body.bbon{overflow:hidden}
   box-shadow:inset 0 0 0 1px var(--prule);
 }
 .bbib .bbiv{
-  font:700 13px var(--mono);
+  font:700 13px var(--sans);
   text-transform:uppercase;
   color:#a07c1c;
   animation:bbirise .4s .3s both;
@@ -1066,7 +1066,7 @@ body.bbon{overflow:hidden}
 .bbib .bbiskip{font-size:10.5px;color:#8a7f6e;margin-top:6px;animation:bbirise .4s .9s both}
 /* the round intro: tonight's city and twist under the venue */
 .bbib .bbitw{
-  font:600 12px var(--mono);
+  font:600 12px var(--sans);
   max-width:260px;
   margin-top:6px;
   padding:3px 9px;
@@ -1360,7 +1360,7 @@ body.bbon{overflow:hidden}
 .gticket .gstars i.on{background:#c8901c}
 /* the cream gig tickets: "Not played yet" and the empty stars were pale grey on cream */
 .gticket .muted{color:#6e5a40;opacity:1}
-.gvenue{font:600 var(--fs-label) var(--mono);text-transform:uppercase;letter-spacing:.05em;display:flex;flex-direction:column;gap:2px}
+.gvenue{font:600 var(--fs-label) var(--sans);text-transform:uppercase;letter-spacing:.05em;display:flex;flex-direction:column;gap:2px}
 .gvenue small{font:500 var(--fs-caption) var(--sans);text-transform:none;letter-spacing:0}
 .gband{font:800 22px/1.15 var(--display);font-stretch:112%;letter-spacing:-.025em}
 .gsound{font-size:var(--fs-body-s)}
@@ -1399,13 +1399,13 @@ body.bbon{overflow:hidden}
 .ghead #bbHelp{margin-left:auto}
 .gnums{display:flex;align-items:end;font-variant-numeric:tabular-nums}
 .gnums span{display:flex;flex-direction:column;min-width:0}
-.gnums small{font:600 var(--fs-label) var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.gnums small{font:600 var(--fs-label) var(--sans);text-transform:uppercase;letter-spacing:.05em}
 .bbpeek small{font-size:12.5px;line-height:1.35}
 .gnums b{font:800 clamp(24px,6vw,34px)/1.1 var(--display);font-stretch:108%;display:inline-block;transition:transform var(--dur-2) var(--spring)}
 .gigcta small{font-size:var(--fs-body-s)}
 .gnums > i{font-style:normal;font-weight:700;padding-bottom:4px}
 .bbib small{
-  font:700 11px var(--mono);
+  font:700 11px var(--sans);
   text-transform:uppercase;
   color:#8a7f6e;
   font-family:var(--display)!important;
@@ -1426,7 +1426,7 @@ body.bbon{overflow:hidden}
 .gboard.live .gslot.full:not(.on){opacity:.55}
 .gend{
   position:absolute;
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   text-transform:uppercase;
   font-family:var(--display)!important;
   font-weight:800!important;
@@ -1480,7 +1480,7 @@ body.bbon{overflow:hidden}
   z-index:6;
 }
 .gpop b{
-  font:700 10.5px var(--mono);
+  font:700 10.5px var(--sans);
   white-space:nowrap;
   padding:3px 7px;
   border-radius:999px;
@@ -1542,7 +1542,7 @@ body.bbon{overflow:hidden}
   background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tc) 30%,transparent),transparent 70%);
 }
 .gtile .tier{
-  font:600 9.5px var(--mono);
+  font:600 9.5px var(--sans);
   text-transform:uppercase;
   letter-spacing:.03em;
   color:var(--tc);
@@ -1652,7 +1652,7 @@ body.gigon{overflow:hidden}
   align-items:center;
   justify-content:center;
   gap:8px;
-  font:600 12px var(--mono);
+  font:600 12px var(--sans);
   letter-spacing:.04em;
   text-transform:uppercase;
   color:rgb(var(--bink) / .75);
@@ -1669,7 +1669,7 @@ body.gigon{overflow:hidden}
 }
 .gabl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .gabl small{
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   text-transform:uppercase;
   letter-spacing:.05em;
   text-overflow:ellipsis;
@@ -1689,10 +1689,10 @@ body.gigon{overflow:hidden}
   overflow:hidden;
 }
 .gabw{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.gabw small{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:rgb(var(--bink) / .74)}
+.gabw small{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:rgb(var(--bink) / .74)}
 .gwk{
   display:inline-block;
-  font:700 12px var(--mono);
+  font:700 12px var(--sans);
   padding:4px 9px;
   border-radius:999px;
   color:var(--ok);
@@ -1731,7 +1731,7 @@ body.gigon{overflow:hidden}
   min-width:16px;
   padding:0 3px;
   border-radius:3px;
-  font:800 9px/13px var(--mono);
+  font:800 9px/13px var(--sans);
   text-align:center;
   background:#c8901c;
   color:#1c1408;
@@ -1765,7 +1765,7 @@ body.gigon{overflow:hidden}
 }
 .gagrid .gtile .gart{aspect-ratio:5/4;border-radius:7px}
 .gagrid .gtile .gnm{font-size:10px;line-height:1.15;min-height:2.3em;text-align:center}
-.gagrid .gtile .gkind{font:600 9px var(--mono);text-transform:uppercase;letter-spacing:.04em;text-align:center;font-size:9.5px;color:#5d564c}
+.gagrid .gtile .gkind{font:600 9px var(--sans);text-transform:uppercase;letter-spacing:.04em;text-align:center;font-size:9.5px;color:#5d564c}
 .gagrid .gtn{
   position:absolute;
   top:-5px;
@@ -1795,7 +1795,7 @@ body.gigon{overflow:hidden}
   padding:0;
   display:grid;
   place-items:center;
-  font:700 10px/1 var(--mono);
+  font:700 10px/1 var(--sans);
   border-radius:50%;
 }
 .gaact{flex:none;display:flex;gap:8px}
@@ -2009,7 +2009,7 @@ body.gigon{overflow:hidden}
   color:rgba(28,14,4,.78);
   text-shadow:0 1px 0 rgba(255,220,170,.18);
 }
-.cdstencil small{display:block;margin-top:6px;font:700 11px var(--mono);letter-spacing:.24em}
+.cdstencil small{display:block;margin-top:6px;font:700 11px var(--sans);letter-spacing:.24em}
 .cdtoday{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 12px}
 .cdbtns{display:flex;gap:10px;flex-wrap:wrap}
 .cdnote{text-align:center;max-width:40ch;margin:12px auto 0}
@@ -2034,7 +2034,7 @@ body.cdon{overflow:hidden}
 .cdin.end .cdbtns{flex:none}
 .cdin.end .cdbtns .btn{flex:1}
 .cdtop{flex:none;display:flex;align-items:center;gap:10px}
-.cdcount{margin-left:auto;font:600 12px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
+.cdcount{margin-left:auto;font:600 12px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase;color:rgb(var(--bink) / .75)}
 /* the picks you have left */
 .cdlives{display:flex;gap:6px;margin-left:6px}
 .cdlives i{width:20px;height:23px;display:block;transition:transform .3s,opacity .3s}
@@ -2058,16 +2058,16 @@ body.cdon{overflow:hidden}
 .cdcard .card .meta{gap:6px}
 .cdq{font-style:normal;opacity:.6}
 .cdhtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.cdhtxt small{font:600 10px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--bink) / .74)}
+.cdhtxt small{font:600 10px var(--sans);letter-spacing:.05em;text-transform:uppercase;color:rgb(var(--bink) / .74)}
 .cdhtxt > b{font:800 21px/1.05 var(--display);letter-spacing:-.01em}
-.cdfam{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:rgb(var(--bink) / .7)}
+.cdfam{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:rgb(var(--bink) / .7)}
 .cdfam::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;background:var(--fc)}
 .cdsay{margin:4px 0 0;font-size:13.5px;line-height:1.3;color:rgb(var(--bink) / .85)}
 .cdsay.ok b{color:var(--ok)}
 .cdsay.bad b{color:#e0533a}
 /* how the card before went: under a line of its own, so it isn't read as part of the card above it */
 .cdsay.last{margin-top:7px;padding-top:7px;border-top:1px solid rgb(var(--bink) / .18)}
-.cdsay.last b{display:block;font:600 10px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.cdsay.last b{display:block;font:600 10px/1.5 var(--sans);letter-spacing:.05em;text-transform:uppercase}
 .cdsay.last b i{font-style:normal;font-size:12px}
 /* the shelf: wood, with a printed label for each pedal */
 /* the shelf is as tall as what's on it, in the middle of the stage, and grows as the crate empties */
@@ -2082,7 +2082,7 @@ body.cdon{overflow:hidden}
 .cdshelf:not(.done) .cdrows{flex:1 1 auto}
 /* the boards stay centred in a tall shelf when the empty places reach their full size */
 .cdshelf:not(.done) .cdrows:has(.cdgap){justify-content:center}
-.cdend{flex:none;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--bink) / .74);padding-left:4px}
+.cdend{flex:none;font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--bink) / .74);padding-left:4px}
 .cdend:first-child::after{content:" \2191"}
 .cdend:last-child::after{content:" \2193"}
 .cdrows{
@@ -2121,7 +2121,7 @@ body.cdon{overflow:hidden}
 }
 .cdart{flex:none;height:calc(100% - 6px);max-height:40px;aspect-ratio:1;margin-left:4px}
 .cdnm{flex:1;min-width:0;font:600 13px/1.1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cdnm small{display:block;font:500 10px var(--mono);color:#7a6248;margin-top:1px}
+.cdnm small{display:block;font:500 10px var(--sans);color:#7a6248;margin-top:1px}
 /* the year, rubber-stamped in red ink like the set number on a card */
 .cdyr{
   flex:none;
@@ -2153,7 +2153,7 @@ body.cdon{overflow:hidden}
 .cdslot::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:1.5px dashed rgba(233,201,131,.45)}
 .cdslot span{
   position:relative;
-  font:700 8.5px/1 var(--mono);
+  font:700 8.5px/1 var(--sans);
   letter-spacing:.08em;
   text-transform:uppercase;
   color:#e9c983;
@@ -2272,7 +2272,7 @@ body.cdon{overflow:hidden}
 }
 .mpenv:nth-child(2){transform:translateY(-8px)}
 .mpenv .mpmark{width:46%}
-.mpenv b{font:800 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.mpenv b{font:800 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
 .mpenv.done{opacity:.8}
 .mpstamp{
   position:absolute;
@@ -2281,7 +2281,7 @@ body.cdon{overflow:hidden}
   padding:3px 6px 2px;
   border:2px solid #1f7a56;
   border-radius:4px;
-  font:800 14px/1 var(--mono);
+  font:800 14px/1 var(--sans);
   font-style:normal;
   color:#1f7a56;
   transform:rotate(-10deg);
@@ -2351,7 +2351,7 @@ body.mpon{overflow:hidden}
   color:#fbf4e6;
   background:color-mix(in srgb,var(--fc) 50%,#15110d);
 }
-.mphead span{font:700 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:.85;white-space:nowrap}
+.mphead span{font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.85;white-space:nowrap}
 .mphead b{font:900 20px/1.05 var(--display);font-stretch:112%;text-transform:uppercase;text-align:right;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 /* the clues: a grid of printed lines under the drawing window */
 .mpclues{flex:none;margin:0;padding:0 10px 10px;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -2377,10 +2377,10 @@ body.mpon{overflow:hidden}
 }
 .mpclue:not(.on) .mpl{color:color-mix(in srgb,var(--fc) 55%,#3a2a18)}
 .mpclue.fresh{animation:mpflip .42s cubic-bezier(.2,.8,.2,1) both}
-.mpl{font:700 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7a6248}
+.mpl{font:700 9.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#7a6248}
 .mpv{font:500 14px/1.2 var(--sans);overflow-wrap:anywhere}
 .mpv b{font-weight:700}
-.mpv small{font:500 11.5px/1.2 var(--mono);color:#6a5238;margin-left:6px}
+.mpv small{font:500 11.5px/1.2 var(--sans);color:#6a5238;margin-left:6px}
 .mpv small::before{content:"· "}
 /* rarity in the printed inks of the cards */
 .mpt{text-transform:uppercase;letter-spacing:.04em}
@@ -2419,7 +2419,7 @@ body.mpon{overflow:hidden}
   right:0;
   bottom:6px;
   text-align:center;
-  font:700 9px var(--mono);
+  font:700 9px var(--sans);
   letter-spacing:.1em;
   text-transform:uppercase;
   color:#5e4a34;
@@ -2440,7 +2440,7 @@ body.mpon{overflow:hidden}
   background:rgba(255,250,240,.6);
   transform:rotate(-3deg);
 }
-.mpworth small{font:700 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.mpworth small{font:700 9.5px var(--sans);letter-spacing:.08em;text-transform:uppercase}
 .mpworth.stamp{animation:cdstamp .34s .15s cubic-bezier(.3,1.6,.5,1) both}
 .mpsay{flex:none;margin:0;min-height:2.6em;font-size:14px;line-height:1.3;color:rgb(var(--bink) / .85);text-align:center}
 .mpsay.ok b{color:var(--ok)}
@@ -2501,7 +2501,7 @@ body.mpon{overflow:hidden}
 .mpcard .card{flex:none;height:100%;width:auto;aspect-ratio:5/7;max-width:96px;pointer-events:none;container-type:inline-size}
 .mpcard .card .nm,.mpcard .card .meta > span:last-child,.mpcard .card .setno{display:none}
 .mpct{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.mpct small{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--bink) / .74)}
+.mpct small{font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:rgb(var(--bink) / .74)}
 .mpct b{font:800 19px/1.1 var(--display);font-stretch:108%}
 .mpct > span{font-size:12.5px;color:rgb(var(--bink) / .7)}
 .mpcp{flex:none;padding:4px 8px 3px;border:2px solid var(--t4);border-radius:4px;font:800 18px/1 var(--mono);color:var(--t4);transform:rotate(-4deg)}

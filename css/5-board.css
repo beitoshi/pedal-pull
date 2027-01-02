@@ -136,10 +136,10 @@
 }
 .node:hover{transform:translateX(3px)}
 .node svg{width:44px;height:44px;flex:none}
-.node .rel{font:500 var(--fs-label) var(--mono);color:var(--mute)}
+.node .rel{font:500 var(--fs-label) var(--sans);color:var(--mute)}
 .node.miss{color:var(--mute);box-shadow:inset 3px 0 0 var(--edge),0 2px 0 var(--lip)}
 .node .ftag{
-  font:700 9.5px var(--mono);
+  font:700 9.5px var(--sans);
   text-transform:uppercase;
   color:#17181a;
   padding:2px 6px;
@@ -291,12 +291,12 @@
   border-right:2px dashed rgba(90,60,25,.4);
   background:linear-gradient(180deg,#a8321e,#7d2112);
   color:#f6ead2;
-  font:700 10px var(--mono);
+  font:700 10px var(--sans);
   letter-spacing:.14em;
   text-transform:uppercase;
 }
 .pstub > span:first-child{writing-mode:vertical-rl;transform:rotate(180deg)}
-.pstars{font:800 14px var(--mono);letter-spacing:0;color:#ffd27a;white-space:nowrap}
+.pstars{font:800 14px var(--sans);letter-spacing:0;color:#ffd27a;white-space:nowrap}
 /* the sheet's own gaps space its lines, so its paragraphs add none and Carry this pick stays in view */
 #psBody{gap:14px}
 #psBody p{margin:0}
@@ -385,7 +385,7 @@
   display:flex;
   align-items:center;
   gap:6px;
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   text-transform:uppercase;
   font-family:var(--display)!important;
   font-weight:800!important;
@@ -546,7 +546,7 @@
 }
 .pbdot.odd,.pbcab.odd,.pbnote.odd{--pbc:#f5a524}
 .pbtag{
-  font:600 10px var(--mono);
+  font:600 10px var(--sans);
   letter-spacing:.05em;
   text-transform:uppercase;
   padding:3px 8px;
@@ -586,7 +586,7 @@
   align-self:flex-start;
   margin-top:4px;
   padding:2px 0;
-  font:600 var(--fs-caption) var(--mono);
+  font:600 var(--fs-caption) var(--sans);
   color:var(--ink);
   background:none;
   border:0;
@@ -596,7 +596,7 @@
 }
 .pbia{margin-left:auto;display:inline-flex;gap:6px}
 .pbia .btn.small{min-height:30px;padding:3px 10px;font-size:12px}
-.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--mono)!important;color:var(--mute)}
+.pbswap{margin:4px 0 0!important;font:500 var(--fs-caption) var(--sans)!important;color:var(--mute)}
 #pbSheet{
   position:fixed;
   inset:0;
@@ -674,7 +674,7 @@
   padding:0;
   display:grid;
   place-items:center;
-  font:700 10px/1 var(--mono);
+  font:700 10px/1 var(--sans);
   border-radius:50%;
 }
 /* Board locked to one screen: the page doesn't scroll and the footer is left off this tab */

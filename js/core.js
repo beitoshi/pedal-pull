@@ -163,7 +163,8 @@ export const fresh = () => ({
   carry: "",
   pickDone: false,
   pkSeed: 0,
-  pkN: 0
+  pkN: 0,
+  spoilerFree: false
 });
 export let S = fresh();
 // only this file can replace S; everyone else changes it in place, or calls setState with a whole new save
@@ -177,6 +178,8 @@ try {
   if (j && j.v === 1) S = Object.assign(fresh(), j);
 } catch (e) {}
 
+// Spoiler-free shelf (Settings): a pedal not pulled yet keeps its name to itself in Collection and on its own page
+export const secret = p => !!S.spoilerFree && !S.owned[p.id];
 /* write the save after any change, to this browser. Also refreshes the header counters and the Collection dot. */
 let saveFailed = false;
 export function save() {

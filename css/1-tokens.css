@@ -129,7 +129,9 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
 :root{
   --sans:"Libre Franklin",system-ui,-apple-system,sans-serif;
   --display:"Big Shoulders Display","Libre Franklin",system-ui,sans-serif;
-  --mono:"Libre Franklin",system-ui,sans-serif;
+  /* figures: set numbers, counts, scores and clocks. Each device's own typewriter face, so nothing more is fetched; words
+     keep --sans */
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
   --paper:#efe6d3;
   --key:#15110d;
   --light:#fffaf0;

@@ -262,6 +262,8 @@ input{font:inherit;color:inherit}
   .filters #ff{display:none}
   .filters select{font-size:14.5px;padding-inline:11px 24px;background-position:right 9px center}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  /* the open card covers the tab bar, and its buttons reach further down */
+  #inspect:not([hidden]) ~ .toast{bottom:calc(14px + env(safe-area-inset-bottom))}
   dialog > .toast{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:600px) {

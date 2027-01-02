@@ -2,9 +2,9 @@
    the knob on the counter under it picks what lies on the counter: its story, how it sounds, its details, its family,
    and what it does in the games. js/pedal-page.js works out what a player has unlocked and what the buttons do; this
    file only draws it. Nothing here changes the save. */
-import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, shortName, TIERS, UNLOCKS } from "./core.js";
+import { byId, CRAFT_COST, esc, famById, FOIL_MAKE, kids, ordinal, P, S, secret, shortName, TIERS, UNLOCKS } from "./core.js";
 import { SFX } from "./sound.js";
-import { art, cardArt, firstYear, isWorn, setNo, sockets, yearLine } from "./pedal-art.js";
+import { art, cardArt, era, firstYear, isWorn, sayName, setNo, sockets, yearLine } from "./pedal-art.js";
 import { nameHTML, PLATE_SIDE } from "./family-plates.js";
 
 const BYPASS_WORDS = {
@@ -72,7 +72,9 @@ const onShelf = p =>
   art(p, !owned(p.id), isWorn(p.id), S.owned[p.id]?.foil).replace('viewBox="0 0 200 200"', shelfBox(p));
 const size = n => (n > 41 ? " xlong" : n > 24 ? " long" : "");
 const shelf = p => {
-  const y = firstYear(p),
+  const kept = secret(p),
+    y = kept ? { big: era(p) } : firstYear(p),
+    name = sayName(p),
     // the year it ended, or the words that stand in for a year; Details has the years in full
     run = y.big === "Undated" ? p.yr.length < 13 && p.yr : /^\d{4}(?: to |-)(\d{4})$/.exec(p.yr)?.[1];
   return (
@@ -82,13 +84,16 @@ const shelf = p => {
       ? `<button class="ppped" type="button" aria-label="Watch the ${esc(shortName(p))} being made again">${onShelf(p)}</button>`
       : `<div class="ppped">${onShelf(p)}</div>`) +
     `<svg class="ppstring" aria-hidden="true"><path d="M26 4C12 16 8 40 13 64M26 4C24 22 20 42 13 64"/><circle cx="26" cy="4" r="3.2"/></svg>` +
-    `<div class="pptag"><h2 class="${size(p.n.length)}">${esc(p.n)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
+    `<div class="pptag"><h2 class="${size(name.length)}">${esc(name)}</h2><div class="ppwhen"><strong class="${/^\d{4}$/.test(y.big) ? "" : "word"}">` +
     `${y.pre ? `<small>${y.pre}</small> ` : ""}${y.big}${y.or ? ` <small>or ${y.or}</small>` : ""}</strong><span${maker(p).length > 16 ? ` class="long"` : ""}>` +
-    [
-      esc(maker(p)),
-      country(p) === p.c && esc(p.c.replace(/ \(.*/, "")),
-      run && `<i>${/^\d/.test(run) ? "to " : ""}${esc(run)}</i>`
-    ]
+    (kept
+      ? ["Not pulled yet"]
+      : [
+          esc(maker(p)),
+          country(p) === p.c && esc(p.c.replace(/ \(.*/, "")),
+          run && `<i>${/^\d/.test(run) ? "to " : ""}${esc(run)}</i>`
+        ]
+    )
       .filter(Boolean)
       .join("<br>") +
     `</span></div>` +
@@ -181,8 +186,8 @@ const relative = (x, what) => {
   const extra = /\(([^)]*)\)\s*$/.exec(x.n)?.[1],
     y = firstYear(x);
   return (
-    `<button class="pprel" data-go="${x.id}"><span class="pppic">${pic(x)}</span><b>${esc(shortName(x))}${extra ? ` (${esc(extra)})` : ""}</b>` +
-    `<span>${y.big === "Undated" ? "" : `<em>${yearLine(y)}</em> `}${esc(what)}</span></button>`
+    `<button class="pprel" data-go="${x.id}"><span class="pppic">${pic(x)}</span><b>${secret(x) ? sayName(x) : esc(shortName(x)) + (extra ? ` (${esc(extra)})` : "")}</b>` +
+    `<span>${y.big === "Undated" ? "" : `<em>${secret(x) ? era(x) : yearLine(y)}</em> `}${secret(x) ? "Not pulled yet" : esc(what)}</span></button>`
   );
 };
 const soundNote = b => `<div><h4>${esc(b.h)}</h4>${para(b.t, b.n)}</div>`;
@@ -195,7 +200,7 @@ function story(d) {
     (p.u ? `<section class="pppass"><i></i><h3>Who made it famous</h3>${para(p.u)}</section>` : "") +
     // a pedal with little written about it: where it comes from, and its first note, so the counter isn't left bare
     (!p.u && par && p.h.length < 200
-      ? `<button class="ppfrom" data-go="${par.id}"><span class="pppic">${pic(par)}</span><span>Comes from<b>${esc(par.n)}</b>${esc(cap(p.r))}</span></button>`
+      ? `<button class="ppfrom" data-go="${par.id}"><span class="pppic">${pic(par)}</span><span>Comes from<b>${esc(sayName(par))}</b>${secret(p) || secret(par) ? "" : esc(cap(p.r))}</span></button>`
       : "") +
     (!p.u && p.h.length < 130 && d.board[0] ? paper("ppsheet", soundNote(d.board[0])) : "")
   );
@@ -269,14 +274,14 @@ function play(d, more) {
     (o
       ? `<div class="ppcopies"><h3>Copies</h3><span class="ppleds" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</span>` +
         `<span>${n > 5 ? n : n + " of 5"}</span><p>${next ? `A ${ordinal(next.n)} copy opens ${esc(more.unlockName(p, next).replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()))}.` : "Every unlock for this pedal is open."}${n >= 2 ? " " + esc(more.file[more.file.length - 1]) : ""}</p></div>` +
-        `<div class="ppbtns"><button class="btn ghost small" id="showBtn">${more.shown ? "Remove from showcase" : "Add to showcase"}</button>` +
+        (o.foil && n < UNLOCKS[2].n ? "" : `<div class="ppbtns">`) +
         (o.foil
           ? ""
           : `<button class="btn ghost small" id="foilBtn" ${S.parts >= FOIL_MAKE[p.t] ? "" : "disabled"}>Make it foil for ${FOIL_MAKE[p.t].toLocaleString()} parts</button>`) +
         (n >= UNLOCKS[2].n
           ? `<button class="btn ghost small" id="wornBtn">${S.clean?.[p.id] ? "Show road-worn art" : "Show clean art"}</button>`
           : "") +
-        `</div>` +
+        (o.foil && n < UNLOCKS[2].n ? "" : `</div>`) +
         (o.foil ? "" : `<p class="pplock">You have ${S.parts.toLocaleString()} parts. ${more.foilSet}</p>`)
       : "")
   );
@@ -307,7 +312,7 @@ function locked(d) {
         `<small>${S.wish === p.id ? "This is your wishlist pedal. The Boxes screen shows your parts against its cost." : "Pin it to watch your parts add up toward it on the Boxes screen."}</small>`
     ) +
     (par
-      ? `<button class="ppfrom" data-go="${par.id}"><span class="pppic">${pic(par)}</span><span>Comes from<b>${esc(par.n)}</b>${esc(cap(p.r))}</span></button>`
+      ? `<button class="ppfrom" data-go="${par.id}"><span class="pppic">${pic(par)}</span><span>Comes from<b>${esc(sayName(par))}</b>${secret(p) || secret(par) ? "" : esc(cap(p.r))}</span></button>`
       : "")
   );
 }
@@ -317,11 +322,14 @@ let at = "story"; // which stop the knob points at; the sources are opened from 
 export function pageHTML(p, more) {
   const d = facts(p),
     own = owned(p.id),
+    kept = secret(p),
     shut = paper("ppsheet", `<p class="pplead">Pull this pedal, or make it from parts, to read how it sounds.</p>`);
   const body = {
     story: own ? story(d) : locked(d),
     sound: own ? sound(d) : shut,
-    details: details(d, more),
+    details: kept
+      ? paper("ppsheet", `<p class="pplead">Pull this pedal, or make it from parts, to read its details.</p>`)
+      : details(d, more),
     family: family(d, more),
     play: play(d, more)
   };
@@ -331,6 +339,7 @@ export function pageHTML(p, more) {
     `<div class="entry shop" style="--fc:${esc(famById[p.f].c)};--side:${PLATE_SIDE[p.f] || "#4a3d2e"}">` +
     `<button class="ex" id="closeEntry" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true">` +
     `<path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` +
+    (own ? `<button class="ppshow${more.shown ? " on" : ""}" id="showBtn" type="button">${more.show}</button>` : "") +
     shelf(p) +
     plate() +
     `<div class="ppread">${STOPS.map(s => pane(s.k, body[s.k], "ppt-" + s.k)).join("")}${own ? pane("sources", receipt(d), "ppsrc") : ""}</div>` +

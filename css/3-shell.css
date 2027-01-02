@@ -43,7 +43,7 @@ html:has(#v-crate:not([hidden])) footer,html:has(#v-mystery:not([hidden])) foote
 }
 .brand{display:flex;flex-direction:column;line-height:1}
 .brand h1{font-size:clamp(22px,3vw,26px);text-transform:uppercase;letter-spacing:.01em;font-stretch:125%;display:flex;align-items:center;gap:10px}
-.brand span{font:500 var(--fs-label) var(--mono);color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.brand span{font:500 var(--fs-label) var(--sans);color:var(--mute);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
 .brand h1::before{
   content:"";
   flex:none;
@@ -172,7 +172,7 @@ dialog.sheet .entry{border-radius:14px}
 .otable th,.otable td{padding:9px 12px;text-align:right;white-space:nowrap}
 .otable th:first-child,.otable td:first-child{text-align:left}
 .otable thead th{
-  font:600 var(--fs-label) var(--mono);
+  font:600 var(--fs-label) var(--sans);
   text-transform:uppercase;
   letter-spacing:.04em;
   color:var(--mute);
@@ -198,6 +198,7 @@ dialog.sheet .entry{border-radius:14px}
   text-align:left;
   cursor:pointer;
 }
+.setrow small{display:block;margin-top:2px;font-weight:500;font-size:var(--fs-caption);color:var(--mute)}
 .setval{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;color:var(--mute)}
 /* the Parts sheet: what parts are for, in two lines */
 .partlist{list-style:none;margin:0;padding:0;display:grid;gap:14px}
@@ -283,7 +284,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   box-shadow:0 0 10px 3px rgba(255,68,51,.55);
   animation:wledl 2.2s ease-in-out infinite;
 }
-#wCount{margin:0;font:500 var(--fs-caption) var(--mono)}
+#wCount{margin:0;font:500 var(--fs-caption) var(--sans)}
 .wsteps{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
 .wsteps li{display:flex;gap:12px;align-items:flex-start;font-size:var(--fs-body-s);line-height:1.4}
 .wn{
@@ -355,7 +356,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
     radial-gradient(ellipse 38% 9% at 50% 70%,rgba(60,35,15,.16),rgba(60,35,15,0) 72%);
   transition:background .6s ease;
 }
-.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--mono);color:var(--mute);bottom:62px}
+.boxstage .hint{position:absolute;font:500 var(--fs-caption) var(--sans);color:var(--mute);bottom:62px}
 .boxstage .snote{bottom:0;left:0;right:0;text-align:center}
 .boxstage .hint .cd,.daily .cd{font-variant-numeric:tabular-nums;color:var(--ink)}
 .boxstage .hint.lit{color:var(--ink);transition:color .4s}
@@ -383,27 +384,28 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   border:0;
   background:none;
   box-shadow:none;
-  font-size:0;
-  color:transparent;
+  isolation:isolate;
+  font:700 var(--fs-caption)/1 var(--sans);
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
   cursor:pointer;
-  width:40px;
+  width:52px;
   height:44px;
   margin-block:-10px;
 }
+/* each season's small key, drawn inside a button big enough for a thumb */
 .boxstage .sbar .seasons button::before{
   content:"";
   position:absolute;
-  left:50%;
-  top:50%;
-  width:8px;
-  height:8px;
-  border-radius:4px;
-  transform:translate(-50%,-50%);
-  background:var(--edge);
-  box-shadow:inset 0 0 0 1px var(--hair);
-  transition:width var(--dur-3) var(--spring),background var(--dur-2) ease;
+  inset:10px 3px;
+  z-index:-1;
+  border-radius:12px;
+  background:var(--surf2);
+  box-shadow:inset 0 0 0 1px var(--edge);
+  transition:background var(--dur-2) ease;
 }
-.boxstage .sbar .seasons button[aria-checked="true"]::before{width:20px;background:var(--brass);box-shadow:none}
+.boxstage .sbar .seasons button[aria-checked="true"]{color:var(--priInk)}
+.boxstage .sbar .seasons button[aria-checked="true"]::before{background:var(--pri);box-shadow:none}
 .boxstage .sbar .seasons button:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:8px}
 .scene{
   position:absolute;
@@ -489,7 +491,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
 #seasonLabel{display:none}
 .sname{margin:0;display:flex;gap:8px;align-items:baseline;justify-content:center;white-space:nowrap}
 .sname b{font:800 17px var(--display);letter-spacing:.01em}
-.sname span{font:500 var(--fs-caption) var(--mono);color:var(--mute)}
+.sname span{font:500 var(--fs-caption) var(--mono);font-variant-numeric:tabular-nums;word-spacing:-.25em;color:var(--mute)}
 .sarrow{
   position:absolute;
   top:calc(50% - 30px);
@@ -553,7 +555,7 @@ dialog#welcome{max-width:min(440px,100vw - 24px);animation:none}
   vertical-align:3px;
 }
 .home .btn.cta:disabled::before{background:#6e6457;box-shadow:0 0 0 1.5px rgba(0,0,0,.2);animation:none}
-.ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--mono);color:var(--mute);min-height:1.3em}
+.ctasub{margin:9px 0 0;text-align:center;font:500 var(--fs-caption) var(--sans);color:var(--mute);min-height:1.3em}
 /* the three dials' height is kept free from the start, so the case doesn't jump when they fill in */
 .dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px;min-height:112px}
 .dial{

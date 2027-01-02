@@ -180,6 +180,19 @@ $("#mute").addEventListener("click", () => {
   if (!S.mute) SFX.ui("on");
   else SFX.settle(0.05);
 });
+/* Spoiler-free shelf: names of pedals not pulled yet stay hidden in Collection (secret in js/core.js). Kept in the save */
+const spoilerRow = () => {
+  $("#spoilVal").textContent = S.spoilerFree ? "On" : "Off";
+  $("#spoilSet").setAttribute("aria-pressed", String(S.spoilerFree));
+};
+$("#spoilSet").addEventListener("click", () => {
+  S.spoilerFree = !S.spoilerFree;
+  save();
+  SFX.ui(S.spoilerFree ? "on" : "off");
+  spoilerRow();
+  renderView();
+});
+spoilerRow();
 /* Light and dark switch: tap to go System, Light, Dark and round again. Kept on this device, apart from
    the save, so starting over as a new player keeps your look. The work is done by the small script in
    index.html. */

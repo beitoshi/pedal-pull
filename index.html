@@ -45,14 +45,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-02d">
-<link rel="stylesheet" href="css/2-parts.css?v=2027-01-02d">
-<link rel="stylesheet" href="css/3-shell.css?v=2027-01-02d">
+<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-02e">
+<link rel="stylesheet" href="css/2-parts.css?v=2027-01-02e">
+<link rel="stylesheet" href="css/3-shell.css?v=2027-01-02e">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2027-01-02d" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2027-01-02d" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2027-01-02d" media="print" class="later">
-<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-02d" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2027-01-02e" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2027-01-02e" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2027-01-02e" media="print" class="later">
+<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-02e" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -226,7 +226,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
         <div class="sbar">
         <p class="sname"><b id="sName">All seasons</b><span id="sCount"></span></p>
         <div class="seasons" id="seasons" role="radiogroup" aria-label="Which season's pedals the case holds">
-          <button type="button" role="radio" data-season="0" aria-checked="true">All</button><button type="button" role="radio" data-season="1" aria-checked="false">Season 1</button><button type="button" role="radio" data-season="2" aria-checked="false">Season 2</button><button type="button" role="radio" data-season="3" aria-checked="false">Season 3</button>
+          <button type="button" role="radio" data-season="0" aria-checked="true" aria-label="All seasons">All</button><button type="button" role="radio" data-season="1" aria-checked="false" aria-label="Season 1">S1</button><button type="button" role="radio" data-season="2" aria-checked="false" aria-label="Season 2">S2</button><button type="button" role="radio" data-season="3" aria-checked="false" aria-label="Season 3">S3</button>
         </div>
         <span class="snote vh" id="seasonNote" aria-live="polite"></span>
         </div>
@@ -322,9 +322,8 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 <div id="inspect" role="dialog" aria-modal="true" aria-label="Card" hidden>
   <div class="ibg"></div>
   <div class="istage"><div class="icard"></div></div>
-  <p class="iname" id="iName"></p>
-  <p class="iname" id="iHint">Drag the card to turn it in the light</p>
-  <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iShare">Share</button><button class="btn ghost" id="iClose">Close</button></div>
+  <div class="icap"><p id="iName"></p><p id="iHint">Drag the card to turn it in the light</p></div>
+  <div class="row iactions"><button class="btn" id="iRead">Read the story</button><button class="btn ghost" id="iShow">Add to showcase</button><button class="btn ghost" id="iShare">Share</button><button class="btn ghost" id="iClose">Close</button></div>
 </div>
 <div id="share" role="dialog" aria-modal="true" aria-label="Share your pull" hidden>
   <div class="sbg"></div>
@@ -399,6 +398,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
       <button class="setrow" id="theme" type="button" aria-label="Look: same as your phone"><span>Look</span><span class="setval"><span id="themeTxt">Same as your phone</span><svg class="ti" viewBox="0 0 24 24" aria-hidden="true" focusable="false"></svg></span></button>
       <button class="setrow" id="mute" type="button" aria-pressed="false">Sound on</button>
       <button class="setrow" id="tiltSet" type="button" hidden><span>Open card follows your tilt</span><span class="setval" id="tiltVal">Off</span></button>
+      <button class="setrow" id="spoilSet" type="button" aria-pressed="false"><span>Spoiler-free shelf<small>Hides the names of pedals you haven't pulled</small></span><span class="setval" id="spoilVal">Off</span></button>
       <button class="setrow" id="setOdds" type="button"><span>What's in a box</span><span class="setval">Odds and guarantees</span></button>
       <details class="setabout"><summary class="setrow"><span>Export save</span><span class="setval" id="bkWhen"></span></summary>
         <div class="setbody">
@@ -423,44 +423,44 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2027-01-02d" defer></script>
+<script src="data.js?v=2027-01-02e" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2027-01-02d",
-  "./js/core.js": "./js/core.js?v=2027-01-02d",
-  "./js/sound.js": "./js/sound.js?v=2027-01-02d",
-  "./js/gear.js": "./js/gear.js?v=2027-01-02d",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-02d",
-  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-02d",
-  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-02d",
-  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-02d",
-  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-02d",
-  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-02d",
-  "./js/lettering.js": "./js/lettering.js?v=2027-01-02d",
-  "./js/pins.js": "./js/pins.js?v=2027-01-02d",
-  "./js/picks.js": "./js/picks.js?v=2027-01-02d",
-  "./js/box.js": "./js/box.js?v=2027-01-02d",
-  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-02d",
-  "./js/collection.js": "./js/collection.js?v=2027-01-02d",
-  "./js/challenges.js": "./js/challenges.js?v=2027-01-02d",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-02d",
-  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-02d",
-  "./js/make.js": "./js/make.js?v=2027-01-02d",
-  "./js/shell.js": "./js/shell.js?v=2027-01-02d",
-  "./js/start.js": "./js/start.js?v=2027-01-02d",
-  "./js/games.js": "./js/games.js?v=2027-01-02d",
-  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-02d",
-  "./js/crate.js": "./js/crate.js?v=2027-01-02d",
-  "./js/mystery.js": "./js/mystery.js?v=2027-01-02d",
-  "./js/battle.js": "./js/battle.js?v=2027-01-02d",
-  "./js/board.js": "./js/board.js?v=2027-01-02d",
-  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-02d",
-  "./js/backup.js": "./js/backup.js?v=2027-01-02d",
-  "./js/offline.js": "./js/offline.js?v=2027-01-02d",
-  "./js/tilt.js": "./js/tilt.js?v=2027-01-02d",
-  "./js/zoom.js": "./js/zoom.js?v=2027-01-02d"
+  "./board-notes.js": "./board-notes.js?v=2027-01-02e",
+  "./js/core.js": "./js/core.js?v=2027-01-02e",
+  "./js/sound.js": "./js/sound.js?v=2027-01-02e",
+  "./js/gear.js": "./js/gear.js?v=2027-01-02e",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-02e",
+  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-02e",
+  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-02e",
+  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-02e",
+  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-02e",
+  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-02e",
+  "./js/lettering.js": "./js/lettering.js?v=2027-01-02e",
+  "./js/pins.js": "./js/pins.js?v=2027-01-02e",
+  "./js/picks.js": "./js/picks.js?v=2027-01-02e",
+  "./js/box.js": "./js/box.js?v=2027-01-02e",
+  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-02e",
+  "./js/collection.js": "./js/collection.js?v=2027-01-02e",
+  "./js/challenges.js": "./js/challenges.js?v=2027-01-02e",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-02e",
+  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-02e",
+  "./js/make.js": "./js/make.js?v=2027-01-02e",
+  "./js/shell.js": "./js/shell.js?v=2027-01-02e",
+  "./js/start.js": "./js/start.js?v=2027-01-02e",
+  "./js/games.js": "./js/games.js?v=2027-01-02e",
+  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-02e",
+  "./js/crate.js": "./js/crate.js?v=2027-01-02e",
+  "./js/mystery.js": "./js/mystery.js?v=2027-01-02e",
+  "./js/battle.js": "./js/battle.js?v=2027-01-02e",
+  "./js/board.js": "./js/board.js?v=2027-01-02e",
+  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-02e",
+  "./js/backup.js": "./js/backup.js?v=2027-01-02e",
+  "./js/offline.js": "./js/offline.js?v=2027-01-02e",
+  "./js/tilt.js": "./js/tilt.js?v=2027-01-02e",
+  "./js/zoom.js": "./js/zoom.js?v=2027-01-02e"
 } }
 </script>
-<script type="module" src="js/main.js?v=2027-01-02d"></script>
+<script type="module" src="js/main.js?v=2027-01-02e"></script>
 </body>
 </html>
