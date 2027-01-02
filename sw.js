@@ -119,7 +119,7 @@ async function keepShell() {
     "assets/engrave.webp"
   ];
   // sounds index.html doesn't preload (js/sound.js fetches them), so a short first visit still keeps every one
-  const sounds = ["chord", "deal", "fan", "next", "uncommon-chord", "rare-chord", "epic-chord", "legendary"].map(
+  const sounds = ["chord", "deal", "fan", "next", "uncommon-strum", "rare-strum", "epic-strum", "legendary"].map(
     n => `sfx/${n}.mp3`
   );
   const more = [...art, ...sounds].map(u => new URL(u, SCOPE).href);
