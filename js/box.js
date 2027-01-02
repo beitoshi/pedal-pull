@@ -122,10 +122,11 @@ const caseReady = n => Promise.resolve(casePic(n).decode?.()).catch(() => {});
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
   for (let n = 0; n <= SEASONS; n++) casePic(n);
 });
+const ownedIn = n => P.pedals.filter(p => (!n || seasonNum(p) === n) && S.owned[p.id]).length,
+  allIn = n => (n ? seasonCounts[n] : P.pedals.length);
 export function renderSeason() {
   const el = $("#seasons");
   if (!el) return;
-  const owned = n => P.pedals.filter(p => (!n || seasonNum(p) === n) && S.owned[p.id]).length;
   el.querySelectorAll("[data-season]").forEach(b => {
     const n = +b.dataset.season,
       on = (S.season || 0) === n;
@@ -133,19 +134,12 @@ export function renderSeason() {
     b.tabIndex = on ? 0 : -1;
     b.disabled = tearing;
   });
-  const n = S.season || 0,
-    all = n ? seasonCounts[n] : P.pedals.length;
+  const n = S.season || 0;
   $("#seasonNote").textContent =
-    `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${owned(n)} of ${all}.`;
-  // while the case slides to the next season, the new case's look waits until the old one is out of view
+    `${n ? `Season ${n}: ${famList(n)}.` : "Every pedal from every season."} You have ${ownedIn(n)} of ${allIn(n)}.`;
+  // while the case slides to the next season, the new case's look and name wait until the old one is out of view
   if (!slide) applyCase(n);
-  const sl = $("#seasonLabel");
-  if (sl) sl.textContent = tinName();
-  // the name and count under the case, and the arrows either side of it, which name the case they go to
-  const sn = $("#sName"),
-    sc = $("#sCount");
-  if (sn) sn.textContent = tinName();
-  if (sc) sc.textContent = `${owned(n)} / ${all} collected`;
+  // the arrows either side of the case name the case they go to
   const nm = k => (k ? "Season " + k : "All seasons");
   [
     ["#sPrev", -1],
@@ -156,20 +150,29 @@ export function renderSeason() {
     b.disabled = tearing;
     b.setAttribute("aria-label", `${k < 0 ? "Previous" : "Next"} case: ${nm((n + k + SEASONS + 1) % (SEASONS + 1))}`);
   });
-  const eb = $("#packEyebrow");
-  if (eb) eb.textContent = tinName() + " · Box opening";
 }
-// which season's case it is
+/* which season's case it is: its picture and colours, and everywhere its name and count stand. They change in one go, so
+   the words never name a case that isn't there yet */
 function applyCase(n) {
   if (boxbtn.dataset.case !== String(n)) boxbtn.dataset.case = n;
+  const put = (id, text) => {
+    const el = $(id);
+    if (el && el.textContent !== text) el.textContent = text;
+  };
+  put("#sName", tinName());
+  put("#sCount", `${ownedIn(n)} / ${allIn(n)} collected`);
+  put("#seasonLabel", tinName());
+  put("#packEyebrow", tinName() + " · Box opening");
 }
 /* Switching season slides the case off to one side and the next season's case in from the other, turning a little as
    it goes, like cases along a shelf: a later season comes in from the right, an earlier one from the left. The case
    changes while it is out of view, and the case's area clips it at its sides (css/3-shell.css), so it slides
    out of sight rather than over the page. Only the scene and its shadow move (translate and rotate), so the case stays
    3D, and nothing else on the case changes for a slide (switching a mask on for it made the page shake on iPhone).
-   Opening the case, or switching again, ends a slide at once. Reduced motion swaps the case with no slide. */
-const SLIDE = { out: 230, in: 430, turn: 18, wait: 700 };
+   Opening the case, or switching again, ends a slide at once. Reduced motion swaps the case with no slide.
+   A page that isn't being drawn (a tab behind another window, a computer under load) can hold an animation back for as long
+   as it likes, so a timer goes along with each half: late ms after it should have ended, the slide goes on without it. */
+const SLIDE = { out: 230, in: 430, turn: 18, wait: 700, late: 150 };
 let slide = null;
 function endSlide() {
   if (!slide) return;
@@ -194,16 +197,18 @@ function slideTin(dir) {
       me.anims.push(a);
       return a;
     });
+  const wait = ms => new Promise(r => setTimeout(r, ms)),
+    ended = (anims, ms) => Promise.race([anims[0].finished, wait(ms + SLIDE.late)]);
   // the next case waits out of view until its picture is ready to draw, though not for long
-  const pic = Promise.race([caseReady(S.season || 0), new Promise(r => setTimeout(r, SLIDE.wait))]);
-  const gone = go([0, 0], [-dir * d, -dir * SLIDE.turn], SLIDE.out, "cubic-bezier(.55,0,.8,.3)")[0].finished;
+  const pic = Promise.race([caseReady(S.season || 0), wait(SLIDE.wait)]);
+  const gone = ended(go([0, 0], [-dir * d, -dir * SLIDE.turn], SLIDE.out, "cubic-bezier(.55,0,.8,.3)"), SLIDE.out);
   Promise.all([gone, pic]).then(
     () => {
       if (slide !== me) return;
       me.anims.forEach(a => a.cancel());
       me.anims = [];
       applyCase(S.season || 0);
-      go([dir * d, dir * SLIDE.turn], [0, 0], SLIDE.in, "cubic-bezier(.2,.85,.3,1.08)")[0].finished.then(
+      ended(go([dir * d, dir * SLIDE.turn], [0, 0], SLIDE.in, "cubic-bezier(.2,.85,.3,1.08)"), SLIDE.in).then(
         () => {
           if (slide === me) endSlide();
         },
@@ -233,6 +238,14 @@ $("#seasons").addEventListener("click", e => {
 const stepSeason = k => setSeason(((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1), k);
 $("#sPrev").addEventListener("click", () => stepSeason(-1));
 $("#sNext").addEventListener("click", () => stepSeason(1));
+// a mouse or the focus on an arrow or a dot fetches the case it goes to, so its picture is ready before the press
+const headFor = e => {
+  const b = e.target.closest?.("#sPrev, #sNext, #seasons [data-season]");
+  if (!b) return;
+  const k = { sPrev: -1, sNext: 1 }[b.id];
+  caseReady(k ? ((S.season || 0) + k + SEASONS + 1) % (SEASONS + 1) : +b.dataset.season);
+};
+["pointerover", "focusin"].forEach(t => $(".boxstage").addEventListener(t, headFor));
 $("#seasons").addEventListener("keydown", e => {
   const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
   if (!k) return;
@@ -714,7 +727,9 @@ function showReveal() {
   RW.classList.remove("summary", "leaving", "hush", "swept");
   RW.hidden = false;
   syncLock();
-  $("#revealAll").hidden = S.opened <= 1;
+  // a first box is turned card by card on a phone; with a mouse and a keyboard both buttons are there from the start
+  $("#revealAll").hidden = S.opened <= 1 && !MOUSE.matches;
+  $("#flipBtn").hidden = false;
   $("#nextPack").hidden = true;
   $("#doneBtn").hidden = true;
   $("#shareBest").hidden = true;
@@ -743,7 +758,7 @@ function showReveal() {
           (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
           `" role="button" tabindex="-1" aria-label="${where(i)}, face down" style="--g:var(--t${p.t})">` +
           `<div class="spin"><div class="face back"><i class="bkmark" aria-hidden="true"></i><span>Pedal Pull</span>` +
-          `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front">` +
+          `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front" aria-hidden="true">` +
           card(p, { force: true, foil: x.foil, badge }) +
           `</div></div></div></div>`
         );
@@ -804,16 +819,30 @@ function setStack(focus = true) {
   RW.classList.remove("landed");
   if (rIdx < n) nameTier(null);
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
-  $("#rHint").textContent =
-    rIdx === n - 1
-      ? "The best pull is always last. Swipe when you're ready."
-      : rIdx === 0
-        ? "Swipe the card sideways to flip it"
-        : "Swipe to flip. Then swipe again for the next one";
+  hint(rIdx === n - 1 ? "last" : rIdx === 0 ? "first" : "more");
+  $("#flipBtn").textContent = "Flip card";
   $("#rLore").classList.remove("on");
-  $("#rRead").hidden = true;
+  // with a mouse Read the story is there from the start, switched off until the card turns, so the row of buttons is
+  // centred and stays still under the pointer. On a phone it comes with the card's face
+  $("#rRead").hidden = !(MOUSE.matches && rIdx < n);
+  $("#rRead").disabled = true;
   if (focus && rIdx < n) slots()[rIdx].querySelector(".flip").focus({ preventScroll: true });
 }
+/* the line under the card: swiping is the way on a phone, and with a mouse it is a click. CSS shows the Flip card button on
+   the same screens (css/4-cards.css, #flipBtn) */
+const MOUSE = matchMedia("(hover:hover) and (pointer:fine)");
+const HINTS = {
+  first: ["Swipe the card sideways to flip it", "Click, drag or press Space to flip the card"],
+  more: ["Swipe to flip. Then swipe again for the next one", "Click to flip, then click again for the next one"],
+  last: [
+    "The best pull is always last. Swipe when you're ready.",
+    "The best pull is always last. Click when you're ready."
+  ],
+  next: ["Swipe the card away for the next one", "Click the card for the next one"],
+  end: ["Swipe the card away to see all five", "Click the card to see all five"]
+};
+const hint = k => ($("#rHint").textContent = HINTS[k][+MOUSE.matches]);
+const hintOn = () => hint(rIdx === current.length - 1 ? "end" : "next"); // for a card that is face up
 // the title over the card: the rarity that just landed, or the plain words again for the next card
 function nameTier(p) {
   const head = $(".rhead");
@@ -875,17 +904,23 @@ function flipTop(dir = 0, ms = 0) {
         slot.classList.add("done");
         slot.dataset.state = "done";
         // a swipe may take the card away now; a tap waits until its glow, or the best pull's landing, has been seen
-        slot.dataset.ready = Math.round(performance.now() + TIMING.seen[last ? "best" : quick ? "common" : "normal"]);
+        const seen = TIMING.seen[last ? "best" : quick ? "common" : "normal"];
+        slot.dataset.ready = Math.round(performance.now() + seen);
+        setTimeout(() => {
+          if (slots()[rIdx] === slot) $("#flipBtn").textContent = last ? "See all five" : "Next card";
+        }, seen);
         rBusy = false;
+        // until now a screen reader found only the back of the card, so the pull stayed a surprise
+        f.querySelector(".front").removeAttribute("aria-hidden");
+        f.querySelector(".back").setAttribute("aria-hidden", "true");
         // the card's name is read out once, by the line below; some screen readers read a changed label too
         f.setAttribute("aria-label", `${where(rIdx)}, face up`);
         say(sayCard(x));
         $("#rLore").textContent = p.lore;
         $("#rLore").classList.add("on");
-        $("#rRead").hidden = false;
+        $("#rRead").hidden = $("#rRead").disabled = false;
         $("#rRead").dataset.read = p.id;
-        $("#rHint").textContent =
-          rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
+        hintOn();
       },
       swung ? ms + 60 : quick ? TIMING.faceUp.common : last ? TIMING.faceUp.best + hush : TIMING.faceUp.normal
     );
@@ -1140,7 +1175,7 @@ function finished() {
   SFX.fan();
   $("#revealTitle").textContent = `Best pull: ${TIERS[best.t]}`;
   $("#rCount").textContent = "Tap a pedal to read its story";
-  $("#revealAll").hidden = true;
+  $("#revealAll").hidden = $("#flipBtn").hidden = true;
   $("#nextPack").hidden = S.packs < 1;
   $("#doneBtn").hidden = false;
   $("#shareBest").hidden = false;
@@ -1441,7 +1476,8 @@ $("#reveal").addEventListener("pointermove", e => {
 });
 /* A tap flips the card too, and once it is face up, a tap goes on to the next. Swiping is the main way; the tap is for
    anyone who doesn't, and for screen readers: iPhone's VoiceOver turns its double tap into a touch in the middle of the
-   card (js/zoom.js keeps touches on a card from the phone, so no click follows). A finger may wobble a little. */
+   card (js/zoom.js keeps touches on a card from the phone, so no click follows). A finger may wobble a little, and one that
+   rests on the card is no tap. A mouse button may be held for as long as you like: it is a click wherever else you press. */
 const TAP = { slop: 12, ms: 600, gap: 300 };
 let nextAt = 0; // when the last tap went on to the next card, so that a quick double tap doesn't flip that one as well
 function tapTop(slot) {
@@ -1454,7 +1490,8 @@ function endDrag(e) {
   if (!drag.on || (e && e.pointerId !== drag.id)) return;
   drag.on = false;
   const { f, slot } = drag;
-  if (e.type === "pointerup" && drag.far <= TAP.slop && performance.now() - drag.t0 < TAP.ms) {
+  const quick = e.pointerType === "mouse" || performance.now() - drag.t0 < TAP.ms;
+  if (e.type === "pointerup" && drag.far <= TAP.slop && quick) {
     drag.tapped = performance.now();
     slot.classList.remove("dragging");
     if (drag.moved) settleBack(slot);
@@ -1502,8 +1539,7 @@ $("#reveal").addEventListener("pointerup", endDrag);
 $("#reveal").addEventListener("pointercancel", endDrag);
 // a long press on a face-up card only shows that it wants a swipe
 function wiggle(slot) {
-  $("#rHint").textContent =
-    rIdx === current.length - 1 ? "Swipe the card away to see all five" : "Swipe the card away for the next one";
+  hintOn();
   if (RM.matches || !slot.animate) return;
   slot.animate(
     [
@@ -1546,7 +1582,7 @@ function nudge(slot, ms = 260) {
   setTimeout(() => {
     if (!slot.dataset.state && !(drag.on && drag.moved)) f.style.setProperty("--a", 0);
   }, ms);
-  $("#rHint").textContent = "Swipe the card sideways to flip it";
+  hint("first");
 }
 $("#reveal").addEventListener("click", e => {
   const slot = e.target.closest(".slot.cur");
@@ -1562,6 +1598,11 @@ $("#reveal").addEventListener("keydown", e => {
     flipTop();
   }
 });
+// the button for a mouse or a keyboard does what a tap on the card does, at the same pace
+$("#flipBtn").addEventListener("click", () => {
+  const slot = slots()[rIdx];
+  if (slot) tapTop(slot);
+});
 $("#rRead").addEventListener("click", () => {
   SFX.ui("open");
   openEntry($("#rRead").dataset.read, null, true);
@@ -1575,7 +1616,7 @@ $("#rTray").addEventListener("click", e => {
 $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
   rBusy = true; // until the next box: nothing else may turn a card while they all turn
-  $("#revealAll").hidden = true;
+  $("#revealAll").hidden = $("#flipBtn").hidden = true;
   RW.classList.add("swept"); // cards turned this fast get their light on the shelf at the end instead
   const left = current.length - rIdx,
     seen = slots()[current.length - 1]?.dataset.state === "done"; // the best pull is face up and has had its moment
@@ -1609,10 +1650,10 @@ document.addEventListener("keydown", e => {
   if (RW.hidden || $("#v-packs").hidden || $("#entry").open) return;
   // Space on a focused button presses that button
   if (e.key === " " && document.activeElement?.closest?.("button,a")) return;
+  // on the card itself Space is heard above
   if (
-    (e.key === "ArrowRight" || e.key === " ") &&
-    !RW.classList.contains("summary") &&
-    document.activeElement?.closest?.(".slot.cur") == null
+    (e.key === "ArrowRight" || (e.key === " " && !document.activeElement?.closest?.(".slot.cur"))) &&
+    !RW.classList.contains("summary")
   ) {
     e.preventDefault();
     flipTop();

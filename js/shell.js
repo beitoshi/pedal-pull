@@ -348,8 +348,9 @@ document.addEventListener("click", e => {
   else SFX.ui(el.getAttribute("href") === "#play" ? "close" : "press"); // the links to Play are the ways back out
 });
 
-/* First visit welcome: shown once, to a player who has never opened a box.
-   start.js calls it a moment after the first screen is drawn. */
+/* First visit welcome: shown once, to a player who has never opened a box. index.html opens it with the page's first
+   drawing, before this file is here, so it can't land on a press that is already under way; "Let's go" pressed that early is
+   kept in data-early. start.js calls this as soon as the first screen is drawn. */
 export function maybeWelcome() {
   const dlg = $("#welcome"),
     need = !S.welcomed && !S.opened;
@@ -357,8 +358,18 @@ export function maybeWelcome() {
     if (dlg.open) dlg.close();
     return;
   }
-  if (dlg.open || $("#v-packs").hidden || !$("#revealWrap").hidden) return;
   $("#wCount").textContent = `${P.pedals.length} pedals across ${P.families.length} families`;
+  if (dlg.open) {
+    if (dlg.dataset.early) closeWelcome();
+    return;
+  }
+  // a second Escape closes it whatever the page says
+  if (dlg.dataset.early) {
+    S.welcomed = true;
+    save();
+    return;
+  }
+  if ($("#v-packs").hidden || !$("#revealWrap").hidden) return;
   dlg.classList.toggle("in", !RM.matches);
   dlg.showModal();
   try {
@@ -374,6 +385,7 @@ function closeWelcome() {
   const done = () => {
     dlg.classList.remove("leaving");
     dlg.close();
+    $("#wGo").textContent = "Let's go";
     if (!RM.matches) {
       boxbtn.classList.remove("nudge");
       void boxbtn.offsetWidth;
@@ -389,6 +401,7 @@ function closeWelcome() {
     setTimeout(done, 260);
   }
 }
+window.PP_READY = true; // from here on the welcome answers by itself (index.html)
 $("#wGo").addEventListener("click", closeWelcome);
 $("#welcome").addEventListener("cancel", e => {
   e.preventDefault();

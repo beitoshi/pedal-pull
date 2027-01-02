@@ -511,6 +511,81 @@ module.exports.spoken = async ({ load, tick, snap, fail }) => {
   await t.click("#doneBtn", 2500);
 };
 
+// A new player at a computer, with a mouse and a keyboard.
+module.exports.mouse = async ({ load, tick, rec, fail }) => {
+  const MOUSE = /hover:hover/, KEY = "pedalpull.v1", seen = [];
+  const save = w => JSON.parse(w.localStorage.getItem(KEY) || "{}");
+  // the welcome is open before the game's code is here, and "Let's go" pressed that early is kept
+  let w = await load(url, null, { media: MOUSE, before: w => {
+    const d = w.document.querySelector("#welcome"); if (!d.open) fail("the welcome waits for the game's code");
+    w.document.querySelector("#wGo").click(); if (!d.open || !d.dataset.early) fail("Let's go pressed early isn't kept");
+  } });
+  await tick(600);
+  if (w.document.querySelector("#welcome").open || !save(w).welcomed) fail("Let's go pressed early doesn't close the welcome once the game is ready");
+  for (const [what, hash, s] of [["a player who has opened boxes", "", { v: 1, opened: 5, packs: 3, owned: {} }], ["a link to Collection", "#collection", null]])
+    await load(url + hash, s && { [KEY]: JSON.stringify(s) }, { before: w => { if (w.document.querySelector("#welcome").open) fail(`the welcome opens for ${what}`); } });
+  w = await load(url, null, { media: MOUSE }); const t = tools(w, tick);
+  await tick(50); if (!t.$("#welcome").open) fail("no welcome for a new player"); await t.click("#wGo", 600);
+
+  // a box: what a screen reader can find in it, apart from what is hidden from it
+  for (const m of ["setPointerCapture", "releasePointerCapture"]) w.Element.prototype[m] = () => {};
+  const names = Object.fromEntries(w.PP.pedals.map(p => [p.id, p.n.replace(/\W/g, "")]));
+  const found = el => el.nodeType === 3 ? el.data : el.nodeType !== 1 || el.getAttribute("aria-hidden") === "true" || el.hidden ? "" :
+    ["aria-label", "title", "alt"].map(a => el.getAttribute(a) || "").join(" ") + [...el.childNodes].map(found).join(" ");
+  const cur = () => t.$("#reveal .slot.cur"), nth = () => +cur()?.dataset.i, up = () => cur()?.dataset.state === "done", btn = t.$("#flipBtn");
+  const point = (type, x) => { const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: 300 }); Object.defineProperty(e, "pointerId", { value: 1 }); Object.defineProperty(e, "pointerType", { value: "mouse" }); cur().querySelector(".flip").dispatchEvent(e); };
+  const press = async (held, ms, dx = 0) => { point("pointerdown", 200); await tick(held); if (dx) point("pointermove", 200 + dx); point("pointerup", 200 + dx); await tick(ms); };
+  const secret = what => {
+    const text = found(t.$("#revealWrap")).replace(/\W/g, ""), box = t.$$("#reveal .slot").slice(nth() + (up() ? 1 : 0)).map(s => s.querySelector(".nm").textContent.replace(/\W/g, ""));
+    if (!box.length || box.some(n => !n)) fail("the names on the cards aren't found");
+    for (const n of box) if (text.includes(n)) fail(`${what}: a screen reader finds ${n} on a card that is face down`);
+    if (/Common|Uncommon|Rare|Epic|Legendary/.test(found(cur()))&& !up()) fail(`${what}: a screen reader finds the rarity of a card that is face down`);
+  };
+  w.Element.prototype.getBoundingClientRect = () => ({ left: 85, top: 180, right: 355, bottom: 558, width: 270, height: 378, x: 85, y: 180 }); // jsdom lays nothing out
+  await t.click("#openBtn", 2600);
+  if (btn.hidden || t.$("#revealAll").hidden) fail("a first box with a mouse has no Flip card or Reveal all");
+  seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1");
+  const read = t.$("#rRead"), row = () => t.$$("#revealWrap .ractions .btn").filter(b => !b.hidden).map(b => b.id).join(" "), down = row();
+  if (down !== "rRead flipBtn revealAll" || !read.disabled) fail(`the buttons under a face-down card are ${down}, Read the story ${read.disabled ? "off" : "on"}`);
+  await press(60, 2000); if (!up()) fail("a click doesn't flip the card");
+  if (row() !== down || read.disabled) fail("the row of buttons changes when the card turns, or Read the story stays off");
+  if (!found(cur()).replace(/\W/g, "").includes(cur().querySelector(".nm").textContent.replace(/\W/g, ""))) fail("a card that is face up is still hidden from a screen reader");
+  seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1, face up");
+  await press(900, 500); if (nth() !== 1) fail("a slow click doesn't go on to the next card");
+  seen.push(t.$("#rHint").textContent); secret("card 2");
+  await press(1500, 2000); if (!up()) fail("a slow click doesn't flip the card");
+  await press(60, 700, 40); if (nth() !== 1 && !cur()) fail("a drag ends the box"); // thrown or sprung back: both are swipes
+  while (nth() < 2) await t.click(btn, 900);
+  secret("card 3"); await t.click(btn, 30); if (cur().dataset.state !== "going" || btn.textContent !== "Flip card") fail("Flip card doesn't flip the card");
+  await tick(2000); if (!up() || btn.textContent !== "Next card") fail("Flip card doesn't become Next card");
+  await t.click(btn, 20); await t.click(btn, 600); if (nth() !== 3 || cur().dataset.state) fail("a double click on Next card flips the next one as well");
+  cur().querySelector(".flip").focus(); await t.key("ArrowRight", 2000); if (!up()) fail("the right arrow doesn't flip the card in focus");
+  await t.click(btn, 1500); secret("card 5"); seen.push(t.$("#rHint").textContent);
+  await t.click(btn, 5000); seen.push(t.$("#rHint").textContent, btn.textContent);
+  await t.click(btn, 4000); if (!t.$("#revealWrap").classList.contains("summary") || !btn.hidden) fail("See all five doesn't end the box");
+  await t.click("#nextPack", 5000); secret("box 2"); await t.click("#revealAll", 30); if (!btn.hidden) fail("Flip card stays while every card turns");
+  await tick(4000); await t.click("#doneBtn", 2500);
+
+  // the season's name, count and case change in one go, also in a page that isn't being drawn, where no animation ever ends
+  const box = t.$("#boxbtn"), E = w.Element.prototype, old = E.animate; let running = 0;
+  const looks = () => [box.dataset.case, t.$("#sName").textContent, t.$("#seasonLabel").textContent].join(" ");
+  E.animate = () => { running++; return { finished: new Promise(() => {}), cancel() { running--; } }; };
+  await t.click("#sNext", 20); if (looks() !== "0 All seasons All seasons") fail(`the words change before the case: ${looks()}`);
+  await tick(2500); if (looks() !== "1 Season 1 Season 1" || running) fail(`the case waits for an animation that never ends: ${looks()}, ${running} still running`);
+  E.animate = old;
+
+  // the words in a popup's lit window: dark on light at every moment, also while the light comes on
+  const css = ["1-tokens", "2-parts"].map(f => require("fs").readFileSync(`${__dirname}/../css/${f}.css`, "utf8")).join("\n");
+  const lum = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const dim = (h, b) => "#" + [1, 3, 5].map(i => Math.min(255, Math.round(parseInt(h.slice(i, i + 2), 16) * b)).toString(16).padStart(2, "0")).join("");
+  const ink = /\.twin\{[^}]*color:(#\w{6})/.exec(css)[1], fills = [...css.matchAll(/--lit:([^;]+);/g), ...css.matchAll(/\.twin\.foil\{background:([^;]+);/g)].map(m => m[1].match(/#\w{6}/g));
+  const moves = [...css.matchAll(/(\.toast\.on[^{]*)\{animation:(\w+)/g)].filter(m => !/\.lamp[^,]*$/.test(m[1])).map(m => new RegExp(`@keyframes ${m[2]} \\{([\\s\\S]*?)\\n\\}`).exec(css)[1]);
+  const low = Math.min(1, ...moves.flatMap(k => [...k.matchAll(/brightness\(([\d.]+)\)/g)].map(m => +m[1])));
+  const worst = Math.min(...fills.flat().map(f => { const [a, b] = [lum(dim(f, low)), lum(dim(ink, low))]; return (a + 0.05) / (b + 0.05); }));
+  if (fills.length !== 3 || !moves.length || worst < 4.5) fail(`the words in a popup's window have a contrast of ${worst.toFixed(1)} at their darkest moment`);
+  rec("a computer", seen.join("\n"));
+};
+
 // One sound for each menu press (tests/menu-sounds.cjs), with some pedals still to find so every kind of page is opened.
 module.exports.sounds = async ({ load, tick, rec, fail, mod }) => {
   const w = await load(url), t = tools(w, tick), set = await setups(w, mod);

@@ -45,14 +45,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pedal Pull">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-02a">
-<link rel="stylesheet" href="css/2-parts.css?v=2027-01-02a">
-<link rel="stylesheet" href="css/3-shell.css?v=2027-01-02a">
+<link rel="stylesheet" href="css/1-tokens.css?v=2027-01-02b">
+<link rel="stylesheet" href="css/2-parts.css?v=2027-01-02b">
+<link rel="stylesheet" href="css/3-shell.css?v=2027-01-02b">
 <!-- nothing on the first screen uses these three, so they load without holding it up; PP_THEME below turns them on -->
-<link rel="stylesheet" href="css/4-cards.css?v=2027-01-02a" media="print" class="later">
-<link rel="stylesheet" href="css/5-board.css?v=2027-01-02a" media="print" class="later">
-<link rel="stylesheet" href="css/6-games.css?v=2027-01-02a" media="print" class="later">
-<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-02a" media="print" class="later">
+<link rel="stylesheet" href="css/4-cards.css?v=2027-01-02b" media="print" class="later">
+<link rel="stylesheet" href="css/5-board.css?v=2027-01-02b" media="print" class="later">
+<link rel="stylesheet" href="css/6-games.css?v=2027-01-02b" media="print" class="later">
+<link rel="stylesheet" href="css/7-pedal-page.css?v=2027-01-02b" media="print" class="later">
 <script>
 /* Light and dark switch: System follows the phone, Light and Dark force one look. It rewrites the
    colour-scheme media queries in place, so every rule that already follows the phone follows this switch too. */
@@ -257,7 +257,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
       </div>
       <div class="tray" id="rTray" aria-label="Your pulls so far"></div>
       <div class="join" id="rJoin" hidden></div>
-      <div class="row ractions"><button class="btn ghost" id="rRead" hidden>Read the story</button><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
+      <div class="row ractions"><button class="btn ghost" id="rRead" hidden>Read the story</button><button class="btn" id="flipBtn">Flip card</button><button class="btn ghost" id="revealAll">Reveal all</button><button class="btn" id="nextPack" hidden>Open another</button><button class="btn ghost" id="shareBest" hidden>Share best pull</button><button class="btn ghost" id="doneBtn" hidden>Done</button></div>
     </div>
   </section>
 
@@ -338,7 +338,7 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
   <div class="wcard">
     <div class="wtop"><span class="wled"></span><span class="eyebrow">Welcome to Pedal Pull</span></div>
     <h2 id="wTitle">Collect the pedals that shaped guitar tone</h2>
-    <p class="muted" id="wCount"></p>
+    <p class="muted" id="wCount">195 pedals across 12 families</p>
     <ol class="wsteps">
       <li><span class="wn">1</span><span><b>Open a case.</b> Push the lid up with your thumb. Five pedal cards wait inside, best pull last.</span></li>
       <li><span class="wn">2</span><span><b>Swipe each card.</b> Drag to flip it over, then flick it away for the next one.</span></li>
@@ -348,6 +348,29 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
     <button class="btn" id="wGo">Let's go</button>
   </div>
 </dialog>
+<script>
+/* a new player gets the welcome with the first drawing, not once the game's code has arrived: by then a hand may be on its
+   way to Open a box. "Let's go" or Escape before the game is ready waits for it (maybeWelcome in js/shell.js) */
+(function () {
+  var d = document.getElementById("welcome"),
+    go = document.getElementById("wGo"),
+    s = null;
+  try {
+    s = JSON.parse(localStorage.getItem("pedalpull.v1"));
+  } catch (e) {}
+  if ((s && s.v === 1 && (s.welcomed || s.opened)) || !/^#?(packs|boxes)?$/.test(location.hash) || !d.showModal) return;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("in");
+  d.showModal();
+  function early(e) {
+    if (window.PP_READY) return;
+    e.preventDefault();
+    d.dataset.early = 1;
+    go.textContent = "One moment…";
+  }
+  go.addEventListener("click", early);
+  d.addEventListener("cancel", early);
+})();
+</script>
 <dialog id="pickSheet" class="sheet" aria-labelledby="psTitle">
   <div class="entry">
     <div class="ebar"><span class="ebt" id="psTitle">Pick</span><button class="ex" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
@@ -400,44 +423,44 @@ main.wrap{display:grid;place-items:center;padding-block:40px}
 
 <!-- The game's code. When you change any file, change the v= date on every line below and on the style links at the top,
      so phones never mix new files with old copies they kept. -->
-<script src="data.js?v=2027-01-02a" defer></script>
+<script src="data.js?v=2027-01-02b" defer></script>
 <script type="importmap">
 { "imports": {
-  "./board-notes.js": "./board-notes.js?v=2027-01-02a",
-  "./js/core.js": "./js/core.js?v=2027-01-02a",
-  "./js/sound.js": "./js/sound.js?v=2027-01-02a",
-  "./js/gear.js": "./js/gear.js?v=2027-01-02a",
-  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-02a",
-  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-02a",
-  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-02a",
-  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-02a",
-  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-02a",
-  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-02a",
-  "./js/lettering.js": "./js/lettering.js?v=2027-01-02a",
-  "./js/pins.js": "./js/pins.js?v=2027-01-02a",
-  "./js/picks.js": "./js/picks.js?v=2027-01-02a",
-  "./js/box.js": "./js/box.js?v=2027-01-02a",
-  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-02a",
-  "./js/collection.js": "./js/collection.js?v=2027-01-02a",
-  "./js/challenges.js": "./js/challenges.js?v=2027-01-02a",
-  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-02a",
-  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-02a",
-  "./js/make.js": "./js/make.js?v=2027-01-02a",
-  "./js/shell.js": "./js/shell.js?v=2027-01-02a",
-  "./js/start.js": "./js/start.js?v=2027-01-02a",
-  "./js/games.js": "./js/games.js?v=2027-01-02a",
-  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-02a",
-  "./js/crate.js": "./js/crate.js?v=2027-01-02a",
-  "./js/mystery.js": "./js/mystery.js?v=2027-01-02a",
-  "./js/battle.js": "./js/battle.js?v=2027-01-02a",
-  "./js/board.js": "./js/board.js?v=2027-01-02a",
-  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-02a",
-  "./js/backup.js": "./js/backup.js?v=2027-01-02a",
-  "./js/offline.js": "./js/offline.js?v=2027-01-02a",
-  "./js/tilt.js": "./js/tilt.js?v=2027-01-02a",
-  "./js/zoom.js": "./js/zoom.js?v=2027-01-02a"
+  "./board-notes.js": "./board-notes.js?v=2027-01-02b",
+  "./js/core.js": "./js/core.js?v=2027-01-02b",
+  "./js/sound.js": "./js/sound.js?v=2027-01-02b",
+  "./js/gear.js": "./js/gear.js?v=2027-01-02b",
+  "./js/pedal-art.js": "./js/pedal-art.js?v=2027-01-02b",
+  "./js/draw-kit.js": "./js/draw-kit.js?v=2027-01-02b",
+  "./js/draw-drives.js": "./js/draw-drives.js?v=2027-01-02b",
+  "./js/draw-fuzzes.js": "./js/draw-fuzzes.js?v=2027-01-02b",
+  "./js/draw-echoes.js": "./js/draw-echoes.js?v=2027-01-02b",
+  "./js/draw-waves.js": "./js/draw-waves.js?v=2027-01-02b",
+  "./js/lettering.js": "./js/lettering.js?v=2027-01-02b",
+  "./js/pins.js": "./js/pins.js?v=2027-01-02b",
+  "./js/picks.js": "./js/picks.js?v=2027-01-02b",
+  "./js/box.js": "./js/box.js?v=2027-01-02b",
+  "./js/family-plates.js": "./js/family-plates.js?v=2027-01-02b",
+  "./js/collection.js": "./js/collection.js?v=2027-01-02b",
+  "./js/challenges.js": "./js/challenges.js?v=2027-01-02b",
+  "./js/pedal-page.js": "./js/pedal-page.js?v=2027-01-02b",
+  "./js/shop-page.js": "./js/shop-page.js?v=2027-01-02b",
+  "./js/make.js": "./js/make.js?v=2027-01-02b",
+  "./js/shell.js": "./js/shell.js?v=2027-01-02b",
+  "./js/start.js": "./js/start.js?v=2027-01-02b",
+  "./js/games.js": "./js/games.js?v=2027-01-02b",
+  "./js/gig-night.js": "./js/gig-night.js?v=2027-01-02b",
+  "./js/crate.js": "./js/crate.js?v=2027-01-02b",
+  "./js/mystery.js": "./js/mystery.js?v=2027-01-02b",
+  "./js/battle.js": "./js/battle.js?v=2027-01-02b",
+  "./js/board.js": "./js/board.js?v=2027-01-02b",
+  "./js/patch-cables.js": "./js/patch-cables.js?v=2027-01-02b",
+  "./js/backup.js": "./js/backup.js?v=2027-01-02b",
+  "./js/offline.js": "./js/offline.js?v=2027-01-02b",
+  "./js/tilt.js": "./js/tilt.js?v=2027-01-02b",
+  "./js/zoom.js": "./js/zoom.js?v=2027-01-02b"
 } }
 </script>
-<script type="module" src="js/main.js?v=2027-01-02a"></script>
+<script type="module" src="js/main.js?v=2027-01-02b"></script>
 </body>
 </html>

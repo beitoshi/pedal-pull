@@ -6,7 +6,7 @@ import { maybeWelcome, renderView } from "./shell.js";
 renderView();
 window.PP_THEME?.drawn?.();
 note("Progress is saved in this browser.");
-setTimeout(maybeWelcome, 250);
+maybeWelcome();
 
 /* the games come after the first drawing, unless the page was opened straight on one of them. If they can't be fetched
    (a first visit that lost its connection), the next try is when a screen that needs them is opened. */
