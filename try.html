@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: motion, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p{color:#cfc6b8}button{display:block;width:100%;margin:14px 0;min-height:58px;padding:10px 14px;border:0;border-radius:9px;font:700 17px/1.25 system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button small{display:block;margin-top:3px;font-weight:400;font-size:14px}</style></head>
+<body><h1>Motion, test copy</h1><p>Each button opens the game with a fresh test save. Your real save isn't touched.</p>
+<button data-to="#board">The Board<small>Tap pedals to add them, then tap two spots to swap them</small></button>
+<button data-to="#collection">A pedal's page<small>Open a card, then Read the story, and turn the knob</small></button>
+<button data-to="#packs">Opening a box<small>Reveal all, then Done. Watch the numbers on the Boxes screen</small></button>
+<button data-to="#battle">Battle of the Bands<small>Pick a band, then press Next until Start my first battle</small></button>
+<script>
+document.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+  await import("./data.js").catch(()=>{});
+  const P=window.PP?.pedals||[],owned={};
+  P.filter((p,i)=>i%3===0).forEach((p,i)=>owned[p.id]={n:1,foil:false,at:i+1});
+  localStorage.setItem("pedalpull.motiontest",JSON.stringify({v:1,welcomed:true,packs:40,opened:12,parts:340,dry:4,owned}));
+  location.href="index.html"+b.dataset.to});
+</script></body></html>
