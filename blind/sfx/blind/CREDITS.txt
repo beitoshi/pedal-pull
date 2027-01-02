@@ -1,7 +1,7 @@
 TRIAL ONLY.
-Guitar: played dry by beitoshi, recorded for Pedal Pull, trimmed here and sent through pedals, an amp and a speaker.
-Speaker: "Jensen Cab SM57 right" by jesterdyne, CC BY 4.0, https://freesound.org/people/jesterdyne/sounds/116745/
-Amp (a Fender Twin), Tube Screamer (TS9) and Klon-style pedal: sound rendered with captures by Tim R and Keith B from
+Guitar: played dry by beitoshi, recorded for Pedal Pull, trimmed here and sent through pedals and an amp.
+Amp: rendered with "Fender Super Reverb 1965 - Edge of Breakup - A2" by AmalgamAudio (TONE3000), speaker and microphones included.
+Tube Screamer (TS9) and Klon-style pedal: sound rendered with captures by Tim R and Keith B from
 https://github.com/pelennor2170/NAM_models. RAT and Big Muff (Little Big Muff): captures from
-https://github.com/GuitarML/ToneLibrary. Both sets are GPL v3; the capture files themselves are not included here.
-The other pedals and the room are made in code. Names only describe the sounds; no maker is involved.
+https://github.com/GuitarML/ToneLibrary. Both sets are GPL v3. No capture file is included here.
+The other pedals, the room and the hall are made in code. Names only describe the sounds; no maker is involved.
