@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Pedal Pull: opening a box, test copy</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;background:#16130f;color:#f2ede4;font:17px/1.5 system-ui,sans-serif;padding:28px 20px 48px;max-width:540px;touch-action:manipulation}h1{font-size:24px;line-height:1.2;margin:0 0 8px}p,li{color:#cfc6b8}ol{padding-left:22px}li{margin:6px 0}button{display:block;width:100%;margin:14px 0;min-height:58px;border:0;border-radius:9px;font:700 17px/1.25 system-ui,sans-serif;background:#f2e6cc;color:#1b1712;box-shadow:0 3px 0 #a08d68}button small{display:block;font-weight:400;font-size:14px}button.old{background:#4a4238;color:#f2ede4;box-shadow:0 3px 0 #29241d}</style></head>
+<body><h1>Opening a box, test copy</h1><p>Each button opens the game with its own test save of 60 boxes. Your real save isn't touched.</p>
+<button data-to="" data-box="both">An epic, then a legendary<small>in every box, as cards 4 and 5</small></button>
+<button data-to="" data-box="epic">An epic as the best pull<small>in every box</small></button>
+<button data-to="" data-box="">Ordinary boxes<small>with the game's own odds</small></button>
+<button class="old" data-to="live/" data-box="both">The same epic and legendary boxes as they are live now<small>to compare</small></button>
+<ol><li>On a computer, move the mouse over a face-down card, then click it, or press Space or Enter.</li><li>On a phone, swipe or tap. Reveal all stands in the middle until the first card turns.</li><li>Look at the glow and the shiver before you turn an epic or a legendary, and at the hit as it lands.</li><li>Open another and press Reveal all. Look at the count and the New ribbons at the end.</li></ol>
+<script>
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const ids=["ts808","ts9","dly-dm2","wah-gcb95"];
+  localStorage.setItem("pedalpull.boxtest",JSON.stringify({v:1,welcomed:true,packs:60,opened:5,owned:Object.fromEntries(ids.map((id,i)=>[id,{n:1,foil:false,at:i+1}]))}));
+  localStorage.setItem("pp.test.box",b.dataset.box);location.href=b.dataset.to+"index.html#packs"});
+</script></body></html>

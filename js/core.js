@@ -46,7 +46,7 @@ export const UNLOCKS = [
   { n: 5, k: "worn", t: "Road-worn art" }
 ];
 // localStorage keys. Never change these without moving the old data across: see docs/save-format.md
-export const KEY = "pedalpull.v1";
+export const KEY = "pedalpull.boxtest";
 export const SALES_KEY = "pedalpull.sales.v1";
 export const CURRENCIES = ["USD", "SGD", "GBP", "EUR", "JPY", "AUD"];
 export const CONDITIONS = ["Mint", "Excellent", "Good", "Fair", "Needs work"];

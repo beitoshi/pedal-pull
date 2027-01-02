@@ -1,0 +1,65 @@
+Pedal Pull sound credits
+
+Unless another source is named below, the sounds in this folder come from "Casino Audio" by Kenney (www.kenney.nl),
+released under Creative Commons Zero (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+Trimmed and converted to MP3 for Pedal Pull.
+
+shake.mp3    from dice-shake-1.ogg (first 0.6 s, faded)  - the low knock under Battle's biggest cards
+takeout.mp3  from cards-pack-take-out-1.ogg              - cards rising out of the box
+deal.mp3     from card-slide-1.ogg                       - cards dealt into the stack
+flip.mp3     from card-place-1.ogg                       - card flip (swipe or tap)
+next.mp3     from card-shove-1.ogg                       - card moves to the tray
+fan.mp3      from card-fan-1.ogg                         - summary of all five cards
+
+tick.mp3     from chip-lay-2.ogg (pitch raised slightly)   - small moments: swipe past the flip point, a game's quiet turns
+
+Rarity reveal sounds are one family of guitar sounds, made from recordings on Freesound (https://freesound.org),
+each released under Creative Commons Zero (CC0 1.0). Taken from Freesound's high-quality MP3 previews, then cut,
+tuned, layered, given an amp's bite, echo or room, and levelled for Pedal Pull. The first three climb, G flat, A flat and
+B flat, to the legendary's E flat.
+
+uncommon-chord.mp3  a power chord in G flat, two guitars wide          - uncommon reveal, one star
+rare-chord.mp3      one in A flat, wider and longer                    - rare reveal, round win, two stars
+epic-chord.mp3      one in B flat, the widest, in a big room           - epic reveal, family complete, match win
+legendary.mp3       a slide up the neck into two layered amp chords, left to ring - legendary reveal, match win that moves you up
+
+The recordings in them (the low thump under the first three is made in code):
+"Guitar G1 Chord" by deleted_user_5959249       https://freesound.org/s/336252/   - uncommon, rare, epic
+"g.wav" by guitarguy1985                        https://freesound.org/s/52390/    - uncommon
+"a.wav" by guitarguy1985                        https://freesound.org/s/52384/    - rare, epic, legendary
+"slide.wav" by guitarguy1985                    https://freesound.org/s/52391/    - legendary
+"d.wav" by guitarguy1985                        https://freesound.org/s/52387/    - legendary
+
+Since 2027-01-01 the chords replace the guitar harmonics used from 2026-12-28, which had replaced the Freesound chimes used
+from 2026-12-16 to 2026-12-28.
+
+The power chord is a real guitar, also from Freesound under CC0 1.0, taken from its high-quality MP3 preview:
+chord.mp3      "g-powerchord.WAV" by stomachache
+               https://freesound.org/s/49280/ (0-2.28 s, mono, lows under 70 Hz cut, faded, levelled to -14 LUFS)
+                                                                      - legendary switched on, three stars
+
+The menus, claims, answers, the footswitch and the cable were recorded for Pedal Pull by beitoshi, who makes it, on 2026-12-31,
+and are under the same MIT License as the code. Cut from one phone recording to mono, lows cut, highs softened, faded
+and levelled:
+menu.wav       fingertips on a guitar's body                          - buttons; two quick taps when something can't be done
+               a guitar's pickup selector                             - tabs, and things switched on and off
+               a rotary switch, slowed down to 30%                    - choosing one of a row or a list
+               the latch of a pedal case                              - sheets and pages opening and closing, and the
+                                                                        latches of the guitar cases on Boxes
+               a pedal's footswitch, slowed down to 85%               - family plates
+               a jack plug going in and coming out                    - a pedal onto the board and off it
+               the selector, the rotary switch and the footswitch     - a pedal made from parts
+               a knock on the guitar, the plug, a run of clicks from
+               the rotary switch and the case's latch                 - a pedal turned to foil
+               the latch, quick clicks, a tap and the footswitch      - parts or boxes claimed
+               four quick clicks and a high fingertip tap             - a right answer
+               two dull taps, the second lower                        - a wrong answer
+               a run of soft clicks from the rotary switch            - the shelf in Collection dealing itself again
+js/gear.js says where in the file each one is. They replace sounds the game made in code from 2026-12-27.
+
+One short sound isn't a file here: the muted string for a lost round or a drop in the Crowd, which the game makes itself in js/gear.js, with
+no recording behind it. It is part of the code, under its MIT License.
+
+Added 2026-12-14 for the pedal case (also from Kenney "Casino Audio", CC0):
+pop.mp3      from chips-collide-1.ogg (pitched down 10%)   - case lid pops free
+clank.mp3    from chips-collide-3.ogg (pitched down 28%)   - case lid lands open or drops shut

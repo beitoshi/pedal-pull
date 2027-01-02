@@ -94,6 +94,9 @@ function rollPack() {
   const tiers = [pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(ODDS), pickTier(GUARANTEE)];
   // the legendary guarantee: after PITY boxes in a row with no legendary, card 5 is legendary
   if ((S.dry || 0) >= PITY && !tiers.includes(4)) tiers[4] = 4;
+  // TEST COPY ONLY: the boxes the try page asked for
+  const want = { both: [0, 1, 2, 3, 4], epic: [0, 0, 1, 2, 3] }[localStorage.getItem("pp.test.box")];
+  if (want) tiers.splice(0, 5, ...want);
   return tiers
     .map((t, i) => {
       const foil = Math.random() < FOIL_CHANCE;
