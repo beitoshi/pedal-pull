@@ -44,5 +44,11 @@ addEventListener(
   { once: true }
 );
 
-// test copy only: straight to a pedal page
-setTimeout(() => import("./pedal-page.js").then(m => m.openEntry("ts9", null, true)), 500);
+// test copy only: one tap to a pedal page, as in the game, where a tap always comes before the knob
+{
+  const go = document.createElement("button");
+  go.textContent = "Open the TS9's page";
+  go.style.cssText = "position:fixed;inset:0;z-index:9999;border:0;background:#16130f;color:#f2e6cc;font:700 24px system-ui,sans-serif";
+  go.onclick = () => (go.remove(), import("./pedal-page.js").then(m => m.openEntry("ts9", null, true)));
+  document.body.append(go);
+}
