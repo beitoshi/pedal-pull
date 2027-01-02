@@ -586,6 +586,7 @@ module.exports.mouse = async ({ load, tick, rec, fail }) => {
   const owned = Object.keys(save(w).owned), fams = () => t.$$("#rJoin .jfam").every(c => +c.querySelector(".jfn").textContent === w.PP.pedals.filter(p => p.f === c.dataset.f && owned.includes(p.id)).length);
   if (+t.$("#jNum").textContent !== owned.length || !fams()) fail(`the summary opens on ${t.$("#jNum").textContent} pedals, with ${owned.length} in the collection`);
   await tick(4000); if (+t.$("#jNum").textContent !== owned.length || !fams()) fail("the summary's count changes after it opens");
+  if (!t.$("#sCount").textContent.startsWith(`${owned.length} / `)) fail(`the case still says ${t.$("#sCount").textContent} behind the summary`);
   await t.click("#doneBtn", 2500);
 
   // an epic or a legendary shakes the desk once, a moment after it lands, and nothing else does; nobody who asked for less

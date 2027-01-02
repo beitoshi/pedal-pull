@@ -5,10 +5,10 @@
   {"step":"welcome closed","hash":"9e18ff38ae6e1e31"},
   {"step":"box 1 opened","hash":"0787de602317b352"},
   {"step":"box 1 flipped one by one","hash":"3dee7195a58c9978"},
-  {"step":"box 1 all shown","hash":"42167cea29ffa75a"},
+  {"step":"box 1 all shown","hash":"435894fc975315df"},
   {"step":"box 1 done","hash":"487fa731103b996b"},
   {"step":"box 2 opened","hash":"2ebf03a17b4f4891"},
-  {"step":"box 2 all shown","hash":"edabda3b69433ec3"},
+  {"step":"box 2 all shown","hash":"8da60e5bf02d511e"},
   {"step":"box 2 done","hash":"26687a523e3958c4"},
   {"step":"odds","hash":"d139b8954a39060c"},
   {"step":"tab #collection","hash":"42297c5ebe909210"},
@@ -123,7 +123,7 @@
   {"step":"ret #boxes","hash":"a9749c912ec6a620"},
   {"step":"ret box opened","hash":"849fc58ed33db97d"},
   {"step":"ret box flipped one by one","hash":"accd553c8f5b891d"},
-  {"step":"ret box all shown","hash":"6a58d1b9e5c28814"},
+  {"step":"ret box all shown","hash":"88b3c88a85d5f6f4"},
   {"step":"ret box done","hash":"c839d3cf784cbfc5"}
  ],
  "art": [
@@ -352,8 +352,8 @@
  ],
  "spoken": [
   {"step":"spoken last card","hash":"5bedf6b4bcadabe6"},
-  {"step":"spoken box","hash":"a91314d5e58bd36b"},
-  {"step":"spoken reveal all","hash":"7654e3608638c130"}
+  {"step":"spoken box","hash":"79aa4eb47a8a67f9"},
+  {"step":"spoken reveal all","hash":"7ca28b583ae3f862"}
  ],
  "mouse": [
   {"step":"a computer","hash":"8c018603d89b26f1"}

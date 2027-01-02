@@ -1233,6 +1233,7 @@ function finished() {
     ($("#nextPack").hidden ? $("#doneBtn") : $("#nextPack")).focus({ preventScroll: true });
   } catch (e) {}
   joinCollection();
+  renderSeason(); // and the count under the case, for when this screen goes
   sayBox(best);
   RW.scrollTop = 0;
   // the family moment comes once the new pedals have flown into the collection bar
