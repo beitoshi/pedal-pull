@@ -42,7 +42,7 @@ npm test
 - **tilt:** the open card follows the phone, and tilt turns itself off when a phone can't keep up.
 - **zoom:** quick taps and two fingers on the reveal, the big card and the games are kept from the phone's page zoom, and a zoom that gets through is undone.
 - **backup:** Export and Import save: a backup comes back whole, the player is asked first, and a file that isn't one, or was made to do harm, changes nothing.
-- **mouse:** a new player at a computer: the welcome is there before the game's code, a click or the Flip card button turns a card, a face-down card gives nothing away to a screen reader, the season's name and case change together even when the page isn't being drawn, and the words in a popup can be read at every moment.
+- **mouse:** a new player at a computer: the welcome is there before the game's code, a click, Space, Enter, a swipe or the Flip card button turns a card, the page holds no words of a face-down card, the figures at the end of a box are right from the start, only an epic or a legendary shakes the desk, and not with reduced motion on, the season's name and case change together even when the page isn't being drawn, and the words in a popup can be read at every moment.
 - **cables:** every plug on the Board starts at its jack, for all 195 pedals, in the drawing sizes that narrow, tall and wide phones give.
 - **making:** every pedal is made and turned to foil on its page: each movement can be worked out, the shelf is left as it is drawn, and a page closed or changed halfway loses nothing.
 

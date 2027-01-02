@@ -268,10 +268,7 @@ function openPack() {
   if (S.packs < 1) return false;
   const pulls = nextPulls();
   pendingPulls = null;
-  before = {
-    own: Object.keys(S.owned).length,
-    fam: Object.fromEntries(P.families.map(f => [f.id, P.pedals.filter(p => p.f === f.id && S.owned[p.id]).length]))
-  };
+  before = { own: Object.keys(S.owned).length };
   S.packs--;
   S.opened++;
   current = pulls.map(x => {
@@ -469,6 +466,9 @@ export const TIMING = {
     reset: 380 // the case goes back to shut once the reveal covers it
   },
   hush: 90, // lights out before an epic or legendary best pull lands
+  // an epic or legendary hits: everything about the card holds still for `hold` (--impact in css/1-tokens.css), on the
+  // first beat of its sound, then lets go as the desk shakes
+  impact: { hold: 100, shake: 320 },
   leave: EXIT_MS, // the reveal fades out on Done or Open another, as fast as a sheet closes
   swipeWait: 0,
   tapWait: 120, // a tap waits a moment so nothing hints at the rarity early
@@ -724,7 +724,7 @@ function showReveal() {
   // where the cards left the case, so the stack is dealt up out of it rather than from below the screen
   const src = boxbtn.querySelector(".pc:nth-child(3)") || boxbtn.querySelector(".scene"),
     sr = src && !$("#stage").hidden ? src.getBoundingClientRect() : null;
-  RW.classList.remove("summary", "leaving", "hush", "swept");
+  RW.classList.remove("summary", "leaving", "hush", "swept", "jolt");
   RW.hidden = false;
   syncLock();
   // a first box is turned card by card on a phone; with a mouse and a keyboard both buttons are there from the start
@@ -756,6 +756,7 @@ function showReveal() {
         return (
           `<div class="slot" data-i="${i}" style="--n:${i};--tilt:${tilt}deg"><div class="flip` +
           (p.t >= 2 ? " tease" : p.t === 1 ? " tease soft" : "") +
+          (p.t >= 4 ? " hot hotter" : p.t === 3 ? " hot" : "") +
           `" role="button" tabindex="-1" aria-label="${where(i)}, face down" style="--g:var(--t${p.t})">` +
           `<div class="spin"><div class="face back"><i class="bkmark" aria-hidden="true"></i><span>Pedal Pull</span>` +
           `<small aria-hidden="true">Stompbox collector's card</small></div><div class="face front" aria-hidden="true">` +
@@ -769,13 +770,15 @@ function showReveal() {
   st.style.removeProperty("--dx");
   st.style.removeProperty("--dy");
   st.style.removeProperty("--ds");
-  if (sr && sr.width) {
-    const r = st.getBoundingClientRect();
-    if (r.width) {
-      st.style.setProperty("--dx", (sr.left + sr.width / 2 - (r.left + r.width / 2)).toFixed(0) + "px");
-      st.style.setProperty("--dy", (sr.top + sr.height / 2 - (r.top + r.height / 2)).toFixed(0) + "px");
-      st.style.setProperty("--ds", Math.max(0.3, Math.min(0.8, sr.width / r.width)).toFixed(3));
-    }
+  // Reveal all stands in the middle while it is the only button: half of what Read the story takes up beside it
+  const read = $("#rRead").offsetWidth;
+  if (read) $(".ractions").style.setProperty("--solo", -(read + 10) / 2 + "px");
+  const r = sr && sr.width && st.getBoundingClientRect();
+  slots().forEach(hideWords);
+  if (r && r.width) {
+    st.style.setProperty("--dx", (sr.left + sr.width / 2 - (r.left + r.width / 2)).toFixed(0) + "px");
+    st.style.setProperty("--dy", (sr.top + sr.height / 2 - (r.top + r.height / 2)).toFixed(0) + "px");
+    st.style.setProperty("--ds", Math.max(0.3, Math.min(0.8, sr.width / r.width)).toFixed(3));
   }
   stats();
 }
@@ -800,6 +803,32 @@ function sayCard(x) {
     (x.unlock ? ` It unlocked its ${x.unlock.t.toLowerCase()}.` : "")
   );
 }
+/* The words on a card (its name, rarity, year, family and number, and what you get for it) are out of the page until the
+   card is turned, so nothing that reads the page finds them either: a screen reader, find in page, a tool. The rest of the
+   card is there, drawn and ready, and its name strip and plate keep the height their words gave them, so that only the
+   words are left to draw when it turns. */
+const words = new WeakMap(); // by slot: its strips with their heights, its pieces of text
+function hideWords(slot) {
+  if (!words.has(slot)) {
+    const front = slot.querySelector(".front"),
+      text = [],
+      walk = document.createTreeWalker(front, 4); // 4: text only
+    while (walk.nextNode()) text.push([walk.currentNode, walk.currentNode.data]);
+    words.set(slot, {
+      text,
+      strips: [...front.querySelectorAll(".nm, .meta")].map(el => [el, getComputedStyle(el).height])
+    });
+  }
+  const { text, strips } = words.get(slot);
+  strips.forEach(([el, h]) => (el.style.height = h));
+  text.forEach(([node]) => (node.data = ""));
+}
+function showWords(slot) {
+  const w = words.get(slot);
+  if (!w || w.text[0][0].data) return;
+  w.text.forEach(([node, data]) => (node.data = data));
+  w.strips.forEach(([el]) => (el.style.height = ""));
+}
 function slots() {
   return [...$("#reveal").querySelectorAll(".slot")];
 }
@@ -819,12 +848,15 @@ function setStack(focus = true) {
   RW.classList.remove("landed");
   if (rIdx < n) nameTier(null);
   $("#rCount").textContent = rIdx < n ? `Card ${rIdx + 1} of ${n}` : `${n} of ${n}`;
-  hint(rIdx === n - 1 ? "last" : rIdx === 0 ? "first" : "more");
+  // once Reveal all has started, the line under the cards has gone and stays as it was
+  const swept = RW.classList.contains("swept");
+  if (!swept) hint(rIdx === n - 1 ? "last" : rIdx === 0 ? "first" : "more");
   $("#flipBtn").textContent = "Flip card";
   $("#rLore").classList.remove("on");
   // with a mouse Read the story is there from the start, switched off until the card turns, so the row of buttons is
-  // centred and stays still under the pointer. On a phone it comes with the card's face
-  $("#rRead").hidden = !(MOUSE.matches && rIdx < n);
+  // centred and stays still under the pointer. On a phone it comes with the first card's face, Reveal all makes room for
+  // it, and from then on both keep their places
+  $("#rRead").hidden = swept || rIdx >= n || (!MOUSE.matches && rIdx === 0);
   $("#rRead").disabled = true;
   if (focus && rIdx < n) slots()[rIdx].querySelector(".flip").focus({ preventScroll: true });
 }
@@ -861,6 +893,7 @@ function flipTop(dir = 0, ms = 0) {
   }
   if (slot.dataset.state) return;
   rBusy = true;
+  showWords(slot);
   slot.dataset.state = "going";
   slot.classList.remove("dragging");
   const x = current[rIdx],
@@ -889,6 +922,7 @@ function flipTop(dir = 0, ms = 0) {
         RW.classList.remove("hush");
         f.classList.add("glow");
         SFX.tier(p.t);
+        if (p.t >= 3) impact(spin, p);
         if (last) {
           payoff(p);
           RW.classList.add("landed"); // the buttons come back to full strength once the best pull is face up
@@ -897,7 +931,6 @@ function flipTop(dir = 0, ms = 0) {
           if (p.t >= 3) {
             nameTier(p);
             f.classList.add("beat");
-            burst(`var(--t${p.t})`);
           }
           if (p.t >= 2) buzz([20, 40, 20]);
         }
@@ -1111,7 +1144,6 @@ function flyHome(i) {
   };
   return total;
 }
-/* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
 /* Opening a pedal: the sheet starts shrunk so its card sits exactly over the tapped card,
    then grows into place in one move, so the small card seems to become the page */
 export function growEntry(fromEl) {
@@ -1136,6 +1168,24 @@ export function growEntry(fromEl) {
     { duration: TIMING.entryOpen, easing: "cubic-bezier(.2,.85,.25,1)" }
   );
 }
+/* An epic or legendary hits, wherever it lies in the box: on the first beat of its sound the card stops dead, a little too big
+   (the "slam" in css/4-cards.css starts after the same wait), then it finishes its turn and settles while the desk, all
+   that stands on the stage, takes the knock. The stage itself stays put, so nothing scrolls or shows at its edges. */
+function impact(spin, p) {
+  const colour = `var(--t${p.t})`;
+  if (RM.matches) return burst(colour);
+  const held = spin.getAnimations?.() || [];
+  held.forEach(a => a.pause());
+  setTimeout(() => {
+    held.forEach(a => a.playState === "paused" && a.play());
+    if (RW.hidden) return;
+    burst(colour);
+    RW.style.setProperty("--knock", p.t >= 4 ? 1.5 : 1);
+    RW.classList.add("jolt");
+    setTimeout(() => RW.classList.remove("jolt"), TIMING.impact.shake);
+  }, TIMING.impact.hold);
+}
+/* the best pull lands bigger: the title names its tier, epic and legendary get light rays, a flash and a burst */
 function payoff(p) {
   const st = $("#reveal");
   nameTier(p);
@@ -1152,7 +1202,6 @@ function payoff(p) {
   fl.style.setProperty("--g", `var(--t${p.t})`);
   RW.appendChild(fl);
   setTimeout(() => fl.remove(), TIMING.best.flash);
-  burst(`var(--t${p.t})`);
   if (p.t >= 4) {
     setTimeout(() => burst("var(--gold)"), TIMING.best.goldBurst);
     buzz([30, 60, 30, 60, 90]);
@@ -1237,11 +1286,12 @@ function settleSummary(thumbs, from) {
       )
   );
 }
-/* new pulls fly from the summary into the collection bar, which fills one pedal at a time */
+/* the collection bar under the shelf. Its figures are the final ones from the start, the same as everywhere else in the game;
+   the bar fills up to them, and a copy of each New tape flies into it */
 function joinCollection() {
   const box = $("#rJoin"),
     tot = P.pedals.length,
-    b = before || { own: Object.keys(S.owned).length, fam: {} };
+    b = before || { own: Object.keys(S.owned).length };
   const fresh = current.map((x, i) => ({ ...x, i })).filter(x => !x.dup),
     parts = current.filter(x => x.dup).reduce((a, x) => a + x.parts, 0);
   const ups = current.filter(x => x.unlock);
@@ -1250,22 +1300,22 @@ function joinCollection() {
   const first =
     parts > 0 && Object.values(S.owned).reduce((a, o) => a + o.n - 1, 0) <= current.filter(x => x.dup).length;
   const famIds = [...new Set(fresh.map(x => byId[x.id].f))];
-  const famCount = Object.fromEntries(famIds.map(id => [id, b.fam[id] ?? 0]));
-  let n = b.own;
+  const n = Object.keys(S.owned).length,
+    has = id => P.pedals.filter(p => p.f === id && S.owned[p.id]).length;
   box.innerHTML =
     `<div class="jtop"><b>` +
     (fresh.length
       ? `${fresh.length} new pedal${fresh.length === 1 ? "" : "s"} for your collection`
       : "Nothing new this time") +
     `</b><span class="jn"><span id="jNum">${n}</span> of ${tot}</span></div>` +
-    `<div class="progress jbar"><i id="jFill" style="width:${(n / tot) * 100}%"></i></div>` +
+    `<div class="progress jbar"><i id="jFill" style="width:${(b.own / tot) * 100}%"></i></div>` +
     (famIds.length
       ? `<div class="jfams">${famIds
           .map(id => {
             const f = famById[id],
               all = P.pedals.filter(p => p.f === id).length;
             return (
-              `<span class="jfam" data-f="${id}"><b>${esc(f.n)}</b> <span class="jfn">${famCount[id]}` +
+              `<span class="jfam" data-f="${id}"><b>${esc(f.n)}</b> <span class="jfn">${has(id)}` +
               `</span> of ${all}</span>`
             );
           })
@@ -1286,17 +1336,15 @@ function joinCollection() {
     (wishFound ? `<p class="jparts">Your wishlist pedal turned up: ${esc(byId[wishFound].n)}.</p>` : "");
   wishFound = "";
   box.hidden = false;
-  const num = $("#jNum");
+  const num = $("#jNum"),
+    bar = $("#jFill");
+  void bar.offsetWidth; // the bar starts from where it was
+  bar.style.width = (n / tot) * 100 + "%";
   const bump = x => {
     if (!num.isConnected) return; // the next box was opened while these were still flying
-    n++;
-    num.textContent = n;
-    $("#jFill").style.width = (n / tot) * 100 + "%";
     const fid = byId[x.id].f,
       chip = box.querySelector(`.jfam[data-f="${fid}"]`);
-    famCount[fid]++;
     if (chip) {
-      chip.querySelector(".jfn").textContent = famCount[fid];
       chip.classList.remove("tick");
       void chip.offsetWidth;
       chip.classList.add("tick");
@@ -1346,7 +1394,6 @@ function joinCollection() {
           sy = tp.top + tp.height / 2;
         Object.assign(tok.style, { left: sx + "px", top: sy + "px" });
         document.body.appendChild(tok);
-        th.classList.add("filing");
         th.animate([{ transform: "none" }, { transform: "scale(.95)", offset: 0.3 }, { transform: "none" }], {
           duration: 380,
           easing: "cubic-bezier(.3,1.4,.5,1)"
@@ -1376,7 +1423,6 @@ function joinCollection() {
           { duration: 640, easing: "cubic-bezier(.55,0,.35,1)" }
         ).onfinish = () => {
           tok.remove();
-          th.classList.remove("filing");
           markFiled(x);
           bump(x);
         };
@@ -1464,6 +1510,7 @@ $("#reveal").addEventListener("pointermove", e => {
     return;
   }
   drag.f.style.setProperty("--a", ang.toFixed(1));
+  if (Math.abs(ang) > 50) showWords(drag.slot); // its face is about to show
   const past = Math.abs(ang) > 90;
   if (past !== drag.past) {
     drag.past = past;
@@ -1534,7 +1581,51 @@ function endDrag(e) {
   slot.classList.remove("dragging");
   f.classList.remove("past");
   f.style.setProperty("--a", 0);
+  hideWords(slot);
 }
+/* With a mouse, a card that is still face down answers the pointer: it turns a little after it, and the edge nearest to it lifts off
+   the pile, as if a finger had got under it. Only the turning layer moves (rotate and translate, which leave the flip's own
+   transform alone), eased here frame by frame, so the turn, a drag or the next card can take over at any moment. */
+const PEEL = { deg: 9, far: 16, ms: 85 }; // how far it turns and comes forward at the very edge, and how fast it follows
+const peel = { spin: null, now: [0, 0, 0], to: [0, 0, 0], t: 0, on: false };
+function peelStep() {
+  const { spin, now, to } = peel,
+    t = performance.now(),
+    k = 1 - Math.exp(-Math.min(50, t - peel.t) / PEEL.ms);
+  peel.t = t;
+  if (spin.closest(".slot").dataset.state) to.fill(0);
+  now.forEach((v, i) => (now[i] += (to[i] - v) * k));
+  const [x, y, up] = now,
+    rest = !to.some(Boolean) && Math.hypot(x, y) < 0.05 && up < 0.01;
+  peel.on = !rest && spin.isConnected && !RW.hidden;
+  spin.style.rotate = rest ? "" : `${x.toFixed(3)} ${y.toFixed(3)} 0 ${Math.hypot(x, y).toFixed(2)}deg`;
+  spin.style.translate = rest ? "" : `0 0 ${(up * PEEL.far).toFixed(1)}px`;
+  spin.closest(".slot").style.setProperty("--up", rest ? 0 : up.toFixed(3));
+  if (peel.on) requestAnimationFrame(peelStep);
+}
+function peelTo(slot, x = 0, y = 0, up = 0) {
+  const spin = slot?.querySelector(".spin");
+  if (spin && spin !== peel.spin) {
+    if (!up) return;
+    Object.assign(peel, { spin, now: [0, 0, 0] });
+  }
+  if (!peel.spin) return;
+  peel.to = [y * PEEL.deg, -x * PEEL.deg, up];
+  if (peel.on || !(up || peel.now[2])) return;
+  Object.assign(peel, { on: true, t: performance.now() });
+  requestAnimationFrame(peelStep);
+}
+$("#reveal").addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || RM.matches) return;
+  const slot = e.target.closest(".slot.cur"),
+    r = slot && $("#reveal").getBoundingClientRect();
+  if (!slot || !r.width || slot.dataset.state || e.buttons) return peelTo();
+  const at = (v, from, size) => Math.max(-1, Math.min(1, ((v - from) / size) * 2 - 1)),
+    x = at(e.clientX, r.left, r.width),
+    y = at(e.clientY, r.top, r.height);
+  peelTo(slot, x, y, 0.35 + 0.65 * Math.max(Math.abs(x), Math.abs(y)));
+});
+$("#reveal").addEventListener("pointerleave", () => peelTo());
 $("#reveal").addEventListener("pointerup", endDrag);
 $("#reveal").addEventListener("pointercancel", endDrag);
 // a long press on a face-up card only shows that it wants a swipe
@@ -1616,8 +1707,9 @@ $("#rTray").addEventListener("click", e => {
 $("#revealAll").addEventListener("click", () => {
   if (rBusy || rIdx >= current.length) return;
   rBusy = true; // until the next box: nothing else may turn a card while they all turn
-  $("#revealAll").hidden = $("#flipBtn").hidden = true;
-  RW.classList.add("swept"); // cards turned this fast get their light on the shelf at the end instead
+  $("#revealAll").hidden = $("#flipBtn").hidden = $("#rRead").hidden = true;
+  // cards turned this fast get their light on the shelf at the end instead, and the words under the pile make way for them
+  RW.classList.add("swept");
   const left = current.length - rIdx,
     seen = slots()[current.length - 1]?.dataset.state === "done"; // the best pull is face up and has had its moment
   for (let k = 0; k < left; k++)
@@ -1625,6 +1717,7 @@ $("#revealAll").addEventListener("click", () => {
       const s = slots()[rIdx],
         up = s?.dataset.state === "done";
       if (s) {
+        showWords(s);
         s.querySelector(".flip").classList.add("flipped");
       }
       thumb(rIdx);

@@ -529,27 +529,36 @@ module.exports.mouse = async ({ load, tick, rec, fail }) => {
 
   // a box: what a screen reader can find in it, apart from what is hidden from it
   for (const m of ["setPointerCapture", "releasePointerCapture"]) w.Element.prototype[m] = () => {};
-  const names = Object.fromEntries(w.PP.pedals.map(p => [p.id, p.n.replace(/\W/g, "")]));
   const found = el => el.nodeType === 3 ? el.data : el.nodeType !== 1 || el.getAttribute("aria-hidden") === "true" || el.hidden ? "" :
     ["aria-label", "title", "alt"].map(a => el.getAttribute(a) || "").join(" ") + [...el.childNodes].map(found).join(" ");
   const cur = () => t.$("#reveal .slot.cur"), nth = () => +cur()?.dataset.i, up = () => cur()?.dataset.state === "done", btn = t.$("#flipBtn");
   const point = (type, x) => { const e = new w.MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: 300 }); Object.defineProperty(e, "pointerId", { value: 1 }); Object.defineProperty(e, "pointerType", { value: "mouse" }); cur().querySelector(".flip").dispatchEvent(e); };
   const press = async (held, ms, dx = 0) => { point("pointerdown", 200); await tick(held); if (dx) point("pointermove", 200 + dx); point("pointerup", 200 + dx); await tick(ms); };
+  // a face-down card's words are out of the page altogether, not only hidden from a screen reader
+  const back = "Pedal PullStompbox collector's card", all = w.PP.pedals.map(p => p.n);
   const secret = what => {
-    const text = found(t.$("#revealWrap")).replace(/\W/g, ""), box = t.$$("#reveal .slot").slice(nth() + (up() ? 1 : 0)).map(s => s.querySelector(".nm").textContent.replace(/\W/g, ""));
-    if (!box.length || box.some(n => !n)) fail("the names on the cards aren't found");
-    for (const n of box) if (text.includes(n)) fail(`${what}: a screen reader finds ${n} on a card that is face down`);
-    if (/Common|Uncommon|Rare|Epic|Legendary/.test(found(cur()))&& !up()) fail(`${what}: a screen reader finds the rarity of a card that is face down`);
+    const down = t.$$("#reveal .slot").slice(nth() + (up() ? 1 : 0));
+    for (const s of down) {
+      if (s.textContent !== back) fail(`${what}: the page holds the words of a card that is face down: ${s.textContent.slice(0, 80)}`);
+      const said = [s, ...s.querySelectorAll("*")].flatMap(e => ["aria-label", "title", "alt", "aria-description", "data-id", "data-read"].map(a => e.getAttribute(a) || "")).join(" ").trim();
+      if (said !== s.querySelector(".flip").getAttribute("aria-label") || !/^Card \d of 5(, the best pull)?, face down$/.test(said)) fail(`${what}: a card that is face down is called ${said}`);
+    }
+    if (!up() && /Common|Uncommon|Rare|Epic|Legendary/.test(found(t.$("#revealWrap")).replace(/rTray.*/, "")) && !nth()) fail(`${what}: a screen reader finds the rarity of a card that is face down`);
   };
   w.Element.prototype.getBoundingClientRect = () => ({ left: 85, top: 180, right: 355, bottom: 558, width: 270, height: 378, x: 85, y: 180 }); // jsdom lays nothing out
   await t.click("#openBtn", 2600);
   if (btn.hidden || t.$("#revealAll").hidden) fail("a first box with a mouse has no Flip card or Reveal all");
   seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1");
+  // the face-down card turns after the pointer and lies flat again once it has gone, or once the card turns
+  const leans = () => cur().querySelector(".spin").style.rotate;
+  point("pointermove", 340); await tick(400); if (!/^-?[\d.]+ [\d.-]+ 0 [1-9][\d.]*deg$/.test(leans())) fail(`a card under the pointer stays flat: ${leans()}`);
+  t.$("#reveal").dispatchEvent(new w.MouseEvent("pointerleave")); await tick(1500); if (leans()) fail("a card stays turned after the pointer has left it"); point("pointermove", 340); await tick(200);
   const read = t.$("#rRead"), row = () => t.$$("#revealWrap .ractions .btn").filter(b => !b.hidden).map(b => b.id).join(" "), down = row();
   if (down !== "rRead flipBtn revealAll" || !read.disabled) fail(`the buttons under a face-down card are ${down}, Read the story ${read.disabled ? "off" : "on"}`);
-  await press(60, 2000); if (!up()) fail("a click doesn't flip the card");
+  await press(60, 2000); if (!up() || leans()) fail("a click doesn't flip the card");
   if (row() !== down || read.disabled) fail("the row of buttons changes when the card turns, or Read the story stays off");
-  if (!found(cur()).replace(/\W/g, "").includes(cur().querySelector(".nm").textContent.replace(/\W/g, ""))) fail("a card that is face up is still hidden from a screen reader");
+  const name = () => cur().querySelector(".nm").textContent.replace(/\u2060/g, "");
+  if (!all.includes(name()) || !found(cur()).replace(/\u2060/g, "").includes(name())) fail("a card that is face up is still hidden from a screen reader");
   seen.push(t.$("#rHint").textContent, btn.textContent); secret("card 1, face up");
   await press(900, 500); if (nth() !== 1) fail("a slow click doesn't go on to the next card");
   seen.push(t.$("#rHint").textContent); secret("card 2");
@@ -563,8 +572,45 @@ module.exports.mouse = async ({ load, tick, rec, fail }) => {
   await t.click(btn, 1500); secret("card 5"); seen.push(t.$("#rHint").textContent);
   await t.click(btn, 5000); seen.push(t.$("#rHint").textContent, btn.textContent);
   await t.click(btn, 4000); if (!t.$("#revealWrap").classList.contains("summary") || !btn.hidden) fail("See all five doesn't end the box");
-  await t.click("#nextPack", 5000); secret("box 2"); await t.click("#revealAll", 30); if (!btn.hidden) fail("Flip card stays while every card turns");
-  await tick(4000); await t.click("#doneBtn", 2500);
+  // box 2: Space, then Enter, on the card itself, and a swipe; a swipe let go too soon leaves the card down and its words out
+  await t.click("#nextPack", 5000); secret("box 2");
+  const keyOn = async (k, ms) => { const e = new w.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }); cur().querySelector(".flip").dispatchEvent(e); if (!e.defaultPrevented) fail(`${k} on the card scrolls the page`); await tick(ms); };
+  for (const k of [" ", "Enter"]) { const n = nth(); await keyOn(k, 2500); if (!up() || nth() !== n) fail(`${k} doesn't flip the card`); secret(`after ${k}`); await keyOn(k, 1200); if (nth() !== n + 1) fail(`${k} doesn't go on to the next card`); }
+  const swipe = async (to, ms) => { point("pointerdown", 200); for (let x = 20; x <= to; x += 20) { await tick(60); point("pointermove", 200 + x); } await tick(200); point("pointerup", 200 + to); await tick(ms); };
+  await swipe(80, 900); if (cur().dataset.state) fail("a swipe let go too soon flips the card"); secret("a swipe let go too soon");
+  await swipe(240, 2500); if (!up() || !all.includes(name())) fail("a swipe doesn't flip the card");
+  // Reveal all: the words under the cards keep still, and the figures at the end are the final ones from their first moment
+  const before = t.$("#rHint").textContent; await t.click("#revealAll", 30);
+  if (!btn.hidden || !t.$("#revealWrap").classList.contains("swept")) fail("Flip card stays while every card turns");
+  for (let k = 0; k < 200 && !t.$("#jNum"); k++) { if (t.$("#rHint").textContent !== before) fail("the hint changes while the cards fly over it"); await tick(10); }
+  const owned = Object.keys(save(w).owned), fams = () => t.$$("#rJoin .jfam").every(c => +c.querySelector(".jfn").textContent === w.PP.pedals.filter(p => p.f === c.dataset.f && owned.includes(p.id)).length);
+  if (+t.$("#jNum").textContent !== owned.length || !fams()) fail(`the summary opens on ${t.$("#jNum").textContent} pedals, with ${owned.length} in the collection`);
+  await tick(4000); if (+t.$("#jNum").textContent !== owned.length || !fams()) fail("the summary's count changes after it opens");
+  await t.click("#doneBtn", 2500);
+
+  // an epic or a legendary shakes the desk once, a moment after it lands, and nothing else does; nobody who asked for less
+  // motion gets that, or a card that turns after the pointer
+  for (const calm of [false, true]) {
+    w = await load(url, { [KEY]: JSON.stringify({ v: 1, welcomed: true, opened: 5, packs: 30, owned: {} }) }, { media: calm ? /hover:hover|reduced-motion/ : MOUSE });
+    const t = tools(w, tick), RW = t.$("#revealWrap"), slot = () => t.$("#reveal .slot.cur"), tiers = new Set(); let jolts = 0, was = false;
+    w.Element.prototype.getBoundingClientRect = () => ({ left: 85, top: 180, right: 355, bottom: 558, width: 270, height: 378, x: 85, y: 180 });
+    new w.MutationObserver(() => { const on = RW.classList.contains("jolt"); if (on && !was) jolts++; was = on; }).observe(RW, { attributes: true });
+    await tick(500); await t.click("#openBtn", 2600);
+    for (let box = 0; box < 12 && !(tiers.has(true) && tiers.has(false)); box++) {
+      for (let i = 0; i < 5; i++) {
+        const big = slot().querySelector(".flip").classList.contains("hot"), had = jolts;
+        const e = new w.MouseEvent("pointermove", { bubbles: true, clientX: 340, clientY: 300 }); Object.defineProperty(e, "pointerType", { value: "mouse" }); slot().querySelector(".flip").dispatchEvent(e); await tick(300);
+        if (!slot().querySelector(".spin").style.rotate !== calm) fail(calm ? "a card turns after the pointer with reduced motion on" : "a card doesn't turn after the pointer");
+        await t.key("ArrowRight", 3000); tiers.add(big);
+        if (big !== /^(Epic|Legendary)/.test(slot().querySelector(".tier").textContent)) fail("the glow before the flip doesn't match the card");
+        if (jolts - had !== (big && !calm ? 1 : 0) || was) fail(`${big ? "an epic or legendary" : "a smaller card"} shakes the desk ${jolts - had} times${calm ? " with reduced motion on" : ""}`);
+        await t.key("ArrowRight", i < 4 ? 1200 : 4000);
+      }
+      await t.click("#nextPack", 5000);
+    }
+    if (tiers.size !== 2) fail("no epic or legendary turned up to look at");
+  }
+  w = await load(url, null, { media: MOUSE }); const t2 = tools(w, tick); await tick(50); await t2.click("#wGo", 600); Object.assign(t, t2);
 
   // the season's name, count and case change in one go, also in a page that isn't being drawn, where no animation ever ends
   const box = t.$("#boxbtn"), E = w.Element.prototype, old = E.animate; let running = 0;

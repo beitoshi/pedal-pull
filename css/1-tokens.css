@@ -45,6 +45,7 @@ html{margin:0;overflow-x:hidden;overscroll-behavior-x:none;touch-action:manipula
   --turn-best-ease:cubic-bezier(.22,1.15,.36,1);
   --best-dim:.9s;
   --best-land:.85s;
+  --impact:.1s;
   --best-flash:.9s;
   --throw:.55s;
   --throw-ease:cubic-bezier(.3,.55,.4,1);
